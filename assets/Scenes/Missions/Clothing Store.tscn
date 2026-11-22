@@ -3720,7 +3720,7 @@ shape = SubResource("BoxShape3D_jinfs")
 [node name="Shirt" type="Node3D" parent="Inside/Floor0/Interactables" unique_id=926360019]
 transform = Transform3D(-0.99999994, 0, -8.742277e-08, 0, 1, 0, 8.742277e-08, 0, -0.99999994, -1.5012462, -0.0373685, 1.5968939)
 script = ExtResource("3_0dyhs")
-value = 100
+value = 50
 unique_name = "Shirt"
 loot_mesh = ExtResource("3_50qv1")
 object_type = 4
@@ -3738,7 +3738,7 @@ shape = SubResource("BoxShape3D_0dyhs")
 [node name="Shirt2" type="Node3D" parent="Inside/Floor0/Interactables" unique_id=577523184]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -1.4988358, -0.0086580105, 1.3968939)
 script = ExtResource("3_0dyhs")
-value = 250
+value = 75
 unique_name = "Outfit"
 loot_mesh = ExtResource("5_jinfs")
 object_type = 4
@@ -3776,7 +3776,7 @@ shape = SubResource("BoxShape3D_jinfs")
 [node name="Shirt3" type="Node3D" parent="Inside/Floor0/Interactables" unique_id=483846481]
 transform = Transform3D(-0.99999994, 0, -8.742277e-08, 0, 1, 0, 8.742277e-08, 0, -0.99999994, -1.5012462, -0.0373685, 1.9842519)
 script = ExtResource("3_0dyhs")
-value = 100
+value = 50
 unique_name = "Shirt"
 loot_mesh = ExtResource("3_50qv1")
 object_type = 4
@@ -3794,7 +3794,7 @@ shape = SubResource("BoxShape3D_0dyhs")
 [node name="Shirt4" type="Node3D" parent="Inside/Floor0/Interactables" unique_id=1604583428]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -1.4988358, -0.0086580105, 1.7842518)
 script = ExtResource("3_0dyhs")
-value = 250
+value = 75
 unique_name = "Outfit"
 loot_mesh = ExtResource("5_jinfs")
 object_type = 4
@@ -3832,7 +3832,7 @@ shape = SubResource("BoxShape3D_jinfs")
 [node name="Shirt5" type="Node3D" parent="Inside/Floor0/Interactables" unique_id=294879503]
 transform = Transform3D(-0.99999994, 0, -8.742277e-08, 0, 1, 0, 8.742277e-08, 0, -0.99999994, -1.206517, -0.0373685, 1.5968939)
 script = ExtResource("3_0dyhs")
-value = 100
+value = 50
 unique_name = "Shirt"
 loot_mesh = ExtResource("3_50qv1")
 object_type = 4
@@ -3850,7 +3850,7 @@ shape = SubResource("BoxShape3D_0dyhs")
 [node name="Shirt6" type="Node3D" parent="Inside/Floor0/Interactables" unique_id=1357071377]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -1.2041066, -0.0086580105, 1.3968939)
 script = ExtResource("3_0dyhs")
-value = 250
+value = 75
 unique_name = "Outfit"
 loot_mesh = ExtResource("5_jinfs")
 object_type = 4
@@ -3888,7 +3888,7 @@ shape = SubResource("BoxShape3D_jinfs")
 [node name="Shirt7" type="Node3D" parent="Inside/Floor0/Interactables" unique_id=110323071]
 transform = Transform3D(-0.99999994, 0, -8.742277e-08, 0, 1, 0, 8.742277e-08, 0, -0.99999994, -1.206517, -0.0373685, 1.9842519)
 script = ExtResource("3_0dyhs")
-value = 100
+value = 50
 unique_name = "Shirt"
 loot_mesh = ExtResource("3_50qv1")
 object_type = 4
@@ -3916,7 +3916,7 @@ shape = SubResource("BoxShape3D_ptgtf")
 [node name="Shirt9" type="Node3D" parent="Inside/Floor0/Interactables" unique_id=580183020]
 transform = Transform3D(-0.99999994, 0, -8.742277e-08, 0, 1, 0, 8.742277e-08, 0, -0.99999994, -1.206517, -0.0373685, 2.212974)
 script = ExtResource("3_0dyhs")
-value = 100
+value = 50
 unique_name = "Shirt"
 loot_mesh = ExtResource("3_50qv1")
 object_type = 4
@@ -3944,7 +3944,7 @@ shape = SubResource("BoxShape3D_ptgtf")
 [node name="Shirt10" type="Node3D" parent="Inside/Floor0/Interactables" unique_id=904258085]
 transform = Transform3D(-0.99999994, 0, -8.742277e-08, 0, 1, 0, 8.742277e-08, 0, -0.99999994, -1.5015109, -0.0373685, 2.212974)
 script = ExtResource("3_0dyhs")
-value = 100
+value = 50
 unique_name = "Shirt"
 loot_mesh = ExtResource("3_50qv1")
 object_type = 4
@@ -3962,7 +3962,7 @@ shape = SubResource("BoxShape3D_0dyhs")
 [node name="Shirt8" type="Node3D" parent="Inside/Floor0/Interactables" unique_id=434213635]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -1.2041066, -0.0086580105, 1.7842518)
 script = ExtResource("3_0dyhs")
-value = 250
+value = 75
 unique_name = "Outfit"
 loot_mesh = ExtResource("5_jinfs")
 object_type = 4
@@ -5785,7 +5785,7 @@ transform = Transform3D(1.0000001, 0, 0, 0, 1.0000001, 0, 0, 0, 1.0000005, 0, 0,
 transform = Transform3D(1, 3.5527137e-15, 2.1175824e-22, -3.5527137e-15, 1, 3.5527137e-15, 2.1175824e-22, -3.5527137e-15, 1, 0, 0, 0.044182956)
 
 [node name="Switch6" parent="Inside/Floor1/Interactables" unique_id=834899269 node_paths=PackedStringArray("related_objects") instance=ExtResource("30_701lw")]
-transform = Transform3D(0.7768847, 0, 0.6296429, 0, 1, 0, -0.6296429, 0, 0.7768847, -1.5959418, 0.8124748, 1.4373989)
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -2.2797904, 0.8124748, 2.8134787)
 ticks_to_reset = 0
 related_objects = [NodePath("../../../Floor0/Interactables/LightBarrier"), NodePath("../LightBarriers/LightBarrier"), NodePath("../LightBarriers/LightBarrier2")]
 

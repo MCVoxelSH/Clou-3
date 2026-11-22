@@ -9,6 +9,7 @@ extends Node3D
 #FIXME when going through doors then scrolling back and the door suddenly is not open anymore the system doesn't account for this case yet
 #REMINDER I was currently working on timed switches, they probably aren't fleshed out yet, I am pretty sure it has problems like the one that doors had with fast rewinding and fast forwarding at the exact point in time where the object toggles
 #REMINDER currently the camera zooms onto objects when a burglar is inspecting them, even if it's not the active burglar
+#after going through window the camera's SpringArm doesn't get deactivated, this is an easy fix, just call the method accordingly when exited or entered window 
 const FPS:= 24.0
 
 @export var debug_mode = false
@@ -1643,6 +1644,10 @@ func replay_backwards(actor:Node3D):
 			
 			if(found_object.is_ground_floor_window && (found_object.damage == object_durability || actor.inside)&& (actor.id == 0 or actor.replay[actor.id-1][2] != "movethroughwindow")):
 				actor.inside = actor.replay[actor.id][4]
+				if(actor.inside):
+					disable_spring_arm()
+				else:
+					enable_spring_arm()
 			
 			if(actor.id == actor.maxid-1):
 				actor.object_that_is_being_interacted_with = null
@@ -1828,7 +1833,7 @@ func replay_forwards(actor:Node3D):
 				can_pick_up = false
 				if(get_node(str(actor.replay[actor.id][1])).visible):
 					actor.show_text_bubble("it doesn't fit in the car anymore")
-			if(!actor.is_inspecting):
+			if(!actor.is_inspecting && get_node(str(actor.replay[actor.id][1])).is_in_container):
 				can_pick_up = false
 				actor.show_text_bubble("I can't see anything from the outside")
 			if(can_pick_up):
@@ -2067,6 +2072,10 @@ func replay_forwards(actor:Node3D):
 			
 			if(found_object.is_ground_floor_window && (found_object.damage == object_durability || actor.inside) && (actor.id == actor.replay.size()-1 or actor.replay[actor.id+1][2] != "movethroughwindow")):
 				actor.inside = !actor.replay[actor.id][4]
+				if(actor.inside):
+					disable_spring_arm()
+				else:
+					enable_spring_arm()
 			
 			window_is_occupied = object_occupied(actor, found_object)
 			if(!is_equal_approx(get_node(actor.replay[actor.id][3]).anim_player.current_animation_position,get_node(actor.replay[actor.id][3]).current_animation_clip_length) || window_is_occupied):

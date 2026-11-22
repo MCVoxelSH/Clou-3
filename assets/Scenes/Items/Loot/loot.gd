@@ -6,6 +6,7 @@ extends "res://assets/scripts/Interactable/interactable.gd"
 @export var value := 0
 @export var weight := 1.0
 @export var unique_name := ""
+var is_in_container = false
 
 @export_category("Loot Setup")
 
@@ -25,6 +26,14 @@ extends "res://assets/scripts/Interactable/interactable.gd"
 func _ready() -> void:
 	if Engine.is_editor_hint():
 		return
+		
+	var parents = GlobalFunctions.get_all_parents(self)
+	
+	for p in parents:
+		if (p.is_in_group("Interactable")):
+			if(p.object_type == 3):
+				is_in_container = true
+				break
 
 	var area := get_node_or_null("Area3D")
 		

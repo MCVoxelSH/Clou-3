@@ -23,6 +23,23 @@ func get_all_children(node):
 			nodes.append(N)
 
 	return nodes
+	
+func get_all_parents(node):
+	var nodes : Array = []
+
+	var N = node.get_parent()
+	
+	if N.get_parent():
+
+		nodes.append(N)
+		
+		nodes.append_array(get_all_parents(N))
+
+	else:
+
+		nodes.append(N)
+
+	return nodes
 
 func find_currently_enabled_floor() -> int:
 	var enabled_floor = -1
