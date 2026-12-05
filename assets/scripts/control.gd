@@ -227,6 +227,9 @@ func _process(delta: float) -> void:
 			if(Input.is_action_just_released("finalize_guard_replay")):
 				active_burglar.finalize_guard_replay = true
 	
+	if(Input.is_action_just_pressed("play")):
+		_on_play_button_button_up()
+	
 	if(Input.is_action_just_pressed("first_person_mode")):
 		spring_arm_length_before_zoom_in = spring_arm.spring_length
 		spring_arm.spring_length = 0.0
@@ -928,14 +931,15 @@ func _on_h_slider_value_changed(value: float) -> void:
 	#value changed to positive 	
 	if(value > 0 && previous_slider_value <= 0 && active_burglar.id != active_burglar.maxid -1):
 		if(!Global.execute_plan):
+			#if(was_backwards):
+				#for actor in get_tree().get_nodes_in_group("Actor"):
+					#if(!actor.replay.is_empty()):
+						#replay_forwards(actor)
 			was_backwards = false
 			was_forwards = false
 			forwards = true
 			backwards = false
 			pause = false
-			for actor in get_tree().get_nodes_in_group("Actor"):
-				if(!actor.replay.is_empty()):
-					replay_forwards(actor)
 			resume_animations()
 	
 	#value went from positive to 0 or below
@@ -949,6 +953,10 @@ func _on_h_slider_value_changed(value: float) -> void:
 	#value changed to negative
 	if(value < 0 && previous_slider_value >= 0 && !backwards && ticks > 0):
 		if(!Global.execute_plan):
+			#if(was_forwards):
+				#for actor in get_tree().get_nodes_in_group("Actor"):
+					#if(!actor.replay.is_empty()):
+						#replay_backwards(actor)
 			was_forwards = false
 			was_backwards = true
 			#for actor in get_tree().get_nodes_in_group("Actor"):
@@ -1793,7 +1801,8 @@ func replay_backwards(actor:Node3D):
 									actor.play_animation("idle", true, true)		
 						else:
 							actor.play_animation(actor.replay[actor.id][2], true, true)
-
+	
+	print("backwards " + str(ticks) + ", "+ str(get_node("NavigationRegion3D/ClothingStore/Inside/Floor0/Interactables/Fenster/WindowClou2Standard6").damage))
 	
 func replay_forwards(actor:Node3D):
 	var offset:Vector3
@@ -2090,6 +2099,7 @@ func replay_forwards(actor:Node3D):
 				actor.object_that_is_being_interacted_with = null
 			elif(actor.replay[actor.id + 1][2] != "movethroughwindow"):
 				actor.object_that_is_being_interacted_with = null
+				window_is_occupied = false
 			else:
 				if(!object_occupied(actor, found_object)):
 					actor.object_that_is_being_interacted_with = found_object
@@ -2306,6 +2316,8 @@ func replay_forwards(actor:Node3D):
 									actor.play_animation("idle", false, true)	
 						else:
 							actor.play_animation(actor.replay[actor.id][2], false, true)
+							
+	print("forwards " + str(ticks) + ", "+ str(get_node("NavigationRegion3D/ClothingStore/Inside/Floor0/Interactables/Fenster/WindowClou2Standard6").damage))
 		
 func create_item_from_interactable(interactable:Node3D, actor:Node3D):
 	
