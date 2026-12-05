@@ -8,8 +8,6 @@ extends Node3D
 #I disabled skip_to_start_or_end because of this and instead enabled "skipping steps" for the slider and froze the frame for a moment, this works pretty well right now aswell 
 #FIXME when going through doors then scrolling back and the door suddenly is not open anymore the system doesn't account for this case yet
 #REMINDER I was currently working on timed switches, they probably aren't fleshed out yet, I am pretty sure it has problems like the one that doors had with fast rewinding and fast forwarding at the exact point in time where the object toggles
-#REMINDER currently the camera zooms onto objects when a burglar is inspecting them, even if it's not the active burglar
-#after going through window the camera's SpringArm doesn't get deactivated, this is an easy fix, just call the method accordingly when exited or entered window 
 const FPS:= 24.0
 
 @export var debug_mode = false
@@ -234,11 +232,12 @@ func _process(delta: float) -> void:
 		spring_arm.spring_length = 0.0
 		active_burglar.mesh_root.visible = false
 		first_person_mode = true
-
+		
 	if(Input.is_action_just_released("first_person_mode")):
 		spring_arm.spring_length = spring_arm_length_before_zoom_in
 		first_person_mode = false
 		active_burglar.mesh_root.visible = true
+		
 
 	if(!burglar_switcher.shown):
 		if(Input.is_action_just_released("ui_focus_next")):
@@ -254,14 +253,15 @@ func _process(delta: float) -> void:
 			switch_to_actor(3)		
 		if(Input.is_action_just_pressed("switch_to_burglar4")):
 			switch_to_actor(4)		
-				
+	
+	if(Input.is_action_just_pressed("toggle_pause")):
+		_on_pause_button_button_up()
 	
 	if(Input.is_action_just_pressed("fast_forward")):
 		#REMINDER need to change this later, this is just a temporary solution
 		#selected_tool = active_burglar.bag.get_child(0)
 		pass
 	
-			
 	if(Input.is_action_just_pressed("rewind")):
 		#REMINDER need to change this later, this is just a temporary solution
 		#selected_tool = null
@@ -465,13 +465,14 @@ func _unhandled_input(event: InputEvent):
 			if (play_until_ticks != -1):
 				return
 			if((active_burglar.replay[active_burglar.id][2] == "open" || active_burglar.replay[active_burglar.id][2] == "use" || active_burglar.replay[active_burglar.id][2] == "movethroughwindow") && (active_burglar.replay[active_burglar.id][0] == -1 || active_burglar.id != active_burglar.maxid -1) && active_burglar.replay[active_burglar.id][0] != ticks):
-				play_until_ticks = ticks - 1
-				for i in range (active_burglar.id, active_burglar.replay.size()):
-					if(active_burglar.replay[i][2] == "open" || active_burglar.replay[i][2] == "use" || active_burglar.replay[i][2] == "movethroughwindow"):
-						play_until_ticks += 1
-							
-				_on_play_button_button_up()
-				return				
+				if(active_burglar.replay[active_burglar.id+1][2] != "move"):
+					play_until_ticks = ticks - 1
+					for i in range (active_burglar.id, active_burglar.replay.size()):
+						if(active_burglar.replay[i][2] == "open" || active_burglar.replay[i][2] == "use" || active_burglar.replay[i][2] == "movethroughwindow"):
+							play_until_ticks += 1
+								
+					_on_play_button_button_up()
+					return				
 #						
 
 		if(highlighted_object != null):
@@ -593,37 +594,28 @@ func do_replay():
 	burglar_moved = false
 		
 	#check_and_fix_id()
-				
 	
-	if(!backwards):
+	if(!backwards && !was_backwards):
 		for actor in get_tree().get_nodes_in_group("Actor"):
-			if(!was_backwards):#actor.replay.size() > 0 &&
-				if(actor.id < actor.maxid):
-					if(actor.id < actor.replay.size()-1):
-						#TODO think about the >=, I changed it from == so that when a burglar is late they also move
-						if(((ticks >= actor.replay[actor.id][0] || actor.replay[actor.id][0] == -1) && !was_forwards)|| (actor.is_guard && (ticks%(actor.max_ticks+1) >=  actor.replay[actor.id][0]) || (-1 ==  actor.replay[actor.id][0]))):
-							if(actor == active_burglar && !forwards):
-								burglar_moved = true
-							#print("id: " + str(active_burglar.id))
-							if(!actor.is_opening && !actor.is_waiting):
-								actor.id += 1
-								actor.last_ticks = ticks	
-								if(actor.id == 222):
-									pass
-								#if(!actor.last_ticks.is_empty()):
-									#if(forwards && actor.last_ticks[actor.last_ticks_index+1] == ticks):
-										#actor.last_ticks_index += 1
-					
-			
-									
-		
-		
+			#actor.replay.size() > 0 &&
+			if(actor.id < actor.maxid):
+				if(actor.id < actor.replay.size()-1):
+					#TODO think about the >=, I changed it from == so that when a burglar is late they also move
+					if(((ticks >= actor.replay[actor.id][0] || actor.replay[actor.id][0] == -1) && !was_forwards)|| (actor.is_guard && (ticks%(actor.max_ticks+1) >=  actor.replay[actor.id][0]) || (-1 ==  actor.replay[actor.id][0]))):
+						if(actor == active_burglar && !forwards):
+							burglar_moved = true
+						#print("id: " + str(active_burglar.id))
+						if(!actor.is_opening && !actor.is_waiting):
+							actor.id += 1
+							actor.last_ticks = ticks	
+							#if(!actor.last_ticks.is_empty()):
+								#if(forwards && actor.last_ticks[actor.last_ticks_index+1] == ticks):
+									#actor.last_ticks_index += 1
 		if(burglar_moved || forwards || play):
 			for actor in get_tree().get_nodes_in_group("Actor"):
 				if((actor != active_burglar && actor.maxid > actor.currentid)||(forwards || play) && actor.id != actor.maxid):
-					actor.currentid = actor.id
+					actor.currentid = actor.id			
 					
-		
 	if(backwards):
 		for obj in get_tree().get_nodes_in_group("Interactable"):
 			obj.replay_door_animation()
@@ -639,7 +631,8 @@ func do_replay():
 	#TODO is this correct?
 	else:
 		pause_animations()
-			
+		
+				
 	#print_current_position_info()			
 	
 	
@@ -738,46 +731,47 @@ func do_replay():
 			if(backwards):
 				actor.play_animation("idle", true, true)
 			else:
-				actor.play_animation("idle", false, true)
-							
-	for actor in get_tree().get_nodes_in_group("Actor"):
-		if(actor.replay.size()>0):
-			if(backwards && actor.id != -1): #&&  actor.global_position.is_equal_approx(actor.replay[actor.id][1])):
-				#backwards = false
-				#newpoint = true
-				#print("id: " + str(active_burglar.id))
-				#print("ticks: " + str(ticks))
-				#active_burglar.currentid +=1
-				#active_burglar.id += 0
-				#if(actor.replay[actor.id][0] >= ticks):
-					#while(actor.replay[actor.id][0] != ticks-1 && actor.id != -1):
-						#actor.id -=1
-						#actor.currentid -=1
-				
-						
-				#TODO is <= correct or is == better?
-				if(ticks <= actor.last_ticks && (ticks <= actor.replay[actor.id][0] -1 || actor.replay[actor.id][0] == -1)||(actor.is_guard && ((ticks%(actor.max_ticks+1) <=  actor.replay[actor.id][0] -1) || (-1 ==  actor.replay[actor.id][0])))):#(ticks == actor.replay[actor.id][0] || actor.replay[actor.id][0] == -1)
-
-					if(actor.name == "Burglar1"):
-						if(actor.id == 620):
-							pass
-						pass#print(actor.last_ticks)
-					if(!actor.is_opening &&  !actor.is_waiting && actor.id != 0 && actor.currentid != 0):
-
-						actor.id -= 1
-
-						actor.currentid -= 1
+				actor.play_animation("idle", false, true)					
 	
-					#else:
-						#if(actor.name != "Burglar3"):
-							#print("name: " + actor.name)
-							#print("value at id " + str(actor.id) + ": "+ str(actor.replay[actor.id][0]))
-							#print("ticks: "+ str(ticks))
-							
+	if(backwards):						
+		for actor in get_tree().get_nodes_in_group("Actor"):
+			if(actor.replay.size()>0):
+				if(actor.id != -1): #&&  actor.global_position.is_equal_approx(actor.replay[actor.id][1])):
+					#backwards = false
+					#newpoint = true
+					#print("id: " + str(active_burglar.id))
+					#print("ticks: " + str(ticks))
+					#active_burglar.currentid +=1
+					#active_burglar.id += 0
+					#if(actor.replay[actor.id][0] >= ticks):
+						#while(actor.replay[actor.id][0] != ticks-1 && actor.id != -1):
+							#actor.id -=1
+							#actor.currentid -=1
 					
+							
+					#TODO is <= correct or is == better?
+					if(ticks <= actor.last_ticks && (ticks <= actor.replay[actor.id][0] -1 || actor.replay[actor.id][0] == -1)||(actor.is_guard && ((ticks%(actor.max_ticks+1) <=  actor.replay[actor.id][0] -1) || (-1 ==  actor.replay[actor.id][0])))):#(ticks == actor.replay[actor.id][0] || actor.replay[actor.id][0] == -1)
 
-	
-	
+						if(actor.name == "Burglar1"):
+							if(actor.id == 620):
+								pass
+							pass#print(actor.last_ticks)
+						if(!actor.is_opening &&  !actor.is_waiting && actor.id != 0 && actor.currentid != 0):
+
+							actor.id -= 1
+
+							actor.currentid -= 1
+		
+						#else:
+							#if(actor.name != "Burglar3"):
+								#print("name: " + actor.name)
+								#print("value at id " + str(actor.id) + ": "+ str(actor.replay[actor.id][0]))
+								#print("ticks: "+ str(ticks))
+								
+						
+
+		
+		
 	$NoiseLevelProgessBar.visible = false		
 			
 	for actor in get_tree().get_nodes_in_group("Actor"):
@@ -792,44 +786,47 @@ func do_replay():
 		pause = true
 		pause_animations()
 	
-	for actor in get_tree().get_nodes_in_group("Actor"):
-		
-		if(!backwards && !actor.replay.is_empty()):
-			if(typeof(actor.replay[actor.id][1]) == TYPE_VECTOR3 || actor.id == actor.maxid - 1 ):
-				var found_changed_ticks = find_changed_ticks_at_current_ticks(actor)
-				if(((actor.id == actor.maxid - 1 && actor.replay[actor.id][0] == -1) || (found_changed_ticks && actor.replay[actor.id][0] != actor.last_ticks)) && (actor.replay[actor.id][0] != actor.last_ticks || actor == active_burglar)):
-					#print(str(found_changed_ticks) + ", " + str(actor.id) + ", " + str(actor.maxid - 1) + ", " + str(actor.replay[actor.id][0]) + ", " + str(actor.last_ticks))
-					actor.last_ticks = ticks
-					if(actor.replay[actor.id][0] == -1 || (found_changed_ticks && actor.replay[actor.id][0] < ticks)):
-						if(!found_changed_ticks):
-							actor.changed_replay_ids.append(actor.id)
-						elif(actor.replay[actor.id][0] != -1 && actor.replay[actor.id][0] != ticks):
-							if(actor.id != actor.maxid -1):
-								actor.replay[actor.id +1][0] = ticks + actor.replay[actor.id +1][0]-actor.replay[actor.id][0]
-						actor.replay[actor.id][0] = ticks
-						if(actor == active_burglar && actor.id == actor.maxid - 1 ):
-							if(!play && ! Global.execute_plan):
-								pause_recording()
+	if(!backwards):
+		for actor in get_tree().get_nodes_in_group("Actor"):
+			if(!actor.replay.is_empty()):
+				if(typeof(actor.replay[actor.id][1]) == TYPE_VECTOR3 || actor.id == actor.maxid - 1 ):
+					var found_changed_ticks = find_changed_ticks_at_current_id(actor)
+					if(((actor.id == actor.maxid - 1 && actor.replay[actor.id][0] == -1) || (found_changed_ticks && actor.replay[actor.id][0] != actor.last_ticks)) && (actor.replay[actor.id][0] != actor.last_ticks || actor == active_burglar)):
+						#print(str(found_changed_ticks) + ", " + str(actor.id) + ", " + str(actor.maxid - 1) + ", " + str(actor.replay[actor.id][0]) + ", " + str(actor.last_ticks))
+						actor.last_ticks = ticks
+						if(actor.replay[actor.id][0] == -1 || (found_changed_ticks && actor.replay[actor.id][0] < ticks)):
+							if(!found_changed_ticks):
+								actor.changed_replay_ids.append(actor.id)
+							elif(actor.replay[actor.id][0] != -1 && actor.replay[actor.id][0] != ticks):
+								if(actor.id != actor.maxid -1):
+									actor.replay[actor.id +1][0] = ticks + actor.replay[actor.id +1][0]-actor.replay[actor.id][0]
+							actor.replay[actor.id][0] = ticks
+							if(actor == active_burglar && actor.id == actor.maxid - 1 ):
+								if(!play && ! Global.execute_plan):
+									pause_recording()
+					
+			if(actor.is_guard):	
+				if(actor.id == actor.maxid -1 && !actor.record_guard):
+					actor.id = 0
+					actor.currentid = 0
 				
-		if(actor.is_guard):	
-			if(actor.id == actor.maxid -1 && !actor.record_guard):
-				actor.id = 0
-				actor.currentid = 0
-			
-		if(actor.is_guard && actor.id == 0 && ticks > 1 && backwards):
-			actor.id = actor.maxid -1
-			actor.currentid = actor.maxid -1
+			if(actor.is_guard && actor.id == 0 && ticks > 1 && backwards):
+				actor.id = actor.maxid -1
+				actor.currentid = actor.maxid -1
 
-			#print("ticks: " + str(ticks))	
+				#print("ticks: " + str(ticks))	
+
+
+			if(active_burglar.finished_working):
+				#pause
+				if(!backwards && !forwards && !play):
+					pause_recording()
+				#REMINDER think this through
+				active_burglar.finished_working = false
+
 	
-	
-		if(active_burglar.finished_working):
-			#pause
-			if(!backwards && !forwards && !play):
-				pause_recording()
-			#REMINDER think this through
-			active_burglar.finished_working = false
-			
+	#if(!backwards && was_backwards):
+		#was_backwards = false		
 	#if(burglar_moved):
 
 		
@@ -920,8 +917,8 @@ func _on_h_slider_value_changed(value: float) -> void:
 		if(!Global.execute_plan):
 			backwards = false
 			for actor in get_tree().get_nodes_in_group("Actor"):
-				actor.currentid =actor.id#+=1
-				actor.id += 0
+				#actor.currentid =actor.id#+=1
+				#actor.id += 0
 				if(actor.id <= -1):
 					actor.id = 0
 					actor.currentid = 0
@@ -931,11 +928,14 @@ func _on_h_slider_value_changed(value: float) -> void:
 	#value changed to positive 	
 	if(value > 0 && previous_slider_value <= 0 && active_burglar.id != active_burglar.maxid -1):
 		if(!Global.execute_plan):
-			was_forwards = false
 			was_backwards = false
+			was_forwards = false
 			forwards = true
 			backwards = false
 			pause = false
+			for actor in get_tree().get_nodes_in_group("Actor"):
+				if(!actor.replay.is_empty()):
+					replay_forwards(actor)
 			resume_animations()
 	
 	#value went from positive to 0 or below
@@ -989,6 +989,7 @@ func _on_play_button_button_up() -> void:
 		#REMINDER I just changed this first line an kept the rest the same, so didn't think this through yet
 		play = !play
 		pause = false
+		#REMINDER das war vielleicht wichtig
 		was_backwards = false
 		was_forwards = false
 		
@@ -1015,7 +1016,7 @@ func _on_pause_button_button_up() -> void:
 	
 	if(!burglar_switcher.shown):
 		recording = !recording
-		
+	
 		if(!recording):
 			$PauseButton.set_button_icon(load("res://assets/Textures/GUI/Record_Button.png"))
 			$PlayButton.set_button_icon(load("res://assets/Textures/GUI/Play_Button.png"))
@@ -1244,6 +1245,12 @@ func is_waiting(actor:Node3D):
 
 func switch_to_actor(index: int):
 	
+	if(active_burglar.bag.shown):
+		return
+	
+	if(recording):
+		_on_pause_button_button_up()
+	
 	if(index > number_of_burglars + number_of_guards):
 		return
 	
@@ -1325,8 +1332,8 @@ func _on_skip_to_previous_action_button_button_up() -> void:
 		for i in range(active_burglar.id -1, -1, -1):
 			if(active_burglar.replay[i][0] != -1  && i != active_burglar.id - 1):
 				play_until_ticks = active_burglar.replay[i][0]
-				RenderingServer.render_loop_enabled = false
 				break
+		RenderingServer.render_loop_enabled = false
 		#skip_to_start_or_end = true
 
 
@@ -1337,11 +1344,11 @@ func _on_skip_to_next_action_button_button_up() -> void:
 		for i in range(active_burglar.id + 1, active_burglar.maxid, 1):
 			if(active_burglar.replay[i][0] != -1 && i != active_burglar.id + 1):
 				play_until_ticks = active_burglar.replay[i][0]
-				RenderingServer.render_loop_enabled = false
 				break
+		RenderingServer.render_loop_enabled = false
 		#skip_to_start_or_end = true
 
-func find_changed_ticks_at_current_ticks(actor:Node3D):
+func find_changed_ticks_at_current_id(actor:Node3D):
 	if(!actor.replay.is_empty()):
 		for id in actor.changed_replay_ids:
 			if(id == actor.id && actor.replay):
@@ -1520,25 +1527,26 @@ func replay_backwards(actor:Node3D):
 	var found_waiting_position := false
 	if((typeof(actor.replay[actor.id][1]) == TYPE_STRING || typeof(actor.replay[actor.id][1]) == TYPE_STRING_NAME) && (ticks <= actor.replay[actor.id][0] || actor.replay[actor.id][0] == -1)): 
 		if(actor.replay[actor.id][2] == "use"):
-			if(object_occupied(actor, get_node(str(actor.replay[actor.id][1])))):
+			if(!actor.replay[actor.id][4]):
 				actor.object_that_is_being_interacted_with = null
+				actor.show_text_bubble("That won't work")
 			else:
 				actor.object_that_is_being_interacted_with = get_node(str(actor.replay[actor.id][1]))
-			#get_node(str(actor.replay[actor.id][1])).anim_player.current_animation = "Action"
-			if(actor.replay[actor.id][3]== "last" && is_equal_approx(get_node(str(actor.replay[actor.id][1])).anim_player.current_animation_position,get_node(str(actor.replay[actor.id][1])).current_animation_clip_length)):
-				get_node(str(actor.replay[actor.id][1])).play_animation(get_node(str(actor.replay[actor.id][1])).animation_name, true, true)
-			elif(actor.replay[actor.id][3]== "last" && get_node(str(actor.replay[actor.id][1])).anim_player.current_animation_position == 0.0):
-				get_node(str(actor.replay[actor.id][1])).play_animation(get_node(str(actor.replay[actor.id][1])).animation_name, false, true)
-			if(actor.replay[actor.id][3] == "last"):
-				if(actor.replay[actor.id][0] == ticks + 1 or actor.replay[actor.id][0] == -1):
-					get_node(str(actor.replay[actor.id][1])).append_switch_timer(ticks)
-					for related_object in get_node(str(actor.replay[actor.id][1])).related_objects:
-						#is camera or light barrier
-						if(related_object.object_type == 7):
-							related_object.toggle_power_state()
-						#is alarm
-						if(related_object.object_type == 8 || related_object.object_type == 9):
-							related_object.is_off = false	
+				#get_node(str(actor.replay[actor.id][1])).anim_player.current_animation = "Action"
+				if(actor.replay[actor.id][3]== "last" && is_equal_approx(get_node(str(actor.replay[actor.id][1])).anim_player.current_animation_position,get_node(str(actor.replay[actor.id][1])).current_animation_clip_length)):
+					get_node(str(actor.replay[actor.id][1])).play_animation(get_node(str(actor.replay[actor.id][1])).animation_name, true, true)
+				elif(actor.replay[actor.id][3]== "last" && get_node(str(actor.replay[actor.id][1])).anim_player.current_animation_position == 0.0):
+					get_node(str(actor.replay[actor.id][1])).play_animation(get_node(str(actor.replay[actor.id][1])).animation_name, false, true)
+				if(actor.replay[actor.id][3] == "last"):
+					if(actor.replay[actor.id][0] == ticks + 1 or actor.replay[actor.id][0] == -1):
+						get_node(str(actor.replay[actor.id][1])).append_switch_timer(ticks)
+						for related_object in get_node(str(actor.replay[actor.id][1])).related_objects:
+							#is camera or light barrier
+							if(related_object.object_type == 7):
+								related_object.toggle_power_state()
+							#is alarm
+							if(related_object.object_type == 8 || related_object.object_type == 9):
+								related_object.is_off = false	
 		if(actor.replay[actor.id][2]== "takeend" and actor.replay[actor.id][3]):
 			if(!get_node(str(actor.replay[actor.id][1])).visible):
 				get_node(str(actor.replay[actor.id][1])).process_mode = Node.PROCESS_MODE_ALWAYS
@@ -1561,7 +1569,7 @@ func replay_backwards(actor:Node3D):
 					#actor.id += 1
 					#actor.currentid = actor.id +1
 				if(actor.replay[actor.id][2] == "break"):
-					var tool = get_node(actor.name+tool_path+str(actor.replay[actor.id][4]))
+					var tool = get_node(actor.name+tool_path+str(actor.replay[actor.id][5]))
 					if(tool.tool_efficencies[object.lock_type]):
 						if(object.damage == 0):
 							actor.finished_working = true
@@ -1569,48 +1577,48 @@ func replay_backwards(actor:Node3D):
 						else:
 							actor.finished_working = false
 						if(!actor.finished_working):
-							if(!object_occupied(actor, object)):
-								actor.object_that_is_being_interacted_with = object
-							else:
+							if(!actor.replay[actor.id][4]):
 								actor.object_that_is_being_interacted_with = null
-								
-							actor.progress_bar.visible = true
-							var guard_that_hears_the_most:Node3D
-							var listeners = []
-							for guard in get_tree().get_nodes_in_group("Actor"):
-								if (guard.is_guard):
-									listeners.append(guard)
-							for obj in get_tree().get_nodes_in_group("Interactable"):
-								if(obj.object_type == 9 and (obj.damage != object_durability && !obj.is_off)):
-									listeners.append(obj)
-							for listener in listeners :
-								var loudness = (10000.0/((listener.global_position.distance_to(object.global_position))* (1.0/listener.hearing)))* (tool.loudness[object.object_material]/100.0)
-								if(loudness > max_loudness):
-									max_loudness = loudness
-									guard_that_hears_the_most = listener				
-								$NoiseLevelProgessBar.value = max_loudness
-									
-							if($NoiseLevelProgessBar.value > noise_threshold):
-								$NoiseLevelProgessBar.get("theme_override_styles/fill").bg_color = Color(1,0,0)
 							else:
-								$NoiseLevelProgessBar.get("theme_override_styles/fill").bg_color = Color(0,1,0)
-							#TODO do this stuff
-							#var guard_that_hears_the_most:Node3D
-							actor.progress_bar.value = object.damage
-							object.damage -= actor.replay[actor.id][3]
-							if(object.damage <= 0):
-								object.damage = 0
-								object.damaged = false
-							actor.progress_bar.value = object.damage
-							#print("backwards, actor.progress_bar.value: " +str(actor.progress_bar.value)+" at id" + str(actor.id) + " at ticks" + str(ticks))
+								actor.object_that_is_being_interacted_with = object
+								
+								actor.progress_bar.visible = true
+								var guard_that_hears_the_most:Node3D
+								var listeners = []
+								for guard in get_tree().get_nodes_in_group("Actor"):
+									if (guard.is_guard):
+										listeners.append(guard)
+								for obj in get_tree().get_nodes_in_group("Interactable"):
+									if(obj.object_type == 9 and (obj.damage != object_durability && !obj.is_off)):
+										listeners.append(obj)
+								for listener in listeners :
+									var loudness = (10000.0/((listener.global_position.distance_to(object.global_position))* (1.0/listener.hearing)))* (tool.loudness[object.object_material]/100.0)
+									if(loudness > max_loudness):
+										max_loudness = loudness
+										guard_that_hears_the_most = listener				
+									$NoiseLevelProgessBar.value = max_loudness
+										
+								if($NoiseLevelProgessBar.value > noise_threshold):
+									$NoiseLevelProgessBar.get("theme_override_styles/fill").bg_color = Color(1,0,0)
+								else:
+									$NoiseLevelProgessBar.get("theme_override_styles/fill").bg_color = Color(0,1,0)
+								#TODO do this stuff
+								#var guard_that_hears_the_most:Node3D
+								actor.progress_bar.value = object.damage
+								object.damage -= actor.replay[actor.id][3]
+								if(object.damage <= 0):
+									object.damage = 0
+									object.damaged = false
+								actor.progress_bar.value = object.damage
+								#print("backwards, actor.progress_bar.value: " +str(actor.progress_bar.value)+" at id" + str(actor.id) + " at ticks" + str(ticks))
 					else: 
 						actor.show_text_bubble("That won't work")
 				elif(actor.replay[actor.id][2] == "open"):
 					#TODO I disabled most of this, is this a good idea?
-					if(object_occupied(actor, object)): #&& (object.anim_player.current_animation_position != 0.0 && !is_equal_approx(object.anim_player.current_animation_position,object.current_animation_clip_length))):
+					if(!actor.replay[actor.id][4]): #&& (object.anim_player.current_animation_position != 0.0 && !is_equal_approx(object.anim_player.current_animation_position,object.current_animation_clip_length))):
 						actor.object_that_is_being_interacted_with = null
 						actor.show_text_bubble("someone is already working here!")
-					elif(actor.replay[actor.id][4]):
+					else:
 						actor.object_that_is_being_interacted_with = object
 					#get_node(str(actor.replay[actor.id][1])).anim_player.current_animation = "Action"
 					#TODO ??? why does it check for object type 1 and 2, I added to allow it when going through windows from the inside, does it work?
@@ -1643,7 +1651,7 @@ func replay_backwards(actor:Node3D):
 			found_object = get_node(str(actor.replay[actor.id][3]))
 			
 			if(found_object.is_ground_floor_window && (found_object.damage == object_durability || actor.inside)&& (actor.id == 0 or actor.replay[actor.id-1][2] != "movethroughwindow")):
-				actor.inside = actor.replay[actor.id][4]
+				actor.inside = actor.replay[actor.id][5]
 				if(actor.inside):
 					disable_spring_arm()
 				else:
@@ -1651,10 +1659,10 @@ func replay_backwards(actor:Node3D):
 			
 			if(actor.id == actor.maxid-1):
 				actor.object_that_is_being_interacted_with = null
-			elif(actor.replay[actor.id + 1][2] != "movethroughwindow"):
+			elif(actor.replay[actor.id - 1][2] != "movethroughwindow"):
 				actor.object_that_is_being_interacted_with = null
 			else:
-				if(!object_occupied(actor, found_object)):
+				if(actor.replay[actor.id][4]):
 					actor.object_that_is_being_interacted_with = found_object
 				else:
 					actor.object_that_is_being_interacted_with = null
@@ -1797,7 +1805,10 @@ func replay_forwards(actor:Node3D):
 		if(actor.replay[actor.id][2] == "use"):
 			if(object_occupied(actor, object)):
 				actor.object_that_is_being_interacted_with = null
+				actor.show_text_bubble("That won't work")
+				set_replay_not_occupied(actor, "use", false)
 			else:
+				set_replay_not_occupied(actor, "use", true)
 				actor.object_that_is_being_interacted_with = object
 				if(actor.replay[actor.id][3]== "first" && object.anim_player.current_animation_position == 0.0):
 					object.play_animation(object.animation_name, false, true)
@@ -1855,7 +1866,7 @@ func replay_forwards(actor:Node3D):
 			rotate_actor(actor, offset)
 			if(true):#object.lock_type != 3):
 				if(actor.replay[actor.id][2] == "break"):
-					var tool = get_node(actor.name+tool_path+str(actor.replay[actor.id][4]))
+					var tool = get_node(actor.name+tool_path+str(actor.replay[actor.id][5]))
 					#if tool efficiency is not 0 for this object
 					if(tool.tool_efficencies[object.lock_type]):
 						for alarm in get_tree().get_nodes_in_group("Alarm"):
@@ -1866,11 +1877,7 @@ func replay_forwards(actor:Node3D):
 						if(!object_occupied(actor, object) && object.damage != object_durability):
 							actor.finished_working = false
 							if(!actor.finished_working):
-								if(!object_occupied(actor, object)):
-									actor.object_that_is_being_interacted_with = object
-								else:
-									actor.is_waiting = true
-									actor.object_that_is_being_interacted_with = null
+								actor.object_that_is_being_interacted_with = object
 								
 								#TODO this has to probably be adjusted for multiple burglars, so that the actual loudest value is shown
 								actor.progress_bar.visible = true
@@ -1903,7 +1910,7 @@ func replay_forwards(actor:Node3D):
 									$NoiseLevelProgessBar.get("theme_override_styles/fill").bg_color = Color(0,1,0)
 								actor.progress_bar.value = object.damage
 								object.damage += actor.replay[actor.id][3]
-								object.damaged = get_node(actor.name+tool_path+str(actor.replay[actor.id][4])).damaging	
+								object.damaged = get_node(actor.name+tool_path+str(actor.replay[actor.id][5])).damaging	
 								if(object.damage > object_durability):
 									object.damage = object_durability
 								actor.progress_bar.value = object.damage
@@ -1911,9 +1918,13 @@ func replay_forwards(actor:Node3D):
 								if(actor.progress_bar.value == object_durability):
 									actor.progress_bar.visible = false
 						else:
+							set_replay_not_occupied(actor, "break", false)
 							if(object.damage != object_durability):
+								actor.is_waiting = true
+								actor.object_that_is_being_interacted_with = null
 								actor.show_text_bubble("someone is already working here!")
 							else:
+								actor.is_waiting = false
 								actor.finished_working = true
 							#for i in range(actor.replay.size()-1-actor.id):
 								###actor.change_ticks = true
@@ -1927,16 +1938,10 @@ func replay_forwards(actor:Node3D):
 						if(object_occupied(actor,object)): #&& (object.anim_player.current_animation_position != 0.0 && !is_equal_approx(object.anim_player.current_animation_position,object.current_animation_clip_length))):
 							actor.object_that_is_being_interacted_with = null
 							actor.show_text_bubble("someone is already working here!")
-							for i in range(actor.id, actor.replay.size()):
-								if(actor.replay[i][2] == "open"):
-									actor.replay[i][4] = false
-								else:
-									break
+							set_replay_not_occupied(actor, "open", false)
 						else:
 							if(actor.replay[actor.id][3]== "first"):
-								for i in range(actor.id, actor.replay.size()):
-									if(actor.replay[i][2] == "open"):
-										actor.replay[i][4] = true
+								set_replay_not_occupied(actor, "open", true)				
 								actor.object_that_is_being_interacted_with = object 
 								if(get_node(str(actor.replay[actor.id][1])).anim_player.current_animation_position == 0.0):
 									object.play_animation(object.animation_name, false, true)
@@ -2009,7 +2014,7 @@ func replay_forwards(actor:Node3D):
 					if(get_node(str(actor.replay[actor.id][1])).damage > 0):
 							print_caught_message("damaged object found at " + str(ticks)+" by "+ actor.unique_name)
 	
-	elif(typeof(actor.replay[actor.id][1]) == TYPE_VECTOR3):
+	elif(typeof(actor.replay[actor.id][1]) == TYPE_VECTOR3 && (ticks >= actor.replay[actor.id][0] || actor.replay[actor.id][0] == -1)):
 		
 		
 		if(actor.id + 1< actor.replay.size()-1 and typeof(actor.replay[actor.id+2][1]) == TYPE_VECTOR3):
@@ -2071,7 +2076,7 @@ func replay_forwards(actor:Node3D):
 			found_object = get_node(str(actor.replay[actor.id][3]))
 			
 			if(found_object.is_ground_floor_window && (found_object.damage == object_durability || actor.inside) && (actor.id == actor.replay.size()-1 or actor.replay[actor.id+1][2] != "movethroughwindow")):
-				actor.inside = !actor.replay[actor.id][4]
+				actor.inside = !actor.replay[actor.id][5]
 				if(actor.inside):
 					disable_spring_arm()
 				else:
@@ -2088,7 +2093,9 @@ func replay_forwards(actor:Node3D):
 			else:
 				if(!object_occupied(actor, found_object)):
 					actor.object_that_is_being_interacted_with = found_object
+					set_replay_not_occupied(actor, "movethroughwindow", true)
 				else:
+					set_replay_not_occupied(actor, "movethroughwindow", false)
 					actor.object_that_is_being_interacted_with = null
 		else:
 			actor.object_that_is_being_interacted_with = null
@@ -2102,7 +2109,7 @@ func replay_forwards(actor:Node3D):
 			if(found_object.damage == object_durability):
 				object_is_passable = true
 			elif(found_object.object_type == 1):
-				if(actor.replay[actor.id][4] == true):
+				if(actor.replay[actor.id][5] == true):
 					object_is_passable = true
 				
 			if(object_is_passable):							
@@ -2203,27 +2210,28 @@ func replay_forwards(actor:Node3D):
 				#push_ticks_forward_while_waiting(actor)
 				move = false
 				#REMINDER this is probably not optimal, but actors need to be stopped from proceeding in some cases meaning the id (index) should not change
-				#actor.is_waiting = true
+				actor.is_waiting = true
 				
-				var found_specific_tick = false
-				for j in range(actor.id, actor.replay.size()):
-					if(actor.replay[j][0] != -1):
-						found_specific_tick = true
-				
-				if(!found_specific_tick):
-					for i in range(actor.replay.size()-1 - actor.id):
-						actor.replay.erase(actor.replay.back())
-					
-					for i in range(25):
-						var parts = []
-						parts.append(-1)
-						parts.append(actor.global_position)
-						parts.append("idle")
-						actor.replay.append(parts.duplicate())
-
-
-					actor.maxid = actor.id+26
-					actor.currentid = actor.maxid
+				#REMINDER dieser Code ist eventuell wichtig, habe ihn vorerst entfernt, da es nicht dem Verhalten aus Clou! 2 entspricht
+				#var found_specific_tick = false
+				#for j in range(actor.id, actor.replay.size()):
+					#if(actor.replay[j][0] != -1):
+						#found_specific_tick = true
+				#
+				#if(!found_specific_tick):
+					#for i in range(actor.replay.size()-1 - actor.id):
+						#actor.replay.erase(actor.replay.back())
+					#
+					#for i in range(25):
+						#var parts = []
+						#parts.append(-1)
+						#parts.append(actor.global_position)
+						#parts.append("idle")
+						#actor.replay.append(parts.duplicate())
+#
+#
+					#actor.maxid = actor.id+26
+					#actor.currentid = actor.maxid
 					
 					
 				#if(!forwards && !play):
@@ -2341,3 +2349,10 @@ func create_item_from_interactable(interactable:Node3D, actor:Node3D):
 		#var	global_endpoint:	Vector3	=	mesh_instance.to_global(local_endpoint)
 		#global_endpoints.push_back(global_endpoint)
 	#return	global_endpoints
+
+func set_replay_not_occupied(actor:Node3D, action: String, flag:bool):
+	for i in range(actor.id, actor.replay.size()):
+		if(actor.replay[i][2] == action):
+			actor.replay[i][4] = flag
+		else:
+			break

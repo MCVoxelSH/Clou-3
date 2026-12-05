@@ -220,7 +220,7 @@ func _physics_process(_delta):
 	progress_bar.global_position = get_viewport().get_camera_3d().unproject_position(global_transform.origin)
 	#$TextBubble/TextBubbleBackground.global_position = get_viewport().get_camera_3d().unproject_position(global_transform.origin)
 	$TextBubble.global_position = get_viewport().get_camera_3d().unproject_position(global_transform.origin)
-	#FIXME this seems unoptimized, you actually just savhave to do it once every time the progress bar pops up
+	#FIXME this seems unoptimized, you actually just have to do it once every time the progress bar pops up
 	progress_bar.global_position += Vector2(-250,-150)
 	#$TextBubble/TextBubbleBackground.global_position += Vector2(-125,-250)
 	$TextBubble.global_position += Vector2(-125,-250)
@@ -300,7 +300,7 @@ func set_target_position(target_position: Vector3, record: bool):
 				#parts.append(control.ticks)
 				#parts.append(mesh_root.global_position)
 				#replay.append(parts.duplicate())
-				#currentid +=1
+				#currentid += 1
 				#if(id > 0):
 					#id-=1
 				pass
@@ -317,7 +317,7 @@ func set_target_position(target_position: Vector3, record: bool):
 				if(replay[replay.size()-1][0] == control.ticks || ticks_plus_one): #&& control.highlighted_object == null):
 					ticks_at_position = control.ticks + 1
 				elif(replay[replay.size()-1][0] != -1):
-					ticks_at_position = control.ticks
+					ticks_at_position = control.ticks + 1
 				else:
 					ticks_at_position = control.ticks + 1
 			else:
@@ -331,7 +331,7 @@ func set_target_position(target_position: Vector3, record: bool):
 			var space_state = get_world_3d().direct_space_state
 			#I commented all of this loop out, maybe I want to reactive it later if it's actually needed or I might improve it
 			for v in path:
-				i+=1
+				i+= 1
 				var dir = 1
 				if(i != path.size()-1):
 					var current = path[i]
@@ -458,7 +458,7 @@ func set_target_position(target_position: Vector3, record: bool):
 				var first_vec = true
 				for v in path:
 					
-					i+=1
+					i+= 1
 				
 					
 					var last_vec = false
@@ -471,8 +471,8 @@ func set_target_position(target_position: Vector3, record: bool):
 							#parts.append(path[path.size()-1])
 							#parts.append("move")
 							#replay.append(parts.duplicate())
-							#ticks_at_position+=1
-							#currentid +=1
+							#ticks_at_position+= 1
+							#currentid += 1
 							#break
 						
 						if((v-vec).length()< character_speed):
@@ -498,8 +498,8 @@ func set_target_position(target_position: Vector3, record: bool):
 						parts.append(vec)
 						parts.append("move")
 						replay.append(parts.duplicate())
-						ticks_at_position+=1
-						currentid +=1
+						ticks_at_position+= 1
+						currentid += 1
 						
 				
 					
@@ -533,16 +533,16 @@ func set_target_position(target_position: Vector3, record: bool):
 										#parts.append(result.collider.control.name)	
 										#parts.append("open")
 										#replay.append(parts.duplicate())
-										#ticks_at_position+=1
-										#currentid +=1
+										#ticks_at_position+= 1
+										#currentid += 1
 								#else:
 									#parts.clear()
 									#parts.append(ticks_at_position)
 									#parts.append(result.collider.control.name)	
 									#parts.append("open")
 									#replay.append(parts.duplicate())
-									#ticks_at_position+=1
-									#currentid +=1
+									#ticks_at_position+= 1
+									#currentid += 1
 									#break
 								#
 			else:
@@ -551,8 +551,8 @@ func set_target_position(target_position: Vector3, record: bool):
 				parts.append(mesh_root.global_position)
 				parts.append("move")
 				replay.append(parts.duplicate())
-				ticks_at_position+=1
-				currentid +=1
+				ticks_at_position+= 1
+				currentid += 1
 	
 			if(control.highlighted_object != null):
 				if(selected_interaction == 1):		
@@ -564,8 +564,8 @@ func set_target_position(target_position: Vector3, record: bool):
 							parts.append("moveinsidecar")
 							parts.append(str(control.highlighted_object.get_path()))
 							replay.append(parts.duplicate())
-							ticks_at_position+=1
-							currentid +=1
+							ticks_at_position+= 1
+							currentid += 1
 					
 					#if is loot
 					if(control.highlighted_object.object_type == 4):
@@ -583,8 +583,8 @@ func set_target_position(target_position: Vector3, record: bool):
 								parts.append("takeend")
 							parts.append(true)
 							replay.append(parts.duplicate())
-							ticks_at_position+=1
-							currentid +=1
+							ticks_at_position+= 1
+							currentid += 1
 							
 					#if is door or container
 					if((control.highlighted_object.object_type == 0 || control.highlighted_object.object_type == 3 ) && control.selected_tool == null):#(control.highlighted_object.object_type == 1 && inside)):
@@ -603,8 +603,8 @@ func set_target_position(target_position: Vector3, record: bool):
 							#object is not occupied?
 							parts.append(true)
 							replay.append(parts.duplicate())
-							ticks_at_position+=1
-							currentid +=1
+							ticks_at_position+= 1
+							currentid += 1
 							
 							
 					#if is window and wants to open
@@ -646,10 +646,11 @@ func set_target_position(target_position: Vector3, record: bool):
 							#REMINDER the idea is to not save the window opening steps, instead let the burglar dynamicaly open window and wait if needed
 							parts.append("movethroughwindow")
 							parts.append(str(control.highlighted_object.get_path()))
+							parts.append(true)
 							parts.append(inside)
 							replay.append(parts.duplicate())
-							ticks_at_position+=1
-							currentid +=1
+							ticks_at_position+= 1
+							currentid += 1
 					
 					
 					if(control.highlighted_object.object_type == 2):
@@ -664,9 +665,11 @@ func set_target_position(target_position: Vector3, record: bool):
 								parts.append("last")
 							else:
 								parts.append("intermediate")
+							#object is not occupied?
+							parts.append(true)
 							replay.append(parts.duplicate())
-							ticks_at_position+=1
-							currentid +=1
+							ticks_at_position+= 1
+							currentid += 1
 						
 								
 					elif((control.highlighted_object.is_breakable && !(control.highlighted_object.object_type == 1 && inside))&& control.selected_tool != null):
@@ -685,10 +688,12 @@ func set_target_position(target_position: Vector3, record: bool):
 								parts.append(str(control.highlighted_object.get_path()))	
 								parts.append("break")
 								parts.append(step_size)
+								#object is not occupied?
+								parts.append(true)
 								parts.append(control.selected_tool.name)
 								replay.append(parts.duplicate())
-								ticks_at_position+=1
-								currentid +=1	
+								ticks_at_position+= 1
+								currentid += 1	
 				if(selected_interaction == 2):
 					if(control.highlighted_object.object_type == 3 || control.highlighted_object.object_type == 4):
 						if(!is_guard):
@@ -701,8 +706,8 @@ func set_target_position(target_position: Vector3, record: bool):
 									parts.append(str(control.highlighted_object.get_path()))
 								parts.append("inspect")
 								replay.append(parts.duplicate())
-								ticks_at_position+=1
-								currentid +=1	
+								ticks_at_position+= 1
+								currentid += 1	
 					
 						else:
 							for j in range(25):
@@ -711,8 +716,8 @@ func set_target_position(target_position: Vector3, record: bool):
 								parts.append(str(control.highlighted_object.get_path()))	
 								parts.append("inspect")
 								replay.append(parts.duplicate())
-								ticks_at_position+=1
-								currentid +=1	
+								ticks_at_position+= 1
+								currentid += 1	
 					
 				if(selected_interaction == 4):
 					for j in range(3):
@@ -721,8 +726,8 @@ func set_target_position(target_position: Vector3, record: bool):
 						parts.append(str(control.highlighted_object.get_path()))	
 						parts.append("look at")
 						replay.append(parts.duplicate())
-						ticks_at_position+=1
-						currentid +=1	
+						ticks_at_position+= 1
+						currentid += 1	
 						
 					
 			#for actor in get_tree().get_nodes_in_group("Actor"):
@@ -804,7 +809,14 @@ func load_replay():
 					elif(parts[4] == "false"):
 						temp.append(false)
 					else:
-						temp.append(parts[4])	
+						temp.append(parts[4])
+				if(parts.size() == 6):						
+					if(parts[5] == "true"):
+						temp.append(true)
+					elif(parts[5] == "false"):
+						temp.append(false)
+					else:
+						temp.append(parts[5])
 				replay.append(temp.duplicate())
 			f.close()
 		
@@ -816,7 +828,7 @@ func load_replay():
 				if(replay[i][0] != -1):
 					max_ticks = replay[i][0]
 				else:
-					max_ticks +=1
+					max_ticks += 1
 		
 		last_ticks = max_ticks			
 		
@@ -929,7 +941,9 @@ func save_replay():
 				#l[0] = control.ticks
 				#for j in range(i, replay.size()):
 					#replay.pop_back()
-				
+			
+			if(l.size() == 6):
+				f.store_line(str(l[0]) + "|" + str(l[1])+"|" + str(l[2])+"|" + str(l[3])+"|" + str(l[4]) + "|" + str(l[5]))	
 			if(l.size() == 5):
 				f.store_line(str(l[0]) + "|" + str(l[1])+"|" + str(l[2])+"|" + str(l[3])+"|" + str(l[4]))
 			elif(l.size() == 4):
