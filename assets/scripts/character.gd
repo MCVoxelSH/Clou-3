@@ -803,7 +803,7 @@ func load_replay():
 						temp.append(parts[3])
 					else:
 						temp.append(int(parts[3]))
-				if(parts.size() == 5):
+				if(parts.size() >= 5):
 					if(parts[4] == "true"):
 						temp.append(true)
 					elif(parts[4] == "false"):
@@ -944,7 +944,7 @@ func save_replay():
 			
 			if(l.size() == 6):
 				f.store_line(str(l[0]) + "|" + str(l[1])+"|" + str(l[2])+"|" + str(l[3])+"|" + str(l[4]) + "|" + str(l[5]))	
-			if(l.size() == 5):
+			elif(l.size() == 5):
 				f.store_line(str(l[0]) + "|" + str(l[1])+"|" + str(l[2])+"|" + str(l[3])+"|" + str(l[4]))
 			elif(l.size() == 4):
 				f.store_line(str(l[0]) + "|" + str(l[1])+"|" + str(l[2])+"|" + str(l[3]))

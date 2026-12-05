@@ -1556,13 +1556,13 @@ func replay_backwards(actor:Node3D):
 				actor.bag.get_child(0).get_child(0).remove_child(actor.bag.get_child(0).get_child(0).get_child(actor.bag.get_child(0).get_child(0).get_child_count()-1))
 				selected_car.current_load -= get_node(str(actor.replay[actor.id][1])).weight
 				actor.update_bag()
-		else:
+		elif(actor.replay[actor.id][2] == "break" or actor.replay[actor.id][2] == "open"):
 			var object:Node3D
 			object = get_node(str(actor.replay[actor.id][1]))
 			offset = actor.global_position - object.global_position
 			rotate_actor(actor,offset)
 			#if(object.lock_type != 3):
-			if(!object_occupied(actor, object)):
+			if(actor.replay[actor.id][4]):
 				if(actor.is_waiting):
 					actor.is_waiting = false
 					#REMINDER I disabled this without testing, maybe it is needed
