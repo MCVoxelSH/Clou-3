@@ -782,15 +782,15 @@ func do_replay():
 			$NoiseLevelProgessBar.visible = true
 			
 
-	if(forwards && active_burglar.id == active_burglar.maxid-1 && !play):
+	if(forwards && active_burglar.id == active_burglar.maxid-1 && !play && !active_burglar.is_guard):
 
 		was_forwards = true
 		forwards = false
 		pause = true
 		pause_animations()
 	
-	if(!backwards):
-		for actor in get_tree().get_nodes_in_group("Actor"):
+	for actor in get_tree().get_nodes_in_group("Actor"):
+		if(!backwards):
 			if(!actor.replay.is_empty()):
 				if(typeof(actor.replay[actor.id][1]) == TYPE_VECTOR3 || actor.id == actor.maxid - 1 ):
 					var found_changed_ticks = find_changed_ticks_at_current_id(actor)
@@ -807,15 +807,15 @@ func do_replay():
 							if(actor == active_burglar && actor.id == actor.maxid - 1 ):
 								if(!play && ! Global.execute_plan):
 									pause_recording()
-					
+				
 			if(actor.is_guard):	
 				if(actor.id == actor.maxid -1 && !actor.record_guard):
 					actor.id = 0
 					actor.currentid = 0
-				
-			if(actor.is_guard && actor.id == 0 && ticks > 1 && backwards):
-				actor.id = actor.maxid -1
-				actor.currentid = actor.maxid -1
+			
+		if(actor.is_guard && actor.id == 0 && ticks > 1 && backwards):
+			actor.id = actor.maxid -1
+			actor.currentid = actor.maxid -1
 
 				#print("ticks: " + str(ticks))	
 
@@ -1802,8 +1802,6 @@ func replay_backwards(actor:Node3D):
 						else:
 							actor.play_animation(actor.replay[actor.id][2], true, true)
 	
-	print("backwards " + str(ticks) + ", "+ str(get_node("NavigationRegion3D/ClothingStore/Inside/Floor0/Interactables/Fenster/WindowClou2Standard6").damage))
-	
 func replay_forwards(actor:Node3D):
 	var offset:Vector3
 	var found_door_or_window := false
@@ -2316,8 +2314,6 @@ func replay_forwards(actor:Node3D):
 									actor.play_animation("idle", false, true)	
 						else:
 							actor.play_animation(actor.replay[actor.id][2], false, true)
-							
-	print("forwards " + str(ticks) + ", "+ str(get_node("NavigationRegion3D/ClothingStore/Inside/Floor0/Interactables/Fenster/WindowClou2Standard6").damage))
 		
 func create_item_from_interactable(interactable:Node3D, actor:Node3D):
 	
