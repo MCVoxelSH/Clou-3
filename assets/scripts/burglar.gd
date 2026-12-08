@@ -6,12 +6,14 @@ extends "res://assets/scripts/character.gd"
 func _ready() -> void:
 	super()
 	
+	if(process_mode == PROCESS_MODE_DISABLED):
+		self.call_deferred("queue_free")
+	
 	for c in GlobalFunctions.get_all_children(self):
 		if(c.name == "Bag2" || c.name == "Bag3"):
 			c.visible = false
 		elif(c.name == "Bag1" && is_guard):
 			c.visible = false
-
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(delta: float) -> void:

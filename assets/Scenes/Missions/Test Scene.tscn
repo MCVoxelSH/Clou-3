@@ -22,12 +22,12 @@
 [ext_resource type="PackedScene" uid="uid://dtsd0h6nsu8f3" path="res://assets/Meshes/Low Poly Food/Pizza/SM_Pizza_Sauce_Bottom.glb" id="12_q0q7h"]
 [ext_resource type="PackedScene" uid="uid://b06xn62ue263l" path="res://assets/Scenes/DoorInside.tscn" id="13_641hl"]
 [ext_resource type="PackedScene" uid="uid://ug06e1n7ht5k" path="res://assets/Meshes/Low Poly Food/Pizza/SM_Pizza_Mushrooms.glb" id="13_hrnk1"]
-[ext_resource type="Script" uid="uid://budh7mw8mbe3d" path="res://CashLabel.gd" id="14_27hxy"]
+[ext_resource type="Script" uid="uid://budh7mw8mbe3d" path="res://assets/scripts/CashLabel.gd" id="14_27hxy"]
 [ext_resource type="PackedScene" uid="uid://c8njr3ext8j8f" path="res://assets/Meshes/Low Poly Food/Pizza/SM_Pizza_Sausage.glb" id="14_wp7ki"]
 [ext_resource type="PackedScene" uid="uid://7nbyag8oduvv" path="res://assets/Meshes/Low Poly Interior Pack/WoodenChair.fbx" id="18_x2x6f"]
 [ext_resource type="Texture2D" uid="uid://dm3rl83whdktr" path="res://assets/Textures/GUI/MagnifyingGlasses.png" id="21_2x2bu"]
 [ext_resource type="Texture2D" uid="uid://bk1vx1ufcbth5" path="res://assets/Textures/GUI/SpeechBubble.png" id="21_sooqa"]
-[ext_resource type="Script" uid="uid://bpgu8xnkde53b" path="res://InteractButtons.gd" id="21_tpnuq"]
+[ext_resource type="Script" uid="uid://bpgu8xnkde53b" path="res://assets/scripts/InteractButtons.gd" id="21_tpnuq"]
 [ext_resource type="Texture2D" uid="uid://qy525lcon3ks" path="res://assets/Textures/GUI/Hand.png" id="22_tpnuq"]
 [ext_resource type="PackedScene" uid="uid://bke3k7nl3t283" path="res://assets/Scenes/Environment/ceiling_lamp.tscn" id="23_q0q7h"]
 [ext_resource type="PackedScene" uid="uid://btlcsi0a07viu" path="res://assets/Scenes/Items/Loot/Chateu de France.tscn" id="24_tpnuq"]
@@ -244,7 +244,6 @@ disable_receive_shadows = true
 
 [node name="Control" type="Node3D" unique_id=1409619661 node_paths=PackedStringArray("selected_car")]
 script = ExtResource("1_hhusy")
-debug_mode = true
 engine_speed_overwrite = 15.0
 burglary_target = NodePath("NavigationRegion3D/ClothingStore")
 selected_car = NodePath("NavigationRegion3D/Clou2CustomMission/Outside/Fisher Boat")
@@ -266,6 +265,7 @@ directional_shadow_max_distance = 35.0
 navigation_mesh = SubResource("NavigationMesh_jg8fl")
 
 [node name="HouseTest" parent="NavigationRegion3D" unique_id=552123884 instance=ExtResource("3_tpnuq")]
+process_mode = 4
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -7.7721543, 1.6434115, 33.201225)
 visible = false
 script = ExtResource("3_62x87")
@@ -511,10 +511,12 @@ transform = Transform3D(0.198, 0, 7.993606e-15, 0, 0.198, 0, -7.993606e-15, 0, 0
 transform = Transform3D(0.198, 0, 9.769963e-15, 0, 0.198, 0, -9.769963e-15, 0, 0.198, 2.7001157, -1.6436116, -2.139427)
 
 [node name="ConstructionSight" parent="NavigationRegion3D" unique_id=1030509812 instance=ExtResource("37_m1cuv")]
+process_mode = 4
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -100.10255, 1.6939392, 25.328794)
 visible = false
 
 [node name="Street" type="Node3D" parent="NavigationRegion3D" unique_id=665241283]
+process_mode = 4
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.13509989, 0)
 visible = false
 
@@ -15286,6 +15288,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.8084, 1.7296304, 11.131058)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.8084, 1.7296304, 4.1310577)
 
 [node name="Warehouse" parent="NavigationRegion3D" unique_id=855578962 instance=ExtResource("44_rtghe")]
+process_mode = 4
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -33.116745, 1.6939392, 57.094566)
 visible = false
 
@@ -15371,77 +15374,125 @@ skills = Array[int]([15, 5, 15])
 unique_name = "Donna Lion"
 character_model = ExtResource("53_3aybt")
 
+[node name="Bag" parent="DisabledBurglars/Burglar5" index="5" unique_id=1771894895]
+offset_left = 241.0
+offset_top = 197.0
+offset_right = 2801.0
+offset_bottom = 1637.0
+
 [node name="DirectionalLight3D" parent="DisabledBurglars/Burglar5/Bag/SubViewport" parent_id_path=PackedInt32Array(1847153793, 1184454086) index="1" unique_id=1023737730]
 light_cull_mask = 4293918724
 
-[node name="TimerBackground" type="ColorRect" parent="." unique_id=1152426163]
-offset_left = 956.0
-offset_top = 981.0
-offset_right = 1023.0
-offset_bottom = 1008.0
+[node name="GUI" type="Control" parent="." unique_id=718748559]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 291.0
+offset_bottom = 96.0
+scale = Vector2(0.75, 0.75)
+
+[node name="InteractionButtons" type="Node2D" parent="GUI" unique_id=1461847495]
+position = Vector2(600.99994, 500)
+script = ExtResource("21_tpnuq")
+
+[node name="Talk" type="Button" parent="GUI/InteractionButtons" unique_id=81201918]
+offset_left = -68.0
+offset_top = -4.0
+offset_right = -13.0
+offset_bottom = 51.0
+icon = ExtResource("21_sooqa")
+expand_icon = true
+
+[node name="Interact" type="Button" parent="GUI/InteractionButtons" unique_id=411383163]
+offset_left = -11.0
+offset_top = -23.0
+offset_right = 44.0
+offset_bottom = 32.0
+icon = ExtResource("22_tpnuq")
+expand_icon = true
+
+[node name="Inspect" type="Button" parent="GUI/InteractionButtons" unique_id=1511236886]
+offset_left = 46.0
+offset_top = -4.0
+offset_right = 101.0
+offset_bottom = 51.0
+icon = ExtResource("21_2x2bu")
+expand_icon = true
+
+[node name="TimerBackground" type="ColorRect" parent="GUI" unique_id=1152426163]
+layout_mode = 0
+offset_left = 406.66663
+offset_top = 722.6666
+offset_right = 473.66663
+offset_bottom = 749.6666
 scale = Vector2(1.5199902, 1)
 color = Color(0.31431612, 0.31431612, 0.3143161, 1)
 
-[node name="TimerLabel" type="Label" parent="." unique_id=1910906968]
-offset_left = 961.0
-offset_top = 981.0
-offset_right = 1017.0
-offset_bottom = 1010.0
+[node name="TimerLabel" type="Label" parent="GUI" unique_id=1910906968]
+layout_mode = 0
+offset_left = 411.6668
+offset_top = 722.6666
+offset_right = 467.6668
+offset_bottom = 751.6666
 text = "Time: 0"
 horizontal_alignment = 1
 vertical_alignment = 1
 script = ExtResource("7_acjuf")
 
-[node name="CashBackground" type="ColorRect" parent="." unique_id=2092318805]
-offset_left = 956.0
-offset_top = 1054.0
-offset_right = 1023.0
-offset_bottom = 1081.0
+[node name="CashBackground" type="ColorRect" parent="GUI" unique_id=2092318805]
+layout_mode = 0
+offset_left = 986.66675
+offset_top = 716.0
+offset_right = 1053.6667
+offset_bottom = 742.99994
 scale = Vector2(1.5199902, 1)
 color = Color(0.31431612, 0.31431612, 0.3143161, 1)
 
-[node name="CashLabel" type="Label" parent="." unique_id=260316241]
-offset_left = 961.0
-offset_top = 1054.0
-offset_right = 1026.0
-offset_bottom = 1083.0
+[node name="CashLabel" type="Label" parent="GUI" unique_id=260316241]
+layout_mode = 0
+offset_left = 991.66675
+offset_top = 716.0
+offset_right = 1056.6667
+offset_bottom = 744.99994
 theme = SubResource("Theme_27hxy")
 text = "Cash: 0$"
 horizontal_alignment = 1
 vertical_alignment = 1
 script = ExtResource("14_27hxy")
 
-[node name="WeightBackground" type="ColorRect" parent="." unique_id=1161460415]
-offset_left = 956.0
-offset_top = 1086.0
-offset_right = 1023.0
-offset_bottom = 1113.0
+[node name="WeightBackground" type="ColorRect" parent="GUI" unique_id=1161460415]
+layout_mode = 0
+offset_left = 986.66675
+offset_top = 747.99994
+offset_right = 1053.6667
+offset_bottom = 774.99994
 scale = Vector2(1.5199902, 1)
 color = Color(0.31431612, 0.31431612, 0.3143161, 1)
 
-[node name="WeightLabel" type="Label" parent="." unique_id=558269994]
-offset_left = 961.0
-offset_top = 1086.0
-offset_right = 1026.0
-offset_bottom = 1115.0
+[node name="WeightLabel" type="Label" parent="GUI" unique_id=558269994]
+layout_mode = 0
+offset_left = 991.66675
+offset_top = 747.99994
+offset_right = 1056.6667
+offset_bottom = 776.99994
 theme = SubResource("Theme_27hxy")
 text = "0/40kg"
 horizontal_alignment = 1
 vertical_alignment = 1
 script = ExtResource("41_g3tbt")
 
-[node name="NoiseLevelProgessBar" type="ProgressBar" parent="." unique_id=1937916222]
+[node name="NoiseLevelProgessBar" type="ProgressBar" parent="GUI" unique_id=1937916222]
 visible = false
-offset_left = 5.0
-offset_top = 4.0
-offset_right = 211.0
-offset_bottom = 31.0
+layout_mode = 0
+offset_left = 18.666664
+offset_top = 21.333328
+offset_right = 224.66666
+offset_bottom = 48.33333
 mouse_filter = 2
 theme_override_styles/fill = SubResource("StyleBoxFlat_gdjfv")
 max_value = 1000.0
 show_percentage = false
 
-[node name="Threshold" type="ColorRect" parent="NoiseLevelProgessBar" unique_id=683619255]
+[node name="Threshold" type="ColorRect" parent="GUI/NoiseLevelProgessBar" unique_id=683619255]
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
@@ -15456,13 +15507,14 @@ grow_horizontal = 2
 grow_vertical = 2
 color = Color(0, 0, 0, 1)
 
-[node name="SliderBackground" type="ColorRect" parent="." unique_id=200549532]
-offset_left = 767.0
-offset_top = 1011.0
-offset_right = 1221.0
-offset_bottom = 1051.0
+[node name="SliderBackground" type="ColorRect" parent="GUI" unique_id=200549532]
+layout_mode = 0
+offset_left = 518.0
+offset_top = 722.33325
+offset_right = 971.99994
+offset_bottom = 762.33325
 
-[node name="HSlider" type="HSlider" parent="SliderBackground" unique_id=668528688]
+[node name="HSlider" type="HSlider" parent="GUI/SliderBackground" unique_id=668528688]
 layout_mode = 0
 offset_left = 5.0
 offset_top = -3.0
@@ -15475,50 +15527,102 @@ allow_lesser = true
 scrollable = false
 script = ExtResource("8_cr2qn")
 
-[node name="CameraBase" parent="." unique_id=947344319 instance=ExtResource("9_36x3p")]
-physics_interpolation_mode = 2
+[node name="BurglarSwitcherButton" type="Button" parent="GUI" unique_id=1232559852]
+layout_mode = 0
+offset_left = 1157.3333
+offset_top = 716.0
+offset_right = 1203.3333
+offset_bottom = 770.7618
+focus_mode = 0
+expand_icon = true
 
-[node name="PlayButton" type="Button" parent="." unique_id=1604528890]
-offset_left = 1440.0
-offset_top = 1007.0
-offset_right = 1482.0
-offset_bottom = 1057.0
+[node name="SkipToStartButton" type="Button" parent="GUI" unique_id=337356126]
+layout_mode = 0
+offset_left = 559.00024
+offset_top = 781.00024
+offset_right = 601.00024
+offset_bottom = 831.00024
+focus_mode = 0
+icon = ExtResource("45_rlm6b")
+expand_icon = true
+
+[node name="SkipToPreviousActionButton" type="Button" parent="GUI" unique_id=1610228948]
+layout_mode = 0
+offset_left = 623.0
+offset_top = 781.00024
+offset_right = 665.0
+offset_bottom = 831.00024
+focus_mode = 0
+icon = ExtResource("46_qlpnk")
+expand_icon = true
+
+[node name="SkipToNextActionButton" type="Button" parent="GUI" unique_id=186399897]
+layout_mode = 0
+offset_left = 818.99976
+offset_top = 781.00024
+offset_right = 860.99976
+offset_bottom = 831.00024
+focus_mode = 0
+icon = ExtResource("47_ftytq")
+expand_icon = true
+
+[node name="PauseButton" type="Button" parent="GUI" unique_id=1032801927]
+layout_mode = 0
+offset_left = 690.99994
+offset_top = 781.00024
+offset_right = 732.99994
+offset_bottom = 831.00024
+focus_mode = 0
+icon = ExtResource("46_rlm6b")
+expand_icon = true
+
+[node name="PlayButton" type="Button" parent="GUI" unique_id=1604528890]
+layout_mode = 0
+offset_left = 755.0002
+offset_top = 781.00024
+offset_right = 797.0002
+offset_bottom = 831.00024
 focus_mode = 0
 icon = ExtResource("10_27hxy")
 expand_icon = true
 
-[node name="SkipToEndButton" type="Button" parent="." unique_id=1922527974]
-offset_left = 1568.0
-offset_top = 1007.0
-offset_right = 1610.0
-offset_bottom = 1057.0
+[node name="SkipToEndButton" type="Button" parent="GUI" unique_id=1922527974]
+layout_mode = 0
+offset_left = 882.99994
+offset_top = 781.00024
+offset_right = 924.99994
+offset_bottom = 831.00024
 focus_mode = 0
 icon = ExtResource("44_2c21t")
 expand_icon = true
 
-[node name="Bag" type="Button" parent="." unique_id=1647179936]
-offset_left = 1712.0
-offset_top = 988.0
-offset_right = 1786.0
-offset_bottom = 1076.0952
+[node name="Bag" type="Button" parent="GUI" unique_id=1647179936]
+layout_mode = 0
+offset_left = 1441.6663
+offset_top = 699.3331
+offset_right = 1515.6664
+offset_bottom = 787.42834
 focus_mode = 0
 expand_icon = true
 
-[node name="BurglarSwitcher" type="SubViewportContainer" parent="." unique_id=1072525897]
+[node name="BurglarSwitcher" type="SubViewportContainer" parent="GUI" unique_id=1072525897]
 process_mode = 4
 light_mask = 2
 visibility_layer = 2
 propagate_maximum_size = false
+layout_mode = 1
 anchors_preset = -1
-offset_left = 1135.0
-offset_top = 617.00006
-offset_right = 3183.0
-offset_bottom = 1129.0
+anchor_left = 0.18327577
+anchor_top = 2.222222
+anchor_right = 0.18327577
+anchor_bottom = 2.222222
+offset_right = 3000.0
+offset_bottom = 512.0
 scale = Vector2(0.47999382, 0.35999885)
 script = ExtResource("47_m1cuv")
 metadata/_edit_use_anchors_ = true
 
-[node name="SubViewport" type="SubViewport" parent="BurglarSwitcher" unique_id=1912194084]
+[node name="SubViewport" type="SubViewport" parent="GUI/BurglarSwitcher" unique_id=1912194084]
 transparent_bg = true
 handle_input_locally = false
 physics_object_picking = true
@@ -15526,14 +15630,14 @@ canvas_cull_mask = 4293918722
 size = Vector2i(3000, 512)
 render_target_update_mode = 4
 
-[node name="Camera" type="Camera3D" parent="BurglarSwitcher/SubViewport" unique_id=1918302625]
+[node name="Camera" type="Camera3D" parent="GUI/BurglarSwitcher/SubViewport" unique_id=1918302625]
 transform = Transform3D(1, 0, 0, 0, 0.3361561, 0, 0, 0, 1, 0, 0, 0)
 cull_mask = 2
 projection = 1
 current = true
 size = 1.25
 
-[node name="Background" type="MeshInstance3D" parent="BurglarSwitcher/SubViewport/Camera" unique_id=1268870882]
+[node name="Background" type="MeshInstance3D" parent="GUI/BurglarSwitcher/SubViewport/Camera" unique_id=1268870882]
 transform = Transform3D(1.4374988, 0, 0, 0, 1.161369, 0, 0, 0, 2.4988832, 0, -0.15729368, 0)
 visible = false
 layers = 2
@@ -15541,142 +15645,36 @@ mesh = SubResource("QuadMesh_ala7q")
 skeleton = NodePath("")
 surface_material_override/0 = SubResource("StandardMaterial3D_7ytp2")
 
-[node name="DirectionalLight3D" type="DirectionalLight3D" parent="BurglarSwitcher/SubViewport" unique_id=1356232340]
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="GUI/BurglarSwitcher/SubViewport" unique_id=1356232340]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 0, 3.116123)
 layers = 2
 light_cull_mask = 4293918722
 
-[node name="BurglarSwitcherButton" type="Button" parent="." unique_id=1232559852]
-offset_left = 1641.0
-offset_top = 1004.6667
-offset_right = 1687.0
-offset_bottom = 1059.4285
-focus_mode = 0
-expand_icon = true
-
-[node name="SkipToStartButton" type="Button" parent="." unique_id=337356126]
-offset_left = 1244.0
-offset_top = 1007.0
-offset_right = 1286.0
-offset_bottom = 1057.0
-focus_mode = 0
-icon = ExtResource("45_rlm6b")
-expand_icon = true
-
-[node name="SkipToPreviousActionButton" type="Button" parent="." unique_id=1610228948]
-offset_left = 1308.0
-offset_top = 1007.0
-offset_right = 1350.0
-offset_bottom = 1057.0
-focus_mode = 0
-icon = ExtResource("46_qlpnk")
-expand_icon = true
-
-[node name="SkipToNextActionButton" type="Button" parent="." unique_id=186399897]
-offset_left = 1504.0
-offset_top = 1007.0
-offset_right = 1546.0
-offset_bottom = 1057.0
-focus_mode = 0
-icon = ExtResource("47_ftytq")
-expand_icon = true
-
-[node name="PauseButton" type="Button" parent="." unique_id=1032801927]
-offset_left = 1376.0
-offset_top = 1007.0
-offset_right = 1418.0
-offset_bottom = 1057.0
-focus_mode = 0
-icon = ExtResource("46_rlm6b")
-expand_icon = true
-
-[node name="InteractionButtons" type="Node2D" parent="." unique_id=1461847495]
-position = Vector2(978, 810)
-script = ExtResource("21_tpnuq")
-
-[node name="Talk" type="Button" parent="InteractionButtons" unique_id=81201918]
-offset_left = -68.0
-offset_top = -4.0
-offset_right = -13.0
-offset_bottom = 51.0
-icon = ExtResource("21_sooqa")
-expand_icon = true
-
-[node name="Interact" type="Button" parent="InteractionButtons" unique_id=411383163]
-offset_left = -11.0
-offset_top = -23.0
-offset_right = 44.0
-offset_bottom = 32.0
-icon = ExtResource("22_tpnuq")
-expand_icon = true
-
-[node name="Inspect" type="Button" parent="InteractionButtons" unique_id=1511236886]
-offset_left = 46.0
-offset_top = -4.0
-offset_right = 101.0
-offset_bottom = 51.0
-icon = ExtResource("21_2x2bu")
-expand_icon = true
-
-[node name="AudioStreamPlayer" type="AudioStreamPlayer" parent="." unique_id=1696494635]
-process_mode = 3
-autoplay = true
-
-[node name="SubViewportContainer" type="SubViewportContainer" parent="." unique_id=1250952005]
-visible = false
-offset_right = 40.0
-offset_bottom = 40.0
-mouse_filter = 2
-
-[node name="SubViewport" type="SubViewport" parent="SubViewportContainer" unique_id=1422548093]
-handle_input_locally = false
-size = Vector2i(256, 256)
-render_target_update_mode = 0
-
-[node name="HoverOverCamera" type="Camera3D" parent="SubViewportContainer/SubViewport" unique_id=1543286312]
-
-[node name="CurrentObject" type="Label" parent="SubViewportContainer/SubViewport" unique_id=256015522]
-offset_right = 40.0
-offset_bottom = 23.0
-
-[node name="Background" type="ColorRect" parent="SubViewportContainer/SubViewport/CurrentObject" unique_id=614168016]
-show_behind_parent = true
+[node name="PauseMenu" parent="GUI" unique_id=1129658935 instance=ExtResource("55_ftytq")]
 layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-color = Color(0.3137255, 0.3137255, 0.3137255, 1)
+offset_left = 442.5
+offset_top = 133.33334
+offset_right = 1019.5
+offset_bottom = 612.3333
 
-[node name="DebugSphere" type="MeshInstance3D" parent="." unique_id=2073837553]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 0, 0, 0)
-mesh = SubResource("SphereMesh_ig7xc")
-skeleton = NodePath("../NavigationRegion3D/HouseTest/Stairs")
-
-[node name="PauseMenu" parent="." unique_id=1129658935 instance=ExtResource("55_ftytq")]
-offset_left = -302.0
-offset_top = -226.0
-offset_right = 275.0
-offset_bottom = 253.0
-
-[node name="CaughtMessage" type="Label" parent="." unique_id=558931268]
+[node name="CaughtMessage" type="Label" parent="GUI" unique_id=558931268]
 visible = false
+layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -0.5
-offset_top = -11.5
-offset_right = 0.5
-offset_bottom = 11.5
+offset_left = 655.3208
+offset_top = 291.83328
+offset_right = 656.3208
+offset_bottom = 314.83328
 grow_horizontal = 2
 grow_vertical = 2
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Background" type="ColorRect" parent="CaughtMessage" unique_id=1457454542]
+[node name="Background" type="ColorRect" parent="GUI/CaughtMessage" unique_id=1457454542]
 show_behind_parent = true
 layout_mode = 1
 anchors_preset = 15
@@ -15687,24 +15685,66 @@ grow_vertical = 2
 mouse_filter = 2
 color = Color(0.427493, 0.42749307, 0.42749307, 1)
 
-[connection signal="drag_ended" from="SliderBackground/HSlider" to="SliderBackground/HSlider" method="_on_drag_ended"]
-[connection signal="value_changed" from="SliderBackground/HSlider" to="." method="_on_h_slider_value_changed"]
-[connection signal="button_up" from="PlayButton" to="." method="_on_play_button_button_up"]
-[connection signal="button_up" from="SkipToEndButton" to="." method="_on_skip_to_end_button_button_up"]
-[connection signal="button_up" from="Bag" to="." method="_on_bag_button_up"]
-[connection signal="button_up" from="BurglarSwitcherButton" to="." method="_on_burglar_switcher_button_up"]
-[connection signal="button_up" from="SkipToStartButton" to="." method="_on_skip_to_start_button_button_up"]
-[connection signal="button_up" from="SkipToPreviousActionButton" to="." method="_on_skip_to_previous_action_button_button_up"]
-[connection signal="button_up" from="SkipToNextActionButton" to="." method="_on_skip_to_next_action_button_button_up"]
-[connection signal="button_up" from="PauseButton" to="." method="_on_pause_button_button_up"]
-[connection signal="mouse_entered" from="InteractionButtons/Talk" to="InteractionButtons" method="_on_talk_mouse_entered"]
-[connection signal="mouse_exited" from="InteractionButtons/Talk" to="InteractionButtons" method="_on_talk_mouse_exited"]
-[connection signal="button_up" from="InteractionButtons/Interact" to="InteractionButtons" method="_on_interact_button_up"]
-[connection signal="mouse_entered" from="InteractionButtons/Interact" to="InteractionButtons" method="_on_interact_mouse_entered"]
-[connection signal="mouse_exited" from="InteractionButtons/Interact" to="InteractionButtons" method="_on_interact_mouse_exited"]
-[connection signal="button_up" from="InteractionButtons/Inspect" to="InteractionButtons" method="_on_inspect_button_up"]
-[connection signal="mouse_entered" from="InteractionButtons/Inspect" to="InteractionButtons" method="_on_inspect_mouse_entered"]
-[connection signal="mouse_exited" from="InteractionButtons/Inspect" to="InteractionButtons" method="_on_inspect_mouse_exited"]
+[node name="SubViewportContainer" type="SubViewportContainer" parent="GUI" unique_id=1250952005]
+visible = false
+layout_mode = 0
+offset_left = 16.0
+offset_top = 54.666668
+offset_right = 272.0
+offset_bottom = 310.66666
+mouse_filter = 2
+
+[node name="SubViewport" type="SubViewport" parent="GUI/SubViewportContainer" unique_id=1422548093]
+handle_input_locally = false
+size = Vector2i(256, 256)
+render_target_update_mode = 0
+
+[node name="HoverOverCamera" type="Camera3D" parent="GUI/SubViewportContainer/SubViewport" unique_id=1543286312]
+
+[node name="CurrentObject" type="Label" parent="GUI/SubViewportContainer/SubViewport" unique_id=256015522]
+offset_right = 40.0
+offset_bottom = 23.0
+
+[node name="Background" type="ColorRect" parent="GUI/SubViewportContainer/SubViewport/CurrentObject" unique_id=614168016]
+show_behind_parent = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.3137255, 0.3137255, 0.3137255, 1)
+
+[node name="CameraBase" parent="." unique_id=947344319 instance=ExtResource("9_36x3p")]
+physics_interpolation_mode = 2
+
+[node name="AudioStreamPlayer" type="AudioStreamPlayer" parent="." unique_id=1696494635]
+process_mode = 3
+autoplay = true
+
+[node name="DebugSphere" type="MeshInstance3D" parent="." unique_id=2073837553]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 0, 0, 0)
+mesh = SubResource("SphereMesh_ig7xc")
+skeleton = NodePath("../NavigationRegion3D/HouseTest/Stairs")
+
+[connection signal="mouse_entered" from="GUI/InteractionButtons/Talk" to="GUI/InteractionButtons" method="_on_talk_mouse_entered"]
+[connection signal="mouse_exited" from="GUI/InteractionButtons/Talk" to="GUI/InteractionButtons" method="_on_talk_mouse_exited"]
+[connection signal="button_up" from="GUI/InteractionButtons/Interact" to="GUI/InteractionButtons" method="_on_interact_button_up"]
+[connection signal="mouse_entered" from="GUI/InteractionButtons/Interact" to="GUI/InteractionButtons" method="_on_interact_mouse_entered"]
+[connection signal="mouse_exited" from="GUI/InteractionButtons/Interact" to="GUI/InteractionButtons" method="_on_interact_mouse_exited"]
+[connection signal="button_up" from="GUI/InteractionButtons/Inspect" to="GUI/InteractionButtons" method="_on_inspect_button_up"]
+[connection signal="mouse_entered" from="GUI/InteractionButtons/Inspect" to="GUI/InteractionButtons" method="_on_inspect_mouse_entered"]
+[connection signal="mouse_exited" from="GUI/InteractionButtons/Inspect" to="GUI/InteractionButtons" method="_on_inspect_mouse_exited"]
+[connection signal="drag_ended" from="GUI/SliderBackground/HSlider" to="GUI/SliderBackground/HSlider" method="_on_drag_ended"]
+[connection signal="value_changed" from="GUI/SliderBackground/HSlider" to="." method="_on_h_slider_value_changed"]
+[connection signal="button_up" from="GUI/BurglarSwitcherButton" to="." method="_on_burglar_switcher_button_up"]
+[connection signal="button_up" from="GUI/SkipToStartButton" to="." method="_on_skip_to_start_button_button_up"]
+[connection signal="button_up" from="GUI/SkipToPreviousActionButton" to="." method="_on_skip_to_previous_action_button_button_up"]
+[connection signal="button_up" from="GUI/SkipToNextActionButton" to="." method="_on_skip_to_next_action_button_button_up"]
+[connection signal="button_up" from="GUI/PauseButton" to="." method="_on_pause_button_button_up"]
+[connection signal="button_up" from="GUI/PlayButton" to="." method="_on_play_button_button_up"]
+[connection signal="button_up" from="GUI/SkipToEndButton" to="." method="_on_skip_to_end_button_button_up"]
+[connection signal="button_up" from="GUI/Bag" to="." method="_on_bag_button_up"]
 
 [editable path="NavigationRegion3D/HouseTest"]
 [editable path="NavigationRegion3D/HouseTest/Floor1/Floor1Objects/SingleBed1"]

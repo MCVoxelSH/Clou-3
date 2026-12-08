@@ -3,7 +3,7 @@ extends SubViewportContainer
 var shown = false
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
-	size = Vector2(2560, 1440)
+	size = Vector2(2560, 512)
 	mouse_filter =  MOUSE_FILTER_IGNORE
 
 

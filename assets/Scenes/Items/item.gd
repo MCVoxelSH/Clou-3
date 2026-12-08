@@ -53,7 +53,7 @@ func _on_area_3d_mouse_entered() -> void:
 					
 		get_node("/root/Control").highlighted_object = self	
 				
-		if(get_node("/root/Control/InteractionButtons").visible):
+		if(get_node("/root/Control/GUI/InteractionButtons").visible):
 			return
 					
 		
@@ -70,7 +70,7 @@ func _on_area_3d_mouse_exited() -> void:
 					mesh_material.albedo_color = base_albedos[i]
 
 					
-	if(get_node("/root/Control/InteractionButtons").visible):
+	if(get_node("/root/Control/GUI/InteractionButtons").visible):
 		return				
 	if(!Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)):
 		get_node("/root/Control").highlighted_object = null

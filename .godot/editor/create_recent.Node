@@ -1,5 +1,6 @@
-Timer
 Node3D
+Control
+Timer
 CSGSphere3D
 RayCast3D
 AnimationPlayer
@@ -11,5 +12,3 @@ NavigationObstacle3D
 NavigationRegion3D
 Camera3D
 MeshInstance3D
-MultiplayerSpawner
-GridMap

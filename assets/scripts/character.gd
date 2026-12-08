@@ -217,14 +217,13 @@ func _physics_process(_delta):
 			anim_player.pause()
 			current_animation_clip = ""	
 	
-	progress_bar.global_position = get_viewport().get_camera_3d().unproject_position(global_transform.origin)
+	if(progress_bar.visible):
+		progress_bar.global_position = get_viewport().get_camera_3d().unproject_position(global_transform.origin)
 	#$TextBubble/TextBubbleBackground.global_position = get_viewport().get_camera_3d().unproject_position(global_transform.origin)
-	$TextBubble.global_position = get_viewport().get_camera_3d().unproject_position(global_transform.origin)
 	#FIXME this seems unoptimized, you actually just have to do it once every time the progress bar pops up
-	progress_bar.global_position += Vector2(-250,-150)
+		progress_bar.global_position += Vector2(-200,-150)
 	#$TextBubble/TextBubbleBackground.global_position += Vector2(-125,-250)
-	$TextBubble.global_position += Vector2(-125,-250)
-	
+
 	
 	if _nav_agent.is_navigation_finished():
 		return
@@ -880,6 +879,8 @@ func calculate_breaking_time()->float:
 func show_text_bubble(text:String):
 	$TextBubble.size = Vector2.ZERO
 	$TextBubble.text = text
+	$TextBubble.global_position = get_viewport().get_camera_3d().unproject_position(global_transform.origin)
+	$TextBubble.global_position += Vector2(-75,-150)
 	$TextBubble.visible = true
 	var dir = 1 if !control.backwards else -1
 	text_bubble_reset_at_ticks = control.ticks + (text_bubble_show_ticks_amount*dir)

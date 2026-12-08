@@ -196,8 +196,8 @@ func _physics_process(delta: float) -> void:
 					i += 1
 			
 		control.hover_over_camera.global_transform = related_objects[index].camera_pos_node.global_transform
-		get_node("/root/Control/SubViewportContainer/SubViewport/CurrentObject").size = Vector2.ZERO
-		get_node("/root/Control/SubViewportContainer/SubViewport/CurrentObject").text = str(index+1) + "/" + str(related_objects.size()) 
+		get_node("/root/Control/GUI/SubViewportContainer/SubViewport/CurrentObject").size = Vector2.ZERO
+		get_node("/root/Control/GUI/SubViewportContainer/SubViewport/CurrentObject").text = str(index+1) + "/" + str(related_objects.size()) 
 	elif(was_being_hovered_over):
 		
 		for obj in related_objects:
@@ -318,7 +318,7 @@ func _on_area_3d_mouse_entered() -> void:
 					i+=1
 						
 						
-			if(get_node("/root/Control/InteractionButtons").visible):
+			if(get_node("/root/Control/GUI/InteractionButtons").visible):
 				return
 						
 			get_node("/root/Control").highlighted_object = self
@@ -341,7 +341,7 @@ func _on_area_3d_mouse_exited() -> void:
 					mesh_material.albedo_color = base_albedos[i][j]
 				i+=1
 						
-		if(get_node("/root/Control/InteractionButtons").visible):
+		if(get_node("/root/Control/GUI/InteractionButtons").visible):
 			return				
 		if(!Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)):
 			get_node("/root/Control").highlighted_object = null

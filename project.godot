@@ -39,6 +39,7 @@ shapes/collision/shape_color=Color(0.78686124, 0.42805904, 0.16226679, 0.4196078
 
 [display]
 
+window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 
 [editor_plugins]

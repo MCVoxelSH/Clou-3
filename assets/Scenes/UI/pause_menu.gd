@@ -6,5 +6,5 @@ func _process(delta: float) -> void:
 		visible = !visible
 		get_tree().paused = visible
 		owner.active_burglar.bag.visible = false
-		get_node("/root/Control/CaughtMessage").visible = false
+		get_node("/root/Control/GUI/CaughtMessage").visible = false
 	

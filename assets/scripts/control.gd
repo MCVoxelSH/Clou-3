@@ -7,7 +7,7 @@ extends Node3D
 #FIXME stair checks get skipped when using the skip backwards or forwards buttons
 #I disabled skip_to_start_or_end because of this and instead enabled "skipping steps" for the slider and froze the frame for a moment, this works pretty well right now aswell 
 #FIXME when going through doors then scrolling back and the door suddenly is not open anymore the system doesn't account for this case yet
-#REMINDER I was currently working on timed switches, they probably aren't fleshed out yet, I am pretty sure it has problems like the one that doors had with fast rewinding and fast forwarding at the exact point in time where the object toggles
+#when trying to open/go through a closed door or window the burglar gets stuck waiting
 const FPS:= 24.0
 
 @export var debug_mode = false
@@ -41,13 +41,13 @@ var zoom_in_spring_arm_length = 1.5
 var _camera: Camera3D
 @onready var tool_path = "/Bag/SubViewport/Camera/"
 
-@onready var hover_over_camera = $SubViewportContainer/SubViewport/HoverOverCamera
+@onready var hover_over_camera = $GUI/SubViewportContainer/SubViewport/HoverOverCamera
 var hover_over_timer = 0.0
-@onready var subviewport_container = $SubViewportContainer
+@onready var subviewport_container = $GUI/SubViewportContainer
 
 @onready var audio_player = $AudioStreamPlayer
 
-@onready var burglar_switcher = $BurglarSwitcher
+@onready var burglar_switcher = $GUI/BurglarSwitcher
 #@onready var _robot := $RobotBase as Character
 
 var active_burglar_index = 1
@@ -120,14 +120,14 @@ func _ready() -> void:
 	
 	play_idle_anim_rng.randomize()
 	#connect signals
-	$PauseMenu/CloseMissionMenu.button_up.connect(_on_close_mission_menu_button_up)
-	$PauseMenu/QuitMission.button_up.connect(_on_quit_mission_button_up)
-	$PauseMenu/RestartMission.button_up.connect(_on_restart_mission_button_up)
-	$PauseMenu/LoadPlan.button_up.connect(_on_load_plan_button_up)
-	$PauseMenu/SavePlan.button_up.connect(_on_save_plan_button_up)
-	$PauseMenu/ExecutePlan.button_up.connect(_on_execute_plan_button_up)
-	$PauseMenu/QuitMission/QuitMissionConfirmationDialog.confirmed.connect(_on_quit_mission_confirmation_dialog_confirmed_button_up)
-	$PauseMenu/QuitMission/QuitMissionConfirmationDialog.canceled.connect(_on_quit_mission_confirmation_dialog_canceled_button_up)
+	$GUI/PauseMenu/CloseMissionMenu.button_up.connect(_on_close_mission_menu_button_up)
+	$GUI/PauseMenu/QuitMission.button_up.connect(_on_quit_mission_button_up)
+	$GUI/PauseMenu/RestartMission.button_up.connect(_on_restart_mission_button_up)
+	$GUI/PauseMenu/LoadPlan.button_up.connect(_on_load_plan_button_up)
+	$GUI/PauseMenu/SavePlan.button_up.connect(_on_save_plan_button_up)
+	$GUI/PauseMenu/ExecutePlan.button_up.connect(_on_execute_plan_button_up)
+	$GUI/PauseMenu/QuitMission/QuitMissionConfirmationDialog.confirmed.connect(_on_quit_mission_confirmation_dialog_confirmed_button_up)
+	$GUI/PauseMenu/QuitMission/QuitMissionConfirmationDialog.canceled.connect(_on_quit_mission_confirmation_dialog_canceled_button_up)
 
 
 	
@@ -139,6 +139,7 @@ func _ready() -> void:
 	
 	if(Global.execute_plan):
 		play = true
+		Global.musicProgress = 0.0
 		play_music("res://assets/Clou original files/Audio/Music/Track04.ogg")
 	else:
 		play_music(str(get_node(burglary_target).music_track.resource_path))
@@ -435,11 +436,11 @@ func _unhandled_input(event: InputEvent):
 					closest_point_on_navmesh = highlighted_object.global_position + dir
 
 				active_burglar.set_target_position(closest_point_on_navmesh,true)
-				$PlayButton.set_button_icon(load("res://assets/Textures/GUI/Play_Button_Red_Playing.png"))
+				$GUI/PlayButton.set_button_icon(load("res://assets/Textures/GUI/Play_Button_Red_Playing.png"))
 				pause = false
 				play = false
 				
-				$InteractionButtons.visible = false
+				$GUI/InteractionButtons.visible = false
 				
 				highlighted_object = null
 				if(selected_tool):
@@ -485,8 +486,8 @@ func _unhandled_input(event: InputEvent):
 				play = false
 				if(!active_burglar.is_guard):
 					if(!selected_tool):	
-							$InteractionButtons.visible = true
-							$InteractionButtons.global_position = get_viewport().get_camera_3d().unproject_position(highlighted_object.global_position)
+							$GUI/InteractionButtons.visible = true
+							$GUI/InteractionButtons.global_position = get_viewport().get_camera_3d().unproject_position(highlighted_object.global_position)
 					active_burglar.selected_interaction = 1
 			else:
 				selected_tool = highlighted_object
@@ -550,7 +551,7 @@ func _unhandled_input(event: InputEvent):
 		#closest_point_on_navmesh_for_query = closest_point_on_navmesh
 		if(highlighted_object == null):
 			active_burglar.set_target_position(closest_point_on_navmesh,true)
-			$PlayButton.set_button_icon(load("res://assets/Textures/GUI/Play_Button_Red_Playing.png"))
+			$GUI/PlayButton.set_button_icon(load("res://assets/Textures/GUI/Play_Button_Red_Playing.png"))
 			if(debug_mode):
 				$DebugSphere.global_position = closest_point_on_navmesh
 			pause = false
@@ -775,11 +776,11 @@ func do_replay():
 
 		
 		
-	$NoiseLevelProgessBar.visible = false		
+	$GUI/NoiseLevelProgessBar.visible = false		
 			
 	for actor in get_tree().get_nodes_in_group("Actor"):
 		if (actor.progress_bar.visible):
-			$NoiseLevelProgessBar.visible = true
+			$GUI/NoiseLevelProgessBar.visible = true
 			
 
 	if(forwards && active_burglar.id == active_burglar.maxid-1 && !play && !active_burglar.is_guard):
@@ -868,7 +869,7 @@ func check_and_fix_id():
 func _on_h_slider_value_changed(value: float) -> void:
 			
 	if(burglar_switcher.shown || active_burglar.bag.shown):
-		$SliderBackground/HSlider.set_value_no_signal(previous_slider_value)
+		$GUI/SliderBackground/HSlider.set_value_no_signal(previous_slider_value)
 		return
 		
 	#if(selected_tool):
@@ -971,8 +972,8 @@ func _on_h_slider_value_changed(value: float) -> void:
 				
 			play = false
 			recording = false
-			$PauseButton.set_button_icon(load("res://assets/Textures/GUI/Record_Button.png"))
-			$PlayButton.set_button_icon(load("res://assets/Textures/GUI/Play_Button.png"))	
+			$GUI/PauseButton.set_button_icon(load("res://assets/Textures/GUI/Record_Button.png"))
+			$GUI/PlayButton.set_button_icon(load("res://assets/Textures/GUI/Play_Button.png"))	
 				
 			resume_animations()
 				
@@ -1002,7 +1003,7 @@ func _on_play_button_button_up() -> void:
 		was_forwards = false
 		
 		if(recording):
-			$PlayButton.set_button_icon(load("res://assets/Textures/GUI/Play_Button_Red_Playing.png"))
+			$GUI/PlayButton.set_button_icon(load("res://assets/Textures/GUI/Play_Button_Red_Playing.png"))
 			if(active_burglar.replay.size()-1 != active_burglar.id):
 				if(!active_burglar.replay.is_empty() and active_burglar.replay[active_burglar.id][2] != "move"):
 					play_until_ticks = ticks - 1
@@ -1026,12 +1027,12 @@ func _on_pause_button_button_up() -> void:
 		recording = !recording
 	
 		if(!recording):
-			$PauseButton.set_button_icon(load("res://assets/Textures/GUI/Record_Button.png"))
-			$PlayButton.set_button_icon(load("res://assets/Textures/GUI/Play_Button.png"))
+			$GUI/PauseButton.set_button_icon(load("res://assets/Textures/GUI/Record_Button.png"))
+			$GUI/PlayButton.set_button_icon(load("res://assets/Textures/GUI/Play_Button.png"))
 			pause_recording()
 		else:
-			$PauseButton.set_button_icon(load("res://assets/Textures/GUI/Pause_Button.png"))
-			$PlayButton.set_button_icon(load("res://assets/Textures/GUI/Play_Button_Red.png"))
+			$GUI/PauseButton.set_button_icon(load("res://assets/Textures/GUI/Pause_Button.png"))
+			$GUI/PlayButton.set_button_icon(load("res://assets/Textures/GUI/Play_Button_Red.png"))
 	
 
 func pause_recording():
@@ -1041,7 +1042,7 @@ func pause_recording():
 			pause = true
 			pause_animations()
 			if(recording):
-				$PlayButton.set_button_icon(load("res://assets/Textures/GUI/Play_Button_Red.png"))
+				$GUI/PlayButton.set_button_icon(load("res://assets/Textures/GUI/Play_Button_Red.png"))
 				
 func rotate_actor(actor,offset):	
 	offset.y = 0
@@ -1126,7 +1127,7 @@ func caught(message:String):
 func check_success():
 	var all_burglars_are_in_car = true
 	for actor in get_tree().get_nodes_in_group("Actor"):
-		if(!actor.is_guard):
+		if(!actor.is_guard && actor.process_mode != PROCESS_MODE_DISABLED):
 			if(!actor.replay.is_empty()):
 				if(!actor.replay[actor.id][2] == "moveinsidecar"):
 					all_burglars_are_in_car = false
@@ -1136,6 +1137,7 @@ func check_success():
 	if(all_burglars_are_in_car && cash >= min_loot && Global.execute_plan):
 		was_success = true
 		print_caught_message("you won!")
+		Global.musicProgress = 0.0
 		play_music("res://assets/Clou original files/Audio/SFX/Sfx_Burglary_Success.wav")
 		
 func enable_spring_arm():
@@ -1210,8 +1212,9 @@ func print_caught_message(message):
 		if(message):
 			caught(message)
 			if(Global.execute_plan):
-				$CaughtMessage.visible = true
-				$CaughtMessage.text = message
+				$GUI/CaughtMessage.visible = true
+				$GUI/CaughtMessage.text = message
+				Global.musicProgress = 0.0
 				play_music("res://assets/Clou original files/Audio/SFX/Sfx_Alarm_Siren.wav")
 				
 
@@ -1385,7 +1388,7 @@ func _on_restart_mission_button_up() -> void:
 
 func _on_quit_mission_button_up() -> void:
 	if(!Global.execute_plan):
-		$PauseMenu/QuitMission/QuitMissionConfirmationDialog.visible = true
+		$GUI/PauseMenu/QuitMission/QuitMissionConfirmationDialog.visible = true
 	else:
 		quit_plan()
 	
@@ -1412,7 +1415,7 @@ func _save_replay() -> void:
 			actor.save_replay()
 
 func _on_close_mission_menu_button_up() -> void:
-	$PauseMenu.visible = false
+	$GUI/PauseMenu.visible = false
 	get_tree().paused = false
 		
 func quit_plan():
@@ -1604,12 +1607,12 @@ func replay_backwards(actor:Node3D):
 									if(loudness > max_loudness):
 										max_loudness = loudness
 										guard_that_hears_the_most = listener				
-									$NoiseLevelProgessBar.value = max_loudness
+									$GUI/NoiseLevelProgessBar.value = max_loudness
 										
-								if($NoiseLevelProgessBar.value > noise_threshold):
-									$NoiseLevelProgessBar.get("theme_override_styles/fill").bg_color = Color(1,0,0)
+								if($GUI/NoiseLevelProgessBar.value > noise_threshold):
+									$GUI/NoiseLevelProgessBar.get("theme_override_styles/fill").bg_color = Color(1,0,0)
 								else:
-									$NoiseLevelProgessBar.get("theme_override_styles/fill").bg_color = Color(0,1,0)
+									$GUI/NoiseLevelProgessBar.get("theme_override_styles/fill").bg_color = Color(0,1,0)
 								#TODO do this stuff
 								#var guard_that_hears_the_most:Node3D
 								actor.progress_bar.value = object.damage
@@ -1771,7 +1774,7 @@ func replay_backwards(actor:Node3D):
 			
 		rotate_actor(actor,offset)
 		actor.progress_bar.visible = false
-		#$NoiseLevelProgessBar.visible = false
+		#$GUI/NoiseLevelProgessBar.visible = false
 	
 
 		
@@ -1902,19 +1905,19 @@ func replay_forwards(actor:Node3D):
 										max_loudness = loudness
 										guard_that_hears_the_most = listener	
 														
-										$NoiseLevelProgessBar.value = max_loudness
+										$GUI/NoiseLevelProgessBar.value = max_loudness
 											
-								if($NoiseLevelProgessBar.value > noise_threshold):
+								if($GUI/NoiseLevelProgessBar.value > noise_threshold):
 									if(guard_that_hears_the_most):
-										$NoiseLevelProgessBar.get("theme_override_styles/fill").bg_color = Color(1,0,0)
+										$GUI/NoiseLevelProgessBar.get("theme_override_styles/fill").bg_color = Color(1,0,0)
 										var name
 										if(guard_that_hears_the_most.is_in_group("Actor")):
 											name = guard_that_hears_the_most.unique_name
 										else:
 											name = guard_that_hears_the_most.name
-										print_caught_message("you have been heard by " + name + " at " + $TimerLabel.get_time_as_string())
+										print_caught_message("you have been heard by " + name + " at " + $GUI/TimerLabel.get_time_as_string())
 								else:
-									$NoiseLevelProgessBar.get("theme_override_styles/fill").bg_color = Color(0,1,0)
+									$GUI/NoiseLevelProgessBar.get("theme_override_styles/fill").bg_color = Color(0,1,0)
 								actor.progress_bar.value = object.damage
 								object.damage += actor.replay[actor.id][3]
 								object.damaged = get_node(actor.name+tool_path+str(actor.replay[actor.id][5])).damaging	
@@ -2286,7 +2289,7 @@ func replay_forwards(actor:Node3D):
 		
 		actor.progress_bar.visible = false
 		#TODO how should I code this
-		#$NoiseLevelProgessBar.visible = false
+		#$GUI/NoiseLevelProgessBar.visible = false
 	
 	if(actor.anim_player):	
 		if(!actor.replay.is_empty()):
