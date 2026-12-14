@@ -62,11 +62,12 @@ var _nav_path_line : Line3D
 
 var object_that_is_being_interacted_with:Node3D = null
 
-var finished_working = false
+var finished_working := false
 
-var is_opening = false
+var is_opening := false
 
-var is_waiting = false
+var is_waiting := false
+var wait_from_to_ticks:Array[Array]
 
 var is_zoomed_onto_object = false
 var is_inspecting = false
@@ -220,10 +221,12 @@ func _physics_process(_delta):
 	if(progress_bar.visible):
 		progress_bar.global_position = get_viewport().get_camera_3d().unproject_position(global_transform.origin)
 	#$TextBubble/TextBubbleBackground.global_position = get_viewport().get_camera_3d().unproject_position(global_transform.origin)
-	#FIXME this seems unoptimized, you actually just have to do it once every time the progress bar pops up
-		progress_bar.global_position += Vector2(-200,-150)
+		progress_bar.global_position += Vector2(-200,-125)
 	#$TextBubble/TextBubbleBackground.global_position += Vector2(-125,-250)
-
+	
+	if(text_bubble.visible):
+		text_bubble.global_position = get_viewport().get_camera_3d().unproject_position(global_transform.origin)
+		text_bubble.global_position += Vector2(-75,-100)
 	
 	if _nav_agent.is_navigation_finished():
 		return
@@ -238,8 +241,9 @@ func set_target_position(target_position: Vector3, record: bool):
 	#if(control.ticks == 0 && last_ticks.is_empty()):
 		#last_ticks.append(0)
 		#last_ticks_index += 1
-
+	
 	#_nav_agent.set_target_position(target_position)
+	is_waiting = false
 	$TextBubble.visible = false
 	
 	control.was_backwards = false
@@ -287,6 +291,8 @@ func set_target_position(target_position: Vector3, record: bool):
 					diff = maxid - id + 1
 				
 				var range_start = maxid - 1		
+				#if(!wait_from_to_ticks.is_empty()):
+					#range_start = id - wait_from_to_ticks[wait_from_to_ticks.size()-1][0]
 				
 				for i in range(range_start, maxid -diff,-1):
 					replay.erase(replay.back())
@@ -496,6 +502,7 @@ func set_target_position(target_position: Vector3, record: bool):
 							
 						parts.append(vec)
 						parts.append("move")
+						parts.append(true)
 						replay.append(parts.duplicate())
 						ticks_at_position+= 1
 						currentid += 1
@@ -509,7 +516,7 @@ func set_target_position(target_position: Vector3, record: bool):
 						#var query = PhysicsRayQueryParameters3D.create(current,next)
 						#query.collide_with_areas = true
 						#query.exclude = [burglar_area]
-						#query.set_collide_with_bodies(false)
+						#qupaery.set_collide_with_bodies(false)
 						#
 						#var result = space_state.intersect_ray(query)
 						#if(result):
@@ -549,6 +556,7 @@ func set_target_position(target_position: Vector3, record: bool):
 				parts.append(ticks_at_position)		
 				parts.append(mesh_root.global_position)
 				parts.append("move")
+				parts.append(true)
 				replay.append(parts.duplicate())
 				ticks_at_position+= 1
 				currentid += 1
@@ -798,8 +806,12 @@ func load_replay():
 						temp.append(parts[2])	
 				if(parts.size() >= 4):
 					temp.append(parts[2])	
-					if(parts[2] == "move" || parts[2] == "movethroughwindow" || parts[2] == "moveinsidecar" || parts[2] == "use" ||parts[2] == "open" || parts[2] == "wait"):
+					if(parts[2] == "movethroughwindow" || parts[2] == "moveinsidecar" || parts[2] == "use" ||parts[2] == "open" || parts[2] == "wait"):
 						temp.append(parts[3])
+					elif(parts[3] == "true"):
+						temp.append(true)
+					elif(parts[3] == "false"):
+						temp.append(false)
 					else:
 						temp.append(int(parts[3]))
 				if(parts.size() >= 5):
@@ -879,8 +891,6 @@ func calculate_breaking_time()->float:
 func show_text_bubble(text:String):
 	$TextBubble.size = Vector2.ZERO
 	$TextBubble.text = text
-	$TextBubble.global_position = get_viewport().get_camera_3d().unproject_position(global_transform.origin)
-	$TextBubble.global_position += Vector2(-75,-150)
 	$TextBubble.visible = true
 	var dir = 1 if !control.backwards else -1
 	text_bubble_reset_at_ticks = control.ticks + (text_bubble_show_ticks_amount*dir)

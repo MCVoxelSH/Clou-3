@@ -8,6 +8,7 @@ extends Node3D
 #I disabled skip_to_start_or_end because of this and instead enabled "skipping steps" for the slider and froze the frame for a moment, this works pretty well right now aswell 
 #FIXME when going through doors then scrolling back and the door suddenly is not open anymore the system doesn't account for this case yet
 #when trying to open/go through a closed door or window the burglar gets stuck waiting
+#REMINDER momentan bin ich dabei, dass Burglar korrekt bei geschlossenen Türen und Fenstern, solange wie das Öffnen dauern würde, warten mit actor.wait_from_ticks und actor.wait_to_ticks
 const FPS:= 24.0
 
 @export var debug_mode = false
@@ -215,6 +216,15 @@ func _process(delta: float) -> void:
 			else:
 				engine_speed = 60.0
 			change_game_speed(previous_slider_value)
+		
+		if(Input.is_action_pressed("go_back_one_tick")):
+			if(ticks > 0):
+				_on_h_slider_value_changed(-1.0)
+				play_until_ticks = ticks - 1
+		if(Input.is_action_pressed("go_forward_one_tick")):
+			if(ticks != active_burglar.maxid -1):
+				_on_h_slider_value_changed(1.0)
+				play_until_ticks = ticks + 1
 				
 	if(active_burglar.is_guard):
 		if(active_burglar.record_guard || debug_mode):
@@ -605,7 +615,8 @@ func do_replay():
 			if(actor.id < actor.maxid):
 				if(actor.id < actor.replay.size()-1):
 					#TODO think about the >=, I changed it from == so that when a burglar is late they also move
-					if(((ticks >= actor.replay[actor.id][0] || actor.replay[actor.id][0] == -1) && !was_forwards)|| (actor.is_guard && (ticks%(actor.max_ticks+1) >=  actor.replay[actor.id][0]) || (-1 ==  actor.replay[actor.id][0]))):
+					if(((ticks >= actor.replay[actor.id][0] || actor.replay[actor.id][0] == -1) && !was_forwards)|| (actor.is_guard && (ticks%(actor.max_ticks+1) >=  actor.replay[actor.id][0]) || (-1 ==  actor.replay[actor.id][0]))):	
+											
 						if(actor == active_burglar && !forwards):
 							burglar_moved = true
 						#print("id: " + str(active_burglar.id))
@@ -760,7 +771,7 @@ func do_replay():
 							if(actor.id == 620):
 								pass
 							pass#print(actor.last_ticks)
-						if(!actor.is_opening &&  !actor.is_waiting && actor.id != 0 && actor.currentid != 0):
+						if(!actor.is_opening && !actor.is_waiting && actor.id != 0 && actor.currentid != 0):
 
 							actor.id -= 1
 
@@ -1531,6 +1542,11 @@ func object_occupied(actor:Node3D, object):
 	return false
 
 func replay_backwards(actor:Node3D):
+
+	if(!actor.wait_from_to_ticks.is_empty()):
+		if(actor.wait_from_to_ticks[actor.wait_from_to_ticks.size()-1][0] > ticks):
+			actor.wait_from_to_ticks.pop_back()
+
 	var offset:Vector3
 	var found_door_or_window := false
 	var found_window := false
@@ -1756,7 +1772,7 @@ func replay_backwards(actor:Node3D):
 		
 	
 		
-		if(move):	
+		if(move && actor.replay[actor.id][2] != "idle" and(actor.replay[actor.id][3] or actor.replay[actor.id][2] == "movethroughwindow")):	
 			if(actor.is_waiting):
 				actor.is_waiting = false
 				#actor.id -=1
@@ -1775,8 +1791,10 @@ func replay_backwards(actor:Node3D):
 		rotate_actor(actor,offset)
 		actor.progress_bar.visible = false
 		#$GUI/NoiseLevelProgessBar.visible = false
-	
-
+		
+	if(!actor.wait_from_to_ticks.is_empty()):
+		if(actor.wait_from_to_ticks[actor.wait_from_to_ticks.size()-1][0] <= ticks &&  actor.wait_from_to_ticks[actor.wait_from_to_ticks.size()-1][1] >= ticks):
+			return
 		
 	if(actor.anim_player):	
 		if(!actor.replay.is_empty()):
@@ -1806,6 +1824,8 @@ func replay_backwards(actor:Node3D):
 							actor.play_animation(actor.replay[actor.id][2], true, true)
 	
 func replay_forwards(actor:Node3D):
+	
+	var skip_anim := false
 	var offset:Vector3
 	var found_door_or_window := false
 	var found_window := false
@@ -1930,7 +1950,7 @@ func replay_forwards(actor:Node3D):
 						else:
 							set_replay_not_occupied(actor, "break", false)
 							if(object.damage != object_durability):
-								actor.is_waiting = true
+								#actor.is_waiting = true
 								actor.object_that_is_being_interacted_with = null
 								actor.show_text_bubble("someone is already working here!")
 							else:
@@ -2025,7 +2045,7 @@ func replay_forwards(actor:Node3D):
 							print_caught_message("damaged object found at " + str(ticks)+" by "+ actor.unique_name)
 	
 	elif(typeof(actor.replay[actor.id][1]) == TYPE_VECTOR3 && (ticks >= actor.replay[actor.id][0] || actor.replay[actor.id][0] == -1)):
-		
+		actor.is_waiting = false
 		
 		if(actor.id + 1< actor.replay.size()-1 and typeof(actor.replay[actor.id+2][1]) == TYPE_VECTOR3):
 			actor.is_inspecting = false
@@ -2110,7 +2130,17 @@ func replay_forwards(actor:Node3D):
 					actor.object_that_is_being_interacted_with = null
 		else:
 			actor.object_that_is_being_interacted_with = null
-		
+
+		if(!actor.wait_from_to_ticks.is_empty() and actor.wait_from_to_ticks[actor.wait_from_to_ticks.size()-1][1] == INT32_MAX):
+			if(is_equal_approx(actor.replay[actor.id][1].distance_to(actor.mesh_root.global_position), actor.character_speed) or actor.replay[actor.id][1].distance_to(actor.mesh_root.global_position) < actor.character_speed):
+				actor.wait_from_to_ticks[actor.wait_from_to_ticks.size()-1][1] = ticks
+
+		if(!actor.wait_from_to_ticks.is_empty()):
+			if(actor.wait_from_to_ticks[actor.wait_from_to_ticks.size()-1][1] > ticks):
+				move = false
+				skip_anim = true
+				if(actor.replay[actor.id][2] == "move"):
+					actor.replay[actor.id][3] = false
 
 		if(found_door_or_window):
 			#print("found door at: " + str(ticks))
@@ -2123,7 +2153,7 @@ func replay_forwards(actor:Node3D):
 				if(actor.replay[actor.id][5] == true):
 					object_is_passable = true
 				
-			if(object_is_passable):							
+			if(object_is_passable && !skip_anim):							
 				if((!found_object.anim_player.is_playing() && !is_equal_approx(found_object.anim_player.current_animation_position,found_object.current_animation_clip_length)) || found_waiting_position):
 					#print("playing animation at ticks " + str(ticks) + " and id " + str(active_burglar.id))
 					found_object.play_animation(found_object.animation_name, false, true)
@@ -2220,30 +2250,35 @@ func replay_forwards(actor:Node3D):
 				actor.show_text_bubble("the object is locked!")
 				#push_ticks_forward_while_waiting(actor)
 				move = false
-				#REMINDER this is probably not optimal, but actors need to be stopped from proceeding in some cases meaning the id (index) should not change
-				actor.is_waiting = true
 				
 				#REMINDER dieser Code ist eventuell wichtig, habe ihn vorerst entfernt, da es nicht dem Verhalten aus Clou! 2 entspricht
-				#var found_specific_tick = false
-				#for j in range(actor.id, actor.replay.size()):
-					#if(actor.replay[j][0] != -1):
-						#found_specific_tick = true
-				#
-				#if(!found_specific_tick):
-					#for i in range(actor.replay.size()-1 - actor.id):
-						#actor.replay.erase(actor.replay.back())
-					#
-					#for i in range(25):
-						#var parts = []
-						#parts.append(-1)
-						#parts.append(actor.global_position)
-						#parts.append("idle")
-						#actor.replay.append(parts.duplicate())
-#
-#
-					#actor.maxid = actor.id+26
-					#actor.currentid = actor.maxid
+				if(actor.replay[actor.id][2] == "movethroughwindow"):
+					var found_specific_tick = false
+					for j in range(actor.id, actor.replay.size()):
+						if(actor.replay[j][0] != -1):
+							found_specific_tick = true
 					
+					if(!found_specific_tick):
+						for i in range(actor.replay.size()-1 - actor.id):
+							actor.replay.erase(actor.replay.back())
+						
+						for i in range(25):
+							var parts = []
+							parts.append(-1)
+							parts.append(actor.global_position)
+							parts.append("idle")
+							actor.replay.append(parts.duplicate())
+
+
+						actor.maxid = actor.id+26
+						actor.currentid = actor.maxid
+				
+				else:
+					#REMINDER this is probably not optimal, but actors need to be stopped from proceeding in some cases meaning the id (index) should not change
+					#actor.is_waiting = true
+					if(actor.wait_from_to_ticks.is_empty() or (ticks > actor.wait_from_to_ticks[actor.wait_from_to_ticks.size()-1][1])):
+						var from_to:Array[int] = [ticks, INT32_MAX]
+						actor.wait_from_to_ticks.append(from_to)
 					
 				#if(!forwards && !play):
 					##REMINDER this solution is not optimal, if you go press play or fast forward and then rewind the actor will move through doors
@@ -2258,8 +2293,9 @@ func replay_forwards(actor:Node3D):
 			offset = actor.mesh_root.global_position - actor.replay[actor.id][1]
 		else:
 			offset = actor.mesh_root.global_position - found_object.global_position
+
 		
-		if(move):
+		if(move):	
 			if(actor.is_waiting):
 				actor.is_waiting = false
 				#REMINDER I disabled this without testing, maybe it is needed
@@ -2281,42 +2317,51 @@ func replay_forwards(actor:Node3D):
 				actor.show_text_bubble("I am not gonna jump out the window!")				
 			else:	 
 				actor.global_position = actor.replay[actor.id][1]
+				if(actor.replay[actor.id][2] == "move"):
+					actor.replay[actor.id][3] = true
 				if(!debug_mode &&  actor.global_position.distance_squared_to(burglary_target_node.mission_center.global_position if burglary_target_node.mission_center else 0.0) > burglary_target_node.max_distance_squared_from_mission):
 					actor.show_text_bubble("I'm moving too far away from the mission")
 					_on_pause_button_button_up()
 		
-		rotate_actor(actor,offset)
+		if(!skip_anim):
+			rotate_actor(actor,offset)
 		
 		actor.progress_bar.visible = false
 		#TODO how should I code this
 		#$GUI/NoiseLevelProgessBar.visible = false
 	
-	if(actor.anim_player):	
-		if(!actor.replay.is_empty()):
-			if(!(ticks != actor.replay[actor.id][0] && actor.replay[actor.id][0] != -1)):
-				if(!pause):
-					actor.previous_animation_position = actor.anim_player.current_animation_position
-					var play_open_anim := false
-					if(found_door_or_window):
-						if(found_window and !is_equal_approx(get_node(actor.replay[actor.id][3]).anim_player.current_animation_position,get_node(actor.replay[actor.id][3]).current_animation_clip_length)):
-							play_open_anim = true
-						elif(!found_window  and (typeof(actor.replay[actor.id][1]) == TYPE_VECTOR3 or !is_equal_approx(get_node(actor.replay[actor.id][1].anim_player).current_animation_position,get_node(actor.replay[actor.id][1]).current_animation_clip_length))):
-							play_open_anim = true
-					if(play_open_anim):
-						if(actor.current_animation_clip != "open"):
-							actor.play_animation("open", false, true)
-					else:
-						if(found_window and (window_is_occupied or !get_node(actor.replay[actor.id][3]).is_ground_floor_window)):
-							actor.play_animation("idle", false, true)
-						elif(actor.replay[actor.id][2] == "open"):
-							var found_object = get_node(str(actor.replay[actor.id][3])) if found_window else get_node(str(actor.replay[actor.id][1]))
-							if(found_object.anim_player.current_animation_position == 0.0 || is_equal_approx(found_object.anim_player.current_animation_position,found_object.current_animation_clip_length)):
-								actor.play_animation("open", false, true)	
-							else:
-								if(actor.current_animation_clip == ""):
-									actor.play_animation("idle", false, true)	
+	if(!skip_anim):
+	
+		if(actor.anim_player):	
+			if(!actor.replay.is_empty()):
+				if(!(ticks != actor.replay[actor.id][0] && actor.replay[actor.id][0] != -1)):
+					if(!pause):
+						actor.previous_animation_position = actor.anim_player.current_animation_position
+						var play_open_anim := false
+						if(found_door_or_window):
+							if(found_window and !is_equal_approx(get_node(actor.replay[actor.id][3]).anim_player.current_animation_position,get_node(actor.replay[actor.id][3]).current_animation_clip_length)):
+								play_open_anim = true
+							elif(!found_window  and (typeof(actor.replay[actor.id][1]) == TYPE_VECTOR3 or !is_equal_approx(get_node(actor.replay[actor.id][1].anim_player).current_animation_position,get_node(actor.replay[actor.id][1]).current_animation_clip_length))):
+								play_open_anim = true
+						if(play_open_anim):
+							if(actor.current_animation_clip != "open"):
+								actor.play_animation("open", false, true)
 						else:
-							actor.play_animation(actor.replay[actor.id][2], false, true)
+							if(found_window and (window_is_occupied or !get_node(actor.replay[actor.id][3]).is_ground_floor_window)):
+								actor.play_animation("idle", false, true)
+							elif(actor.replay[actor.id][2] == "open"):
+								var found_object = get_node(str(actor.replay[actor.id][3])) if found_window else get_node(str(actor.replay[actor.id][1]))
+								if(found_object.anim_player.current_animation_position == 0.0 || is_equal_approx(found_object.anim_player.current_animation_position,found_object.current_animation_clip_length)):
+									actor.play_animation("open", false, true)	
+								else:
+									if(actor.current_animation_clip == ""):
+										actor.play_animation("idle", false, true)	
+							else:
+								actor.play_animation(actor.replay[actor.id][2], false, true)
+								
+	else:
+		if(actor.current_animation_clip != ""):
+			actor.play_animation("open", false, true)	
 		
 func create_item_from_interactable(interactable:Node3D, actor:Node3D):
 	

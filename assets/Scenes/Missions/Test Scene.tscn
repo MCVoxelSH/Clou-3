@@ -244,6 +244,7 @@ disable_receive_shadows = true
 
 [node name="Control" type="Node3D" unique_id=1409619661 node_paths=PackedStringArray("selected_car")]
 script = ExtResource("1_hhusy")
+debug_mode = true
 engine_speed_overwrite = 15.0
 burglary_target = NodePath("NavigationRegion3D/ClothingStore")
 selected_car = NodePath("NavigationRegion3D/Clou2CustomMission/Outside/Fisher Boat")
@@ -15302,6 +15303,9 @@ object_list_path = "res://Clou2/Clou2_unpack/object_list.json"
 
 [node name="Clou2CustomMission" parent="NavigationRegion3D" unique_id=1573584204 instance=ExtResource("66_elc4e")]
 transform = Transform3D(10, 0, 0, 0, 10, 0, 0, 0, 10, 1.038477, -0.30184102, 115.95983)
+
+[node name="Guard2" parent="NavigationRegion3D/Clou2CustomMission/Inside/Floor0" parent_id_path=PackedInt32Array(1573584204, 461990903) index="177" unique_id=603260113]
+record_guard = true
 
 [node name="ClothingStore" parent="NavigationRegion3D" unique_id=364052259 instance=ExtResource("48_xirf1")]
 transform = Transform3D(10, 0, 0, 0, 10, 0, 0, 0, 10, -14.941601, 6.0014114, 72.905)
