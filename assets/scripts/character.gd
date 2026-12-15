@@ -309,6 +309,12 @@ func set_target_position(target_position: Vector3, record: bool):
 				#if(id > 0):
 					#id-=1
 				pass
+				
+				if(!wait_from_to_ticks.is_empty() and wait_from_to_ticks[wait_from_to_ticks.size()-1][1] == INT32_MAX):
+					for i in range(id, id -(control.ticks - wait_from_to_ticks[wait_from_to_ticks.size()-1][0]),-1):
+						replay[i][1] = mesh_root.global_position
+						replay[i][2] = "idle"
+				
 			currentid = id
 
 		#start with ticks and increment with each position

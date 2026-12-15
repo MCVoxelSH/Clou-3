@@ -1825,11 +1825,24 @@ func replay_backwards(actor:Node3D):
 	
 func replay_forwards(actor:Node3D):
 	
+	var move = true
 	var skip_anim := false
 	var offset:Vector3
 	var found_door_or_window := false
 	var found_window := false
 	var window_is_occupied := false
+	
+	if(!actor.wait_from_to_ticks.is_empty() and actor.wait_from_to_ticks[actor.wait_from_to_ticks.size()-1][1] == INT32_MAX):
+		if(is_equal_approx(actor.replay[actor.id][1].distance_to(actor.mesh_root.global_position), actor.character_speed) or actor.replay[actor.id][1].distance_to(actor.mesh_root.global_position) < actor.character_speed):
+			actor.wait_from_to_ticks[actor.wait_from_to_ticks.size()-1][1] = ticks	
+	
+	if(!actor.wait_from_to_ticks.is_empty()):
+		if(actor.wait_from_to_ticks[actor.wait_from_to_ticks.size()-1][1] > ticks):
+			skip_anim = true
+			if(actor.replay[actor.id][2] == "move"):
+				actor.replay[actor.id][3] = false		
+			return
+	
 	if((typeof(actor.replay[actor.id][1]) == TYPE_STRING ||typeof(actor.replay[actor.id][1]) == TYPE_STRING_NAME) && (ticks >= actor.replay[actor.id][0] || actor.replay[actor.id][0] == -1)):
 		var object = get_node(str(actor.replay[actor.id][1]))
 		if(actor.replay[actor.id][2] == "use"):
@@ -2069,7 +2082,7 @@ func replay_forwards(actor:Node3D):
 			query.exclude = [a]
 		#query.set_collide_with_bodies(false)
 		
-		var move = true
+		move = true
 		
 		var found_object:Node3D
 			
@@ -2130,17 +2143,6 @@ func replay_forwards(actor:Node3D):
 					actor.object_that_is_being_interacted_with = null
 		else:
 			actor.object_that_is_being_interacted_with = null
-
-		if(!actor.wait_from_to_ticks.is_empty() and actor.wait_from_to_ticks[actor.wait_from_to_ticks.size()-1][1] == INT32_MAX):
-			if(is_equal_approx(actor.replay[actor.id][1].distance_to(actor.mesh_root.global_position), actor.character_speed) or actor.replay[actor.id][1].distance_to(actor.mesh_root.global_position) < actor.character_speed):
-				actor.wait_from_to_ticks[actor.wait_from_to_ticks.size()-1][1] = ticks
-
-		if(!actor.wait_from_to_ticks.is_empty()):
-			if(actor.wait_from_to_ticks[actor.wait_from_to_ticks.size()-1][1] > ticks):
-				move = false
-				skip_anim = true
-				if(actor.replay[actor.id][2] == "move"):
-					actor.replay[actor.id][3] = false
 
 		if(found_door_or_window):
 			#print("found door at: " + str(ticks))

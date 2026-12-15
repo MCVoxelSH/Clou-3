@@ -7606,6 +7606,7 @@ shape = SubResource("ConvexPolygonShape3D_wcsr3")
 
 [node name="Guard2" parent="Outside" unique_id=1840321731 instance=ExtResource("17_237n3")]
 transform = Transform3D(-4.371139e-09, 0, 0.1, 0, 0.1, 0, -0.1, 0, -4.371139e-09, -0.5913096, 0.050284494, 3.023359)
+record_guard = true
 selected_interaction = 3
 character_speed = 1.2
 unique_name = "Dan Roy"
