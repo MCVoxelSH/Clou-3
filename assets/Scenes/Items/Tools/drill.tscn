@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://baelrphj8f8qr"]
 
-[ext_resource type="PackedScene" uid="uid://bfr8jwkg3aag3" path="res://assets/Meshes/Low Poly Survival Tools/SM_ELECTRIC_DRILL.glb" id="1_kuh5o"]
+[ext_resource type="PackedScene" uid="uid://cmt6v604u0k52" path="res://Clou2/Clou2_unpack_new_textures/models/Items/Werkzeug/drill_2701.glb" id="2_kuh5o"]
 [ext_resource type="Script" uid="uid://de4bv3cna3bye" path="res://assets/scripts/Tool.gd" id="2_xx24x"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_dnm0n"]
@@ -15,13 +15,31 @@ loudness = Array[float]([50.0, 85.0, 50.0])
 damaging = true
 item_type = 0
 
-[node name="SM_ELECTRIC_DRILL2" parent="." unique_id=964373689 instance=ExtResource("1_kuh5o")]
+[node name="drill_2701" parent="." unique_id=1222276039 instance=ExtResource("2_kuh5o")]
+transform = Transform3D(5, 0, 0, 0, 5, 0, 0, 0, 5, 0.015757263, 0.020209253, 0)
 
-[node name="SM_ELECTRIC_DRILL" parent="SM_ELECTRIC_DRILL2" index="0" unique_id=475826122]
+[node name="pPlaneShape1" parent="drill_2701/Z_up_to_Y_up/drill/group1/pPlane1" parent_id_path=PackedInt32Array(1222276039, 1129605697) index="0" unique_id=1442168564]
+transform = Transform3D(1, 0, 0, 0, 1, -7.1054274e-15, -7.888609e-31, 7.1054274e-15, 1, 0, 0, 0)
 layers = 5
 
-[node name="DRILL_BIT" parent="SM_ELECTRIC_DRILL2/SM_ELECTRIC_DRILL" index="0" unique_id=1990826031]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25.940397, 0.08521992, -10.790547)
+[node name="pPlaneShape2" parent="drill_2701/Z_up_to_Y_up/drill/group1/pPlane2" parent_id_path=PackedInt32Array(1222276039, 2113479430) index="0" unique_id=1165597524]
+transform = Transform3D(1, 0, 0, 0, 1, -7.1054274e-15, -7.888609e-31, 7.1054274e-15, 1, 0, 0, 0)
+layers = 5
+
+[node name="pConeShape1" parent="drill_2701/Z_up_to_Y_up/drill/group1/pCone1" parent_id_path=PackedInt32Array(1222276039, 264811851) index="0" unique_id=481779411]
+transform = Transform3D(1, 0, 0, 0, 1, -7.1054274e-15, -7.888609e-31, 7.1054274e-15, 1, 0, 0, 0)
+layers = 5
+
+[node name="pPlaneShape4" parent="drill_2701/Z_up_to_Y_up/drill/group1/pPlane4" parent_id_path=PackedInt32Array(1222276039, 132712154) index="0" unique_id=752640835]
+transform = Transform3D(1, 0, 0, 0, 1, -7.1054274e-15, -7.888609e-31, 7.1054274e-15, 1, 0, 0, 0)
+layers = 5
+
+[node name="pPlaneShape5" parent="drill_2701/Z_up_to_Y_up/drill/group1/pPlane5" parent_id_path=PackedInt32Array(1222276039, 246883849) index="0" unique_id=1292700054]
+transform = Transform3D(1, 0, 0, 0, 1, -7.1054274e-15, -7.888609e-31, 7.1054274e-15, 1, 0, 0, 0)
+layers = 5
+
+[node name="pPlaneShape6" parent="drill_2701/Z_up_to_Y_up/drill/group1/pPlane6" parent_id_path=PackedInt32Array(1222276039, 1633388238) index="0" unique_id=500774368]
+transform = Transform3D(1, 0, 0, 0, 1, -7.1054274e-15, -7.888609e-31, 7.1054274e-15, 1, 0, 0, 0)
 layers = 5
 
 [node name="Area3D" type="Area3D" parent="." unique_id=261024409]
@@ -34,4 +52,4 @@ shape = SubResource("CapsuleShape3D_dnm0n")
 [connection signal="mouse_entered" from="Area3D" to="." method="_on_area_3d_mouse_entered"]
 [connection signal="mouse_exited" from="Area3D" to="." method="_on_area_3d_mouse_exited"]
 
-[editable path="SM_ELECTRIC_DRILL2"]
+[editable path="drill_2701"]
