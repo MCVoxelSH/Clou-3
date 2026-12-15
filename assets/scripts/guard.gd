@@ -5,6 +5,7 @@ var finalize_guard_replay = false
 @export var record_guard = false
 
 @onready var bag= $Bag
+
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
 	super()
@@ -37,6 +38,8 @@ func _physics_process(_delta):
 						if(result.collider.get_parent().is_in_group("Actor")):
 							control.print_caught_message(object.unique_name + " caught at " + get_node("/root/Control/GUI/TimerLabel").get_time_as_string() +  " ("+str(get_node("/root/Control").ticks)+" ticks)" + " by " + unique_name)
 							print("burglar position: " + str(result.collider.get_parent().global_position)+ ",id: " + str(result.collider.get_parent().id) + ", own position: " + str(global_position) + ", id: " + str(id))
+							if(control.debug_mode):
+								draw_ray_to_caught_burglar(result.collider.get_parent().global_position)
 							objects_in_sight_of_guard.remove_at(objects_in_sight_of_guard.find(object))
 					
 			if(object.is_in_group("Interactable")):
@@ -54,6 +57,8 @@ func _physics_process(_delta):
 						if(result.collider.get_parent().object_type == 0 || result.collider.get_parent().object_type == 1):
 							if(result.collider.get_parent().anim_player.current_animation_position != 0.0  && result.collider.get_parent().was_opened_by_burglar):
 								get_parent().print_caught_message("open object was found at " +str(get_node("/root/Control").ticks) + " by " + unique_name)
+								if(control.debug_mode):
+									draw_ray_to_caught_burglar(result.collider.get_parent().global_position)
 								objects_in_sight_of_guard.remove_at(objects_in_sight_of_guard.find(object))							
 		
 		
@@ -203,6 +208,8 @@ func _on_body_or_area_entered(body_area):
 					if(result.collider.get_parent().is_in_group("Actor")):
 						#get_parent().print_caught_message(body_area.get_parent().name,str(get_node("/root/Control").ticks),unique_name)
 						control.print_caught_message(body_area.get_parent().unique_name + " caught at " +str(get_node("/root/Control").ticks) + " by " + unique_name)
+						if(control.debug_mode):
+							draw_ray_to_caught_burglar(result.collider.get_parent().global_position)		
 				
 		if(body_area.get_parent().is_in_group("Interactable")):
 			var space_state = get_world_3d().direct_space_state
@@ -218,9 +225,17 @@ func _on_body_or_area_entered(body_area):
 					if(result.collider.get_parent().object_type == 0 || result.collider.get_parent().object_type == 1  || result.collider.get_parent().object_type == 3):
 						if(result.collider.get_parent().anim_player.current_animation_position != 0 && result.collider.get_parent().was_opened_by_burglar):
 							get_parent().print_caught_message("opened object was found at " +str(get_node("/root/Control").ticks) + " by " + unique_name)
+							if(control.debug_mode):
+								draw_ray_to_caught_burglar(result.collider.get_parent().global_position)
 	
 func _on_body_or_area_exited(body_area):
 	#if(!get_node("/root/Control").backwards):
 	var index = objects_in_sight_of_guard.find(body_area.get_parent())
 	if(index != -1):
 		objects_in_sight_of_guard.remove_at(index)
+
+func draw_ray_to_caught_burglar(target: Vector3):
+	var path: PackedVector3Array
+	path.append(mesh_root.global_position)
+	path.append(target)
+	_nav_path_line.draw_path(path, mesh_root.global_position)

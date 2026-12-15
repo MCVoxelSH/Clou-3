@@ -3,12 +3,7 @@ extends Node3D
 #REMINDER using navigation obstacles might be another solution to fix roofs being included in the navmesh 
 #REMINDER using nodepath instead of nodes might be useful for accessing nodes like interactable objects
 #REMINDER add navigation obstacles for interactables
-#FIXME when quickly going back and forth while an actor goes through a door the replay gets scewed
-#FIXME stair checks get skipped when using the skip backwards or forwards buttons
-#I disabled skip_to_start_or_end because of this and instead enabled "skipping steps" for the slider and froze the frame for a moment, this works pretty well right now aswell 
-#FIXME when going through doors then scrolling back and the door suddenly is not open anymore the system doesn't account for this case yet
-#when trying to open/go through a closed door or window the burglar gets stuck waiting
-#REMINDER momentan bin ich dabei, dass Burglar korrekt bei geschlossenen Türen und Fenstern, solange wie das Öffnen dauern würde, warten mit actor.wait_from_ticks und actor.wait_to_ticks
+#REMINDER fix guards being able to spot you through planar colliders
 const FPS:= 24.0
 
 @export var debug_mode = false
@@ -1677,7 +1672,7 @@ func replay_backwards(actor:Node3D):
 			found_window = true
 			found_object = get_node(str(actor.replay[actor.id][3]))
 			
-			if(found_object.is_ground_floor_window && (found_object.damage == object_durability || actor.inside)&& (actor.id == 0 or actor.replay[actor.id-1][2] != "movethroughwindow")):
+			if((actor.id == 0 or actor.replay[actor.id-1][2] != "movethroughwindow")):#&&found_object.is_ground_floor_window && (found_object.damage == object_durability || actor.inside || actor.replay[actor.id][5])):
 				actor.inside = actor.replay[actor.id][5]
 				if(actor.inside):
 					disable_spring_arm()

@@ -180,7 +180,8 @@ func _ready():
 	_nav_path_line = Line3D.new()
 	add_child(_nav_path_line)
 	_nav_path_line.set_as_top_level(true)
-	_nav_path_line.global_position = global_position
+	_nav_path_line.global_position = Vector3.ZERO
+	_nav_path_line.global_rotation = Vector3.ZERO
 	progress_bar.visible = false
 	
 	#for actor in get_tree().get_nodes_in_group("Actor"):
@@ -767,8 +768,7 @@ func set_target_position(target_position: Vector3, record: bool):
 			changed_replay_ids.erase(i)
 		
 		if(show_path):
-			_nav_path_line.draw_path(path)
-			pass
+			_nav_path_line.draw_path(path, Vector3.ZERO)
 
 static func string_to_vector3(string := "") -> Vector3:
 	if string:
@@ -989,7 +989,7 @@ func save_replay():
 func play_animation(name:String, backwards:bool, save_anim_direction:bool):
 	
 	if(name.left(4) == "idle" && previous_animation_clip.left(4) != "idle"):
-		if(idle_anim == ""):
+		if(idle_anim == "" || idle_anim == null):
 			var random_number = idle_anim_rng.randi_range(1,number_of_idle_animations)
 			name = "idle" + str(random_number)
 		else:

@@ -26,10 +26,10 @@ res://assets/Scenes/Items/Loot/loot.tscn::85d22dcc6e73840b1ded58f987342a6a::1786
 res://assets/Scenes/Items/Loot/Wine Bottle.tscn::74562ec6611da7f31bac322e98cacc10::1786815998::res://.godot/exported/133200997/export-83896eec5f89f17d35918c8441dffde9-Wine Bottle.scn
 res://assets/Scenes/Items/Tools/Axe.tscn::ece6631ed98220ab7f97d58159e0bbaa::1791745801::res://.godot/exported/133200997/export-e857a7809eff077d5ac73e82440ebabe-Axe.scn
 res://assets/Scenes/Items/Tools/Crowbar.tscn::1e4f281614a08f1482b340a4d24406b8::1796675331::res://.godot/exported/133200997/export-9aa65ce365065c8deec831a3212c72f4-Crowbar.scn
-res://assets/Scenes/Items/Tools/drill.tscn::29ad55ff45bf35cc818fb9d5fa4d69cf::1786879895::res://.godot/exported/133200997/export-b7904d204e0874f06ecd2460bc59ab7b-drill.scn
+res://assets/Scenes/Items/Tools/drill.tscn::b1507c4b5378a00b4a620166613624f5::1797334233::res://.godot/exported/133200997/export-b7904d204e0874f06ecd2460bc59ab7b-drill.scn
 res://assets/Scenes/Missions/Clou 2 Custom Mission.tscn::3f0aa0f0f2a441f6a27ec6ce544c5ffd::1792422853::res://.godot/exported/133200997/export-def8b28e793633dacffb0896cf282e06-Clou 2 Custom Mission.scn
 res://assets/Scenes/Missions/Construction Sight.tscn::e6d7036ba2ab4244d4521cf5f754e8f0::1783810661::res://.godot/exported/133200997/export-08348c80b5538e0445cb6208c4feae75-Construction Sight.scn
-res://assets/Scenes/Missions/Test Scene.tscn::b07f0b63e99dd2a872ccfb92f8cf1afa::1797258829::res://.godot/exported/133200997/export-705c275c1d706d5cf97ca5e509d1a909-Test Scene.scn
+res://assets/Scenes/Missions/Test Scene.tscn::b07f0b63e99dd2a872ccfb92f8cf1afa::1797332049::res://.godot/exported/133200997/export-705c275c1d706d5cf97ca5e509d1a909-Test Scene.scn
 res://assets/Scenes/Missions/Warehouse.tscn::2bd5a13365bcba74d1b731c2aeb03975::1784906136::res://.godot/exported/133200997/export-6ce411f63b33cf4659ffcc51a3808e0f-Warehouse.scn
 res://assets/Scenes/burglar.tscn::0e44f9698e65f275552eb8475062ef15::1796676984::res://.godot/exported/133200997/export-acee5b0d89c7b02192e340b230e7bf15-burglar.scn
 res://assets/Scenes/DoorClou2.tscn::1e3a28c7d02ab40912956c9f0927fd27::1792341907::res://.godot/exported/133200997/export-9e0ccf372122d43fa34004826686a618-DoorClou2.scn
@@ -43,7 +43,7 @@ res://assets/Scenes/Items/Tools/tool.tscn::d3615eb349d60d06db24dcb8af1a02ad::179
 res://Clou2/Scenes/SwitchRed.tscn::a59cadb35ba4d06ad755fe9b78642617::1791578989::res://.godot/exported/133200997/export-d1300d57383803d206ebaa0c89270401-SwitchRed.scn
 res://assets/Scenes/Items/Tools/soldering_iron.tscn::73e258d96ee92f685f9c9b9726e3cdcb::1792423687::res://.godot/exported/133200997/export-2debd7e490036e634e51d9770815dafc-soldering_iron.scn
 res://assets/Scenes/Items/Tools/lockpick.tscn::c3b87c01a59a323286282f9c5a60e0bc::1792423656::res://.godot/exported/133200997/export-0e12be173c6380e638afcbbf3a59d746-lockpick.scn
-res://assets/Scenes/Missions/Clothing Store.tscn::2e6fe907c685db5eaae669a4e7598c7a::1797260852::res://.godot/exported/133200997/export-028a16df3ace73a928b6cada4bb9a90d-Clothing Store.scn
+res://assets/Scenes/Missions/Clothing Store.tscn::2e6fe907c685db5eaae669a4e7598c7a::1797334406::res://.godot/exported/133200997/export-028a16df3ace73a928b6cada4bb9a90d-Clothing Store.scn
 res://assets/Scenes/Security/noise_detector.tscn::c53d6fd05feef3e7a8de522677b4429c::1792094832::res://.godot/exported/133200997/export-8698e5e4a18911a890b050344831ada9-noise_detector.scn
 res://Clou2/Scenes/moving_camera.tscn::b11ae10cedd535571e1f06933f8e1e86::1792532244::res://.godot/exported/133200997/export-72ec42d80dee52079ebb1f5f0eb0ccaf-moving_camera.scn
 res://assets/Scenes/Tor.tscn::a31d21cb25fe92eac97e3832fee46771::1792182048::res://.godot/exported/133200997/export-28ae1bcf2a5ac747c8237ada007b215b-Tor.scn

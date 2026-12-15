@@ -9,14 +9,14 @@ func _ready():
 	set_material_override(material)
 
 
-func draw_path(path):
+func draw_path(path, pos):
 	var im: ImmediateMesh = mesh
-	#im.clear_surfaces()
-	im.surface_begin(Mesh.PRIMITIVE_POINTS, null)
+	im.clear_surfaces()
+	im.surface_begin(Mesh.PRIMITIVE_LINES)
 	im.surface_add_vertex(path[0])
 	im.surface_add_vertex(path[path.size() - 1])
 	im.surface_end()
-	im.surface_begin(Mesh.PRIMITIVE_LINE_STRIP, null)
-	for current_vector in path:
-		im.surface_add_vertex(current_vector)
+	#im.surface_begin(Mesh.PRIMITIVE_LINE_STRIP, null)
+	#for current_vector in path:
+		#im.surface_add_vertex(current_vector)
 	#im.surface_end()
