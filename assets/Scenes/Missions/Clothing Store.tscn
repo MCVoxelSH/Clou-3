@@ -5436,7 +5436,6 @@ transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 0
 [node name="Tür" type="Node3D" parent="Inside/Floor1/Interactables" unique_id=1903133523 groups=["Interactable"]]
 transform = Transform3D(0.1, 0, 0, 0, 0.1, 0, 0, 0, 0.1, -1.4048626, 0.7209742, 2.1351361)
 script = ExtResource("23_wp7d4")
-is_breakable = true
 lock_type = 1
 object_type = 0
 object_material = 1
@@ -5459,7 +5458,7 @@ shape = SubResource("BoxShape3D_3hg32")
 debug_color = Color(2.2140146e-06, 0.6068595, 0.69488966, 1)
 
 [node name="CameraPosNode" type="Node3D" parent="Inside/Floor1/Interactables/Tür" unique_id=1374438171]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.50627947, 1.6825235, 7.0942307)
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0.157966, 2.751045, -3.2744703)
 
 [node name="NavigationObstacle3D" type="NavigationObstacle3D" parent="Inside/Floor1/Interactables/Tür" unique_id=408833868]
 vertices = PackedVector3Array(-1, 0, -0.5, -1, 0, 0.5, -0.6, 0, 0.5, -0.6, 0, -0.5)
@@ -5950,6 +5949,11 @@ transform = Transform3D(1, 3.5527137e-15, 2.1175824e-22, -3.5527137e-15, 1, 3.55
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -2.2797904, 0.8124748, 2.8134787)
 ticks_to_reset = 0
 related_objects = [NodePath("../../../Floor0/Interactables/LightBarrier"), NodePath("../LightBarriers/LightBarrier"), NodePath("../LightBarriers/LightBarrier2")]
+
+[node name="Switch7" parent="Inside/Floor1/Interactables" unique_id=929030817 node_paths=PackedStringArray("related_objects") instance=ExtResource("30_701lw")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -0.5092104, 0.8124748, 2.8134787)
+ticks_to_reset = 0
+related_objects = [NodePath("../Tür")]
 
 [node name="MovingCamera" parent="Inside/Floor1/Interactables" unique_id=73907009 instance=ExtResource("22_pbrd7")]
 process_mode = 4

@@ -1857,6 +1857,16 @@ func replay_forwards(actor:Node3D):
 					if(actor.replay[actor.id][0] == ticks or actor.replay[actor.id][0] == -1):
 						object.append_switch_timer(ticks)
 						for related_object in object.related_objects:
+							#is door
+							if(related_object.object_type == 0):
+								related_object.toggle_open_state()
+								for i in range(int(related_object.opening_time)):
+									var parts = []
+									parts.append(-1)
+									parts.append(actor.global_position)
+									parts.append("idle")
+									actor.replay.append(parts.duplicate())
+								actor.maxid = actor.id+26
 							#is camera or light barrier
 							if(related_object.object_type == 7):
 								related_object.toggle_power_state()

@@ -8,7 +8,6 @@
 [ext_resource type="PackedScene" uid="uid://b6xjfnpshp4a3" path="res://Clou2/Clou2_unpack/models/Böden/Boden1x1 [HellesBlech]_2497.glb" id="5_s6wh7"]
 [ext_resource type="PackedScene" uid="uid://bmcadfyd18cge" path="res://Clou2/Clou2_unpack_new_textures/models/Böden/Boden1x1 [GroberSchotter]_1014.glb" id="6_33yen"]
 [ext_resource type="PackedScene" uid="uid://4b1rvt4rh7s3" path="res://Clou2/Clou2_unpack_new_textures/models/Wände/Außen_InnenWände/W_AI1_xx [HelleSteine]_1225.glb" id="6_qv1rm"]
-[ext_resource type="Script" uid="uid://dlk0osyitr8af" path="res://assets/scripts/Interactable/interactable.gd" id="7_l5ri7"]
 [ext_resource type="Texture2D" uid="uid://caaepjnmarbms" path="res://Clou2/Clou2_unpack_new_textures/models/Wände/Außen_InnenWände/W_AI1_xx [HelleSteine]_1225_0.png" id="7_nqrqp"]
 [ext_resource type="PackedScene" uid="uid://5jpke8bpqaqd" path="res://Clou2/Clou2_unpack_new_textures/models/cars/LKW_CL~1_new [Copy 1]_2826.glb" id="8_vgnp8"]
 [ext_resource type="PackedScene" uid="uid://c07bs1bxaad7n" path="res://Clou2/Clou2_unpack_new_textures/models/Statuen/Statue_LöweKlein [Golden_Jewellery]_2983.glb" id="9_efmtr"]
@@ -1758,7 +1757,9 @@ shape = SubResource("ConvexPolygonShape3D_moaju")
 
 [node name="Car Schlachters" type="Node3D" parent="Outside" unique_id=480131230]
 transform = Transform3D(-4.3711392e-08, 0, 1, 0, 1, 0, -1, 0, -4.3711392e-08, -0.39392048, 0.8909367, -2.1902463)
-script = ExtResource("7_l5ri7")
+script = ExtResource("17_ru06g")
+max_capacity = 300.0
+speed = 50.0
 object_type = 6
 metadata/_edit_group_ = true
 
@@ -7908,15 +7909,11 @@ transform = Transform3D(10, 0, 0, 0, 10, 0, 0, 0, 10, 0, 0, 0)
 
 [node name="WindowClou2WindowStandard" parent="Inside/Floor0" unique_id=2029039624 node_paths=PackedStringArray("related_objects") instance=ExtResource("13_7ewfm")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.3770878, 0.39142448, 2.6775696)
-damage = 0
 related_objects = [null]
-animation_end = 0
 
 [node name="WindowClou2WindowStandard2" parent="Inside/Floor0" unique_id=1044961286 node_paths=PackedStringArray("related_objects") instance=ExtResource("13_7ewfm")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.3767427, 0.393, 2.435)
-damage = 0
 related_objects = [NodePath("../../..")]
-animation_end = 0
 
 [node name="TreppeBretter [Eisen]_581" parent="Inside/Floor0" unique_id=904881244 instance=ExtResource("13_nqrqp")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.997989, 0.6876759, 0.08687973)

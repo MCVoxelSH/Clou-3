@@ -252,7 +252,7 @@ func update_interactable(delta):
 	
 	
 	
-	if(anim_player && (object_type == 0 ||  object_type == 1)):
+	if(anim_player && (object_type == 0 ||  object_type == 1) && is_breakable):
 		if(is_breakable && is_equal_approx(anim_position,current_animation_clip_length) && !control.pause):
 			var min_distance= INF
 			for actor in get_tree().get_nodes_in_group("Actor"):
@@ -510,3 +510,9 @@ func play_animation(name:String, backwards:bool, save_anim_direction:bool):
 	#var source = "Source:" + frame[0]["source"]
 	#var function = "Function:" + frame[0]["function"]
 	#print("%s - %s - %s" % [source,function,line])
+	
+func toggle_open_state():
+	if(anim_player.current_animation_position != 0):
+		play_animation("open", true, true)
+	else:	
+		play_animation("open", false, true)
