@@ -5449,7 +5449,7 @@ transform = Transform3D(-4.371139e-07, 0, 10, 0, 10, 0, -10, 0, -4.371139e-07, -
 mesh = SubResource("ArrayMesh_yo4bt")
 
 [node name="Area3D" type="StaticBody3D" parent="Inside/Floor1/Interactables/Tür" unique_id=1625466342]
-transform = Transform3D(-4.776334e-08, 0, -0.06881343, 0, 2.010108, 0, 0.99999994, 0, 2.2944687e-06, 0.029788971, -0.44103575, 0.92414284)
+transform = Transform3D(-4.3711385e-08, 0, -0.06881343, 0, 2.010108, 0, 0.99999994, 0, -3.0079306e-09, 0.029788971, -0.44103575, 0.92414284)
 collision_layer = 2
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Inside/Floor1/Interactables/Tür/Area3D" unique_id=260253587]

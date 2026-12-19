@@ -1860,13 +1860,15 @@ func replay_forwards(actor:Node3D):
 							#is door
 							if(related_object.object_type == 0):
 								related_object.toggle_open_state()
+								var time := int(related_object.opening_time)
 								for i in range(int(related_object.opening_time)):
 									var parts = []
 									parts.append(-1)
 									parts.append(actor.global_position)
 									parts.append("idle")
 									actor.replay.append(parts.duplicate())
-								actor.maxid = actor.id+26
+								actor.maxid = actor.id+time
+								actor.currentid = actor.maxid
 							#is camera or light barrier
 							if(related_object.object_type == 7):
 								related_object.toggle_power_state()
@@ -2109,7 +2111,7 @@ func replay_forwards(actor:Node3D):
 		if(result):
 			#TODO currently it seems like actors arent correctly filtered out, so this might block the door from being detected in some cases
 			if(result.collider.get_parent().is_in_group("Interactable")):
-				if(result.collider.get_parent().is_breakable && result.collider.get_parent().object_type == 0):
+				if(result.collider.get_parent().object_type == 0):
 					found_door_or_window = true
 					found_object = result.collider.get_parent()
 					#print(backwards)
@@ -2154,7 +2156,7 @@ func replay_forwards(actor:Node3D):
 			var object_is_passable = false
 			if(actor.is_guard):
 				object_is_passable = true
-			if(found_object.damage == object_durability):
+			if(found_object.damage == object_durability or is_equal_approx(found_object.anim_player.current_animation_position,found_object.current_animation_clip_length)):
 				object_is_passable = true
 			elif(found_object.object_type == 1):
 				if(actor.replay[actor.id][5] == true):

@@ -335,7 +335,7 @@ func set_target_position(target_position: Vector3, record: bool):
 			else:
 				ticks_at_position = control.ticks
 			#if(control.ticks != 0 && id != 0):
-				#ticks_at_position += 1
+				#ticks_at_position += 1p
 			
 			
 			var i = -1
