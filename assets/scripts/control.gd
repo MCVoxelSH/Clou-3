@@ -217,7 +217,7 @@ func _process(delta: float) -> void:
 				_on_h_slider_value_changed(-1.0)
 				play_until_ticks = ticks - 1
 		if(Input.is_action_pressed("go_forward_one_tick")):
-			if(ticks != active_burglar.maxid -1):
+			if(ticks != active_burglar.replay.size() -1):
 				_on_h_slider_value_changed(1.0)
 				play_until_ticks = ticks + 1
 				
@@ -473,7 +473,7 @@ func _unhandled_input(event: InputEvent):
 			
 			if (play_until_ticks != -1):
 				return
-			if((active_burglar.replay[active_burglar.id][2] == "open" || active_burglar.replay[active_burglar.id][2] == "use" || active_burglar.replay[active_burglar.id][2] == "movethroughwindow") && (active_burglar.replay[active_burglar.id][0] == -1 || active_burglar.id != active_burglar.maxid -1) && active_burglar.replay[active_burglar.id][0] != ticks):
+			if((active_burglar.replay[active_burglar.id][2] == "open" || active_burglar.replay[active_burglar.id][2] == "use" || active_burglar.replay[active_burglar.id][2] == "movethroughwindow") && (active_burglar.replay[active_burglar.id][0] == -1 || active_burglar.id != active_burglar.replay.size() -1) && active_burglar.replay[active_burglar.id][0] != ticks):
 				if(active_burglar.replay[active_burglar.id+1][2] != "move"):
 					play_until_ticks = ticks - 1
 					for i in range (active_burglar.id, active_burglar.replay.size()):
@@ -607,7 +607,7 @@ func do_replay():
 	if(!backwards && !was_backwards):
 		for actor in get_tree().get_nodes_in_group("Actor"):
 			#actor.replay.size() > 0 &&
-			if(actor.id < actor.maxid):
+			if(actor.id < actor.replay.size()):
 				if(actor.id < actor.replay.size()-1):
 					#TODO think about the >=, I changed it from == so that when a burglar is late they also move
 					if(((ticks >= actor.replay[actor.id][0] || actor.replay[actor.id][0] == -1) && !was_forwards)|| (actor.is_guard && (ticks%(actor.max_ticks+1) >=  actor.replay[actor.id][0]) || (-1 ==  actor.replay[actor.id][0]))):	
@@ -620,11 +620,7 @@ func do_replay():
 							actor.last_ticks = ticks	
 							#if(!actor.last_ticks.is_empty()):
 								#if(forwards && actor.last_ticks[actor.last_ticks_index+1] == ticks):
-									#actor.last_ticks_index += 1
-		if(burglar_moved || forwards || play):
-			for actor in get_tree().get_nodes_in_group("Actor"):
-				if((actor != active_burglar && actor.maxid > actor.currentid)||(forwards || play) && actor.id != actor.maxid):
-					actor.currentid = actor.id			
+									#actor.last_ticks_index += 1	
 					
 	if(backwards):
 		for obj in get_tree().get_nodes_in_group("Interactable"):
@@ -665,7 +661,7 @@ func do_replay():
 	for actor in get_tree().get_nodes_in_group("Actor"):		
 		actor.progress_bar.visible = false
 		
-		if(((actor.id < actor.maxid) || (backwards && actor.id < actor.maxid))  && actor.id != -1):
+		if(((actor.id < actor.replay.size()) || (backwards && actor.id < actor.replay.size()))  && actor.id != -1):
 			
 			#TODO hmm
 			#if(!backwards && !forwards && !play && !load_replay):#actor.replay[actor.id][0]!= ticks):
@@ -766,7 +762,7 @@ func do_replay():
 							if(actor.id == 620):
 								pass
 							pass#print(actor.last_ticks)
-						if(!actor.is_opening && !actor.is_waiting && actor.id != 0 && actor.currentid != 0):
+						if(!actor.is_opening && !actor.is_waiting && actor.id != 0):
 
 							actor.id -= 1
 
@@ -789,7 +785,7 @@ func do_replay():
 			$GUI/NoiseLevelProgessBar.visible = true
 			
 
-	if(forwards && active_burglar.id == active_burglar.maxid-1 && !play && !active_burglar.is_guard):
+	if(forwards && active_burglar.id == active_burglar.replay.size()-1 && !play && !active_burglar.is_guard):
 
 		was_forwards = true
 		forwards = false
@@ -799,30 +795,30 @@ func do_replay():
 	for actor in get_tree().get_nodes_in_group("Actor"):
 		if(!backwards):
 			if(!actor.replay.is_empty()):
-				if(typeof(actor.replay[actor.id][1]) == TYPE_VECTOR3 || actor.id == actor.maxid - 1 ):
+				if(typeof(actor.replay[actor.id][1]) == TYPE_VECTOR3 || actor.id == actor.replay.size() - 1 ):
 					var found_changed_ticks = find_changed_ticks_at_current_id(actor)
-					if(((actor.id == actor.maxid - 1 && actor.replay[actor.id][0] == -1) || (found_changed_ticks && actor.replay[actor.id][0] != actor.last_ticks)) && (actor.replay[actor.id][0] != actor.last_ticks || actor == active_burglar)):
-						#print(str(found_changed_ticks) + ", " + str(actor.id) + ", " + str(actor.maxid - 1) + ", " + str(actor.replay[actor.id][0]) + ", " + str(actor.last_ticks))
+					if(((actor.id == actor.replay.size() - 1 && actor.replay[actor.id][0] == -1) || (found_changed_ticks && actor.replay[actor.id][0] != actor.last_ticks)) && (actor.replay[actor.id][0] != actor.last_ticks || actor == active_burglar)):
+						#print(str(found_changed_ticks) + ", " + str(actor.id) + ", " + str(actor.replay.size() - 1) + ", " + str(actor.replay[actor.id][0]) + ", " + str(actor.last_ticks))
 						actor.last_ticks = ticks
 						if(actor.replay[actor.id][0] == -1 || (found_changed_ticks && actor.replay[actor.id][0] < ticks)):
 							if(!found_changed_ticks):
 								actor.changed_replay_ids.append(actor.id)
 							elif(actor.replay[actor.id][0] != -1 && actor.replay[actor.id][0] != ticks):
-								if(actor.id != actor.maxid -1):
+								if(actor.id != actor.replay.size() -1):
 									actor.replay[actor.id +1][0] = ticks + actor.replay[actor.id +1][0]-actor.replay[actor.id][0]
 							actor.replay[actor.id][0] = ticks
-							if(actor == active_burglar && actor.id == actor.maxid - 1 ):
+							if(actor == active_burglar && actor.id == actor.replay.size() - 1 ):
 								if(!play && ! Global.execute_plan):
 									pause_recording()
 				
 			if(actor.is_guard):	
-				if(actor.id == actor.maxid -1 && !actor.record_guard):
+				if(actor.id == actor.replay.size() -1 && !actor.record_guard):
 					actor.id = 0
 					actor.currentid = 0
 			
 		if(actor.is_guard && actor.id == 0 && ticks > 1 && backwards):
-			actor.id = actor.maxid -1
-			actor.currentid = actor.maxid -1
+			actor.id = actor.replay.size() -1
+			actor.currentid = actor.replay.size() -1
 
 				#print("ticks: " + str(ticks))	
 
@@ -936,7 +932,7 @@ func _on_h_slider_value_changed(value: float) -> void:
 					
 				
 	#value changed to positive 	
-	if(value > 0 && previous_slider_value <= 0 && active_burglar.id != active_burglar.maxid -1):
+	if(value > 0 && previous_slider_value <= 0 && active_burglar.id != active_burglar.replay.size() -1):
 		if(!Global.execute_plan):
 			#if(was_backwards):
 				#for actor in get_tree().get_nodes_in_group("Actor"):
@@ -986,7 +982,7 @@ func _on_h_slider_value_changed(value: float) -> void:
 	
 		
 	
-	#if(active_burglar.id != active_burglar.maxid):
+	#if(active_burglar.id != active_burglar.replay.size()):
 		#pause = false
 		
 	if(value == 0 && !Global.execute_plan && !play):
@@ -1023,8 +1019,8 @@ func _on_play_button_button_up() -> void:
 					for i in range (active_burglar.id, active_burglar.replay.size()-1):
 						active_burglar.replay.pop_back()
 						active_burglar.replay[active_burglar.id][0] = ticks
-						active_burglar.maxid = active_burglar.id+1
-						active_burglar.currentid = active_burglar.maxid
+						#active_burglar.replay.size() = active_burglar.id+1
+						active_burglar.currentid = active_burglar.replay.size()
 
 
 func _on_pause_button_button_up() -> void:
@@ -1355,10 +1351,10 @@ func _on_skip_to_previous_action_button_button_up() -> void:
 
 
 func _on_skip_to_next_action_button_button_up() -> void:
-	if(active_burglar.id != active_burglar.maxid -1 && active_burglar.maxid != 0 && pause && !burglar_switcher.shown):
+	if(active_burglar.id != active_burglar.replay.size() -1 && active_burglar.replay.size() != 0 && pause && !burglar_switcher.shown):
 		_on_play_button_button_up()
 		_on_h_slider_value_changed(100.0)
-		for i in range(active_burglar.id + 1, active_burglar.maxid, 1):
+		for i in range(active_burglar.id + 1, active_burglar.replay.size(), 1):
 			if(active_burglar.replay[i][0] != -1 && i != active_burglar.id + 1):
 				play_until_ticks = active_burglar.replay[i][0]
 				break
@@ -1679,7 +1675,7 @@ func replay_backwards(actor:Node3D):
 				else:
 					enable_spring_arm()
 			
-			if(actor.id == actor.maxid-1):
+			if(actor.id == actor.replay.size()-1):
 				actor.object_that_is_being_interacted_with = null
 			elif(actor.replay[actor.id - 1][2] != "movethroughwindow"):
 				actor.object_that_is_being_interacted_with = null
@@ -1860,15 +1856,14 @@ func replay_forwards(actor:Node3D):
 							#is door
 							if(related_object.object_type == 0):
 								related_object.toggle_open_state()
-								var time := int(related_object.opening_time)
-								for i in range(int(related_object.opening_time)):
-									var parts = []
-									parts.append(-1)
-									parts.append(actor.global_position)
-									parts.append("idle")
-									actor.replay.append(parts.duplicate())
-								actor.maxid = actor.id+time
-								actor.currentid = actor.maxid
+								related_object.was_opened_by_burglar = true
+								if(actor.id == actor.replay.size()-2):
+									for i in range(int(related_object.opening_time)):
+										var parts = []
+										parts.append(-1)
+										parts.append(actor.global_position)
+										parts.append("idle")
+										actor.replay.append(parts.duplicate())
 							#is camera or light barrier
 							if(related_object.object_type == 7):
 								related_object.toggle_power_state()
@@ -2010,7 +2005,7 @@ func replay_forwards(actor:Node3D):
 						#elif(is_object_occupied || get_node(str(actor.replay[actor.id][1])).anim_player.current_animation_position == get_node(str(actor.replay[actor.id][1])).current_animation_clip_length):
 							#for i in range(25):
 								#actor.replay.remove_at(actor.id)
-							#actor.maxid -= 25
+							#actor.replay.size() -= 25
 							#for i in range(actor.replay.size()-actor.id):
 								##actor.replay.remove_at(actor.id+i)
 								##FIXME this whole code in this section is very questionable, I didn't think about it very much
@@ -2136,7 +2131,7 @@ func replay_forwards(actor:Node3D):
 			if(!is_equal_approx(get_node(actor.replay[actor.id][3]).anim_player.current_animation_position,get_node(actor.replay[actor.id][3]).current_animation_clip_length) || window_is_occupied):
 				found_door_or_window = true
 
-			if(actor.id == actor.maxid-1):
+			if(actor.id == actor.replay.size()-1):
 				actor.object_that_is_being_interacted_with = null
 			elif(actor.replay[actor.id + 1][2] != "movethroughwindow"):
 				actor.object_that_is_being_interacted_with = null
@@ -2205,7 +2200,7 @@ func replay_forwards(actor:Node3D):
 						#if(actor.replay[actor.id][0] == ticks || actor.change_ticks):
 							#actor.change_ticks = true
 							#actor.replay[actor.id+i][0] += 1
-					#actor.maxid +=1
+					#actor.replay.size() +=1
 					#debug_file.store_line(str(ticks) + " ," + str(backwards))
 					
 						
@@ -2251,7 +2246,7 @@ func replay_forwards(actor:Node3D):
 						#if(actor.replay[actor.id][0] == ticks || actor.change_ticks):
 							#actor.change_ticks = true
 							#actor.replay[actor.id+i][0] += 1
-					#actor.maxid +=1
+					#actor.replay.size() +=1
 				elif(is_equal_approx(found_object.anim_player.current_animation_position,found_object.current_animation_clip_length)):
 					#if(actor.change_ticks):
 					pass
@@ -2277,10 +2272,6 @@ func replay_forwards(actor:Node3D):
 							parts.append(actor.global_position)
 							parts.append("idle")
 							actor.replay.append(parts.duplicate())
-
-
-						actor.maxid = actor.id+26
-						actor.currentid = actor.maxid
 				
 				else:
 					#REMINDER this is probably not optimal, but actors need to be stopped from proceeding in some cases meaning the id (index) should not change

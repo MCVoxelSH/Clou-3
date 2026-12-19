@@ -2074,8 +2074,12 @@ shape = SubResource("BoxShape3D_sh0hn")
 [node name="Guard1" parent="Inside/Floor0" unique_id=468724566 instance=ExtResource("17_237n3")]
 transform = Transform3D(0.1, 0, 0, 0, 0.1, 0, 0, 0, 0.1, -0.99130964, 0.08995436, 1.9733586)
 selected_interaction = 3
+idle_anim = ""
 character_speed = 0.8
+max_capacity = 40.0
+starting_floor = 0
 starts_inside = true
+skills = Array[int]([0, 0, 0])
 unique_name = "Slinky Spider"
 hearing = 0.5
 character_model = ExtResource("18_x7a6a")
@@ -7773,7 +7777,12 @@ shape = SubResource("ConvexPolygonShape3D_wcsr3")
 [node name="Guard2" parent="Outside" unique_id=1840321731 instance=ExtResource("17_237n3")]
 transform = Transform3D(-4.371139e-09, 0, 0.1, 0, 0.1, 0, -0.1, 0, -4.371139e-09, -0.5913096, 0.050284494, 3.023359)
 selected_interaction = 3
+idle_anim = ""
 character_speed = 1.2
+max_capacity = 40.0
+starting_floor = 0
+starts_inside = false
+skills = Array[int]([0, 0, 0])
 unique_name = "Dan Roy"
 hearing = 0.5
 character_model = ExtResource("26_njnwa")

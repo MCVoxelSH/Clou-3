@@ -41,8 +41,6 @@ var current_animation_clip := ""
 var current_animation_clip_length = 0.0
 var id = 0
 var currentid = 0
-#seems to be the same as the array size, so basically id should always be < max id
-var maxid = 0
 @export var starting_floor = 0
 @onready var current_floor = starting_floor
 #is actor inside a building?
@@ -275,38 +273,38 @@ func set_target_position(target_position: Vector3, record: bool):
 					ticks_plus_one_overwrite = true
 					
 			
-			if(true):#id != maxid -1 && id != 0):
+			if(true):#id != replay.size() -1 && id != 0):
 				
-				if(!replay.is_empty() && id != maxid - 1):
+				if(!replay.is_empty() && id != replay.size() - 1):
 					if(typeof(replay[id][1]) == TYPE_VECTOR3):
 						replay[id][0] = control.ticks
 						changed_replay_ids.append(id)
 				#REMINDER I readded +1, this fixes an issue, does it cause other issues though?
 				var diff:int
 				#if(control.was_backwards && !(control.ticks != 0 && id != 0)):
-					#diff = maxid - id + 1
+					#diff = replay.size() - id + 1
 				#else:
-				if((control.ticks != 0 && id != 0) || id != maxid - 1):
-					diff = maxid - id
+				if((control.ticks != 0 && id != 0) || id != replay.size() - 1):
+					diff = replay.size() - id
 				else:
-					diff = maxid - id + 1
+					diff = replay.size() - id + 1
 				
-				var range_start = maxid - 1		
+				var range_start = replay.size() - 1		
 				#if(!wait_from_to_ticks.is_empty()):
 					#range_start = id - wait_from_to_ticks[wait_from_to_ticks.size()-1][0]
 				
-				for i in range(range_start, maxid -diff,-1):
+				for i in range(range_start, replay.size() -diff,-1):
 					replay.erase(replay.back())
 					if(!ticks_plus_one_overwrite):
 						ticks_plus_one = true
 					pass
-				#if(currentid == maxid):
+				#if(currentid == replay.size()):
 					#currentid-= diff -1
 				#parts.clear()
 				#parts.append(control.ticks)
 				#parts.append(mesh_root.global_position)
 				#replay.append(parts.duplicate())
-				#currentid += 1
+				#
 				#if(id > 0):
 					#id-=1
 				pass
@@ -484,7 +482,7 @@ func set_target_position(target_position: Vector3, record: bool):
 							#parts.append("move")
 							#replay.append(parts.duplicate())
 							#ticks_at_position+= 1
-							#currentid += 1
+							#
 							#break
 						
 						if((v-vec).length()< character_speed):
@@ -512,7 +510,7 @@ func set_target_position(target_position: Vector3, record: bool):
 						parts.append(true)
 						replay.append(parts.duplicate())
 						ticks_at_position+= 1
-						currentid += 1
+						
 						
 				
 					
@@ -547,7 +545,7 @@ func set_target_position(target_position: Vector3, record: bool):
 										#parts.append("open")
 										#replay.append(parts.duplicate())
 										#ticks_at_position+= 1
-										#currentid += 1
+										#
 								#else:
 									#parts.clear()
 									#parts.append(ticks_at_position)
@@ -555,7 +553,7 @@ func set_target_position(target_position: Vector3, record: bool):
 									#parts.append("open")
 									#replay.append(parts.duplicate())
 									#ticks_at_position+= 1
-									#currentid += 1
+									#
 									#break
 								#
 			else:
@@ -566,7 +564,7 @@ func set_target_position(target_position: Vector3, record: bool):
 				parts.append(true)
 				replay.append(parts.duplicate())
 				ticks_at_position+= 1
-				currentid += 1
+				
 	
 			if(control.highlighted_object != null):
 				if(selected_interaction == 1):		
@@ -579,7 +577,7 @@ func set_target_position(target_position: Vector3, record: bool):
 							parts.append(str(control.highlighted_object.get_path()))
 							replay.append(parts.duplicate())
 							ticks_at_position+= 1
-							currentid += 1
+							
 					
 					#if is loot
 					if(control.highlighted_object.object_type == 4):
@@ -598,7 +596,7 @@ func set_target_position(target_position: Vector3, record: bool):
 							parts.append(true)
 							replay.append(parts.duplicate())
 							ticks_at_position+= 1
-							currentid += 1
+							
 							
 					#if is door or container
 					if((control.highlighted_object.object_type == 0 || control.highlighted_object.object_type == 3 ) && control.selected_tool == null):#(control.highlighted_object.object_type == 1 && inside)):
@@ -618,7 +616,7 @@ func set_target_position(target_position: Vector3, record: bool):
 							parts.append(true)
 							replay.append(parts.duplicate())
 							ticks_at_position+= 1
-							currentid += 1
+							
 							
 							
 					#if is window and wants to open
@@ -664,7 +662,7 @@ func set_target_position(target_position: Vector3, record: bool):
 							parts.append(inside)
 							replay.append(parts.duplicate())
 							ticks_at_position+= 1
-							currentid += 1
+							
 					
 					
 					if(control.highlighted_object.object_type == 2):
@@ -683,7 +681,7 @@ func set_target_position(target_position: Vector3, record: bool):
 							parts.append(true)
 							replay.append(parts.duplicate())
 							ticks_at_position+= 1
-							currentid += 1
+							
 						
 								
 					elif((control.highlighted_object.is_breakable && !(control.highlighted_object.object_type == 1 && inside))&& control.selected_tool != null):
@@ -707,7 +705,7 @@ func set_target_position(target_position: Vector3, record: bool):
 								parts.append(control.selected_tool.name)
 								replay.append(parts.duplicate())
 								ticks_at_position+= 1
-								currentid += 1	
+									
 				if(selected_interaction == 2):
 					if(control.highlighted_object.object_type == 3 || control.highlighted_object.object_type == 4):
 						if(!is_guard):
@@ -721,7 +719,7 @@ func set_target_position(target_position: Vector3, record: bool):
 								parts.append("inspect")
 								replay.append(parts.duplicate())
 								ticks_at_position+= 1
-								currentid += 1	
+									
 					
 						else:
 							for j in range(25):
@@ -731,7 +729,7 @@ func set_target_position(target_position: Vector3, record: bool):
 								parts.append("inspect")
 								replay.append(parts.duplicate())
 								ticks_at_position+= 1
-								currentid += 1	
+									
 					
 				if(selected_interaction == 4):
 					for j in range(3):
@@ -741,14 +739,13 @@ func set_target_position(target_position: Vector3, record: bool):
 						parts.append("look at")
 						replay.append(parts.duplicate())
 						ticks_at_position+= 1
-						currentid += 1	
+							
 						
 					
 			#for actor in get_tree().get_nodes_in_group("Actor"):
 				#if(actor != burglar_area):
 					#actor.add_wait_ticks(ticks_at_position)
 		#id -=1
-		maxid = replay.size()
 		
 		var waiting_positions_to_delete = []
 		var changed_replay_ids_to_delete = []
@@ -839,7 +836,6 @@ func load_replay():
 		
 		if(replay.size() > 0):		
 			currentid =replay.size()
-			maxid = replay.size()
 			#TODO this is not very inefficient, but also not really bad
 			for i in range(replay.size()-1):
 				if(replay[i][0] != -1):
@@ -936,7 +932,6 @@ func add_wait_ticks(ticks_at_position):
 	parts.append("wait")
 	replay.append(parts.duplicate())
 	
-	maxid = replay.size()
 
 
 func save_replay():

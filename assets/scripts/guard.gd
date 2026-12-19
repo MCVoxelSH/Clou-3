@@ -56,7 +56,7 @@ func _physics_process(_delta):
 					if(result.collider.get_parent().is_in_group("Interactable")):
 						if(result.collider.get_parent().object_type == 0 || result.collider.get_parent().object_type == 1):
 							if(result.collider.get_parent().anim_player.current_animation_position != 0.0  && result.collider.get_parent().was_opened_by_burglar):
-								get_parent().print_caught_message("open object was found at " +str(get_node("/root/Control").ticks) + " by " + unique_name)
+								get_parent().print_caught_message("opened object was found at " +str(get_node("/root/Control").ticks) + " by " + unique_name)
 								if(control.debug_mode):
 									draw_ray_to_caught_burglar(result.collider.get_parent().global_position)
 								objects_in_sight_of_guard.remove_at(objects_in_sight_of_guard.find(object))							
@@ -106,7 +106,6 @@ func load_replay():
 		
 		if(replay.size() > 0):		
 			currentid =replay.size()
-			maxid = replay.size()
 			#TODO this is not very inefficient, but also not really bad
 			for i in range(replay.size()-1):
 				if(replay[i][0] != -1):
