@@ -268,7 +268,7 @@ func update_interactable(delta):
 	
 				
 	if(anim_player && (object_type == 0 ||  object_type == 1)):	
-		if(previous_animation_position != 0.0 && anim_position == 0.0  && !control.pause && !control.backwards && append):
+		if(previous_animation_position != 0.0 && anim_position == 0.0  && !control.pause && !control.backwards): #&& append): #REMINDER: append
 			append_door_opening("backwards")
 			append = false
 	
@@ -512,7 +512,7 @@ func play_animation(name:String, backwards:bool, save_anim_direction:bool):
 	#print("%s - %s - %s" % [source,function,line])
 	
 func toggle_open_state():
-	if(anim_player.current_animation_position != 0):
+	if(!is_equal_approx(anim_player.current_animation_position,0.0)):
 		play_animation("open", true, true)
 	else:	
 		play_animation("open", false, true)
