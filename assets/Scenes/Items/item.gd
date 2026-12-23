@@ -30,7 +30,7 @@ func _ready() -> void:
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(delta: float) -> void:
-	if Engine.is_editor_hint() || object_type != 10:
+	if Engine.is_editor_hint() || (object_type != 10 && object_type != 11):
 		return
 	#if(get_parent().visible):
 	#global_rotation = get_node("/root/Control")._camera.global_rotation

@@ -14583,24 +14583,24 @@ guard_sight_check_collision_mask = 3
 [node name="Noise Detector" parent="Outside" unique_id=467983730 instance=ExtResource("35_l3al1")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.397747, 0.28494164, 19.466469)
 
-[node name="Autoscooter_Pavilion" parent="." unique_id=1420664748 instance=ExtResource("30_4e8g8")]
+[node name="Autoscooter_Pavilion" parent="Outside" unique_id=1420664748 instance=ExtResource("30_4e8g8")]
 transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -0.39560816, 0.516619, 19.485594)
 
-[node name="StaticBody3D" type="StaticBody3D" parent="Autoscooter_Pavilion/model" parent_id_path=PackedInt32Array(1420664748, 654719280) index="0" unique_id=1304344739]
+[node name="StaticBody3D" type="StaticBody3D" parent="Outside/Autoscooter_Pavilion/model" parent_id_path=PackedInt32Array(1420664748, 654719280) index="0" unique_id=1304344739]
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Autoscooter_Pavilion/model/StaticBody3D" unique_id=578838760]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Outside/Autoscooter_Pavilion/model/StaticBody3D" unique_id=578838760]
 shape = SubResource("BoxShape3D_t21am")
 debug_color = Color(0.78686124, 0.42805904, 0.16226679, 0.41960785)
 
-[node name="Kabel_Lichtmast2_2594" parent="." unique_id=635509538 instance=ExtResource("36_n5dyn")]
+[node name="Kabel_Lichtmast2_2594" parent="Outside" unique_id=635509538 instance=ExtResource("36_n5dyn")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.0691686, 0.43973735, 21.248116)
 metadata/_edit_group_ = true
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Kabel_Lichtmast2_2594/Z_up_to_Y_up/lichtmast new/group38/pCylinder65" parent_id_path=PackedInt32Array(635509538, 1131306382) index="1" unique_id=1151961772]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Outside/Kabel_Lichtmast2_2594/Z_up_to_Y_up/lichtmast new/group38/pCylinder65" parent_id_path=PackedInt32Array(635509538, 1131306382) index="1" unique_id=1151961772]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.004009418, 0.50014174, 0.43782666)
 shape = SubResource("BoxShape3D_ee258")
 
-[node name="MovingCamera" parent="." unique_id=760186089 instance=ExtResource("37_l3al1")]
+[node name="MovingCamera" parent="Outside" unique_id=760186089 instance=ExtResource("37_l3al1")]
 transform = Transform3D(0.79668665, -0.21841916, 0.5635453, -0.2477597, 0.73244745, 0.63414145, -0.5512762, -0.64483577, 0.5294156, -4.104268, 0.8420847, 21.205875)
 
 [connection signal="mouse_entered" from="Inside/Floor0/Preisaufbewahrung/Loot/Teddy/Area3D" to="Inside/Floor0/Preisaufbewahrung/Loot/Teddy" method="_on_area_3d_mouse_entered"]
@@ -15575,5 +15575,5 @@ transform = Transform3D(0.79668665, -0.21841916, 0.5635453, -0.2477597, 0.732447
 [editable path="Outside/BumperCar4"]
 [editable path="Outside/ImbißBude_2000"]
 [editable path="Outside/FerrisWheel"]
-[editable path="Autoscooter_Pavilion"]
-[editable path="Kabel_Lichtmast2_2594"]
+[editable path="Outside/Autoscooter_Pavilion"]
+[editable path="Outside/Kabel_Lichtmast2_2594"]

@@ -110,6 +110,8 @@ var play_idle_anim_rng = RandomNumberGenerator.new()
 
 func _ready() -> void:
 	
+	assign_unique_item_names()
+	
 	burglary_target_node = get_node(burglary_target)
 	
 	Engine.max_physics_steps_per_frame = 1000
@@ -1433,6 +1435,8 @@ func _on_bag_button_up() -> void:
 	if(burglar_switcher.shown):
 		return
 	
+	_on_pause_button_button_up()
+	
 	var vertical_cell_size = 128
 	var horizontal_cell_size = 256
 	var index = 0
@@ -1547,7 +1551,7 @@ func replay_backwards(actor:Node3D):
 	var found_window := false
 	var window_is_occupied := false
 	var found_waiting_position := false
-	if((typeof(actor.replay[actor.id][1]) == TYPE_STRING || typeof(actor.replay[actor.id][1]) == TYPE_STRING_NAME) && (ticks <= actor.replay[actor.id][0] || actor.replay[actor.id][0] == -1)): 
+	if((actor.replay[actor.id][2] != "move" && actor.replay[actor.id][2] != "movethroughwindow" && actor.replay[actor.id][2] != "droplootstart" && actor.replay[actor.id][2] != "droplootend") && (ticks <= actor.replay[actor.id][0] || actor.replay[actor.id][0] == -1)): 
 		if(actor.replay[actor.id][2] == "use"):
 			if(!actor.replay[actor.id][4]):
 				actor.object_that_is_being_interacted_with = null
@@ -1570,13 +1574,25 @@ func replay_backwards(actor:Node3D):
 							if(related_object.object_type == 8 || related_object.object_type == 9):
 								related_object.is_off = false	
 		if(actor.replay[actor.id][2]== "takeend" and actor.replay[actor.id][3]):
-			if(!get_node(str(actor.replay[actor.id][1])).visible):
-				get_node(str(actor.replay[actor.id][1])).process_mode = Node.PROCESS_MODE_ALWAYS
-				get_node(str(actor.replay[actor.id][1])).visible = true
-				cash -= get_node(str(actor.replay[actor.id][1])).value
-				actor.current_carrying_weight -= get_node(str(actor.replay[actor.id][1])).weight
-				actor.bag.get_child(0).get_child(0).remove_child(actor.bag.get_child(0).get_child(0).get_child(actor.bag.get_child(0).get_child(0).get_child_count()-1))
-				selected_car.current_load -= get_node(str(actor.replay[actor.id][1])).weight
+			var object = get_node(str(actor.replay[actor.id][4]))
+			if(is_instance_valid(object) && !is_item_in_world(object)):
+				object.process_mode = Node.PROCESS_MODE_ALWAYS
+				object.visible = true
+				cash -= object.value
+				actor.current_carrying_weight -= object.weight
+				actor.bag.get_child(0).get_child(0).remove_child(object)
+				get_node("NavigationRegion3D/" + burglary_target_name + ("/Outside" if !active_burglar.inside else ("/Inside" + "/Floor" + str(active_burglar.current_floor)))).add_child(object)
+				var new_path:= str(object.get_path())
+				selected_car.current_load -= object.weight
+				object.object_type = 11
+				for i in range(actor.id, -1, -1):
+					if(actor.replay[i][2] == "takestart" or actor.replay[i][2] == "takeend"):
+						actor.replay[i][4] = new_path
+					else:
+						break
+				object.global_position = actor.replay[actor.id][1]
+				object.scale /= 4
+				object.base_scale /= 4
 				actor.update_bag()
 		elif(actor.replay[actor.id][2] == "break" or actor.replay[actor.id][2] == "open"):
 			var object:Node3D
@@ -1656,14 +1672,14 @@ func replay_backwards(actor:Node3D):
 						#get_node(str(actor.replay[actor.id][1])).anim_player.advance(-delta)
 				#actor.is_opening = true
 	elif(typeof(actor.replay[actor.id][1]) == TYPE_VECTOR3):
-		if(actor.replay[actor.id][2] == "droploot"):
+		if(actor.replay[actor.id][2] == "droplootend"):
 			var dropped_loot = get_node(str(actor.replay[actor.id][4]))
 			if(dropped_loot and dropped_loot.object_type == 11):
 				actor.current_carrying_weight += dropped_loot.weight
 				cash += dropped_loot.value
 				create_item_from_interactable(dropped_loot, actor)
-				dropped_loot.queue_free()
-		else:
+				actor.replay[actor.id][4] = str(dropped_loot.get_path())
+		elif(actor.replay[actor.id][2] != "droplootstart"):
 			actor.is_zoomed_onto_object = false
 			
 			var found_object: Node3D
@@ -1845,8 +1861,12 @@ func replay_forwards(actor:Node3D):
 				actor.replay[actor.id][3] = false		
 			return
 	
-	if((typeof(actor.replay[actor.id][1]) == TYPE_STRING ||typeof(actor.replay[actor.id][1]) == TYPE_STRING_NAME) && (ticks >= actor.replay[actor.id][0] || actor.replay[actor.id][0] == -1)):
-		var object = get_node(str(actor.replay[actor.id][1]))
+	if((actor.replay[actor.id][2] != "move" && actor.replay[actor.id][2] != "movethroughwindow" && actor.replay[actor.id][2] != "droplootstart" && actor.replay[actor.id][2] != "droplootend" && actor.replay[actor.id][2] != "idle") && (ticks >= actor.replay[actor.id][0] || actor.replay[actor.id][0] == -1)):
+		var object:Node3D
+		if(actor.replay[actor.id][2] !="takestart" &&actor.replay[actor.id][2] != "takeend"):
+			object = get_node(str(actor.replay[actor.id][1]))
+		else:
+			object = get_node(str(actor.replay[actor.id][4]))
 		if(actor.replay[actor.id][2] == "use"):
 			if(object_occupied(actor, object)):
 				actor.object_that_is_being_interacted_with = null
@@ -1884,7 +1904,8 @@ func replay_forwards(actor:Node3D):
 						#get_node(str(actor.replay[actor.id][1])).append_door_opening("backwards")		
 		if(actor.replay[actor.id][2] == "takeend"):
 			var can_pick_up = true
-			if(!get_node(str(actor.replay[actor.id][1])).visible):
+			object = get_node(str(actor.replay[actor.id][4]))
+			if(!is_item_in_world(object)):
 				can_pick_up = false
 				actor.show_text_bubble("someone already picked it up")
 				for i in range(actor.id,actor.id-actor.pickup_time,-1):
@@ -1892,33 +1913,40 @@ func replay_forwards(actor:Node3D):
 						actor.replay[i][3] = false
 					else:
 						break
-			if((actor.current_carrying_weight + get_node(str(actor.replay[actor.id][1])).weight) > actor.max_capacity):
-				can_pick_up = false
-				if(get_node(str(actor.replay[actor.id][1])).visible):
-					actor.show_text_bubble("it doesn't fit in my bag anymore")
-			if((selected_car.current_load + get_node(str(actor.replay[actor.id][1])).weight) > selected_car.max_capacity):
-				can_pick_up = false
-				if(get_node(str(actor.replay[actor.id][1])).visible):
-					actor.show_text_bubble("it doesn't fit in the car anymore")
-			if(!actor.is_inspecting && get_node(str(actor.replay[actor.id][1])).is_in_container):
-				can_pick_up = false
-				actor.show_text_bubble("I can't see anything from the outside")
-			if(can_pick_up):
-				for i in range(actor.replay.size()-1,actor.id-1,-1):
-					if(actor.replay[i][2] == "takestart" or actor.replay[i][2] == "takeend"):
-						actor.replay[i][3] = true
-				cash += get_node(str(actor.replay[actor.id][1])).value
-				actor.current_carrying_weight += get_node(str(actor.replay[actor.id][1])).weight
-				selected_car.current_load += get_node(str(actor.replay[actor.id][1])).weight
-				get_node(str(actor.replay[actor.id][1])).visible = false
-				create_item_from_interactable(get_node(str(actor.replay[actor.id][1])), actor)
-				get_node(str(actor.replay[actor.id][1])).process_mode = Node.PROCESS_MODE_DISABLED
-				actor.update_bag()
+			else:
+				if((actor.current_carrying_weight + object.weight) > actor.max_capacity):
+					can_pick_up = false
+					if(is_item_in_world(object)):
+						actor.show_text_bubble("it doesn't fit in my bag anymore")
+				if((selected_car.current_load + object.weight) > selected_car.max_capacity):
+					can_pick_up = false
+					if(is_item_in_world(object)):
+						actor.show_text_bubble("it doesn't fit in the car anymore")
+				if(!actor.is_inspecting && object.is_in_container):
+					can_pick_up = false
+					actor.show_text_bubble("I can't see anything from the outside")
+				if(can_pick_up):
+					cash += object.value
+					actor.current_carrying_weight += object.weight
+					selected_car.current_load += object.weight
+					object.visible = false
+					object.global_position = actor.replay[actor.id][1]
+					object.process_mode = Node.PROCESS_MODE_DISABLED
+					var new_path:= create_item_from_interactable(object, actor)
+					for i in range(actor.id, -1, -1):
+						if(actor.replay[i][2] == "takestart" or actor.replay[i][2] == "takeend"):
+							actor.replay[i][3] = true
+							actor.replay[i][4] = new_path
+						else:
+							break
+					actor.update_bag()
 				
 		else:
 		#FIXME this needs to be changed for loot as it is can be a child of interactables
-			object = get_node(str(actor.replay[actor.id][1]))
-			offset = actor.global_position - object.global_position
+			if(typeof(actor.replay[actor.id][1]) == TYPE_VECTOR3):
+				offset = actor.global_position - actor.replay[actor.id][1]
+			else:
+				offset = actor.global_position - get_node(str(actor.replay[actor.id][1])).global_position
 			rotate_actor(actor, offset)
 			if(true):#object.lock_type != 3):
 				if(actor.replay[actor.id][2] == "break"):
@@ -2071,25 +2099,26 @@ func replay_forwards(actor:Node3D):
 						print_caught_message("damaged object found at " + str(ticks)+" by "+ actor.unique_name)
 	
 	elif(typeof(actor.replay[actor.id][1]) == TYPE_VECTOR3 && (ticks >= actor.replay[actor.id][0] || actor.replay[actor.id][0] == -1)):
-		if(actor.replay[actor.id][2] == "droploot"):
+		if(actor.replay[actor.id][2] == "droplootend"):
 			if(get_node(str(actor.replay[actor.id][4])) and get_node(str(actor.replay[actor.id][4])).object_type == 10):
-				var dropped_loot:Node3D = get_node(str(actor.replay[actor.id][4])).duplicate()
-				dropped_loot.visible = true
+				var dropped_loot:Node3D = get_node(str(actor.replay[actor.id][4]))
 				actor.current_carrying_weight -= dropped_loot.weight
 				cash -= dropped_loot.value
+				dropped_loot.get_parent().remove_child(dropped_loot)
 				get_node("NavigationRegion3D/" + burglary_target_name + ("/Outside" if !active_burglar.inside else ("/Inside" + "/Floor" + str(active_burglar.current_floor)))).add_child(dropped_loot)
 				dropped_loot.remove_from_group("Item")
 				dropped_loot.add_to_group("Interactable")
 				dropped_loot.object_type = 11
 				dropped_loot.global_position = actor.replay[actor.id][1]
+				dropped_loot.visible = true
 				dropped_loot.area.process_mode = Node.PROCESS_MODE_INHERIT
 				dropped_loot.scale /= 4
 				dropped_loot.base_scale /= 4
 				dropped_loot.global_rotation = Vector3.ZERO
 				dropped_loot.owner = burglary_target_node
-				get_node(str(actor.replay[actor.id][4])).queue_free()
-				actor.replay[actor.id][4] = dropped_loot.get_path()
-		else:
+				actor.replay[actor.id][4] = str(dropped_loot.get_path())
+				selected_tool = null
+		elif(actor.replay[actor.id][2] != "droplootstart"):
 			actor.is_waiting = false
 			
 			if(actor.id + 1< actor.replay.size()-1 and typeof(actor.replay[actor.id+2][1]) == TYPE_VECTOR3):
@@ -2393,22 +2422,24 @@ func replay_forwards(actor:Node3D):
 		if(actor.current_animation_clip != ""):
 			actor.play_animation("open", false, true)	
 		
-func create_item_from_interactable(interactable:Node3D, actor:Node3D):
-	
+func create_item_from_interactable(interactable:Node3D, actor:Node3D) -> String:
 	interactable._on_area_3d_mouse_exited()
-	var item = interactable.duplicate()
+	var item = interactable
 	for c in item.get_all_children(item):
 		if(c is MeshInstance3D):
 			c.layers = 1 << 2 | 1
 		if(c is StaticBody3D):
 			item.remove_child(c)
+	item.remove_from_group("Interactable")
 	item.add_to_group("Item")
 	item.object_type = 10
 	item.scale *= 4
+	item.base_scale *= 4
 	item.visible = actor.bag.shown
 	item.process_mode = Node.PROCESS_MODE_PAUSABLE
-	item.request_ready()
+	item.get_parent().remove_child(item)
 	actor.bag.get_child(0).get_child(0).add_child(item)
+	return str(item.get_path())
 				
 #global_position = global_position.move_toward(next_position, delta * character_speed)
 
@@ -2441,3 +2472,21 @@ func set_replay_not_occupied(actor:Node3D, action: String, flag:bool):
 			actor.replay[i][4] = flag
 		else:
 			break
+
+func is_item_in_world(item: Node3D) -> bool:
+	if !is_instance_valid(item):
+		return false
+
+	return burglary_target_node.is_ancestor_of(item)
+
+func assign_unique_item_names() -> void:
+	var item_count := {}
+
+	for item in get_tree().get_nodes_in_group("Item"):
+		var base_name := item.name
+
+		if !item_count.has(base_name):
+			item_count[base_name] = 0
+
+		item_count[base_name] += 1
+		item.name = base_name + "_" + str(item_count[base_name])

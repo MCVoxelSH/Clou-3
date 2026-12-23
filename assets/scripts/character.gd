@@ -14,7 +14,7 @@ const ANIMATIONS := {
 	"move": {"start": 6, "end": 19, "loop": true, "loop_start": 4, "loop_end": 19},
 	"takestart": {"start": 170, "end": 175, "loop": false},
 	"takeend": {"start": 170, "end": 175, "loop": false},
-	"droploot": {"start": 170, "end": 175, "loop": false},
+	"droplootstart": {"start": 170, "end": 175, "loop": false},
 	"open": {"start": 178, "end": 185, "loop": false},
 	"use": {"start": 178, "end": 185, "loop": false},
 	"inspect": {"start": 664, "end": 701, "loop": true, "loop_start": 664, "loop_end": 701},
@@ -592,16 +592,17 @@ func set_target_position(target_position: Vector3, record: bool):
 						for j in range(pickup_time):
 							parts.clear()
 							parts.append(-1)
-							#FIXME this produces bad paths
-							if(control.highlighted_object is MeshInstance3D):
-								parts.append(str(control.highlighted_object.get_path()))
-							else:	
-								parts.append(str(control.highlighted_object.get_path()))
+							parts.append(control.highlighted_object.global_position)
 							if(j < pickup_time -1):
 								parts.append("takestart")
 							else:
 								parts.append("takeend")
+								print(control.highlighted_object)
 							parts.append(true)
+							if(control.highlighted_object is MeshInstance3D):
+								parts.append(str(control.highlighted_object.get_path()))
+							else:	
+								parts.append(str(control.highlighted_object.get_path()))
 							replay.append(parts.duplicate())
 							ticks_at_position+= 1
 							
@@ -761,7 +762,10 @@ func set_target_position(target_position: Vector3, record: bool):
 				parts.clear()
 				parts.append(-1)
 				parts.append(pos)
-				parts.append("droploot")
+				if(i != pickup_time -1):
+					parts.append("droplootstart")
+				else:
+					parts.append("droplootend")	
 				parts.append(true)
 				parts.append(control.selected_tool.get_path())
 				replay.append(parts.duplicate())
