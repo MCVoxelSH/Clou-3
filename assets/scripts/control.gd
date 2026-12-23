@@ -119,8 +119,6 @@ func register_initial_replay_items() -> void:
 
 func _ready() -> void:
 	
-	assign_unique_item_names()
-	
 	register_initial_replay_items()
 	
 	burglary_target_node = get_node(burglary_target)
@@ -1619,7 +1617,7 @@ func replay_backwards(actor:Node3D):
 					#actor.id += 1
 					#actor.currentid = actor.id +1
 				if(actor.replay[actor.id][2] == "break"):
-					var tool = get_node(actor.name+tool_path+str(actor.replay[actor.id][5]))
+					var tool = replay_items.get(str(actor.replay[actor.id][5]))
 					if(tool.tool_efficencies[object.lock_type] && tool.material_efficencies[object.object_material] != 0 && object.is_breakable):
 						if(object.damage == 0):
 							actor.finished_working = true
@@ -1965,7 +1963,7 @@ func replay_forwards(actor:Node3D):
 			rotate_actor(actor, offset)
 			if(true):#object.lock_type != 3):
 				if(actor.replay[actor.id][2] == "break"):
-					var tool = get_node(actor.name+tool_path+str(actor.replay[actor.id][5]))
+					var tool = replay_items.get(str(actor.replay[actor.id][5]))
 					#if tool efficiency is not 0 for this object
 					if(tool.tool_efficencies[object.lock_type] && tool.material_efficencies[object.object_material] && object.is_breakable):
 						for alarm in get_tree().get_nodes_in_group("Alarm"):
@@ -2009,7 +2007,7 @@ func replay_forwards(actor:Node3D):
 									$GUI/NoiseLevelProgessBar.get("theme_override_styles/fill").bg_color = Color(0,1,0)
 								actor.progress_bar.value = object.damage
 								object.damage += actor.replay[actor.id][3]
-								object.damaged = get_node(actor.name+tool_path+str(actor.replay[actor.id][5])).damaging	
+								object.damaged = tool.damaging	
 								if(object.damage > object_durability):
 									object.damage = object_durability
 								actor.progress_bar.value = object.damage
@@ -2494,15 +2492,3 @@ func is_item_in_world(item: Node3D) -> bool:
 		return false
 
 	return burglary_target_node.is_ancestor_of(item)
-
-func assign_unique_item_names() -> void:
-	var item_count := {}
-
-	for item in get_tree().get_nodes_in_group("Item"):
-		var base_name := item.name
-
-		if !item_count.has(base_name):
-			item_count[base_name] = 0
-
-		item_count[base_name] += 1
-		item.name = base_name + "_" + str(item_count[base_name])

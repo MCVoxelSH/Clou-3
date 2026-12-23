@@ -707,7 +707,7 @@ func set_target_position(target_position: Vector3, record: bool):
 								parts.append(step_size)
 								#object is not occupied?
 								parts.append(true)
-								parts.append(control.selected_tool.name)
+								parts.append(control.selected_tool.replay_id)
 								replay.append(parts.duplicate())
 								ticks_at_position+= 1
 									
