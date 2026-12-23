@@ -1,5 +1,7 @@
 extends "res://assets/scripts/Interactable/interactable.gd"
 
+var replay_id: String = ""
+
 @onready var base_rotation = global_rotation
 @onready var current_rotation = 0.0
 
@@ -14,6 +16,8 @@ var was_dropped = false
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
+	
+	add_to_group("ReplayItem")
 	
 	for c in get_all_children(self):
 		if(c is Area3D):

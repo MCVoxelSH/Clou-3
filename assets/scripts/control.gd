@@ -108,9 +108,20 @@ var schedule_replay_save = false
 #decides wether to play idle anim or not
 var play_idle_anim_rng = RandomNumberGenerator.new()
 
+var replay_items := {}
+
+func register_initial_replay_items() -> void:
+	replay_items.clear()
+
+	for item in get_tree().get_nodes_in_group("ReplayItem"):
+		item.replay_id = str(item.get_path())
+		replay_items[item.replay_id] = item
+
 func _ready() -> void:
 	
 	assign_unique_item_names()
+	
+	register_initial_replay_items()
 	
 	burglary_target_node = get_node(burglary_target)
 	
@@ -1575,7 +1586,7 @@ func replay_backwards(actor:Node3D):
 							if(related_object.object_type == 8 || related_object.object_type == 9):
 								related_object.is_off = false	
 		if(actor.replay[actor.id][2]== "takeend" and actor.replay[actor.id][3]):
-			var object = get_node(str(actor.replay[actor.id][4]))
+			var object = replay_items.get(str(actor.replay[actor.id][4]))
 			if(is_instance_valid(object) && !is_item_in_world(object)):
 				object.process_mode = Node.PROCESS_MODE_ALWAYS
 				object.visible = true
@@ -1583,15 +1594,9 @@ func replay_backwards(actor:Node3D):
 				actor.current_carrying_weight -= object.weight
 				actor.bag.get_child(0).get_child(0).remove_child(object)
 				get_node("NavigationRegion3D/" + burglary_target_name + ("/Outside" if !active_burglar.inside else ("/Inside" + "/Floor" + str(active_burglar.current_floor)))).add_child(object)
-				var new_path:= str(object.get_path())
 				selected_car.current_load -= object.weight
 				object.remove_from_group("Item")
 				object.add_to_group("Interactable")
-				for i in range(actor.id, -1, -1):
-					if(actor.replay[i][2] == "takestart" or actor.replay[i][2] == "takeend"):
-						actor.replay[i][4] = new_path
-					else:
-						break
 				object.global_position = actor.replay[actor.id][1]
 				if(object.global_position.is_equal_approx(object.original_position)):
 					object.object_type = 4
@@ -1680,12 +1685,11 @@ func replay_backwards(actor:Node3D):
 				#actor.is_opening = true
 	elif(typeof(actor.replay[actor.id][1]) == TYPE_VECTOR3):
 		if(actor.replay[actor.id][2] == "droplootend"):
-			var dropped_loot = get_node(str(actor.replay[actor.id][4]))
+			var dropped_loot = replay_items.get(str(actor.replay[actor.id][4]))
 			if(dropped_loot and dropped_loot.object_type == 11):
 				actor.current_carrying_weight += dropped_loot.weight
 				cash += dropped_loot.value
 				create_item_from_interactable(dropped_loot, actor)
-				actor.replay[actor.id][4] = str(dropped_loot.get_path())
 		elif(actor.replay[actor.id][2] != "droplootstart"):
 			actor.is_zoomed_onto_object = false
 			
@@ -1873,7 +1877,7 @@ func replay_forwards(actor:Node3D):
 		if(actor.replay[actor.id][2] !="takestart" &&actor.replay[actor.id][2] != "takeend"):
 			object = get_node(str(actor.replay[actor.id][1]))
 		else:
-			object = get_node(str(actor.replay[actor.id][4]))
+			object = replay_items.get(str(actor.replay[actor.id][4]))
 		if(actor.replay[actor.id][2] == "use"):
 			if(object_occupied(actor, object)):
 				actor.object_that_is_being_interacted_with = null
@@ -1911,7 +1915,7 @@ func replay_forwards(actor:Node3D):
 						#get_node(str(actor.replay[actor.id][1])).append_door_opening("backwards")		
 		if(actor.replay[actor.id][2] == "takeend"):
 			var can_pick_up = true
-			object = get_node(str(actor.replay[actor.id][4]))
+			object = replay_items.get(str(actor.replay[actor.id][4]))
 			if(!is_item_in_world(object)):
 				can_pick_up = false
 				actor.show_text_bubble("someone already picked it up")
@@ -1939,11 +1943,10 @@ func replay_forwards(actor:Node3D):
 					object.visible = false
 					object.global_position = actor.replay[actor.id][1]
 					object.process_mode = Node.PROCESS_MODE_DISABLED
-					var new_path:= create_item_from_interactable(object, actor)
+					create_item_from_interactable(object, actor)
 					for i in range(actor.id, -1, -1):
 						if(actor.replay[i][2] == "takestart" or actor.replay[i][2] == "takeend"):
 							actor.replay[i][3] = true
-							actor.replay[i][4] = new_path
 						else:
 							break
 					actor.update_bag()
@@ -2115,8 +2118,8 @@ func replay_forwards(actor:Node3D):
 	
 	elif(typeof(actor.replay[actor.id][1]) == TYPE_VECTOR3 && (ticks >= actor.replay[actor.id][0] || actor.replay[actor.id][0] == -1)):
 		if(actor.replay[actor.id][2] == "droplootend"):
-			if(get_node(str(actor.replay[actor.id][4])) and get_node(str(actor.replay[actor.id][4])).object_type == 10):
-				var dropped_loot:Node3D = get_node(str(actor.replay[actor.id][4]))
+			var dropped_loot = replay_items.get(str(actor.replay[actor.id][4]))
+			if(dropped_loot and dropped_loot.object_type == 10):
 				actor.current_carrying_weight -= dropped_loot.weight
 				cash -= dropped_loot.value
 				dropped_loot.get_parent().remove_child(dropped_loot)
@@ -2131,7 +2134,6 @@ func replay_forwards(actor:Node3D):
 				dropped_loot.base_scale /= 4
 				dropped_loot.global_rotation = Vector3.ZERO
 				dropped_loot.owner = burglary_target_node
-				actor.replay[actor.id][4] = str(dropped_loot.get_path())
 				selected_tool = null
 		elif(actor.replay[actor.id][2] != "droplootstart"):
 			actor.is_waiting = false
@@ -2437,7 +2439,7 @@ func replay_forwards(actor:Node3D):
 		if(actor.current_animation_clip != ""):
 			actor.play_animation("open", false, true)	
 		
-func create_item_from_interactable(interactable:Node3D, actor:Node3D) -> String:
+func create_item_from_interactable(interactable:Node3D, actor:Node3D) -> void:
 	interactable._on_area_3d_mouse_exited()
 	var item = interactable
 	for c in item.get_all_children(item):
@@ -2454,7 +2456,6 @@ func create_item_from_interactable(interactable:Node3D, actor:Node3D) -> String:
 	item.process_mode = Node.PROCESS_MODE_PAUSABLE
 	item.get_parent().remove_child(item)
 	actor.bag.get_child(0).get_child(0).add_child(item)
-	return str(item.get_path())
 				
 #global_position = global_position.move_toward(next_position, delta * character_speed)
 

@@ -598,10 +598,7 @@ func set_target_position(target_position: Vector3, record: bool):
 							else:
 								parts.append("takeend")
 							parts.append(true)
-							if(control.highlighted_object is MeshInstance3D):
-								parts.append(str(control.highlighted_object.get_path()))
-							else:	
-								parts.append(str(control.highlighted_object.get_path()))
+							parts.append(control.highlighted_object.replay_id)
 							replay.append(parts.duplicate())
 							ticks_at_position+= 1
 							
@@ -766,7 +763,7 @@ func set_target_position(target_position: Vector3, record: bool):
 				else:
 					parts.append("droplootend")	
 				parts.append(true)
-				parts.append(control.selected_tool.get_path())
+				parts.append(control.selected_tool.replay_id)
 				replay.append(parts.duplicate())
 		
 		var waiting_positions_to_delete = []
@@ -817,7 +814,7 @@ func load_replay():
 				parts = line.split(("|"))
 				var temp:Array
 				temp.append(int(parts[0]))
-				if(parts[2] == "move" || parts[2] == "movethroughwindow" || parts[2] == "moveinsidecar" || parts[2] == "idle"):
+				if(parts[2] == "move" || parts[2] == "movethroughwindow" || parts[2] == "moveinsidecar" || parts[2] == "idle" || parts[2] == "droplootstart" || parts[2] == "droplootend" || parts[2] == "takestart"  || parts[2] == "takeend"):
 					var vec = string_to_vector3(parts[1])
 					temp.append(vec)
 				else:

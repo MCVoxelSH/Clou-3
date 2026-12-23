@@ -10,7 +10,7 @@ res://assets/Scenes/camera_base.tscn::67ef97c09e656eeb8a5de5543911649b::17944883
 res://assets/Scenes/Car.tscn::05f03c4c54a926c0879a67d4f8be502e::1782921375::res://.godot/exported/133200997/export-62257206d1212d67a5fbe78c8806380c-Car.scn
 res://assets/Scenes/Door.tscn::1188ec7324c199ca5df8c78aa3bcbe92::1792422426::res://.godot/exported/133200997/export-d54f09d0e39cd8a606e40b53382e9a05-Door.scn
 res://assets/Scenes/DoorInside.tscn::4dd3db648857f6af16e48d6e40a1d47d::1786795682::res://.godot/exported/133200997/export-b063e1c6bb5e860f7b8957d1b6c4cd71-DoorInside.scn
-res://assets/Scenes/guard.tscn::50ccbf1a51c7850c95217a91cfc441ff::1797949426::res://.godot/exported/133200997/export-3346748f748de24032ee43e58b0debd5-guard.scn
+res://assets/Scenes/guard.tscn::50ccbf1a51c7850c95217a91cfc441ff::1798039846::res://.godot/exported/133200997/export-3346748f748de24032ee43e58b0debd5-guard.scn
 res://assets/Scenes/Interactable.tscn::78ac792663190473755c7f5eb75fb372::1783090227::res://.godot/exported/133200997/export-880f618bbbdf5b5fd06ca80535d452a3-Interactable.scn
 res://assets/Scenes/Switch.tscn::8c909b781a37ab04415bb9c1b94d787c::1782921375::res://.godot/exported/133200997/export-de948ef89c474b749e514e9358d30a98-Switch.scn
 res://assets/Scenes/window.tscn::c9017b8bc5b11743b2be0e9e0ab59deb::1783526594::res://.godot/exported/133200997/export-a1826219df5f86df0298d73f53866a5c-window.scn
@@ -25,9 +25,9 @@ res://assets/Scenes/Items/Loot/loot.tscn::85d22dcc6e73840b1ded58f987342a6a::1797
 res://assets/Scenes/Items/Loot/Wine Bottle.tscn::74562ec6611da7f31bac322e98cacc10::1786815998::res://.godot/exported/133200997/export-83896eec5f89f17d35918c8441dffde9-Wine Bottle.scn
 res://assets/Scenes/Missions/Clou 2 Custom Mission.tscn::2c498744de5e8df9184c594fa2efe643::1797980526::res://.godot/exported/133200997/export-def8b28e793633dacffb0896cf282e06-Clou 2 Custom Mission.scn
 res://assets/Scenes/Missions/Construction Sight.tscn::e6d7036ba2ab4244d4521cf5f754e8f0::1783810661::res://.godot/exported/133200997/export-08348c80b5538e0445cb6208c4feae75-Construction Sight.scn
-res://assets/Scenes/Missions/Test Scene.tscn::796349820497a36592c23f9796a1bf71::1797969929::res://.godot/exported/133200997/export-705c275c1d706d5cf97ca5e509d1a909-Test Scene.scn
+res://assets/Scenes/Missions/Test Scene.tscn::47956357c6a07f41dfade68d899d60e0::1798041126::res://.godot/exported/133200997/export-705c275c1d706d5cf97ca5e509d1a909-Test Scene.scn
 res://assets/Scenes/Missions/Warehouse.tscn::2bd5a13365bcba74d1b731c2aeb03975::1784906136::res://.godot/exported/133200997/export-6ce411f63b33cf4659ffcc51a3808e0f-Warehouse.scn
-res://assets/Scenes/burglar.tscn::2bd24b52958b7ac2bbfc26447c3d0f27::1797983277::res://.godot/exported/133200997/export-acee5b0d89c7b02192e340b230e7bf15-burglar.scn
+res://assets/Scenes/burglar.tscn::2bd24b52958b7ac2bbfc26447c3d0f27::1798040921::res://.godot/exported/133200997/export-acee5b0d89c7b02192e340b230e7bf15-burglar.scn
 res://assets/Scenes/DoorClou2.tscn::aafea244639e38f7952b9108c036db36::1797893089::res://.godot/exported/133200997/export-9e0ccf372122d43fa34004826686a618-DoorClou2.scn
 res://Clou2/Scenes/Camera.tscn::651bfb454de23bbffa5f9f0ac72b9ea3::1797954525::res://.godot/exported/133200997/export-0791a95a3ef79bbe32a8d71662ed90d6-Camera.scn
 res://Clou2/Scenes/light_barrier.tscn::11e773a87864cb3926288d7d5c09f5fe::1792420786::res://.godot/exported/133200997/export-db6e7b8612d171a0eaed75b28c281e50-light_barrier.scn
@@ -50,13 +50,13 @@ res://assets/Scenes/TogglingLightBarrier.tscn::e8ef7bbabe963ddaef4116bc3e1b42e7:
 res://assets/Scenes/tür_doppelt.tscn::477aa82df1045a742d49e195e004e7fa::1792157210::res://.godot/exported/133200997/export-26d5b5e6fbf08671aca714a9ef340f76-tür_doppelt.scn
 res://Clou2/Scenes/Window.tscn::1c4a45348d4781f5e62efe434d948a3b::1791649155::res://.godot/exported/133200997/export-5b9548c3a9a61b9230f1d4365a783196-Window.scn
 res://assets/Scenes/camera_old.tscn::a9abd1aea375318a97543179e13b28c4::1784837270::res://.godot/exported/133200997/export-c663be7f5810cedb50c1fc30cde315ee-camera_old.scn
-res://assets/Scenes/Missions/TheLastShow.tscn::185e39018decceb0f95764fa47ca277e::1797980688::res://.godot/exported/133200997/export-57d37876bfa404cd039eba15a00fcba8-TheLastShow.scn
+res://assets/Scenes/Missions/TheLastShow.tscn::8c4148c930a44522ca6bf73c2b52dfef::1798046361::res://.godot/exported/133200997/export-57d37876bfa404cd039eba15a00fcba8-TheLastShow.scn
 res://Clou2/Scenes/Tor [Groß].tscn::e28a9394dcb6d948317360c6c25a2563::1797780349::res://.godot/exported/133200997/export-112face12707e0068021b7af48761d47-Tor [Groß].scn
 res://Clou2/Scenes/noise_detector.tscn::c53d6fd05feef3e7a8de522677b4429c::1792094832::res://.godot/exported/133200997/export-ca415340be78256f1c62337885920f28-noise_detector.scn
-res://assets/Scenes/Items/Tools/Inventory Item/Crowbar.tscn::2193e555f0b24fdb83eb8a7fa3ee7cd4::1797981690::res://.godot/exported/133200997/export-e211078358cdfb11a504fba360d65c45-Crowbar.scn
-res://assets/Scenes/Items/Tools/Inventory Item/Axe.tscn::2bf22bb324598c304b559a45e12f3d15::1797981729::res://.godot/exported/133200997/export-4cd1a73a3a66b22436187d66c929bb78-Axe.scn
-res://assets/Scenes/Items/Tools/Inventory Item/soldering_iron.tscn::791257baa14d29b2efdb47c15ddf7f74::1797981720::res://.godot/exported/133200997/export-f589533faf4fa33166061f110037ba14-soldering_iron.scn
-res://assets/Scenes/Items/Tools/Inventory Item/drill.tscn::875d110d8cfa22fbf0f273d78f21904c::1797963718::res://.godot/exported/133200997/export-0c6c31766d7c6fa4d116648d82ff7a1f-drill.scn
+res://assets/Scenes/Items/Tools/Inventory Item/Crowbar.tscn::c4d2a7b0c6570f448f046a236b320d25::1797986074::res://.godot/exported/133200997/export-e211078358cdfb11a504fba360d65c45-Crowbar.scn
+res://assets/Scenes/Items/Tools/Inventory Item/Axe.tscn::5dd7352c969fd33fee28b9fd207650d3::1797986076::res://.godot/exported/133200997/export-4cd1a73a3a66b22436187d66c929bb78-Axe.scn
+res://assets/Scenes/Items/Tools/Inventory Item/soldering_iron.tscn::5b448a71065930cd206e8a8149bb8f7d::1798047322::res://.godot/exported/133200997/export-f589533faf4fa33166061f110037ba14-soldering_iron.scn
+res://assets/Scenes/Items/Tools/Inventory Item/drill.tscn::dc9969d23866bb6c331d3dfbbfe2c338::1797986096::res://.godot/exported/133200997/export-0c6c31766d7c6fa4d116648d82ff7a1f-drill.scn
 res://assets/Scenes/Items/Tools/Inventory Item/lockpick.tscn::326d0da7b5b06fa965783429e2926aef::1797974069::res://.godot/exported/133200997/export-d9422e9e7ce79341902557a93912ff6c-lockpick.scn
 res://assets/Scenes/Items/Tools/Inventory Item/tool.tscn::107ad3ca960b76e505434f96337fd9ca::1797981604::res://.godot/exported/133200997/export-82ec03cf1010adc5737ec980b84b668f-tool.scn
 res://assets/Scenes/Items/Tools/Inventory Item/hand_drill.tscn::c6feda55887ad8b1f3b540cf00a0fe56::1797981407::res://.godot/exported/133200997/export-c4b3ac5487cee600b53394ba0a03e015-hand_drill.scn

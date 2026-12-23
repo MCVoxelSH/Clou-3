@@ -3110,18 +3110,6 @@ related_objects = [NodePath("../../../../..")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0024085045, 0.04370831, -0.8637104)
 related_objects = [NodePath("../../../../..")]
 
-[node name="Camera" parent="Inside/Floor0/Preisaufbewahrung" unique_id=656644821 instance=ExtResource("25_x7pvj")]
-transform = Transform3D(-0.874702, 0.22630954, -0.42857927, -0.086591244, 0.79708594, 0.5976252, 0.47686276, 0.5598552, -0.6776165, -5.220611, 0.3108411, 19.45959)
-visible = false
-
-[node name="Camera2" parent="Inside/Floor0/Preisaufbewahrung" unique_id=2105119189 instance=ExtResource("25_x7pvj")]
-transform = Transform3D(0.85256076, 0.36963457, -0.36947274, -0.08659123, 0.7970859, 0.59762514, 0.5154042, -0.4775187, 0.7115716, -5.2242374, 0.31298786, 20.392218)
-visible = false
-
-[node name="Camera3" parent="Inside/Floor0/Preisaufbewahrung" unique_id=99491790 instance=ExtResource("25_x7pvj")]
-transform = Transform3D(0.8128558, -0.29030025, 0.50496614, -0.08659121, 0.7970859, 0.59762514, -0.57599217, -0.5295088, 0.62277865, -4.540579, 0.3268853, 20.379583)
-visible = false
-
 [node name="Walls" type="Node3D" parent="Inside/Floor0/Preisaufbewahrung" unique_id=865050347]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5189614, 0.19471645, 20.195066)
 
