@@ -597,7 +597,6 @@ func set_target_position(target_position: Vector3, record: bool):
 								parts.append("takestart")
 							else:
 								parts.append("takeend")
-								print(control.highlighted_object)
 							parts.append(true)
 							if(control.highlighted_object is MeshInstance3D):
 								parts.append(str(control.highlighted_object.get_path()))

@@ -1584,13 +1584,18 @@ func replay_backwards(actor:Node3D):
 				get_node("NavigationRegion3D/" + burglary_target_name + ("/Outside" if !active_burglar.inside else ("/Inside" + "/Floor" + str(active_burglar.current_floor)))).add_child(object)
 				var new_path:= str(object.get_path())
 				selected_car.current_load -= object.weight
-				object.object_type = 11
+				object.remove_from_group("Item")
+				object.add_to_group("Interactable")
 				for i in range(actor.id, -1, -1):
 					if(actor.replay[i][2] == "takestart" or actor.replay[i][2] == "takeend"):
 						actor.replay[i][4] = new_path
 					else:
 						break
 				object.global_position = actor.replay[actor.id][1]
+				if(object.global_position.is_equal_approx(object.original_position)):
+					object.object_type = 4
+				else:
+					object.object_type = 11
 				object.scale /= 4
 				object.base_scale /= 4
 				actor.update_bag()
@@ -2090,9 +2095,9 @@ func replay_forwards(actor:Node3D):
 							actor.show_text_bubble("The object is not opened!")
 					elif(actor.is_guard):
 						#TODO not done, need to differnetiate two interaction types
-						if(!inspected_object.visible):
+						if(!is_item_in_world(inspected_object)):
 							print_caught_message("missing object found at " + str(ticks)+" by "+ actor.unique_name)
-						if(inspected_object.damaged):
+						elif(inspected_object.damaged):
 							print_caught_message("opened object found at " + str(ticks)+" by "+ actor.unique_name)
 				elif(actor.replay[actor.id][2] == "look at"):
 					if(get_node(str(actor.replay[actor.id][1])).damage == object_durability):

@@ -690,6 +690,33 @@ points = PackedVector3Array(-0.0076633915, -0.5038688, 0.7317527, -0.023530193, 
 [sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_dvlso"]
 points = PackedVector3Array(-0.03146204, -0.5038688, 0.9460314, 0.0002715625, 0.0038688183, 1.0888606, 0.0002715625, 0.0038688183, 1.0571069, 0.0002715625, -0.5038688, 1.0888606, -0.015595239, -0.5038688, 0.9619153, -0.03146204, -0.019892544, 0.96984327, -0.0076633915, -0.5038688, 1.0888606, -0.015595239, -0.019892544, 0.9619153, 0.0002715625, -0.5038688, 1.0412369, -0.0076633915, 0.0038688183, 1.0888606, -0.03146204, -0.5038688, 0.96984327, -0.023530193, -0.019892544, 0.9460314, 0.0002715625, -0.0040350556, 1.0412369, -0.03146204, -0.019892544, 0.9460314, -0.023530193, -0.5038688, 0.9460314, -0.0076633915, 0.0038688183, 1.0571069, -0.015595239, -0.011988655, 0.9777852, -0.023530193, -0.011988655, 0.9777852)
 
+[sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_86rjs"]
+points = PackedVector3Array(-9.003968, 1.4844079, 0.05160129, -8.924603, 1.4923382, 0.10713665, -8.924603, 1.4844079, 0.10713665, -9.003968, 1.4764706, 0.17061785, -9.003968, 1.5002731, 0.06747586, -8.924603, 1.5002731, -0.003951162, -8.932543, 1.4923382, 0.17061785, -8.940491, 1.4764706, 0.1388687, -8.924603, 1.4923382, -0.003951162, -9.003968, 1.5002731, -0.003951162, -9.003968, 1.4844079, 0.17061785, -8.924603, 1.5002731, 0.0754046, -9.003968, 1.4764706, 0.115065396, -8.940491, 1.4764706, 0.17061785, -9.003968, 1.4923382, -0.003951162, -8.948422, 1.4923382, 0.17061785, -8.924603, 1.4844079, 0.06747586, -8.988081, 1.4764706, 0.115065396, -8.932543, 1.4844079, 0.17061785, -8.988081, 1.5002731, 0.0754046, -8.996029, 1.4923382, 0.13093996, -9.003968, 1.4923382, 0.12299414, -8.996029, 1.4844079, 0.05160129)
+
+[sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_2oc0k"]
+points = PackedVector3Array(-8.511973, 1.4844079, 0.15474328, -8.924603, 1.4923382, -0.003951162, -8.924603, 1.5002731, -0.003951162, -8.496032, 1.4923382, -0.003951162, -8.837219, 1.4764706, 0.13093996, -8.924603, 1.5002731, 0.0754046, -8.504045, 1.5002731, 0.05953003, -8.511973, 1.4764706, 0.115065396, -8.837219, 1.4844079, 0.17061785, -8.519902, 1.4764706, 0.17061785, -8.726175, 1.4923382, 0.1388687, -8.496032, 1.5002731, -0.003951162, -8.924603, 1.4844079, 0.10713665, -8.519902, 1.4844079, 0.17061785, -8.837219, 1.4764706, 0.17061785, -8.535717, 1.5002731, 0.06747586, -8.837219, 1.4923382, 0.1388687, -8.924603, 1.4844079, 0.06747586, -8.504045, 1.4844079, 0.05160129, -8.599274, 1.4764706, 0.115065396, -8.511973, 1.4923382, 0.12299414, -8.924603, 1.4923382, 0.10713665, -8.496032, 1.4923382, 0.03572672, -8.496032, 1.5002731, 0.03572672, -8.511973, 1.4764706, 0.15474328, -8.734104, 1.4764706, 0.12299414, -8.543688, 1.4844079, 0.05160129)
+
+[sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_0kau8"]
+points = PackedVector3Array(-8.93254, 1.4923366, 0.2420565, -9.003968, 1.4764714, 0.17064191, -9.003968, 1.4685341, 0.17858309, -8.93254, 1.4844017, 0.17064191, -8.988083, 1.4685341, 0.23411533, -9.003968, 1.4844017, 0.2420565, -8.956361, 1.4923366, 0.17064191, -8.94049, 1.4764714, 0.17064191, -8.93254, 1.4844017, 0.2420565, -9.003968, 1.4844017, 0.17064191, -8.9722185, 1.4923366, 0.2420565, -9.003968, 1.4685341, 0.23411533, -8.93254, 1.4923366, 0.17064191, -8.956361, 1.4764714, 0.2420565, -8.980147, 1.4685341, 0.17858309, -8.980147, 1.4685341, 0.22618116, -9.003968, 1.4764714, 0.2420565, -8.94049, 1.4764714, 0.17858309, -8.9722185, 1.4923366, 0.23411533)
+
+[sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_5b7ia"]
+points = PackedVector3Array(-8.892858, 1.5002731, 0.35316372, -9.003968, 1.4764706, 0.24207437, -9.003968, 1.4764706, 0.27381575, -9.003968, 1.5002731, 0.35316372, -8.940484, 1.5002731, 0.24207437, -8.892858, 1.4923382, 0.27381575, -8.892858, 1.4923382, 0.35316372, -8.964271, 1.4764706, 0.24207437, -9.003968, 1.4923382, 0.26588854, -9.003968, 1.4923382, 0.35316372, -8.892858, 1.5002731, 0.27381575, -9.003968, 1.5002731, 0.30554622, -8.932555, 1.4844079, 0.24207437, -9.003968, 1.4844079, 0.24207437, -8.988078, 1.4764706, 0.27381575, -8.932555, 1.5002731, 0.24207437, -8.964271, 1.4764706, 0.25001243, -8.980139, 1.4923382, 0.24207437)
+
+[sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_tn7te"]
+points = PackedVector3Array(-8.607142, 1.4844033, 0.27379477, -8.496032, 1.5002747, 0.35315675, -8.496032, 1.4923358, 0.35315675, -8.519861, 1.4844033, 0.17063493, -8.519861, 1.4685318, 0.23414952, -8.607142, 1.5002747, 0.29759264, -8.599203, 1.4685318, 0.17860329, -8.607142, 1.4923358, 0.35315675, -8.599203, 1.4844033, 0.17063493, -8.519861, 1.4685318, 0.17860329, -8.599203, 1.4685318, 0.21828428, -8.503971, 1.5002747, 0.30552527, -8.607142, 1.5002747, 0.35315675, -8.496032, 1.5002747, 0.3214084, -8.551587, 1.4685318, 0.23414952, -8.519861, 1.4764707, 0.17063493, -8.543658, 1.5002747, 0.29759264, -8.496032, 1.4923358, 0.3214084, -8.599203, 1.4764707, 0.17063493, -8.607142, 1.4844033, 0.30552527, -8.599203, 1.4764707, 0.26586214, -8.607142, 1.4923358, 0.27379477)
+
+[sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_hqutq"]
+points = PackedVector3Array(-8.694445, 1.4923382, 0.2579365, -8.837301, 1.4764683, 0.17063493, -8.837301, 1.4764683, 0.19445144, -8.694445, 1.4764683, 0.17063493, -8.837301, 1.4923382, 0.18652114, -8.837301, 1.4844041, 0.2579365, -8.694445, 1.4764683, 0.23412, -8.694445, 1.4844041, 0.17063493, -8.837301, 1.4923382, 0.2579365, -8.694445, 1.4923382, 0.2261897, -8.694445, 1.4844041, 0.2579365, -8.837301, 1.4844041, 0.17063493, -8.750015, 1.4764683, 0.23412, -8.821416, 1.4923382, 0.18652114, -8.813473, 1.4764683, 0.21032912, -8.773802, 1.4764683, 0.2261897, -8.829345, 1.4764683, 0.20238173)
+
+[sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_xqmgg"]
+points = PackedVector3Array(-8.607142, 1.5002747, 0.35316527, -8.837258, 1.4844048, 0.25794584, -8.837258, 1.4844048, 0.27381885, -8.892858, 1.5002747, 0.27381885, -8.892858, 1.4923406, 0.35316527, -8.607142, 1.4844048, 0.27381885, -8.607142, 1.5002747, 0.28969187, -8.607142, 1.4844048, 0.30555555, -8.892858, 1.5002747, 0.35316527, -8.694485, 1.4923406, 0.25794584, -8.607142, 1.4923406, 0.35316527, -8.837258, 1.5002747, 0.265887, -8.892858, 1.4923406, 0.27381885, -8.694485, 1.4844048, 0.25794584, -8.829344, 1.4844048, 0.28176, -8.837258, 1.4923406, 0.25794584, -8.607142, 1.4923406, 0.27381885, -8.821373, 1.5002747, 0.265887, -8.615113, 1.4844048, 0.30555555)
+
+[sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_uyk8n"]
+points = PackedVector3Array(-9.001825, 1.5319196, 0.38051775, -9.001825, 1.4981256, 0.3467222, -8.494935, 1.4981256, 0.3467222, -9.001825, 1.5244064, 0.38427854, -8.46863, 1.5319196, 0.38051775, -8.494935, 1.4981256, 0.3542364, -9.001825, 1.5131484, 0.35798982, -8.46863, 1.5244064, 0.38051775, -9.001825, 1.4981256, 0.3542364, -8.479903, 1.5206516, 0.36550036, -9.001825, 1.5168967, 0.37676433, -9.001825, 1.5206516, 0.36550036, -8.487419, 1.5131484, 0.35798982, -8.479903, 1.5131484, 0.36550036)
+
+[sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_ygpu7"]
+points = PackedVector3Array(-9.001878, 1.5281613, 0.38427925, -8.464822, 1.5356784, 0.3917898, -8.464822, 1.5281613, 0.3917898, -8.464822, 1.5356784, 0.38427925, -8.494945, 1.4981258, 0.3917898, -9.001878, 1.5356784, 0.3917898, -9.001878, 1.4981258, 0.3917898, -8.464822, 1.5281613, 0.38427925, -9.001878, 1.5356784, 0.38427925)
+
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_3piu4"]
 resource_name = "lambert2_pPlaneShape25"
 cull_mode = 2
@@ -727,33 +754,6 @@ _surfaces = [{
 }]
 blend_shape_mode = 0
 shadow_mesh = SubResource("ArrayMesh_e3q4g")
-
-[sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_86rjs"]
-points = PackedVector3Array(-9.003968, 1.4844079, 0.05160129, -8.924603, 1.4923382, 0.10713665, -8.924603, 1.4844079, 0.10713665, -9.003968, 1.4764706, 0.17061785, -9.003968, 1.5002731, 0.06747586, -8.924603, 1.5002731, -0.003951162, -8.932543, 1.4923382, 0.17061785, -8.940491, 1.4764706, 0.1388687, -8.924603, 1.4923382, -0.003951162, -9.003968, 1.5002731, -0.003951162, -9.003968, 1.4844079, 0.17061785, -8.924603, 1.5002731, 0.0754046, -9.003968, 1.4764706, 0.115065396, -8.940491, 1.4764706, 0.17061785, -9.003968, 1.4923382, -0.003951162, -8.948422, 1.4923382, 0.17061785, -8.924603, 1.4844079, 0.06747586, -8.988081, 1.4764706, 0.115065396, -8.932543, 1.4844079, 0.17061785, -8.988081, 1.5002731, 0.0754046, -8.996029, 1.4923382, 0.13093996, -9.003968, 1.4923382, 0.12299414, -8.996029, 1.4844079, 0.05160129)
-
-[sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_2oc0k"]
-points = PackedVector3Array(-8.511973, 1.4844079, 0.15474328, -8.924603, 1.4923382, -0.003951162, -8.924603, 1.5002731, -0.003951162, -8.496032, 1.4923382, -0.003951162, -8.837219, 1.4764706, 0.13093996, -8.924603, 1.5002731, 0.0754046, -8.504045, 1.5002731, 0.05953003, -8.511973, 1.4764706, 0.115065396, -8.837219, 1.4844079, 0.17061785, -8.519902, 1.4764706, 0.17061785, -8.726175, 1.4923382, 0.1388687, -8.496032, 1.5002731, -0.003951162, -8.924603, 1.4844079, 0.10713665, -8.519902, 1.4844079, 0.17061785, -8.837219, 1.4764706, 0.17061785, -8.535717, 1.5002731, 0.06747586, -8.837219, 1.4923382, 0.1388687, -8.924603, 1.4844079, 0.06747586, -8.504045, 1.4844079, 0.05160129, -8.599274, 1.4764706, 0.115065396, -8.511973, 1.4923382, 0.12299414, -8.924603, 1.4923382, 0.10713665, -8.496032, 1.4923382, 0.03572672, -8.496032, 1.5002731, 0.03572672, -8.511973, 1.4764706, 0.15474328, -8.734104, 1.4764706, 0.12299414, -8.543688, 1.4844079, 0.05160129)
-
-[sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_0kau8"]
-points = PackedVector3Array(-8.93254, 1.4923366, 0.2420565, -9.003968, 1.4764714, 0.17064191, -9.003968, 1.4685341, 0.17858309, -8.93254, 1.4844017, 0.17064191, -8.988083, 1.4685341, 0.23411533, -9.003968, 1.4844017, 0.2420565, -8.956361, 1.4923366, 0.17064191, -8.94049, 1.4764714, 0.17064191, -8.93254, 1.4844017, 0.2420565, -9.003968, 1.4844017, 0.17064191, -8.9722185, 1.4923366, 0.2420565, -9.003968, 1.4685341, 0.23411533, -8.93254, 1.4923366, 0.17064191, -8.956361, 1.4764714, 0.2420565, -8.980147, 1.4685341, 0.17858309, -8.980147, 1.4685341, 0.22618116, -9.003968, 1.4764714, 0.2420565, -8.94049, 1.4764714, 0.17858309, -8.9722185, 1.4923366, 0.23411533)
-
-[sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_5b7ia"]
-points = PackedVector3Array(-8.892858, 1.5002731, 0.35316372, -9.003968, 1.4764706, 0.24207437, -9.003968, 1.4764706, 0.27381575, -9.003968, 1.5002731, 0.35316372, -8.940484, 1.5002731, 0.24207437, -8.892858, 1.4923382, 0.27381575, -8.892858, 1.4923382, 0.35316372, -8.964271, 1.4764706, 0.24207437, -9.003968, 1.4923382, 0.26588854, -9.003968, 1.4923382, 0.35316372, -8.892858, 1.5002731, 0.27381575, -9.003968, 1.5002731, 0.30554622, -8.932555, 1.4844079, 0.24207437, -9.003968, 1.4844079, 0.24207437, -8.988078, 1.4764706, 0.27381575, -8.932555, 1.5002731, 0.24207437, -8.964271, 1.4764706, 0.25001243, -8.980139, 1.4923382, 0.24207437)
-
-[sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_tn7te"]
-points = PackedVector3Array(-8.607142, 1.4844033, 0.27379477, -8.496032, 1.5002747, 0.35315675, -8.496032, 1.4923358, 0.35315675, -8.519861, 1.4844033, 0.17063493, -8.519861, 1.4685318, 0.23414952, -8.607142, 1.5002747, 0.29759264, -8.599203, 1.4685318, 0.17860329, -8.607142, 1.4923358, 0.35315675, -8.599203, 1.4844033, 0.17063493, -8.519861, 1.4685318, 0.17860329, -8.599203, 1.4685318, 0.21828428, -8.503971, 1.5002747, 0.30552527, -8.607142, 1.5002747, 0.35315675, -8.496032, 1.5002747, 0.3214084, -8.551587, 1.4685318, 0.23414952, -8.519861, 1.4764707, 0.17063493, -8.543658, 1.5002747, 0.29759264, -8.496032, 1.4923358, 0.3214084, -8.599203, 1.4764707, 0.17063493, -8.607142, 1.4844033, 0.30552527, -8.599203, 1.4764707, 0.26586214, -8.607142, 1.4923358, 0.27379477)
-
-[sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_hqutq"]
-points = PackedVector3Array(-8.694445, 1.4923382, 0.2579365, -8.837301, 1.4764683, 0.17063493, -8.837301, 1.4764683, 0.19445144, -8.694445, 1.4764683, 0.17063493, -8.837301, 1.4923382, 0.18652114, -8.837301, 1.4844041, 0.2579365, -8.694445, 1.4764683, 0.23412, -8.694445, 1.4844041, 0.17063493, -8.837301, 1.4923382, 0.2579365, -8.694445, 1.4923382, 0.2261897, -8.694445, 1.4844041, 0.2579365, -8.837301, 1.4844041, 0.17063493, -8.750015, 1.4764683, 0.23412, -8.821416, 1.4923382, 0.18652114, -8.813473, 1.4764683, 0.21032912, -8.773802, 1.4764683, 0.2261897, -8.829345, 1.4764683, 0.20238173)
-
-[sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_xqmgg"]
-points = PackedVector3Array(-8.607142, 1.5002747, 0.35316527, -8.837258, 1.4844048, 0.25794584, -8.837258, 1.4844048, 0.27381885, -8.892858, 1.5002747, 0.27381885, -8.892858, 1.4923406, 0.35316527, -8.607142, 1.4844048, 0.27381885, -8.607142, 1.5002747, 0.28969187, -8.607142, 1.4844048, 0.30555555, -8.892858, 1.5002747, 0.35316527, -8.694485, 1.4923406, 0.25794584, -8.607142, 1.4923406, 0.35316527, -8.837258, 1.5002747, 0.265887, -8.892858, 1.4923406, 0.27381885, -8.694485, 1.4844048, 0.25794584, -8.829344, 1.4844048, 0.28176, -8.837258, 1.4923406, 0.25794584, -8.607142, 1.4923406, 0.27381885, -8.821373, 1.5002747, 0.265887, -8.615113, 1.4844048, 0.30555555)
-
-[sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_uyk8n"]
-points = PackedVector3Array(-9.001825, 1.5319196, 0.38051775, -9.001825, 1.4981256, 0.3467222, -8.494935, 1.4981256, 0.3467222, -9.001825, 1.5244064, 0.38427854, -8.46863, 1.5319196, 0.38051775, -8.494935, 1.4981256, 0.3542364, -9.001825, 1.5131484, 0.35798982, -8.46863, 1.5244064, 0.38051775, -9.001825, 1.4981256, 0.3542364, -8.479903, 1.5206516, 0.36550036, -9.001825, 1.5168967, 0.37676433, -9.001825, 1.5206516, 0.36550036, -8.487419, 1.5131484, 0.35798982, -8.479903, 1.5131484, 0.36550036)
-
-[sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_ygpu7"]
-points = PackedVector3Array(-9.001878, 1.5281613, 0.38427925, -8.464822, 1.5356784, 0.3917898, -8.464822, 1.5281613, 0.3917898, -8.464822, 1.5356784, 0.38427925, -8.494945, 1.4981258, 0.3917898, -9.001878, 1.5356784, 0.3917898, -9.001878, 1.4981258, 0.3917898, -8.464822, 1.5281613, 0.38427925, -9.001878, 1.5356784, 0.38427925)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_msepv"]
 resource_name = "lambert_pPlaneShape3"
@@ -977,7 +977,7 @@ related_objects = [NodePath("../../../Schuppen2/Camera"), NodePath("../../../Sch
 
 [node name="Switch" parent="Inside/Floor0/Schuppen/Interactables" unique_id=644281335 node_paths=PackedStringArray("related_objects") instance=ExtResource("8_oo65j")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.234187, -0.09504174, -0.93618584)
-related_objects = [NodePath("../../../Preisaufbewahrung/W_A2l_xx [Ziegel]_1839/Tür")]
+related_objects = [NodePath("../../../Preisaufbewahrung/Tür")]
 
 [node name="Tür" parent="Inside/Floor0/Schuppen/Interactables" unique_id=1457409982 node_paths=PackedStringArray("related_objects") instance=ExtResource("21_e3q4g")]
 transform = Transform3D(0.1, 0, 0, 0, 0.1, 0, 0, 0, 0.1, -0.13210177, -0.06352411, 0.25019646)
@@ -2980,171 +2980,6 @@ transform = Transform3D(-4.371139e-07, 0, 10, 0, 10, 0, -10, 0, -4.371139e-07, 0
 [node name="Preisaufbewahrung" type="Node3D" parent="Inside/Floor0" unique_id=1665740993]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.07416344, -5.414072e-08, 0.026399612)
 
-[node name="Boden1x1 [Holzdielen]_1426" parent="Inside/Floor0/Preisaufbewahrung" unique_id=1968470242 instance=ExtResource("19_bdwxg")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.6409545, 0, 19.303326)
-metadata/_edit_group_ = true
-
-[node name="StaticBody3D" type="StaticBody3D" parent="Inside/Floor0/Preisaufbewahrung/Boden1x1 [Holzdielen]_1426/Z_up_to_Y_up/bodenel_1x1/bodenel_4/polySurface748/polySurfaceShape1018" parent_id_path=PackedInt32Array(1968470242, 975714737) index="0" unique_id=867874841]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.125, -1.625, 5e-06)
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Inside/Floor0/Preisaufbewahrung/Boden1x1 [Holzdielen]_1426/Z_up_to_Y_up/bodenel_1x1/bodenel_4/polySurface748/polySurfaceShape1018/StaticBody3D" unique_id=1880105892]
-shape = SubResource("BoxShape3D_fwu5f")
-debug_color = Color(0.78686124, 0.42805904, 0.16226679, 0.41960785)
-
-[node name="Boden1x1 [Holzdielen]_1427" parent="Inside/Floor0/Preisaufbewahrung" unique_id=783030986 instance=ExtResource("19_bdwxg")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.8909545, 0, 19.303326)
-metadata/_edit_group_ = true
-
-[node name="StaticBody3D" type="StaticBody3D" parent="Inside/Floor0/Preisaufbewahrung/Boden1x1 [Holzdielen]_1427/Z_up_to_Y_up/bodenel_1x1/bodenel_4/polySurface748/polySurfaceShape1018" parent_id_path=PackedInt32Array(783030986, 975714737) index="0" unique_id=595622351]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.125, -1.625, 5e-06)
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Inside/Floor0/Preisaufbewahrung/Boden1x1 [Holzdielen]_1427/Z_up_to_Y_up/bodenel_1x1/bodenel_4/polySurface748/polySurfaceShape1018/StaticBody3D" unique_id=1642810542]
-shape = SubResource("BoxShape3D_fwu5f")
-debug_color = Color(0.78686124, 0.42805904, 0.16226679, 0.41960785)
-
-[node name="Boden1x1 [Holzdielen]_1428" parent="Inside/Floor0/Preisaufbewahrung" unique_id=175816097 instance=ExtResource("19_bdwxg")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.1409545, 0, 19.303326)
-metadata/_edit_group_ = true
-
-[node name="StaticBody3D" type="StaticBody3D" parent="Inside/Floor0/Preisaufbewahrung/Boden1x1 [Holzdielen]_1428/Z_up_to_Y_up/bodenel_1x1/bodenel_4/polySurface748/polySurfaceShape1018" parent_id_path=PackedInt32Array(175816097, 975714737) index="0" unique_id=1570100189]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.125, -1.625, 5e-06)
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Inside/Floor0/Preisaufbewahrung/Boden1x1 [Holzdielen]_1428/Z_up_to_Y_up/bodenel_1x1/bodenel_4/polySurface748/polySurfaceShape1018/StaticBody3D" unique_id=1890689922]
-shape = SubResource("BoxShape3D_fwu5f")
-debug_color = Color(0.78686124, 0.42805904, 0.16226679, 0.41960785)
-
-[node name="Boden1x1 [Holzdielen]_1429" parent="Inside/Floor0/Preisaufbewahrung" unique_id=385629513 instance=ExtResource("19_bdwxg")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.6409545, 0, 19.553326)
-metadata/_edit_group_ = true
-
-[node name="StaticBody3D" type="StaticBody3D" parent="Inside/Floor0/Preisaufbewahrung/Boden1x1 [Holzdielen]_1429/Z_up_to_Y_up/bodenel_1x1/bodenel_4/polySurface748/polySurfaceShape1018" parent_id_path=PackedInt32Array(385629513, 975714737) index="0" unique_id=528759342]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.125, -1.625, 5e-06)
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Inside/Floor0/Preisaufbewahrung/Boden1x1 [Holzdielen]_1429/Z_up_to_Y_up/bodenel_1x1/bodenel_4/polySurface748/polySurfaceShape1018/StaticBody3D" unique_id=859358922]
-shape = SubResource("BoxShape3D_fwu5f")
-debug_color = Color(0.78686124, 0.42805904, 0.16226679, 0.41960785)
-
-[node name="Boden1x1 [Holzdielen]_1430" parent="Inside/Floor0/Preisaufbewahrung" unique_id=1680322290 instance=ExtResource("19_bdwxg")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.8909545, -1.4901161e-08, 19.553326)
-metadata/_edit_group_ = true
-
-[node name="StaticBody3D" type="StaticBody3D" parent="Inside/Floor0/Preisaufbewahrung/Boden1x1 [Holzdielen]_1430/Z_up_to_Y_up/bodenel_1x1/bodenel_4/polySurface748/polySurfaceShape1018" parent_id_path=PackedInt32Array(1680322290, 975714737) index="0" unique_id=469518851]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.125, -1.625, 5e-06)
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Inside/Floor0/Preisaufbewahrung/Boden1x1 [Holzdielen]_1430/Z_up_to_Y_up/bodenel_1x1/bodenel_4/polySurface748/polySurfaceShape1018/StaticBody3D" unique_id=615171753]
-shape = SubResource("BoxShape3D_fwu5f")
-debug_color = Color(0.78686124, 0.42805904, 0.16226679, 0.41960785)
-
-[node name="Boden1x1 [Holzdielen]_1431" parent="Inside/Floor0/Preisaufbewahrung" unique_id=1608259007 instance=ExtResource("19_bdwxg")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.1409545, -1.4901161e-08, 19.553326)
-metadata/_edit_group_ = true
-
-[node name="StaticBody3D" type="StaticBody3D" parent="Inside/Floor0/Preisaufbewahrung/Boden1x1 [Holzdielen]_1431/Z_up_to_Y_up/bodenel_1x1/bodenel_4/polySurface748/polySurfaceShape1018" parent_id_path=PackedInt32Array(1608259007, 975714737) index="0" unique_id=1793490256]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.125, -1.625, 5e-06)
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Inside/Floor0/Preisaufbewahrung/Boden1x1 [Holzdielen]_1431/Z_up_to_Y_up/bodenel_1x1/bodenel_4/polySurface748/polySurfaceShape1018/StaticBody3D" unique_id=1798238381]
-shape = SubResource("BoxShape3D_fwu5f")
-debug_color = Color(0.78686124, 0.42805904, 0.16226679, 0.41960785)
-
-[node name="Boden1x1 [Holzdielen]_1438" parent="Inside/Floor0/Preisaufbewahrung" unique_id=1101824075 instance=ExtResource("19_bdwxg")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.6409545, 0, 19.803326)
-metadata/_edit_group_ = true
-
-[node name="StaticBody3D" type="StaticBody3D" parent="Inside/Floor0/Preisaufbewahrung/Boden1x1 [Holzdielen]_1438/Z_up_to_Y_up/bodenel_1x1/bodenel_4/polySurface748/polySurfaceShape1018" parent_id_path=PackedInt32Array(1101824075, 975714737) index="0" unique_id=1653211726]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.125, -1.625, 5e-06)
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Inside/Floor0/Preisaufbewahrung/Boden1x1 [Holzdielen]_1438/Z_up_to_Y_up/bodenel_1x1/bodenel_4/polySurface748/polySurfaceShape1018/StaticBody3D" unique_id=1606089212]
-shape = SubResource("BoxShape3D_fwu5f")
-debug_color = Color(0.78686124, 0.42805904, 0.16226679, 0.41960785)
-
-[node name="Boden1x1 [Holzdielen]_1439" parent="Inside/Floor0/Preisaufbewahrung" unique_id=915367607 instance=ExtResource("19_bdwxg")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.8909545, -1.4901161e-08, 19.803326)
-metadata/_edit_group_ = true
-
-[node name="StaticBody3D" type="StaticBody3D" parent="Inside/Floor0/Preisaufbewahrung/Boden1x1 [Holzdielen]_1439/Z_up_to_Y_up/bodenel_1x1/bodenel_4/polySurface748/polySurfaceShape1018" parent_id_path=PackedInt32Array(915367607, 975714737) index="0" unique_id=221803876]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.125, -1.625, 5e-06)
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Inside/Floor0/Preisaufbewahrung/Boden1x1 [Holzdielen]_1439/Z_up_to_Y_up/bodenel_1x1/bodenel_4/polySurface748/polySurfaceShape1018/StaticBody3D" unique_id=824554544]
-shape = SubResource("BoxShape3D_fwu5f")
-debug_color = Color(0.78686124, 0.42805904, 0.16226679, 0.41960785)
-
-[node name="Boden1x1 [Holzdielen]_1440" parent="Inside/Floor0/Preisaufbewahrung" unique_id=44354270 instance=ExtResource("19_bdwxg")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.1410637, -1.4901161e-08, 19.803326)
-metadata/_edit_group_ = true
-
-[node name="StaticBody3D" type="StaticBody3D" parent="Inside/Floor0/Preisaufbewahrung/Boden1x1 [Holzdielen]_1440/Z_up_to_Y_up/bodenel_1x1/bodenel_4/polySurface748/polySurfaceShape1018" parent_id_path=PackedInt32Array(44354270, 975714737) index="0" unique_id=1230644607]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.125, -1.625, 5e-06)
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Inside/Floor0/Preisaufbewahrung/Boden1x1 [Holzdielen]_1440/Z_up_to_Y_up/bodenel_1x1/bodenel_4/polySurface748/polySurfaceShape1018/StaticBody3D" unique_id=1259242613]
-shape = SubResource("BoxShape3D_fwu5f")
-debug_color = Color(0.78686124, 0.42805904, 0.16226679, 0.41960785)
-
-[node name="Boden1x1 [Holzdielen]_1432" parent="Inside/Floor0/Preisaufbewahrung" unique_id=1380086102 instance=ExtResource("19_bdwxg")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.6409545, 0, 20.053326)
-metadata/_edit_group_ = true
-
-[node name="StaticBody3D" type="StaticBody3D" parent="Inside/Floor0/Preisaufbewahrung/Boden1x1 [Holzdielen]_1432/Z_up_to_Y_up/bodenel_1x1/bodenel_4/polySurface748/polySurfaceShape1018" parent_id_path=PackedInt32Array(1380086102, 975714737) index="0" unique_id=814606009]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.125, -1.625, 5e-06)
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Inside/Floor0/Preisaufbewahrung/Boden1x1 [Holzdielen]_1432/Z_up_to_Y_up/bodenel_1x1/bodenel_4/polySurface748/polySurfaceShape1018/StaticBody3D" unique_id=442354162]
-shape = SubResource("BoxShape3D_fwu5f")
-debug_color = Color(0.78686124, 0.42805904, 0.16226679, 0.41960785)
-
-[node name="Boden1x1 [Holzdielen]_1433" parent="Inside/Floor0/Preisaufbewahrung" unique_id=2058812335 instance=ExtResource("19_bdwxg")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.8909545, -1.4901161e-08, 20.053326)
-metadata/_edit_group_ = true
-
-[node name="StaticBody3D" type="StaticBody3D" parent="Inside/Floor0/Preisaufbewahrung/Boden1x1 [Holzdielen]_1433/Z_up_to_Y_up/bodenel_1x1/bodenel_4/polySurface748/polySurfaceShape1018" parent_id_path=PackedInt32Array(2058812335, 975714737) index="0" unique_id=659259246]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.125, -1.625, 5e-06)
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Inside/Floor0/Preisaufbewahrung/Boden1x1 [Holzdielen]_1433/Z_up_to_Y_up/bodenel_1x1/bodenel_4/polySurface748/polySurfaceShape1018/StaticBody3D" unique_id=1169438643]
-shape = SubResource("BoxShape3D_fwu5f")
-debug_color = Color(0.78686124, 0.42805904, 0.16226679, 0.41960785)
-
-[node name="Boden1x1 [Holzdielen]_1434" parent="Inside/Floor0/Preisaufbewahrung" unique_id=2096779840 instance=ExtResource("19_bdwxg")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.1409545, 0, 20.053326)
-metadata/_edit_group_ = true
-
-[node name="StaticBody3D" type="StaticBody3D" parent="Inside/Floor0/Preisaufbewahrung/Boden1x1 [Holzdielen]_1434/Z_up_to_Y_up/bodenel_1x1/bodenel_4/polySurface748/polySurfaceShape1018" parent_id_path=PackedInt32Array(2096779840, 975714737) index="0" unique_id=792980191]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.125, -1.625, 5e-06)
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Inside/Floor0/Preisaufbewahrung/Boden1x1 [Holzdielen]_1434/Z_up_to_Y_up/bodenel_1x1/bodenel_4/polySurface748/polySurfaceShape1018/StaticBody3D" unique_id=1101626123]
-shape = SubResource("BoxShape3D_fwu5f")
-debug_color = Color(0.78686124, 0.42805904, 0.16226679, 0.41960785)
-
-[node name="Boden1x1 [Holzdielen]_1435" parent="Inside/Floor0/Preisaufbewahrung" unique_id=46756123 instance=ExtResource("19_bdwxg")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.6409545, 0, 20.303326)
-metadata/_edit_group_ = true
-
-[node name="StaticBody3D" type="StaticBody3D" parent="Inside/Floor0/Preisaufbewahrung/Boden1x1 [Holzdielen]_1435/Z_up_to_Y_up/bodenel_1x1/bodenel_4/polySurface748/polySurfaceShape1018" parent_id_path=PackedInt32Array(46756123, 975714737) index="0" unique_id=817259141]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.125, -1.625, 5e-06)
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Inside/Floor0/Preisaufbewahrung/Boden1x1 [Holzdielen]_1435/Z_up_to_Y_up/bodenel_1x1/bodenel_4/polySurface748/polySurfaceShape1018/StaticBody3D" unique_id=56981331]
-shape = SubResource("BoxShape3D_fwu5f")
-debug_color = Color(0.78686124, 0.42805904, 0.16226679, 0.41960785)
-
-[node name="Boden1x1 [Holzdielen]_1436" parent="Inside/Floor0/Preisaufbewahrung" unique_id=1069375852 instance=ExtResource("19_bdwxg")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.8909545, 0, 20.303326)
-metadata/_edit_group_ = true
-
-[node name="StaticBody3D" type="StaticBody3D" parent="Inside/Floor0/Preisaufbewahrung/Boden1x1 [Holzdielen]_1436/Z_up_to_Y_up/bodenel_1x1/bodenel_4/polySurface748/polySurfaceShape1018" parent_id_path=PackedInt32Array(1069375852, 975714737) index="0" unique_id=51605546]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.125, -1.625, 5e-06)
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Inside/Floor0/Preisaufbewahrung/Boden1x1 [Holzdielen]_1436/Z_up_to_Y_up/bodenel_1x1/bodenel_4/polySurface748/polySurfaceShape1018/StaticBody3D" unique_id=243463520]
-shape = SubResource("BoxShape3D_fwu5f")
-debug_color = Color(0.78686124, 0.42805904, 0.16226679, 0.41960785)
-
-[node name="Boden1x1 [Holzdielen]_1437" parent="Inside/Floor0/Preisaufbewahrung" unique_id=1233449314 instance=ExtResource("19_bdwxg")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.1409545, 0, 20.303326)
-metadata/_edit_group_ = true
-
-[node name="StaticBody3D" type="StaticBody3D" parent="Inside/Floor0/Preisaufbewahrung/Boden1x1 [Holzdielen]_1437/Z_up_to_Y_up/bodenel_1x1/bodenel_4/polySurface748/polySurfaceShape1018" parent_id_path=PackedInt32Array(1233449314, 975714737) index="0" unique_id=912970355]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.125, -1.625, 5e-06)
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Inside/Floor0/Preisaufbewahrung/Boden1x1 [Holzdielen]_1437/Z_up_to_Y_up/bodenel_1x1/bodenel_4/polySurface748/polySurfaceShape1018/StaticBody3D" unique_id=1057627071]
-shape = SubResource("BoxShape3D_fwu5f")
-debug_color = Color(0.78686124, 0.42805904, 0.16226679, 0.41960785)
-
 [node name="Loot" type="Node3D" parent="Inside/Floor0/Preisaufbewahrung" unique_id=827716319]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.6259613, 0.19471645, 20.879066)
 
@@ -3266,6 +3101,14 @@ debug_color = Color(0.78686124, 0.42805904, 0.16226679, 0.41960785)
 
 [node name="Windows" type="Node3D" parent="Inside/Floor0/Preisaufbewahrung" unique_id=482459296]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5189614, 0.15249097, 20.195066)
+
+[node name="WindowClou2Standard" parent="Inside/Floor0/Preisaufbewahrung/Windows" unique_id=969280812 node_paths=PackedStringArray("related_objects") instance=ExtResource("16_rycg0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.008685589, 0.0484083, -0.6369934)
+related_objects = [NodePath("../../../../..")]
+
+[node name="WindowClou2Standard2" parent="Inside/Floor0/Preisaufbewahrung/Windows" unique_id=961506841 node_paths=PackedStringArray("related_objects") instance=ExtResource("16_rycg0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0024085045, 0.04370831, -0.8637104)
+related_objects = [NodePath("../../../../..")]
 
 [node name="Camera" parent="Inside/Floor0/Preisaufbewahrung" unique_id=656644821 instance=ExtResource("25_x7pvj")]
 transform = Transform3D(-0.874702, 0.22630954, -0.42857927, -0.086591244, 0.79708594, 0.5976252, 0.47686276, 0.5598552, -0.6776165, -5.220611, 0.3108411, 19.45959)
@@ -4033,98 +3876,259 @@ debug_color = Color(0.78686124, 0.42805904, 0.16226679, 0.41960785)
 shape = SubResource("ConvexPolygonShape3D_y7234")
 debug_color = Color(0.78686124, 0.42805904, 0.16226679, 0.41960785)
 
-[node name="W_A2r_xx [Ziegel]_1840" parent="Inside/Floor0/Preisaufbewahrung" unique_id=1171181507 instance=ExtResource("30_fgex3")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -5.2631574, 0.19461642, 20.194965)
+[node name="W_A2r_xx [Ziegel]_1840" parent="Inside/Floor0/Preisaufbewahrung/Walls" unique_id=1171181507 instance=ExtResource("30_fgex3")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -0.74419594, -0.000100031495, -0.00010108948)
 metadata/_edit_group_ = true
 
-[node name="StaticBody3D" type="StaticBody3D" parent="Inside/Floor0/Preisaufbewahrung/W_A2r_xx [Ziegel]_1840/Z_up_to_Y_up/wa2r_xx/wa1_xxxx/zwischenstock64/polySurface795/polySurfaceShape1065" parent_id_path=PackedInt32Array(1171181507, 1552938228) index="0" unique_id=2145681790]
+[node name="StaticBody3D" type="StaticBody3D" parent="Inside/Floor0/Preisaufbewahrung/Walls/W_A2r_xx [Ziegel]_1840/Z_up_to_Y_up/wa2r_xx/wa1_xxxx/zwischenstock64/polySurface795/polySurfaceShape1065" parent_id_path=PackedInt32Array(1171181507, 1552938228) index="0" unique_id=2145681790]
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Inside/Floor0/Preisaufbewahrung/W_A2r_xx [Ziegel]_1840/Z_up_to_Y_up/wa2r_xx/wa1_xxxx/zwischenstock64/polySurface795/polySurfaceShape1065/StaticBody3D" unique_id=179495745]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Inside/Floor0/Preisaufbewahrung/Walls/W_A2r_xx [Ziegel]_1840/Z_up_to_Y_up/wa2r_xx/wa1_xxxx/zwischenstock64/polySurface795/polySurfaceShape1065/StaticBody3D" unique_id=179495745]
 shape = SubResource("ConvexPolygonShape3D_fneqj")
 
-[node name="CollisionShape3D2" type="CollisionShape3D" parent="Inside/Floor0/Preisaufbewahrung/W_A2r_xx [Ziegel]_1840/Z_up_to_Y_up/wa2r_xx/wa1_xxxx/zwischenstock64/polySurface795/polySurfaceShape1065/StaticBody3D" unique_id=854474297]
+[node name="CollisionShape3D2" type="CollisionShape3D" parent="Inside/Floor0/Preisaufbewahrung/Walls/W_A2r_xx [Ziegel]_1840/Z_up_to_Y_up/wa2r_xx/wa1_xxxx/zwischenstock64/polySurface795/polySurfaceShape1065/StaticBody3D" unique_id=854474297]
 shape = SubResource("ConvexPolygonShape3D_taevk")
 
-[node name="StaticBody3D" type="StaticBody3D" parent="Inside/Floor0/Preisaufbewahrung/W_A2r_xx [Ziegel]_1840/Z_up_to_Y_up/wa2r_xx/wa1_xxxx/pPlane1/pPlaneShape1" parent_id_path=PackedInt32Array(1171181507, 344619648) index="0" unique_id=1329044225]
+[node name="StaticBody3D" type="StaticBody3D" parent="Inside/Floor0/Preisaufbewahrung/Walls/W_A2r_xx [Ziegel]_1840/Z_up_to_Y_up/wa2r_xx/wa1_xxxx/pPlane1/pPlaneShape1" parent_id_path=PackedInt32Array(1171181507, 344619648) index="0" unique_id=1329044225]
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Inside/Floor0/Preisaufbewahrung/W_A2r_xx [Ziegel]_1840/Z_up_to_Y_up/wa2r_xx/wa1_xxxx/pPlane1/pPlaneShape1/StaticBody3D" unique_id=2072183055]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Inside/Floor0/Preisaufbewahrung/Walls/W_A2r_xx [Ziegel]_1840/Z_up_to_Y_up/wa2r_xx/wa1_xxxx/pPlane1/pPlaneShape1/StaticBody3D" unique_id=2072183055]
 shape = SubResource("ConvexPolygonShape3D_mktgw")
 
-[node name="CollisionShape3D2" type="CollisionShape3D" parent="Inside/Floor0/Preisaufbewahrung/W_A2r_xx [Ziegel]_1840/Z_up_to_Y_up/wa2r_xx/wa1_xxxx/pPlane1/pPlaneShape1/StaticBody3D" unique_id=706811345]
+[node name="CollisionShape3D2" type="CollisionShape3D" parent="Inside/Floor0/Preisaufbewahrung/Walls/W_A2r_xx [Ziegel]_1840/Z_up_to_Y_up/wa2r_xx/wa1_xxxx/pPlane1/pPlaneShape1/StaticBody3D" unique_id=706811345]
 shape = SubResource("ConvexPolygonShape3D_15bul")
 
-[node name="W_A2l_xx [Ziegel]_1839" parent="Inside/Floor0/Preisaufbewahrung" unique_id=872368449 instance=ExtResource("14_472af")]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -5.0325937, 0.19461638, 20.425419)
+[node name="W_A2l_xx [Ziegel]_1842" parent="Inside/Floor0/Preisaufbewahrung/Walls" unique_id=872368449 instance=ExtResource("14_472af")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -0.5136323, -0.0001000762, 0.2303524)
 
-[node name="StaticBody3D" type="StaticBody3D" parent="Inside/Floor0/Preisaufbewahrung/W_A2l_xx [Ziegel]_1839/Z_up_to_Y_up/wa2l_xx/wa1_xxxx/zwischenstock64/polySurface795/polySurfaceShape1065" parent_id_path=PackedInt32Array(872368449, 530697294) index="0" unique_id=89639400]
+[node name="StaticBody3D" type="StaticBody3D" parent="Inside/Floor0/Preisaufbewahrung/Walls/W_A2l_xx [Ziegel]_1842/Z_up_to_Y_up/wa2l_xx/wa1_xxxx/zwischenstock64/polySurface795/polySurfaceShape1065" parent_id_path=PackedInt32Array(872368449, 530697294) index="0" unique_id=89639400]
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Inside/Floor0/Preisaufbewahrung/W_A2l_xx [Ziegel]_1839/Z_up_to_Y_up/wa2l_xx/wa1_xxxx/zwischenstock64/polySurface795/polySurfaceShape1065/StaticBody3D" unique_id=2035443941]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Inside/Floor0/Preisaufbewahrung/Walls/W_A2l_xx [Ziegel]_1842/Z_up_to_Y_up/wa2l_xx/wa1_xxxx/zwischenstock64/polySurface795/polySurfaceShape1065/StaticBody3D" unique_id=2035443941]
 shape = SubResource("ConvexPolygonShape3D_v4gok")
 
-[node name="CollisionShape3D2" type="CollisionShape3D" parent="Inside/Floor0/Preisaufbewahrung/W_A2l_xx [Ziegel]_1839/Z_up_to_Y_up/wa2l_xx/wa1_xxxx/zwischenstock64/polySurface795/polySurfaceShape1065/StaticBody3D" unique_id=1249633733]
+[node name="CollisionShape3D2" type="CollisionShape3D" parent="Inside/Floor0/Preisaufbewahrung/Walls/W_A2l_xx [Ziegel]_1842/Z_up_to_Y_up/wa2l_xx/wa1_xxxx/zwischenstock64/polySurface795/polySurfaceShape1065/StaticBody3D" unique_id=1249633733]
 shape = SubResource("ConvexPolygonShape3D_xfsvv")
 
-[node name="StaticBody3D" type="StaticBody3D" parent="Inside/Floor0/Preisaufbewahrung/W_A2l_xx [Ziegel]_1839/Z_up_to_Y_up/wa2l_xx/wa1_xxxx/pPlane1/pPlaneShape1" parent_id_path=PackedInt32Array(872368449, 1304485045) index="0" unique_id=1550698662]
+[node name="StaticBody3D" type="StaticBody3D" parent="Inside/Floor0/Preisaufbewahrung/Walls/W_A2l_xx [Ziegel]_1842/Z_up_to_Y_up/wa2l_xx/wa1_xxxx/pPlane1/pPlaneShape1" parent_id_path=PackedInt32Array(872368449, 1304485045) index="0" unique_id=1550698662]
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Inside/Floor0/Preisaufbewahrung/W_A2l_xx [Ziegel]_1839/Z_up_to_Y_up/wa2l_xx/wa1_xxxx/pPlane1/pPlaneShape1/StaticBody3D" unique_id=249741203]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Inside/Floor0/Preisaufbewahrung/Walls/W_A2l_xx [Ziegel]_1842/Z_up_to_Y_up/wa2l_xx/wa1_xxxx/pPlane1/pPlaneShape1/StaticBody3D" unique_id=249741203]
 shape = SubResource("ConvexPolygonShape3D_re0wv")
 
-[node name="CollisionShape3D2" type="CollisionShape3D" parent="Inside/Floor0/Preisaufbewahrung/W_A2l_xx [Ziegel]_1839/Z_up_to_Y_up/wa2l_xx/wa1_xxxx/pPlane1/pPlaneShape1/StaticBody3D" unique_id=54956850]
+[node name="CollisionShape3D2" type="CollisionShape3D" parent="Inside/Floor0/Preisaufbewahrung/Walls/W_A2l_xx [Ziegel]_1842/Z_up_to_Y_up/wa2l_xx/wa1_xxxx/pPlane1/pPlaneShape1/StaticBody3D" unique_id=54956850]
 shape = SubResource("ConvexPolygonShape3D_dvlso")
 
-[node name="Tür" parent="Inside/Floor0/Preisaufbewahrung/W_A2l_xx [Ziegel]_1839" unique_id=1876919329 node_paths=PackedStringArray("related_objects") instance=ExtResource("21_e3q4g")]
-transform = Transform3D(-4.371139e-09, 0, 0.1, 0, 0.1, 0, -0.1, 0, -4.371139e-09, 0.012060165, -0.041683346, -0.39951563)
-is_breakable = false
-object_material = 1
-related_objects = [NodePath("../../../../..")]
-animation_end = 8
-
-[node name="Tür_Panzer_1303" parent="Inside/Floor0/Preisaufbewahrung/W_A2l_xx [Ziegel]_1839/Tür" unique_id=489688141 instance=ExtResource("22_7askb")]
-transform = Transform3D(-4.371139e-07, 0, 10, 0, 10, 0, -10, 0, -4.371139e-07, 0, 0, 0)
-
-[node name="pPlaneShape25" parent="Inside/Floor0/Preisaufbewahrung/W_A2l_xx [Ziegel]_1839/Tür/Tür_Panzer_1303/Z_up_to_Y_up/Tuer_Panzer/group6/pPlane25/pPlane25_rotatePivot/pPlane25_rotatePivot_rz/pPlane25_rotatePivot_ry/pPlane25_rotatePivot_rx/pPlane25_scalePivotTranslate/pPlane25_scalePivot/pPlane25_pivot" parent_id_path=PackedInt32Array(489688141, 298930931) index="2" unique_id=1886812413]
-mesh = SubResource("ArrayMesh_n5dyn")
-
-[node name="W_A2r_ff_1175" parent="Inside/Floor0/Preisaufbewahrung" unique_id=230606333 instance=ExtResource("11_j3t8s")]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -4.5189705, 0.1945748, 19.411686)
+[node name="W_A2r_ff_1175" parent="Inside/Floor0/Preisaufbewahrung/Walls" unique_id=230606333 instance=ExtResource("11_j3t8s")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -9.059906e-06, -0.00014165044, -0.7833805)
 metadata/_edit_group_ = true
 
-[node name="StaticBody3D" type="StaticBody3D" parent="Inside/Floor0/Preisaufbewahrung/W_A2r_ff_1175/Z_up_to_Y_up/wa2r_ff/fenster_tuer_2e_fenster_tuer_2x_polySurface399/polySurfaceShape1183" parent_id_path=PackedInt32Array(230606333, 1628960574) index="0" unique_id=1641724763]
+[node name="StaticBody3D" type="StaticBody3D" parent="Inside/Floor0/Preisaufbewahrung/Walls/W_A2r_ff_1175/Z_up_to_Y_up/wa2r_ff/fenster_tuer_2e_fenster_tuer_2x_polySurface399/polySurfaceShape1183" parent_id_path=PackedInt32Array(230606333, 1628960574) index="0" unique_id=1641724763]
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Inside/Floor0/Preisaufbewahrung/W_A2r_ff_1175/Z_up_to_Y_up/wa2r_ff/fenster_tuer_2e_fenster_tuer_2x_polySurface399/polySurfaceShape1183/StaticBody3D" unique_id=1657314525]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Inside/Floor0/Preisaufbewahrung/Walls/W_A2r_ff_1175/Z_up_to_Y_up/wa2r_ff/fenster_tuer_2e_fenster_tuer_2x_polySurface399/polySurfaceShape1183/StaticBody3D" unique_id=1657314525]
 shape = SubResource("ConvexPolygonShape3D_86rjs")
 
-[node name="CollisionShape3D2" type="CollisionShape3D" parent="Inside/Floor0/Preisaufbewahrung/W_A2r_ff_1175/Z_up_to_Y_up/wa2r_ff/fenster_tuer_2e_fenster_tuer_2x_polySurface399/polySurfaceShape1183/StaticBody3D" unique_id=2008437217]
+[node name="CollisionShape3D2" type="CollisionShape3D" parent="Inside/Floor0/Preisaufbewahrung/Walls/W_A2r_ff_1175/Z_up_to_Y_up/wa2r_ff/fenster_tuer_2e_fenster_tuer_2x_polySurface399/polySurfaceShape1183/StaticBody3D" unique_id=2008437217]
 shape = SubResource("ConvexPolygonShape3D_2oc0k")
 
-[node name="CollisionShape3D3" type="CollisionShape3D" parent="Inside/Floor0/Preisaufbewahrung/W_A2r_ff_1175/Z_up_to_Y_up/wa2r_ff/fenster_tuer_2e_fenster_tuer_2x_polySurface399/polySurfaceShape1183/StaticBody3D" unique_id=1304535138]
+[node name="CollisionShape3D3" type="CollisionShape3D" parent="Inside/Floor0/Preisaufbewahrung/Walls/W_A2r_ff_1175/Z_up_to_Y_up/wa2r_ff/fenster_tuer_2e_fenster_tuer_2x_polySurface399/polySurfaceShape1183/StaticBody3D" unique_id=1304535138]
 shape = SubResource("ConvexPolygonShape3D_0kau8")
 
-[node name="CollisionShape3D4" type="CollisionShape3D" parent="Inside/Floor0/Preisaufbewahrung/W_A2r_ff_1175/Z_up_to_Y_up/wa2r_ff/fenster_tuer_2e_fenster_tuer_2x_polySurface399/polySurfaceShape1183/StaticBody3D" unique_id=1493664044]
+[node name="CollisionShape3D4" type="CollisionShape3D" parent="Inside/Floor0/Preisaufbewahrung/Walls/W_A2r_ff_1175/Z_up_to_Y_up/wa2r_ff/fenster_tuer_2e_fenster_tuer_2x_polySurface399/polySurfaceShape1183/StaticBody3D" unique_id=1493664044]
 shape = SubResource("ConvexPolygonShape3D_5b7ia")
 
-[node name="CollisionShape3D5" type="CollisionShape3D" parent="Inside/Floor0/Preisaufbewahrung/W_A2r_ff_1175/Z_up_to_Y_up/wa2r_ff/fenster_tuer_2e_fenster_tuer_2x_polySurface399/polySurfaceShape1183/StaticBody3D" unique_id=720215289]
+[node name="CollisionShape3D5" type="CollisionShape3D" parent="Inside/Floor0/Preisaufbewahrung/Walls/W_A2r_ff_1175/Z_up_to_Y_up/wa2r_ff/fenster_tuer_2e_fenster_tuer_2x_polySurface399/polySurfaceShape1183/StaticBody3D" unique_id=720215289]
 shape = SubResource("ConvexPolygonShape3D_tn7te")
 
-[node name="CollisionShape3D6" type="CollisionShape3D" parent="Inside/Floor0/Preisaufbewahrung/W_A2r_ff_1175/Z_up_to_Y_up/wa2r_ff/fenster_tuer_2e_fenster_tuer_2x_polySurface399/polySurfaceShape1183/StaticBody3D" unique_id=1900135890]
+[node name="CollisionShape3D6" type="CollisionShape3D" parent="Inside/Floor0/Preisaufbewahrung/Walls/W_A2r_ff_1175/Z_up_to_Y_up/wa2r_ff/fenster_tuer_2e_fenster_tuer_2x_polySurface399/polySurfaceShape1183/StaticBody3D" unique_id=1900135890]
 shape = SubResource("ConvexPolygonShape3D_hqutq")
 
-[node name="CollisionShape3D7" type="CollisionShape3D" parent="Inside/Floor0/Preisaufbewahrung/W_A2r_ff_1175/Z_up_to_Y_up/wa2r_ff/fenster_tuer_2e_fenster_tuer_2x_polySurface399/polySurfaceShape1183/StaticBody3D" unique_id=1920526537]
+[node name="CollisionShape3D7" type="CollisionShape3D" parent="Inside/Floor0/Preisaufbewahrung/Walls/W_A2r_ff_1175/Z_up_to_Y_up/wa2r_ff/fenster_tuer_2e_fenster_tuer_2x_polySurface399/polySurfaceShape1183/StaticBody3D" unique_id=1920526537]
 shape = SubResource("ConvexPolygonShape3D_xqmgg")
 
-[node name="StaticBody3D" type="StaticBody3D" parent="Inside/Floor0/Preisaufbewahrung/W_A2r_ff_1175/Z_up_to_Y_up/wa2r_ff/zwischenstock116/polySurface873/polySurfaceShape1185" parent_id_path=PackedInt32Array(230606333, 1692859944) index="0" unique_id=525806747]
+[node name="StaticBody3D" type="StaticBody3D" parent="Inside/Floor0/Preisaufbewahrung/Walls/W_A2r_ff_1175/Z_up_to_Y_up/wa2r_ff/zwischenstock116/polySurface873/polySurfaceShape1185" parent_id_path=PackedInt32Array(230606333, 1692859944) index="0" unique_id=525806747]
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Inside/Floor0/Preisaufbewahrung/W_A2r_ff_1175/Z_up_to_Y_up/wa2r_ff/zwischenstock116/polySurface873/polySurfaceShape1185/StaticBody3D" unique_id=1800265386]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Inside/Floor0/Preisaufbewahrung/Walls/W_A2r_ff_1175/Z_up_to_Y_up/wa2r_ff/zwischenstock116/polySurface873/polySurfaceShape1185/StaticBody3D" unique_id=1800265386]
 shape = SubResource("ConvexPolygonShape3D_uyk8n")
 
-[node name="CollisionShape3D2" type="CollisionShape3D" parent="Inside/Floor0/Preisaufbewahrung/W_A2r_ff_1175/Z_up_to_Y_up/wa2r_ff/zwischenstock116/polySurface873/polySurfaceShape1185/StaticBody3D" unique_id=237778440]
+[node name="CollisionShape3D2" type="CollisionShape3D" parent="Inside/Floor0/Preisaufbewahrung/Walls/W_A2r_ff_1175/Z_up_to_Y_up/wa2r_ff/zwischenstock116/polySurface873/polySurfaceShape1185/StaticBody3D" unique_id=237778440]
 shape = SubResource("ConvexPolygonShape3D_ygpu7")
 
-[node name="WindowClou2Standard" parent="Inside/Floor0/Preisaufbewahrung" unique_id=969280812 instance=ExtResource("16_rycg0")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.510276, 0.20089927, 19.558073)
+[node name="Tür" parent="Inside/Floor0/Preisaufbewahrung" unique_id=1876919329 node_paths=PackedStringArray("related_objects") instance=ExtResource("21_e3q4g")]
+transform = Transform3D(0.1, 0, 0, 0, 0.1, 0, 0, 0, 0.1, -4.633078, 0.15293303, 20.437479)
+is_breakable = false
+object_material = 1
+related_objects = [NodePath("../../../..")]
+animation_end = 8
 
-[node name="WindowClou2Standard2" parent="Inside/Floor0/Preisaufbewahrung" unique_id=961506841 instance=ExtResource("16_rycg0")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.516553, 0.19619928, 19.331356)
+[node name="Tür_Panzer_1303" parent="Inside/Floor0/Preisaufbewahrung/Tür" unique_id=489688141 instance=ExtResource("22_7askb")]
+transform = Transform3D(-4.371139e-07, 0, 10, 0, 10, 0, -10, 0, -4.371139e-07, 0, 0, 0)
+
+[node name="pPlaneShape25" parent="Inside/Floor0/Preisaufbewahrung/Tür/Tür_Panzer_1303/Z_up_to_Y_up/Tuer_Panzer/group6/pPlane25/pPlane25_rotatePivot/pPlane25_rotatePivot_rz/pPlane25_rotatePivot_ry/pPlane25_rotatePivot_rx/pPlane25_scalePivotTranslate/pPlane25_scalePivot/pPlane25_pivot" parent_id_path=PackedInt32Array(489688141, 298930931) index="2" unique_id=1886812413]
+mesh = SubResource("ArrayMesh_n5dyn")
+
+[node name="Floor" type="Node3D" parent="Inside/Floor0/Preisaufbewahrung" unique_id=862411923]
+
+[node name="Boden1x1 [Holzdielen]_1426" parent="Inside/Floor0/Preisaufbewahrung/Floor" unique_id=1968470242 instance=ExtResource("19_bdwxg")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.6409545, 0, 19.303326)
+metadata/_edit_group_ = true
+
+[node name="StaticBody3D" type="StaticBody3D" parent="Inside/Floor0/Preisaufbewahrung/Floor/Boden1x1 [Holzdielen]_1426/Z_up_to_Y_up/bodenel_1x1/bodenel_4/polySurface748/polySurfaceShape1018" parent_id_path=PackedInt32Array(1968470242, 975714737) index="0" unique_id=867874841]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.125, -1.625, 5e-06)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Inside/Floor0/Preisaufbewahrung/Floor/Boden1x1 [Holzdielen]_1426/Z_up_to_Y_up/bodenel_1x1/bodenel_4/polySurface748/polySurfaceShape1018/StaticBody3D" unique_id=1880105892]
+shape = SubResource("BoxShape3D_fwu5f")
+debug_color = Color(0.78686124, 0.42805904, 0.16226679, 0.41960785)
+
+[node name="Boden1x1 [Holzdielen]_1427" parent="Inside/Floor0/Preisaufbewahrung/Floor" unique_id=783030986 instance=ExtResource("19_bdwxg")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.8909545, 0, 19.303326)
+metadata/_edit_group_ = true
+
+[node name="StaticBody3D" type="StaticBody3D" parent="Inside/Floor0/Preisaufbewahrung/Floor/Boden1x1 [Holzdielen]_1427/Z_up_to_Y_up/bodenel_1x1/bodenel_4/polySurface748/polySurfaceShape1018" parent_id_path=PackedInt32Array(783030986, 975714737) index="0" unique_id=595622351]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.125, -1.625, 5e-06)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Inside/Floor0/Preisaufbewahrung/Floor/Boden1x1 [Holzdielen]_1427/Z_up_to_Y_up/bodenel_1x1/bodenel_4/polySurface748/polySurfaceShape1018/StaticBody3D" unique_id=1642810542]
+shape = SubResource("BoxShape3D_fwu5f")
+debug_color = Color(0.78686124, 0.42805904, 0.16226679, 0.41960785)
+
+[node name="Boden1x1 [Holzdielen]_1428" parent="Inside/Floor0/Preisaufbewahrung/Floor" unique_id=175816097 instance=ExtResource("19_bdwxg")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.1409545, 0, 19.303326)
+metadata/_edit_group_ = true
+
+[node name="StaticBody3D" type="StaticBody3D" parent="Inside/Floor0/Preisaufbewahrung/Floor/Boden1x1 [Holzdielen]_1428/Z_up_to_Y_up/bodenel_1x1/bodenel_4/polySurface748/polySurfaceShape1018" parent_id_path=PackedInt32Array(175816097, 975714737) index="0" unique_id=1570100189]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.125, -1.625, 5e-06)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Inside/Floor0/Preisaufbewahrung/Floor/Boden1x1 [Holzdielen]_1428/Z_up_to_Y_up/bodenel_1x1/bodenel_4/polySurface748/polySurfaceShape1018/StaticBody3D" unique_id=1890689922]
+shape = SubResource("BoxShape3D_fwu5f")
+debug_color = Color(0.78686124, 0.42805904, 0.16226679, 0.41960785)
+
+[node name="Boden1x1 [Holzdielen]_1429" parent="Inside/Floor0/Preisaufbewahrung/Floor" unique_id=385629513 instance=ExtResource("19_bdwxg")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.6409545, 0, 19.553326)
+metadata/_edit_group_ = true
+
+[node name="StaticBody3D" type="StaticBody3D" parent="Inside/Floor0/Preisaufbewahrung/Floor/Boden1x1 [Holzdielen]_1429/Z_up_to_Y_up/bodenel_1x1/bodenel_4/polySurface748/polySurfaceShape1018" parent_id_path=PackedInt32Array(385629513, 975714737) index="0" unique_id=528759342]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.125, -1.625, 5e-06)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Inside/Floor0/Preisaufbewahrung/Floor/Boden1x1 [Holzdielen]_1429/Z_up_to_Y_up/bodenel_1x1/bodenel_4/polySurface748/polySurfaceShape1018/StaticBody3D" unique_id=859358922]
+shape = SubResource("BoxShape3D_fwu5f")
+debug_color = Color(0.78686124, 0.42805904, 0.16226679, 0.41960785)
+
+[node name="Boden1x1 [Holzdielen]_1430" parent="Inside/Floor0/Preisaufbewahrung/Floor" unique_id=1680322290 instance=ExtResource("19_bdwxg")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.8909545, -1.4901161e-08, 19.553326)
+metadata/_edit_group_ = true
+
+[node name="StaticBody3D" type="StaticBody3D" parent="Inside/Floor0/Preisaufbewahrung/Floor/Boden1x1 [Holzdielen]_1430/Z_up_to_Y_up/bodenel_1x1/bodenel_4/polySurface748/polySurfaceShape1018" parent_id_path=PackedInt32Array(1680322290, 975714737) index="0" unique_id=469518851]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.125, -1.625, 5e-06)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Inside/Floor0/Preisaufbewahrung/Floor/Boden1x1 [Holzdielen]_1430/Z_up_to_Y_up/bodenel_1x1/bodenel_4/polySurface748/polySurfaceShape1018/StaticBody3D" unique_id=615171753]
+shape = SubResource("BoxShape3D_fwu5f")
+debug_color = Color(0.78686124, 0.42805904, 0.16226679, 0.41960785)
+
+[node name="Boden1x1 [Holzdielen]_1431" parent="Inside/Floor0/Preisaufbewahrung/Floor" unique_id=1608259007 instance=ExtResource("19_bdwxg")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.1409545, -1.4901161e-08, 19.553326)
+metadata/_edit_group_ = true
+
+[node name="StaticBody3D" type="StaticBody3D" parent="Inside/Floor0/Preisaufbewahrung/Floor/Boden1x1 [Holzdielen]_1431/Z_up_to_Y_up/bodenel_1x1/bodenel_4/polySurface748/polySurfaceShape1018" parent_id_path=PackedInt32Array(1608259007, 975714737) index="0" unique_id=1793490256]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.125, -1.625, 5e-06)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Inside/Floor0/Preisaufbewahrung/Floor/Boden1x1 [Holzdielen]_1431/Z_up_to_Y_up/bodenel_1x1/bodenel_4/polySurface748/polySurfaceShape1018/StaticBody3D" unique_id=1798238381]
+shape = SubResource("BoxShape3D_fwu5f")
+debug_color = Color(0.78686124, 0.42805904, 0.16226679, 0.41960785)
+
+[node name="Boden1x1 [Holzdielen]_1438" parent="Inside/Floor0/Preisaufbewahrung/Floor" unique_id=1101824075 instance=ExtResource("19_bdwxg")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.6409545, 0, 19.803326)
+metadata/_edit_group_ = true
+
+[node name="StaticBody3D" type="StaticBody3D" parent="Inside/Floor0/Preisaufbewahrung/Floor/Boden1x1 [Holzdielen]_1438/Z_up_to_Y_up/bodenel_1x1/bodenel_4/polySurface748/polySurfaceShape1018" parent_id_path=PackedInt32Array(1101824075, 975714737) index="0" unique_id=1653211726]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.125, -1.625, 5e-06)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Inside/Floor0/Preisaufbewahrung/Floor/Boden1x1 [Holzdielen]_1438/Z_up_to_Y_up/bodenel_1x1/bodenel_4/polySurface748/polySurfaceShape1018/StaticBody3D" unique_id=1606089212]
+shape = SubResource("BoxShape3D_fwu5f")
+debug_color = Color(0.78686124, 0.42805904, 0.16226679, 0.41960785)
+
+[node name="Boden1x1 [Holzdielen]_1439" parent="Inside/Floor0/Preisaufbewahrung/Floor" unique_id=915367607 instance=ExtResource("19_bdwxg")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.8909545, -1.4901161e-08, 19.803326)
+metadata/_edit_group_ = true
+
+[node name="StaticBody3D" type="StaticBody3D" parent="Inside/Floor0/Preisaufbewahrung/Floor/Boden1x1 [Holzdielen]_1439/Z_up_to_Y_up/bodenel_1x1/bodenel_4/polySurface748/polySurfaceShape1018" parent_id_path=PackedInt32Array(915367607, 975714737) index="0" unique_id=221803876]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.125, -1.625, 5e-06)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Inside/Floor0/Preisaufbewahrung/Floor/Boden1x1 [Holzdielen]_1439/Z_up_to_Y_up/bodenel_1x1/bodenel_4/polySurface748/polySurfaceShape1018/StaticBody3D" unique_id=824554544]
+shape = SubResource("BoxShape3D_fwu5f")
+debug_color = Color(0.78686124, 0.42805904, 0.16226679, 0.41960785)
+
+[node name="Boden1x1 [Holzdielen]_1440" parent="Inside/Floor0/Preisaufbewahrung/Floor" unique_id=44354270 instance=ExtResource("19_bdwxg")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.1410637, -1.4901161e-08, 19.803326)
+metadata/_edit_group_ = true
+
+[node name="StaticBody3D" type="StaticBody3D" parent="Inside/Floor0/Preisaufbewahrung/Floor/Boden1x1 [Holzdielen]_1440/Z_up_to_Y_up/bodenel_1x1/bodenel_4/polySurface748/polySurfaceShape1018" parent_id_path=PackedInt32Array(44354270, 975714737) index="0" unique_id=1230644607]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.125, -1.625, 5e-06)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Inside/Floor0/Preisaufbewahrung/Floor/Boden1x1 [Holzdielen]_1440/Z_up_to_Y_up/bodenel_1x1/bodenel_4/polySurface748/polySurfaceShape1018/StaticBody3D" unique_id=1259242613]
+shape = SubResource("BoxShape3D_fwu5f")
+debug_color = Color(0.78686124, 0.42805904, 0.16226679, 0.41960785)
+
+[node name="Boden1x1 [Holzdielen]_1432" parent="Inside/Floor0/Preisaufbewahrung/Floor" unique_id=1380086102 instance=ExtResource("19_bdwxg")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.6409545, 0, 20.053326)
+metadata/_edit_group_ = true
+
+[node name="StaticBody3D" type="StaticBody3D" parent="Inside/Floor0/Preisaufbewahrung/Floor/Boden1x1 [Holzdielen]_1432/Z_up_to_Y_up/bodenel_1x1/bodenel_4/polySurface748/polySurfaceShape1018" parent_id_path=PackedInt32Array(1380086102, 975714737) index="0" unique_id=814606009]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.125, -1.625, 5e-06)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Inside/Floor0/Preisaufbewahrung/Floor/Boden1x1 [Holzdielen]_1432/Z_up_to_Y_up/bodenel_1x1/bodenel_4/polySurface748/polySurfaceShape1018/StaticBody3D" unique_id=442354162]
+shape = SubResource("BoxShape3D_fwu5f")
+debug_color = Color(0.78686124, 0.42805904, 0.16226679, 0.41960785)
+
+[node name="Boden1x1 [Holzdielen]_1433" parent="Inside/Floor0/Preisaufbewahrung/Floor" unique_id=2058812335 instance=ExtResource("19_bdwxg")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.8909545, -1.4901161e-08, 20.053326)
+metadata/_edit_group_ = true
+
+[node name="StaticBody3D" type="StaticBody3D" parent="Inside/Floor0/Preisaufbewahrung/Floor/Boden1x1 [Holzdielen]_1433/Z_up_to_Y_up/bodenel_1x1/bodenel_4/polySurface748/polySurfaceShape1018" parent_id_path=PackedInt32Array(2058812335, 975714737) index="0" unique_id=659259246]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.125, -1.625, 5e-06)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Inside/Floor0/Preisaufbewahrung/Floor/Boden1x1 [Holzdielen]_1433/Z_up_to_Y_up/bodenel_1x1/bodenel_4/polySurface748/polySurfaceShape1018/StaticBody3D" unique_id=1169438643]
+shape = SubResource("BoxShape3D_fwu5f")
+debug_color = Color(0.78686124, 0.42805904, 0.16226679, 0.41960785)
+
+[node name="Boden1x1 [Holzdielen]_1434" parent="Inside/Floor0/Preisaufbewahrung/Floor" unique_id=2096779840 instance=ExtResource("19_bdwxg")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.1409545, 0, 20.053326)
+metadata/_edit_group_ = true
+
+[node name="StaticBody3D" type="StaticBody3D" parent="Inside/Floor0/Preisaufbewahrung/Floor/Boden1x1 [Holzdielen]_1434/Z_up_to_Y_up/bodenel_1x1/bodenel_4/polySurface748/polySurfaceShape1018" parent_id_path=PackedInt32Array(2096779840, 975714737) index="0" unique_id=792980191]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.125, -1.625, 5e-06)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Inside/Floor0/Preisaufbewahrung/Floor/Boden1x1 [Holzdielen]_1434/Z_up_to_Y_up/bodenel_1x1/bodenel_4/polySurface748/polySurfaceShape1018/StaticBody3D" unique_id=1101626123]
+shape = SubResource("BoxShape3D_fwu5f")
+debug_color = Color(0.78686124, 0.42805904, 0.16226679, 0.41960785)
+
+[node name="Boden1x1 [Holzdielen]_1435" parent="Inside/Floor0/Preisaufbewahrung/Floor" unique_id=46756123 instance=ExtResource("19_bdwxg")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.6409545, 0, 20.303326)
+metadata/_edit_group_ = true
+
+[node name="StaticBody3D" type="StaticBody3D" parent="Inside/Floor0/Preisaufbewahrung/Floor/Boden1x1 [Holzdielen]_1435/Z_up_to_Y_up/bodenel_1x1/bodenel_4/polySurface748/polySurfaceShape1018" parent_id_path=PackedInt32Array(46756123, 975714737) index="0" unique_id=817259141]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.125, -1.625, 5e-06)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Inside/Floor0/Preisaufbewahrung/Floor/Boden1x1 [Holzdielen]_1435/Z_up_to_Y_up/bodenel_1x1/bodenel_4/polySurface748/polySurfaceShape1018/StaticBody3D" unique_id=56981331]
+shape = SubResource("BoxShape3D_fwu5f")
+debug_color = Color(0.78686124, 0.42805904, 0.16226679, 0.41960785)
+
+[node name="Boden1x1 [Holzdielen]_1436" parent="Inside/Floor0/Preisaufbewahrung/Floor" unique_id=1069375852 instance=ExtResource("19_bdwxg")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.8909545, 0, 20.303326)
+metadata/_edit_group_ = true
+
+[node name="StaticBody3D" type="StaticBody3D" parent="Inside/Floor0/Preisaufbewahrung/Floor/Boden1x1 [Holzdielen]_1436/Z_up_to_Y_up/bodenel_1x1/bodenel_4/polySurface748/polySurfaceShape1018" parent_id_path=PackedInt32Array(1069375852, 975714737) index="0" unique_id=51605546]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.125, -1.625, 5e-06)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Inside/Floor0/Preisaufbewahrung/Floor/Boden1x1 [Holzdielen]_1436/Z_up_to_Y_up/bodenel_1x1/bodenel_4/polySurface748/polySurfaceShape1018/StaticBody3D" unique_id=243463520]
+shape = SubResource("BoxShape3D_fwu5f")
+debug_color = Color(0.78686124, 0.42805904, 0.16226679, 0.41960785)
+
+[node name="Boden1x1 [Holzdielen]_1437" parent="Inside/Floor0/Preisaufbewahrung/Floor" unique_id=1233449314 instance=ExtResource("19_bdwxg")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.1409545, 0, 20.303326)
+metadata/_edit_group_ = true
+
+[node name="StaticBody3D" type="StaticBody3D" parent="Inside/Floor0/Preisaufbewahrung/Floor/Boden1x1 [Holzdielen]_1437/Z_up_to_Y_up/bodenel_1x1/bodenel_4/polySurface748/polySurfaceShape1018" parent_id_path=PackedInt32Array(1233449314, 975714737) index="0" unique_id=912970355]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.125, -1.625, 5e-06)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Inside/Floor0/Preisaufbewahrung/Floor/Boden1x1 [Holzdielen]_1437/Z_up_to_Y_up/bodenel_1x1/bodenel_4/polySurface748/polySurfaceShape1018/StaticBody3D" unique_id=1057627071]
+shape = SubResource("BoxShape3D_fwu5f")
+debug_color = Color(0.78686124, 0.42805904, 0.16226679, 0.41960785)
 
 [node name="Floor1" type="Node3D" parent="Inside" unique_id=329309395]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.744, 0.007, -0.011)
@@ -14675,21 +14679,6 @@ transform = Transform3D(0.79668665, -0.21841916, 0.5635453, -0.2477597, 0.732447
 [editable path="Inside/Floor0/Schuppen2/Walls/W_A2l_x [Ziegel]_1349"]
 [editable path="Inside/Floor0/Schuppen2/W_A2r_xx [Ziegel]_1840"]
 [editable path="Inside/Floor0/Schuppen2/Tür"]
-[editable path="Inside/Floor0/Preisaufbewahrung/Boden1x1 [Holzdielen]_1426"]
-[editable path="Inside/Floor0/Preisaufbewahrung/Boden1x1 [Holzdielen]_1427"]
-[editable path="Inside/Floor0/Preisaufbewahrung/Boden1x1 [Holzdielen]_1428"]
-[editable path="Inside/Floor0/Preisaufbewahrung/Boden1x1 [Holzdielen]_1429"]
-[editable path="Inside/Floor0/Preisaufbewahrung/Boden1x1 [Holzdielen]_1430"]
-[editable path="Inside/Floor0/Preisaufbewahrung/Boden1x1 [Holzdielen]_1431"]
-[editable path="Inside/Floor0/Preisaufbewahrung/Boden1x1 [Holzdielen]_1438"]
-[editable path="Inside/Floor0/Preisaufbewahrung/Boden1x1 [Holzdielen]_1439"]
-[editable path="Inside/Floor0/Preisaufbewahrung/Boden1x1 [Holzdielen]_1440"]
-[editable path="Inside/Floor0/Preisaufbewahrung/Boden1x1 [Holzdielen]_1432"]
-[editable path="Inside/Floor0/Preisaufbewahrung/Boden1x1 [Holzdielen]_1433"]
-[editable path="Inside/Floor0/Preisaufbewahrung/Boden1x1 [Holzdielen]_1434"]
-[editable path="Inside/Floor0/Preisaufbewahrung/Boden1x1 [Holzdielen]_1435"]
-[editable path="Inside/Floor0/Preisaufbewahrung/Boden1x1 [Holzdielen]_1436"]
-[editable path="Inside/Floor0/Preisaufbewahrung/Boden1x1 [Holzdielen]_1437"]
 [editable path="Inside/Floor0/Preisaufbewahrung/Walls/W_A3_x [Ziegel]_1133"]
 [editable path="Inside/Floor0/Preisaufbewahrung/Walls/W_A3_x [Ziegel]_1134"]
 [editable path="Inside/Floor0/Preisaufbewahrung/Walls/W_A2l_xx [Ziegel]_1839"]
@@ -14701,11 +14690,26 @@ transform = Transform3D(0.79668665, -0.21841916, 0.5635453, -0.2477597, 0.732447
 [editable path="Inside/Floor0/Preisaufbewahrung/Walls/Eckverschluß [ZiegelGroß]_613"]
 [editable path="Inside/Floor0/Preisaufbewahrung/Walls/Eckverschluß [ZiegelGroß]_615"]
 [editable path="Inside/Floor0/Preisaufbewahrung/Walls/W_A2l_x [Ziegel]_1349"]
-[editable path="Inside/Floor0/Preisaufbewahrung/W_A2r_xx [Ziegel]_1840"]
-[editable path="Inside/Floor0/Preisaufbewahrung/W_A2l_xx [Ziegel]_1839"]
-[editable path="Inside/Floor0/Preisaufbewahrung/W_A2l_xx [Ziegel]_1839/Tür"]
-[editable path="Inside/Floor0/Preisaufbewahrung/W_A2l_xx [Ziegel]_1839/Tür/Tür_Panzer_1303"]
-[editable path="Inside/Floor0/Preisaufbewahrung/W_A2r_ff_1175"]
+[editable path="Inside/Floor0/Preisaufbewahrung/Walls/W_A2r_xx [Ziegel]_1840"]
+[editable path="Inside/Floor0/Preisaufbewahrung/Walls/W_A2l_xx [Ziegel]_1842"]
+[editable path="Inside/Floor0/Preisaufbewahrung/Walls/W_A2r_ff_1175"]
+[editable path="Inside/Floor0/Preisaufbewahrung/Tür"]
+[editable path="Inside/Floor0/Preisaufbewahrung/Tür/Tür_Panzer_1303"]
+[editable path="Inside/Floor0/Preisaufbewahrung/Floor/Boden1x1 [Holzdielen]_1426"]
+[editable path="Inside/Floor0/Preisaufbewahrung/Floor/Boden1x1 [Holzdielen]_1427"]
+[editable path="Inside/Floor0/Preisaufbewahrung/Floor/Boden1x1 [Holzdielen]_1428"]
+[editable path="Inside/Floor0/Preisaufbewahrung/Floor/Boden1x1 [Holzdielen]_1429"]
+[editable path="Inside/Floor0/Preisaufbewahrung/Floor/Boden1x1 [Holzdielen]_1430"]
+[editable path="Inside/Floor0/Preisaufbewahrung/Floor/Boden1x1 [Holzdielen]_1431"]
+[editable path="Inside/Floor0/Preisaufbewahrung/Floor/Boden1x1 [Holzdielen]_1438"]
+[editable path="Inside/Floor0/Preisaufbewahrung/Floor/Boden1x1 [Holzdielen]_1439"]
+[editable path="Inside/Floor0/Preisaufbewahrung/Floor/Boden1x1 [Holzdielen]_1440"]
+[editable path="Inside/Floor0/Preisaufbewahrung/Floor/Boden1x1 [Holzdielen]_1432"]
+[editable path="Inside/Floor0/Preisaufbewahrung/Floor/Boden1x1 [Holzdielen]_1433"]
+[editable path="Inside/Floor0/Preisaufbewahrung/Floor/Boden1x1 [Holzdielen]_1434"]
+[editable path="Inside/Floor0/Preisaufbewahrung/Floor/Boden1x1 [Holzdielen]_1435"]
+[editable path="Inside/Floor0/Preisaufbewahrung/Floor/Boden1x1 [Holzdielen]_1436"]
+[editable path="Inside/Floor0/Preisaufbewahrung/Floor/Boden1x1 [Holzdielen]_1437"]
 [editable path="Outside/Zaun/Zaun4_1575"]
 [editable path="Outside/Zaun/Zaun4_1576"]
 [editable path="Outside/Zaun/Zaun4_1577"]

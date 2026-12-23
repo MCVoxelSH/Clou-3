@@ -3,6 +3,8 @@ extends "res://assets/scripts/Interactable/interactable.gd"
 @onready var base_rotation = global_rotation
 @onready var current_rotation = 0.0
 
+@onready var original_position = global_position
+
 var speed = 1.25
 @onready var base_scale = scale
 
