@@ -132,8 +132,8 @@ func _ready() -> void:
 	if(!OS.has_feature("editor")):
 		debug_mode = false
 	
-	if(debug_mode):
-		$DebugSphere.visible = true
+	#if(debug_mode):
+		#$DebugSphere.visible = true
 	
 	if(Global.execute_plan):
 		play = true
@@ -159,6 +159,7 @@ func _ready() -> void:
 				area.mouse_exited.connect(mesh._on_area_3d_mouse_exited)
 				mesh.add_child(area)
 				mesh.add_to_group("burglar_in_burglar_switcher")
+				mesh.object_type = 10
 				
 				for c in mesh.get_all_children(mesh):
 					if(c is MeshInstance3D):
@@ -562,8 +563,8 @@ func _unhandled_input(event: InputEvent):
 		if(highlighted_object == null):
 			active_burglar.set_target_position(closest_point_on_navmesh,true)
 			$GUI/PlayButton.set_button_icon(load("res://assets/Textures/GUI/Play_Button_Red_Playing.png"))
-			if(debug_mode):
-				$DebugSphere.global_position = closest_point_on_navmesh
+			#if(debug_mode):
+				#$DebugSphere.global_position = closest_point_on_navmesh
 			pause = false
 			play = false
 		
@@ -1432,7 +1433,7 @@ func quit_plan():
 	
 func _on_bag_button_up() -> void:
 	
-	if(burglar_switcher.shown):
+	if(burglar_switcher.shown || active_burglar.is_guard):
 		return
 	
 	_on_pause_button_button_up()
@@ -1594,6 +1595,7 @@ func replay_backwards(actor:Node3D):
 				object.global_position = actor.replay[actor.id][1]
 				if(object.global_position.is_equal_approx(object.original_position)):
 					object.object_type = 4
+					object.global_rotation = object.base_rotation
 				else:
 					object.object_type = 11
 				object.scale /= 4
@@ -1951,7 +1953,12 @@ func replay_forwards(actor:Node3D):
 			if(typeof(actor.replay[actor.id][1]) == TYPE_VECTOR3):
 				offset = actor.global_position - actor.replay[actor.id][1]
 			else:
-				offset = actor.global_position - get_node(str(actor.replay[actor.id][1])).global_position
+				var pos: Vector3
+				if(is_item_in_world(get_node(str(actor.replay[actor.id][1])))):
+					pos = get_node(str(actor.replay[actor.id][1])).global_position
+				else:
+					pos = Vector3.ZERO
+				offset = actor.global_position - pos
 			rotate_actor(actor, offset)
 			if(true):#object.lock_type != 3):
 				if(actor.replay[actor.id][2] == "break"):
@@ -2062,43 +2069,46 @@ func replay_forwards(actor:Node3D):
 		
 				elif(actor.replay[actor.id][2] == "inspect"):
 					var inspected_object = get_node(str(actor.replay[actor.id][1]))
-					var is_open = inspected_object.object_type != 4 and is_equal_approx(inspected_object.anim_player.current_animation_position, inspected_object.current_animation_clip_length)
-					if(is_open):
-						actor.is_inspecting = true
-						actor.object_that_is_being_interacted_with = inspected_object
-					else:
-						if(!actor.is_guard):
-							actor.show_text_bubble("The object is not opened!")
-					if(!play && !Global.load_replay && !forwards && !actor.is_guard):
-						if(inspected_object.object_type == 4):
-							actor.show_text_bubble(inspected_object.unique_name + "\nvalue: " + str(inspected_object.value) + "$" + "\nweight: " + str(inspected_object.weight) + "kg")
-						elif(is_open):
-							if(actor == active_burglar):
-								actor.is_zoomed_onto_object = true
-								for obj in get_tree().get_nodes_in_group("Interactable"):
-									if(obj.owner and obj.owner.name == burglary_target_name):
-										if(obj.object_type != 4):
-											obj.area.process_mode = Node.PROCESS_MODE_DISABLED
-											#elif(obj.object_type == 1):
-												#obj.area.process_mode = Node.PROCESS_MODE_DISABLED
-												
-								if(!camera_base.global_position.is_equal_approx(inspected_object.zoom_in_position.global_position)):
-									actor.camera_position_before_zoom_onto_object = camera_base.global_position
-									actor.camera_rotation_before_zoom_onto_object = camera_base.global_rotation
-									spring_arm_length_before_zoom_in = spring_arm.spring_length
-								spring_arm.spring_length = zoom_in_spring_arm_length
-								camera_base.global_position = inspected_object.zoom_in_position.global_position
-								camera_base.global_rotation = inspected_object.zoom_in_position.global_rotation
-								active_burglar.mesh_root.visible = false
-							active_burglar.object_that_is_being_interacted_with = inspected_object
+					if(is_item_in_world(inspected_object) and inspected_object.object_type != 11):
+						var is_open = inspected_object.object_type != 4 and is_equal_approx(inspected_object.anim_player.current_animation_position, inspected_object.current_animation_clip_length)
+						if(is_open):
+							actor.is_inspecting = true
+							actor.object_that_is_being_interacted_with = inspected_object
 						else:
-							actor.show_text_bubble("The object is not opened!")
-					elif(actor.is_guard):
-						#TODO not done, need to differnetiate two interaction types
-						if(!is_item_in_world(inspected_object)):
-							print_caught_message("missing object found at " + str(ticks)+" by "+ actor.unique_name)
-						elif(inspected_object.damaged):
-							print_caught_message("opened object found at " + str(ticks)+" by "+ actor.unique_name)
+							if(!actor.is_guard):
+								actor.show_text_bubble("The object is not opened!")
+						if(!play && !Global.load_replay && !forwards && !actor.is_guard):
+							if(inspected_object.object_type == 4):
+								actor.show_text_bubble(inspected_object.unique_name + "\nvalue: " + str(inspected_object.value) + "$" + "\nweight: " + str(inspected_object.weight) + "kg")
+							elif(is_open):
+								if(actor == active_burglar):
+									actor.is_zoomed_onto_object = true
+									for obj in get_tree().get_nodes_in_group("Interactable"):
+										if(obj.owner and obj.owner.name == burglary_target_name):
+											if(obj.object_type != 4):
+												obj.area.process_mode = Node.PROCESS_MODE_DISABLED
+												#elif(obj.object_type == 1):
+													#obj.area.process_mode = Node.PROCESS_MODE_DISABLED
+													
+									if(!camera_base.global_position.is_equal_approx(inspected_object.zoom_in_position.global_position)):
+										actor.camera_position_before_zoom_onto_object = camera_base.global_position
+										actor.camera_rotation_before_zoom_onto_object = camera_base.global_rotation
+										spring_arm_length_before_zoom_in = spring_arm.spring_length
+									spring_arm.spring_length = zoom_in_spring_arm_length
+									camera_base.global_position = inspected_object.zoom_in_position.global_position
+									camera_base.global_rotation = inspected_object.zoom_in_position.global_rotation
+									active_burglar.mesh_root.visible = false
+								active_burglar.object_that_is_being_interacted_with = inspected_object
+							else:
+								actor.show_text_bubble("The object is not opened!")
+						elif(actor.is_guard):
+							#TODO not done, need to differnetiate two interaction types
+							if(!is_item_in_world(inspected_object) or !inspected_object.global_position.is_equal_approx(inspected_object.original_position)):
+								print_caught_message("missing object found at " + str(ticks)+" by "+ actor.unique_name)
+							elif(inspected_object.damaged):
+								print_caught_message("opened object found at " + str(ticks)+" by "+ actor.unique_name)
+					else:
+						print_caught_message("missing object found at " + str(ticks)+" by "+ actor.unique_name)
 				elif(actor.replay[actor.id][2] == "look at"):
 					if(get_node(str(actor.replay[actor.id][1])).damage == object_durability):
 						print_caught_message("damaged object found at " + str(ticks)+" by "+ actor.unique_name)

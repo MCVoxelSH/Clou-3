@@ -94,7 +94,9 @@ func _on_area_3d_area_entered(area: Area3D) -> void:
 					if(result.collider.get_parent().object_type == 0 || result.collider.get_parent().object_type == 1  || result.collider.get_parent().object_type == 3):
 						if(result.collider.get_parent().anim_player.current_animation_position != 0.0 && result.collider.get_parent().was_opened_by_burglar):
 							control.print_caught_message("opened object was found at " +str(get_node("/root/Control").ticks) + " by " + name)
-
+						elif(result.collider.get_parent().object_type == 11):
+							control.print_caught_message("suspicious item was found at " +str(get_node("/root/Control").ticks) + " by " + name)
+		
 func _on_area_3d_area_exited(area):
 	#if(!get_node("/root/Control").backwards):
 	var index = objects_in_sight_of_camera.find(area.get_parent())
@@ -140,10 +142,14 @@ func _physics_process(delta: float) -> void:
 					if(control.debug_mode):
 						draw_ray_to_caught_burglar(result.position)			
 					if(result.collider.get_parent().is_in_group("Interactable")):
-						if(result.collider.get_parent().object_type == 0 || result.collider.get_parent().object_type == 1):
+						if(result.collider.get_parent().object_type == 0 || result.collider.get_parent().object_type == 1 || result.collider.get_parent().object_type == 3):
 							if(result.collider.get_parent().anim_player.current_animation_position != 0.0  && result.collider.get_parent().was_opened_by_burglar):
 								control.print_caught_message("opened object was found at " +str(get_node("/root/Control").ticks) + " by " + name)
-								objects_in_sight_of_camera.remove_at(objects_in_sight_of_camera.find(object))		
+								objects_in_sight_of_camera.remove_at(objects_in_sight_of_camera.find(object))
+						elif(result.collider.get_parent().object_type == 11):
+							control.print_caught_message("suspicious item was found at " +str(get_node("/root/Control").ticks) + " by " + name)
+							objects_in_sight_of_camera.remove_at(objects_in_sight_of_camera.find(object))
+									
 		
 func toggle_power_state() -> void:
 	if(area.process_mode == Node.PROCESS_MODE_DISABLED):

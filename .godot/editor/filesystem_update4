@@ -6,3 +6,6 @@ res://assets/scripts/character.gd
 res://assets/Scenes/Items/Tools/Inventory Item/soldering_iron.tscn
 res://assets/Scenes/Items/item.gd
 res://assets/Scenes/burglar.tscn
+res://assets/Scenes/guard.tscn
+res://assets/scripts/guard.gd
+res://assets/Scenes/camera.gd
