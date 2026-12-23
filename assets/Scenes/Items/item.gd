@@ -1,14 +1,14 @@
-extends Node3D
+extends "res://assets/scripts/Interactable/interactable.gd"
 
-@onready var area:Area3D
-
-var base_albedos = []
 @onready var base_rotation = global_rotation
 @onready var current_rotation = 0.0
 
 var speed = 1.25
+@onready var base_scale = scale
 
 @export_enum("Tool", "Loot", "other") var item_type
+
+var was_dropped = false
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
@@ -18,17 +18,20 @@ func _ready() -> void:
 			area = c
 			
 		if(c is MeshInstance3D):
+			var array = []
 			var count = c.get_surface_override_material_count()
 			for i in range(count):
 				var mesh_material = c.get_active_material(i).duplicate()
-				c.set_surface_override_material(i, mesh_material)
 				mesh_material.disable_receive_shadows = true
-				base_albedos.append(mesh_material.albedo_color)
+				array.append(mesh_material.albedo_color)
+			base_albedos.append(array)
 
 
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(delta: float) -> void:
+	if Engine.is_editor_hint() || object_type != 10:
+		return
 	#if(get_parent().visible):
 	#global_rotation = get_node("/root/Control")._camera.global_rotation
 	if(visible):
@@ -42,16 +45,32 @@ func _process(delta: float) -> void:
 
 func _on_area_3d_mouse_entered() -> void:
 	
-	if(get_node("/root/Control").selected_tool != self):	
+	if(get_node("/root/Control").selected_tool != self):
+		var i := 0	
 		for c in get_all_children(self):
 			if(c is MeshInstance3D):
-					var count = c.get_surface_override_material_count()
-					for i in range(count):
-						var mesh_material = c.get_active_material(i).duplicate()
-						c.set_surface_override_material(i, mesh_material)
-						mesh_material.albedo_color = base_albedos[i]*2
+				var count = c.get_surface_override_material_count()
+				for j in range(count):
+					var mesh_material = c.get_active_material(j).duplicate()
+					
+					# Originalmaterial als Grundlage behalten
+					c.set_surface_override_material(j, mesh_material)
+
+					# Helligkeit des Materials erhöhen
+					var color = base_albedos[i][j]
+					var hsv = color
+					hsv = Color.from_hsv(
+						color.h,
+						color.s,
+						min(color.v + 0.5, 2.0),
+						color.a
+					)
+
+					mesh_material.albedo_color = hsv
+				i+=1
 					
 		get_node("/root/Control").highlighted_object = self	
+		scale = base_scale * 1.2
 				
 		if(get_node("/root/Control/GUI/InteractionButtons").visible):
 			return
@@ -61,15 +80,19 @@ func _on_area_3d_mouse_entered() -> void:
 
 func _on_area_3d_mouse_exited() -> void:
 
+	var i := 0	
+
 	for c in get_all_children(self):
 		if(c is MeshInstance3D):
-				var count = c.get_surface_override_material_count()
-				for i in range(count):
-					var mesh_material = c.get_active_material(i).duplicate()
-					c.set_surface_override_material(i, mesh_material)
-					mesh_material.albedo_color = base_albedos[i]
+			var count = c.get_surface_override_material_count()
+			for j in range(count):
+				var mesh_material = c.get_active_material(j).duplicate()
+				c.set_surface_override_material(j, mesh_material)
+				mesh_material.albedo_color = base_albedos[i][j]
+			i+=1
 
-					
+	scale = base_scale
+				
 	if(get_node("/root/Control/GUI/InteractionButtons").visible):
 		return				
 	if(!Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)):

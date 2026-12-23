@@ -3,7 +3,7 @@ extends Marker3D
 
 const Line3D = preload("res://assets/scripts/line3d.gd")
 
-##Which interaction was selected while interacting with an object
+##Which interaction was selected while interacting with an object (For guards "Inspect" means "is the object physically damaged?", "Look at" means "is the lock unlocked?")
 @export_enum("Talk", "Interact", "Inspect", "none", "Look at", "Break") var selected_interaction
 
 const number_of_idle_animations = 4
@@ -14,10 +14,11 @@ const ANIMATIONS := {
 	"move": {"start": 6, "end": 19, "loop": true, "loop_start": 4, "loop_end": 19},
 	"takestart": {"start": 170, "end": 175, "loop": false},
 	"takeend": {"start": 170, "end": 175, "loop": false},
+	"droploot": {"start": 170, "end": 175, "loop": false},
 	"open": {"start": 178, "end": 185, "loop": false},
 	"use": {"start": 178, "end": 185, "loop": false},
 	"inspect": {"start": 664, "end": 701, "loop": true, "loop_start": 664, "loop_end": 701},
-	"lookat": {"start": 349, "end": 408, "loop": true, "loop_start": 349, "loop_end": 408},
+	"look at": {"start": 349, "end": 408, "loop": true, "loop_start": 349, "loop_end": 408},
 	"idle1": {"start": 349, "end": 408, "loop": true, "loop_start": 349, "loop_end": 408},
 	"idle2": {"start": 664, "end": 701, "loop": true, "loop_start": 664, "loop_end": 701},
 	"idle3": {"start": 1258, "end": 1271, "loop": true, "loop_start": 1258, "loop_end": 1271},
@@ -124,7 +125,12 @@ var idle_anim_rng = RandomNumberGenerator.new()
 
 func _ready():
 	
-
+	var n = $Bag/SubViewport/Camera.get_child_count()-1
+	
+	for i in range(n+1):
+		if(i != 0):
+			current_carrying_weight += $Bag/SubViewport/Camera.get_child(i).weight 
+	
 	idle_anim_rng.randomize()
 
 	var model:Node3D
@@ -507,7 +513,9 @@ func set_target_position(target_position: Vector3, record: bool):
 							
 						parts.append(vec)
 						parts.append("move")
+							
 						parts.append(true)
+						
 						replay.append(parts.duplicate())
 						ticks_at_position+= 1
 						
@@ -526,7 +534,7 @@ func set_target_position(target_position: Vector3, record: bool):
 						#var result = space_state.intersect_ray(query)
 						#if(result):
 							#if(result.collider.control.is_in_group("Interactable")):
-								#if(result.collider.control.is_breakable && result.collider.control.damage == 10000):
+								#if(result.collider.control.is_breakable && result.collider.control.damage == object_durability):
 									##if(result.collider.control.anim_player.current_animation_position != result.collider.control.current_animation_clip_length):
 									##at ticks for door opening animation
 									#
@@ -579,8 +587,8 @@ func set_target_position(target_position: Vector3, record: bool):
 							ticks_at_position+= 1
 							
 					
-					#if is loot
-					if(control.highlighted_object.object_type == 4):
+					#if is loot or tool
+					if(control.highlighted_object.object_type == 4 || control.highlighted_object.object_type == 10 || control.highlighted_object.object_type == 11):
 						for j in range(pickup_time):
 							parts.clear()
 							parts.append(-1)
@@ -684,17 +692,17 @@ func set_target_position(target_position: Vector3, record: bool):
 							
 						
 								
-					elif((control.highlighted_object.is_breakable && !(control.highlighted_object.object_type == 1 && inside))&& control.selected_tool != null):
+					elif((control.highlighted_object.object_type == 0 || control.highlighted_object.object_type == 1 || control.highlighted_object.object_type == 3 || control.highlighted_object.object_type == 8 || control.highlighted_object.object_type == 9) && !(control.highlighted_object.object_type == 1 && inside)&& control.selected_tool != null):
 						#this whole thing uses floats for time and steps and could be the cause of bugs later on with float precision issues
 						#TODO this also causes and issue where the following happens: while the burglar is working on the object another one gets the command to work on it, but only recieves the current damage of the object not the damage in time when he arrives at the object
 						var breaking_time = calculate_breaking_time()
 						if(breaking_time != 0):
-							var step_size:int = floor(10000.0 / breaking_time)
+							var step_size:int = floor(float(control.object_durability) / breaking_time)
 							var current_progress = 	control.highlighted_object.damage
-							while(current_progress < 10000):
+							while(current_progress < control.object_durability):			
 								current_progress += step_size
-								if(current_progress > 10000):
-									current_progress = 10000
+								if(current_progress > control.object_durability):
+									current_progress = control.object_durability
 								parts.clear()
 								parts.append(-1)
 								parts.append(str(control.highlighted_object.get_path()))	
@@ -732,7 +740,7 @@ func set_target_position(target_position: Vector3, record: bool):
 									
 					
 				if(selected_interaction == 4):
-					for j in range(3):
+					for j in range(25):
 						parts.clear()
 						parts.append(-1)
 						parts.append(str(control.highlighted_object.get_path()))	
@@ -746,6 +754,17 @@ func set_target_position(target_position: Vector3, record: bool):
 				#if(actor != burglar_area):
 					#actor.add_wait_ticks(ticks_at_position)
 		#id -=1
+		
+		if(replay[replay.size()-1][2] == "move" && control.selected_tool && !control.highlighted_object):
+			var pos = replay[replay.size()-1][1]
+			for i in range(pickup_time):
+				parts.clear()
+				parts.append(-1)
+				parts.append(pos)
+				parts.append("droploot")
+				parts.append(true)
+				parts.append(control.selected_tool.get_path())
+				replay.append(parts.duplicate())
 		
 		var waiting_positions_to_delete = []
 		var changed_replay_ids_to_delete = []
@@ -765,7 +784,7 @@ func set_target_position(target_position: Vector3, record: bool):
 			changed_replay_ids.erase(i)
 		
 		if(show_path):
-			_nav_path_line.draw_path(path, Vector3.ZERO)
+			_nav_path_line.draw_path(path)
 
 static func string_to_vector3(string := "") -> Vector3:
 	if string:
@@ -880,8 +899,8 @@ func calculate_breaking_time()->float:
 	if(control.selected_tool != null && control.highlighted_object.lock_type != 3):
 		if(control.selected_tool.item_type == 0):
 			var time = 0.0
-			if(control.selected_tool.tool_efficencies[control.highlighted_object.lock_type] != 0):
-				time = floor(10000.0 / (float(control.selected_tool.tool_efficencies[control.highlighted_object.lock_type])+float(skills[control.highlighted_object.lock_type])))
+			if(control.selected_tool.tool_efficencies[control.highlighted_object.lock_type] && control.selected_tool.material_efficencies[control.highlighted_object.object_material]):
+				time = floor(float(control.object_durability)/ (float(control.selected_tool.tool_efficencies[control.highlighted_object.lock_type])+float(control.selected_tool.material_efficencies[control.highlighted_object.object_material])+float(skills[control.highlighted_object.lock_type])))
 			else:
 				time = 30.0
 			return time

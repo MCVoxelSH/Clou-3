@@ -80,7 +80,7 @@ var actual_timescale = 1.0
 
 var object_parent_node:String = ""
 
-var object_durability = 10000
+var object_durability = 40000
 
 var noise_threshold = 500.0
 #current loudest sound made by burglar
@@ -172,7 +172,7 @@ func _ready() -> void:
 				mesh.visible = false
 				burglar_switcher.get_child(0).get_child(0).add_child(mesh)
 			else:
-				if(actor.owner.name != burglary_target_name):
+				if(actor.owner and actor.owner.name != burglary_target_name):
 					actor.visible = false
 					actor.process_mode = Node.PROCESS_MODE_DISABLED
 					continue
@@ -418,7 +418,7 @@ func _unhandled_input(event: InputEvent):
 				
 				#var modifier = 1
 				#
-				if(highlighted_object.object_type == 0 || highlighted_object.object_type == 1 || highlighted_object.object_type == 4 || highlighted_object.object_type == 6):
+				if(highlighted_object.object_type == 0 || highlighted_object.object_type == 4 || highlighted_object.object_type == 6):
 					if (is_equal_approx(abs(dir.x),1.0)):
 						if(active_burglar.global_position.x < highlighted_object.global_position.x):
 							dir *= -1
@@ -426,7 +426,10 @@ func _unhandled_input(event: InputEvent):
 						if(active_burglar.global_position.z > highlighted_object.global_position.z):
 							dir *= -1
 				#
-				#if(highlighted_object.object_type == 1):
+				
+				elif(highlighted_object.object_type == 1):
+					if(active_burglar.inside):
+						dir = -dir
 				#####if(closest_point_on_navmesh.z)
 					#if(active_burglar.inside):
 						#closest_point_on_navmesh = highlighted_object.global_position - highlighted_object.global_transform.basis.z 
@@ -540,7 +543,7 @@ func _unhandled_input(event: InputEvent):
 			if(active_burglar.is_zoomed_onto_object):
 				active_burglar.is_zoomed_onto_object = false
 				for object in get_tree().get_nodes_in_group("Interactable"):
-					if(object.owner.name == get_node("/root/Control").burglary_target_name):
+					if(object.owner and object.owner.name == burglary_target_name):
 						if(object.object_type != 4):
 							object.area.process_mode = Node.PROCESS_MODE_INHERIT
 						
@@ -909,7 +912,7 @@ func _on_h_slider_value_changed(value: float) -> void:
 	if(active_burglar.is_zoomed_onto_object):
 		active_burglar.is_zoomed_onto_object = false
 		for object in get_tree().get_nodes_in_group("Interactable"):
-			if(object.owner.name == get_node("/root/Control").burglary_target_name):
+			if(object.owner and object.owner.name == burglary_target_name):
 				if(object.object_type != 4):
 						object.area.process_mode = Node.PROCESS_MODE_INHERIT
 		camera_base.global_position = active_burglar.camera_position_before_zoom_onto_object
@@ -1387,6 +1390,7 @@ func _on_restart_mission_button_up() -> void:
 	Global.load_replay = false
 	Global.execute_plan = false
 	get_tree().reload_current_scene()
+	Global.control = self
 
 func _on_quit_mission_button_up() -> void:
 	if(!Global.execute_plan):
@@ -1557,7 +1561,7 @@ func replay_backwards(actor:Node3D):
 					get_node(str(actor.replay[actor.id][1])).play_animation(get_node(str(actor.replay[actor.id][1])).animation_name, false, true)
 				if(actor.replay[actor.id][3] == "last"):
 					if(actor.replay[actor.id][0] == ticks + 1 or actor.replay[actor.id][0] == -1):
-						get_node(str(actor.replay[actor.id][1])).append_switch_timer(ticks)
+						get_node(str(actor.replay[actor.id][1])).erase_switch_timer()
 						for related_object in get_node(str(actor.replay[actor.id][1])).related_objects:
 							#is camera or light barrier
 							if(related_object.object_type == 7):
@@ -1588,7 +1592,7 @@ func replay_backwards(actor:Node3D):
 					#actor.currentid = actor.id +1
 				if(actor.replay[actor.id][2] == "break"):
 					var tool = get_node(actor.name+tool_path+str(actor.replay[actor.id][5]))
-					if(tool.tool_efficencies[object.lock_type]):
+					if(tool.tool_efficencies[object.lock_type] && tool.material_efficencies[object.object_material] != 0 && object.is_breakable):
 						if(object.damage == 0):
 							actor.finished_working = true
 							actor.progress_bar.visible = false
@@ -1652,136 +1656,143 @@ func replay_backwards(actor:Node3D):
 						#get_node(str(actor.replay[actor.id][1])).anim_player.advance(-delta)
 				#actor.is_opening = true
 	elif(typeof(actor.replay[actor.id][1]) == TYPE_VECTOR3):
-		
-		actor.is_zoomed_onto_object = false
-		
-		var found_object: Node3D
-		
-		#if(actor.replay[actor.id][2] != "idle"):
-			#actor.text_bubble.visible = false
-				
-		if(actor.replay[actor.id][2] != "moveinsidecar"):
-			actor.mesh_root.visible = true
-				
-		if(actor.replay[actor.id][2] == "movethroughwindow"):
-	
-			found_window = true
-			found_object = get_node(str(actor.replay[actor.id][3]))
+		if(actor.replay[actor.id][2] == "droploot"):
+			var dropped_loot = get_node(str(actor.replay[actor.id][4]))
+			if(dropped_loot and dropped_loot.object_type == 11):
+				actor.current_carrying_weight += dropped_loot.weight
+				cash += dropped_loot.value
+				create_item_from_interactable(dropped_loot, actor)
+				dropped_loot.queue_free()
+		else:
+			actor.is_zoomed_onto_object = false
 			
-			if((actor.id == 0 or actor.replay[actor.id-1][2] != "movethroughwindow")):#&&found_object.is_ground_floor_window && (found_object.damage == object_durability || actor.inside || actor.replay[actor.id][5])):
-				actor.inside = actor.replay[actor.id][5]
-				if(actor.inside):
-					disable_spring_arm()
-				else:
-					enable_spring_arm()
+			var found_object: Node3D
 			
-			if(actor.id == actor.replay.size()-1):
-				actor.object_that_is_being_interacted_with = null
-			elif(actor.replay[actor.id - 1][2] != "movethroughwindow"):
-				actor.object_that_is_being_interacted_with = null
-			else:
-				if(actor.replay[actor.id][4]):
-					actor.object_that_is_being_interacted_with = found_object
-				else:
+			#if(actor.replay[actor.id][2] != "idle"):
+				#actor.text_bubble.visible = false
+					
+			if(actor.replay[actor.id][2] != "moveinsidecar"):
+				actor.mesh_root.visible = true
+					
+			if(actor.replay[actor.id][2] == "movethroughwindow"):
+		
+				found_window = true
+				found_object = get_node(str(actor.replay[actor.id][3]))
+				
+				if((actor.id == 0 or actor.replay[actor.id-1][2] != "movethroughwindow")):#&&found_object.is_ground_floor_window && (found_object.damage == object_durability || actor.inside || actor.replay[actor.id][5])):
+					actor.inside = actor.replay[actor.id][5]
+					if(actor.inside):
+						disable_spring_arm()
+					else:
+						enable_spring_arm()
+				
+				if(actor.id == actor.replay.size()-1):
 					actor.object_that_is_being_interacted_with = null
-		else:
-			actor.object_that_is_being_interacted_with = null
-		
-		#actor.text_bubble.visible = false
-		#REMINDER I commented this out, dunno if it is needed
-		#if(actor.is_waiting):
-			#actor.is_waiting = false
-			#actor.id -=1
-			#actor.currentid = actor.id- 1
-		actor.finished_working = false
-		#actor.is_opening = false
-		
-		if(!found_object or is_equal_approx(found_object.anim_player.current_animation_position,found_object.current_animation_clip_length)):
-			for i in range(actor.id, 0, -1):
-				if(typeof(actor.replay[i][1]) == TYPE_VECTOR3):
-					if(!(actor.global_position.is_equal_approx(actor.replay[i][1]))):
-						offset = actor.replay[i][1] - actor.mesh_root.global_position
-						break
+				elif(actor.replay[actor.id - 1][2] != "movethroughwindow"):
+					actor.object_that_is_being_interacted_with = null
 				else:
-					offset = actor.replay[actor.id][1] - actor.mesh_root.global_position
-					break
-		else:
-			offset = actor.mesh_root.global_position - found_object.global_position
-		
-		
-		var move = true
-		var space_state = get_world_3d().direct_space_state
-		
-		var query:PhysicsRayQueryParameters3D
-		
-		var found_index = -1
-		
-		if(actor.id != actor.replay.size()-1):
-			#if(typeof(actor.replay[actor.id+1][1]) == TYPE_VECTOR3):
-			if(actor.waiting_positions.size() > 0):
-				for i in range(0,ticks):
-					if(i == actor.waiting_positions.size()):
-						break
-					#REMINDER changed from ticks + 2
-					if(actor.waiting_positions[i][0] == ticks):
-						found_waiting_position = true
-						found_index = i
-				if(found_waiting_position):
-					#query = PhysicsRayQueryParameters3D.create(actor.global_position,actor.replay[actor.id+1][1])
-					#query.collide_with_areas = true
-					#for a in get_tree().get_nodes_in_group("Actor"):
-						#query.exclude = [a]
-					#query.set_collide_with_bodies(false)
-					found_door_or_window = true								
-					#print(backwards)
-					#print("found door at " + str(ticks) + " ticks" + "\n" + " while on position " +  str(actor.global_position))
-						
-						
-				
-		actor.ray.force_raycast_update()
-		#var result = space_state.intersect_ray(query)#actor.ray.get_collider()	
-		#if(result):
-			##TODO currently it seems like actors arent correctly filtered out, so this might block the door from being detected in some cases
-			#if(result.collider.get_parent().is_in_group("Interactable")):
-				#if(result.collider.get_parent().is_breakable && result.collider.get_parent().object_type == 0):
-					#found_door_or_window = true
-		if(found_door_or_window):
-			if(actor.waiting_positions.size() > 0):
-				var object_being_waited_for = get_node(actor.waiting_positions[found_index][1])
-				if(((object_being_waited_for.damage == object_durability || object_being_waited_for.object_type == 1) && !actor.is_guard) || (actor.is_guard && !object_being_waited_for.was_opened_by_burglar)):
-					#if(get_node(actor.waiting_positions[actor.waiting_positions.size()-1][1]).anim_player.current_animation_position != 0 && get_node(actor.waiting_positions[actor.waiting_positions.size()-1][1]).anim_player.is_playing):
-					#actor.is_opening = true
-					if(actor.waiting_positions.size()> 0):
-						actor.is_waiting = true
-						move = false
-						#print("waiting...\n")
-					actor.waiting_positions.pop_back()
-					#debug_file.store_line(str(ticks) + " ," + str(backwards))
-				
-					#FIXME this was not thought through
-		
-		
-	
-		
-		if(move && actor.replay[actor.id][2] != "idle" and(actor.replay[actor.id][3] or actor.replay[actor.id][2] == "movethroughwindow")):	
-			if(actor.is_waiting):
-				actor.is_waiting = false
+					if(actor.replay[actor.id][4]):
+						actor.object_that_is_being_interacted_with = found_object
+					else:
+						actor.object_that_is_being_interacted_with = null
+			else:
+				actor.object_that_is_being_interacted_with = null
+			
+			#actor.text_bubble.visible = false
+			#REMINDER I commented this out, dunno if it is needed
+			#if(actor.is_waiting):
+				#actor.is_waiting = false
 				#actor.id -=1
 				#actor.currentid = actor.id- 1
+			actor.finished_working = false
 			#actor.is_opening = false
-			actor.is_opening = false
 			
-			if(found_window and !found_object.is_ground_floor_window):
+			if(!found_object or is_equal_approx(found_object.anim_player.current_animation_position,found_object.current_animation_clip_length)):
+				for i in range(actor.id, 0, -1):
+					if(typeof(actor.replay[i][1]) == TYPE_VECTOR3):
+						if(!(actor.global_position.is_equal_approx(actor.replay[i][1]))):
+							offset = actor.replay[i][1] - actor.mesh_root.global_position
+							break
+					else:
+						offset = actor.replay[actor.id][1] - actor.mesh_root.global_position
+						break
+			else:
 				offset = actor.mesh_root.global_position - found_object.global_position
-				actor.show_text_bubble("I am not gonna jump out the window!")	
-			else:		
-				actor.global_position = actor.replay[actor.id][1]
-				if(!debug_mode && actor.global_position.distance_squared_to(burglary_target_node.mission_center.global_position if burglary_target_node.mission_center else 0.0) > burglary_target_node.max_distance_squared_from_mission):
-					actor.show_text_bubble("I'm moving too far away from the mission")
 			
-		rotate_actor(actor,offset)
-		actor.progress_bar.visible = false
-		#$GUI/NoiseLevelProgessBar.visible = false
+			
+			var move = true
+			var space_state = get_world_3d().direct_space_state
+			
+			var query:PhysicsRayQueryParameters3D
+			
+			var found_index = -1
+			
+			if(actor.id != actor.replay.size()-1):
+				#if(typeof(actor.replay[actor.id+1][1]) == TYPE_VECTOR3):
+				if(actor.waiting_positions.size() > 0):
+					for i in range(0,ticks):
+						if(i == actor.waiting_positions.size()):
+							break
+						#REMINDER changed from ticks + 2
+						if(actor.waiting_positions[i][0] == ticks):
+							found_waiting_position = true
+							found_index = i
+					if(found_waiting_position):
+						#query = PhysicsRayQueryParameters3D.create(actor.global_position,actor.replay[actor.id+1][1])
+						#query.collide_with_areas = true
+						#for a in get_tree().get_nodes_in_group("Actor"):
+							#query.exclude = [a]
+						#query.set_collide_with_bodies(false)
+						found_door_or_window = true								
+						#print(backwards)
+						#print("found door at " + str(ticks) + " ticks" + "\n" + " while on position " +  str(actor.global_position))
+							
+							
+					
+			actor.ray.force_raycast_update()
+			#var result = space_state.intersect_ray(query)#actor.ray.get_collider()	
+			#if(result):
+				##TODO currently it seems like actors arent correctly filtered out, so this might block the door from being detected in some cases
+				#if(result.collider.get_parent().is_in_group("Interactable")):
+					#if(result.collider.get_parent().is_breakable && result.collider.get_parent().object_type == 0):
+						#found_door_or_window = true
+			if(found_door_or_window):
+				if(actor.waiting_positions.size() > 0):
+					var object_being_waited_for = get_node(actor.waiting_positions[found_index][1])
+					if(((object_being_waited_for.damage == object_durability || object_being_waited_for.object_type == 1) && !actor.is_guard) || (actor.is_guard && !object_being_waited_for.was_opened_by_burglar)):
+						#if(get_node(actor.waiting_positions[actor.waiting_positions.size()-1][1]).anim_player.current_animation_position != 0 && get_node(actor.waiting_positions[actor.waiting_positions.size()-1][1]).anim_player.is_playing):
+						#actor.is_opening = true
+						if(actor.waiting_positions.size()> 0):
+							actor.is_waiting = true
+							move = false
+							#print("waiting...\n")
+						actor.waiting_positions.pop_back()
+						#debug_file.store_line(str(ticks) + " ," + str(backwards))
+					
+						#FIXME this was not thought through
+			
+			
+		
+			
+			if(move && actor.replay[actor.id][2] != "idle" and(actor.replay[actor.id][3] or actor.replay[actor.id][2] == "movethroughwindow")):	
+				if(actor.is_waiting):
+					actor.is_waiting = false
+					#actor.id -=1
+					#actor.currentid = actor.id- 1
+				#actor.is_opening = false
+				actor.is_opening = false
+				
+				if(found_window and !found_object.is_ground_floor_window):
+					offset = actor.mesh_root.global_position - found_object.global_position
+					actor.show_text_bubble("I am not gonna jump out the window!")	
+				else:		
+					actor.global_position = actor.replay[actor.id][1]
+					if(!debug_mode && actor.global_position.distance_squared_to(burglary_target_node.mission_center.global_position if burglary_target_node.mission_center else 0.0) > burglary_target_node.max_distance_squared_from_mission):
+						actor.show_text_bubble("I'm moving too far away from the mission")
+				
+			rotate_actor(actor,offset)
+			actor.progress_bar.visible = false
+			#$GUI/NoiseLevelProgessBar.visible = false
 		
 	if(!actor.wait_from_to_ticks.is_empty()):
 		if(actor.wait_from_to_ticks[actor.wait_from_to_ticks.size()-1][0] <= ticks &&  actor.wait_from_to_ticks[actor.wait_from_to_ticks.size()-1][1] >= ticks):
@@ -1824,7 +1835,7 @@ func replay_forwards(actor:Node3D):
 	var window_is_occupied := false
 	
 	if(!actor.wait_from_to_ticks.is_empty() and actor.wait_from_to_ticks[actor.wait_from_to_ticks.size()-1][1] == INT32_MAX):
-		if(is_equal_approx(actor.replay[actor.id][1].distance_to(actor.mesh_root.global_position), actor.character_speed) or actor.replay[actor.id][1].distance_to(actor.mesh_root.global_position) < actor.character_speed):
+		if(typeof(actor.replay[actor.id][1]) == TYPE_VECTOR3 and (is_equal_approx(actor.replay[actor.id][1].distance_to(actor.mesh_root.global_position), actor.character_speed) or actor.replay[actor.id][1].distance_to(actor.mesh_root.global_position) < actor.character_speed)):
 			actor.wait_from_to_ticks[actor.wait_from_to_ticks.size()-1][1] = ticks	
 	
 	if(!actor.wait_from_to_ticks.is_empty()):
@@ -1913,7 +1924,7 @@ func replay_forwards(actor:Node3D):
 				if(actor.replay[actor.id][2] == "break"):
 					var tool = get_node(actor.name+tool_path+str(actor.replay[actor.id][5]))
 					#if tool efficiency is not 0 for this object
-					if(tool.tool_efficencies[object.lock_type]):
+					if(tool.tool_efficencies[object.lock_type] && tool.material_efficencies[object.object_material] && object.is_breakable):
 						for alarm in get_tree().get_nodes_in_group("Alarm"):
 							if(alarm.damage != object_durability && !alarm.is_off):
 								for obj in alarm.related_objects:
@@ -1978,7 +1989,7 @@ func replay_forwards(actor:Node3D):
 						actor.show_text_bubble("That won't work")
 				#TODO this is currently skipped, aka the first tick is skipped
 				elif(actor.replay[actor.id][2] == "open"):
-					if(get_node(str(actor.replay[actor.id][1])).damage == 10000 || actor.is_guard || (get_node(str(actor.replay[actor.id][1])).object_type == 1 && actor.inside)):
+					if(get_node(str(actor.replay[actor.id][1])).damage == object_durability || actor.is_guard || (get_node(str(actor.replay[actor.id][1])).object_type == 1 && actor.inside)):
 						#get_node(str(actor.replay[actor.id][1])).anim_player.current_animation = "Action"
 						if(object_occupied(actor,object)): #&& (object.anim_player.current_animation_position != 0.0 && !is_equal_approx(object.anim_player.current_animation_position,object.current_animation_clip_length))):
 							actor.object_that_is_being_interacted_with = null
@@ -2032,7 +2043,7 @@ func replay_forwards(actor:Node3D):
 							if(actor == active_burglar):
 								actor.is_zoomed_onto_object = true
 								for obj in get_tree().get_nodes_in_group("Interactable"):
-									if(obj.owner.name == get_node("/root/Control").burglary_target_name):
+									if(obj.owner and obj.owner.name == burglary_target_name):
 										if(obj.object_type != 4):
 											obj.area.process_mode = Node.PROCESS_MODE_DISABLED
 											#elif(obj.object_type == 1):
@@ -2056,279 +2067,298 @@ func replay_forwards(actor:Node3D):
 						if(inspected_object.damaged):
 							print_caught_message("opened object found at " + str(ticks)+" by "+ actor.unique_name)
 				elif(actor.replay[actor.id][2] == "look at"):
-					if(get_node(str(actor.replay[actor.id][1])).damage > 0):
-							print_caught_message("damaged object found at " + str(ticks)+" by "+ actor.unique_name)
+					if(get_node(str(actor.replay[actor.id][1])).damage == object_durability):
+						print_caught_message("damaged object found at " + str(ticks)+" by "+ actor.unique_name)
 	
 	elif(typeof(actor.replay[actor.id][1]) == TYPE_VECTOR3 && (ticks >= actor.replay[actor.id][0] || actor.replay[actor.id][0] == -1)):
-		actor.is_waiting = false
-		
-		if(actor.id + 1< actor.replay.size()-1 and typeof(actor.replay[actor.id+2][1]) == TYPE_VECTOR3):
-			actor.is_inspecting = false
-						
-		if(actor.replay[actor.id][2] == "moveinsidecar" || (actor.is_zoomed_onto_object && actor == active_burglar)):
-			actor.mesh_root.visible = false
+		if(actor.replay[actor.id][2] == "droploot"):
+			if(get_node(str(actor.replay[actor.id][4])) and get_node(str(actor.replay[actor.id][4])).object_type == 10):
+				var dropped_loot:Node3D = get_node(str(actor.replay[actor.id][4])).duplicate()
+				dropped_loot.visible = true
+				actor.current_carrying_weight -= dropped_loot.weight
+				cash -= dropped_loot.value
+				get_node("NavigationRegion3D/" + burglary_target_name + ("/Outside" if !active_burglar.inside else ("/Inside" + "/Floor" + str(active_burglar.current_floor)))).add_child(dropped_loot)
+				dropped_loot.remove_from_group("Item")
+				dropped_loot.add_to_group("Interactable")
+				dropped_loot.object_type = 11
+				dropped_loot.global_position = actor.replay[actor.id][1]
+				dropped_loot.area.process_mode = Node.PROCESS_MODE_INHERIT
+				dropped_loot.scale /= 4
+				dropped_loot.base_scale /= 4
+				dropped_loot.global_rotation = Vector3.ZERO
+				dropped_loot.owner = burglary_target_node
+				get_node(str(actor.replay[actor.id][4])).queue_free()
+				actor.replay[actor.id][4] = dropped_loot.get_path()
 		else:
-			actor.mesh_root.visible = true			
-		
-		#if(actor.replay[actor.id][2] != "idle"):
-			#actor.text_bubble.visible = false
-		actor.finished_working = false
-		
-		var space_state = get_world_3d().direct_space_state
+			actor.is_waiting = false
 			
-		var to = actor.global_position +((actor.replay[actor.id][1] - actor.global_position)*6.0)
+			if(actor.id + 1< actor.replay.size()-1 and typeof(actor.replay[actor.id+2][1]) == TYPE_VECTOR3):
+				actor.is_inspecting = false
+							
+			if(actor.replay[actor.id][2] == "moveinsidecar" || (actor.is_zoomed_onto_object && actor == active_burglar)):
+				actor.mesh_root.visible = false
+			else:
+				actor.mesh_root.visible = true			
 			
-		var query = PhysicsRayQueryParameters3D.create(actor.global_position,to)
-		query.collide_with_areas = true
-		for a in get_tree().get_nodes_in_group("Actor"):
-			query.exclude = [a]
-		#query.set_collide_with_bodies(false)
-		
-		move = true
-		
-		var found_object:Node3D
+			#if(actor.replay[actor.id][2] != "idle"):
+				#actor.text_bubble.visible = false
+			actor.finished_working = false
 			
-		actor.ray.force_raycast_update()
-		var result = space_state.intersect_ray(query)#actor.ray.get_collider()	
-		
-		var found_waiting_position = false
-		
-		var found_index = -1
-		
-		#for i in range(0,ticks):
-			#if(i == actor.waiting_positions.size()):
-				#break
-			#if(actor.waiting_positions[i][0] == ticks):
-				##print("found waiting position at " + str(ticks))
-				#found_waiting_position = true
-				#found_index = i
-		
-		if(result):
-			#TODO currently it seems like actors arent correctly filtered out, so this might block the door from being detected in some cases
-			if(result.collider.get_parent().is_in_group("Interactable")):
-				if(result.collider.get_parent().object_type == 0):
-					found_door_or_window = true
-					found_object = result.collider.get_parent()
-					#print(backwards)
-					#print("found door at " + str(ticks) + " ticks" + "\n" + " while on position " + str(actor.global_position))
-		
-		if(found_waiting_position):
-			found_door_or_window = true
-			found_object = get_node(actor.waiting_positions[found_index][1])
-		
-		if(actor.replay[actor.id][2] == "movethroughwindow"):
-			found_window = true
-			found_object = get_node(str(actor.replay[actor.id][3]))
+			var space_state = get_world_3d().direct_space_state
+				
+			var to = actor.global_position +((actor.replay[actor.id][1] - actor.global_position)*6.0)
+				
+			var query = PhysicsRayQueryParameters3D.create(actor.global_position,to)
+			query.collide_with_areas = true
+			for a in get_tree().get_nodes_in_group("Actor"):
+				query.exclude = [a]
+			#query.set_collide_with_bodies(false)
 			
-			if(found_object.is_ground_floor_window && (found_object.damage == object_durability || actor.inside) && (actor.id == actor.replay.size()-1 or actor.replay[actor.id+1][2] != "movethroughwindow")):
-				actor.inside = !actor.replay[actor.id][5]
-				if(actor.inside):
-					disable_spring_arm()
-				else:
-					enable_spring_arm()
+			move = true
 			
-			window_is_occupied = object_occupied(actor, found_object)
-			if(!is_equal_approx(get_node(actor.replay[actor.id][3]).anim_player.current_animation_position,get_node(actor.replay[actor.id][3]).current_animation_clip_length) || window_is_occupied):
+			var found_object:Node3D
+				
+			actor.ray.force_raycast_update()
+			var result = space_state.intersect_ray(query)#actor.ray.get_collider()	
+			
+			var found_waiting_position = false
+			
+			var found_index = -1
+			
+			#for i in range(0,ticks):
+				#if(i == actor.waiting_positions.size()):
+					#break
+				#if(actor.waiting_positions[i][0] == ticks):
+					##print("found waiting position at " + str(ticks))
+					#found_waiting_position = true
+					#found_index = i
+			
+			if(result):
+				#TODO currently it seems like actors arent correctly filtered out, so this might block the door from being detected in some cases
+				if(result.collider.get_parent().is_in_group("Interactable")):
+					if(result.collider.get_parent().object_type == 0):
+						found_door_or_window = true
+						found_object = result.collider.get_parent()
+						#print(backwards)
+						#print("found door at " + str(ticks) + " ticks" + "\n" + " while on position " + str(actor.global_position))
+			
+			if(found_waiting_position):
 				found_door_or_window = true
-
-			if(actor.id == actor.replay.size()-1):
-				actor.object_that_is_being_interacted_with = null
-			elif(actor.replay[actor.id + 1][2] != "movethroughwindow"):
-				actor.object_that_is_being_interacted_with = null
-				window_is_occupied = false
-			else:
-				if(!object_occupied(actor, found_object)):
-					actor.object_that_is_being_interacted_with = found_object
-					set_replay_not_occupied(actor, "movethroughwindow", true)
-				else:
-					set_replay_not_occupied(actor, "movethroughwindow", false)
-					actor.object_that_is_being_interacted_with = null
-		else:
-			actor.object_that_is_being_interacted_with = null
-
-		if(found_door_or_window):
-			#print("found door at: " + str(ticks))
-			var object_is_passable = false
-			if(actor.is_guard):
-				object_is_passable = true
-			if(found_object.damage == object_durability or is_equal_approx(found_object.anim_player.current_animation_position,found_object.current_animation_clip_length)):
-				object_is_passable = true
-			elif(found_object.object_type == 1):
-				if(actor.replay[actor.id][5] == true):
-					object_is_passable = true
+				found_object = get_node(actor.waiting_positions[found_index][1])
+			
+			if(actor.replay[actor.id][2] == "movethroughwindow"):
+				found_window = true
+				found_object = get_node(str(actor.replay[actor.id][3]))
 				
-			if(object_is_passable && !skip_anim):							
-				if((!found_object.anim_player.is_playing() && !is_equal_approx(found_object.anim_player.current_animation_position,found_object.current_animation_clip_length)) || found_waiting_position):
-					#print("playing animation at ticks " + str(ticks) + " and id " + str(active_burglar.id))
-					found_object.play_animation(found_object.animation_name, false, true)
-					if(found_waiting_position):
-						found_object.anim_player.seek(actor.waiting_positions[found_index][2])
-					if(!actor.is_guard):
-						found_object.was_opened_by_burglar = true
+				if(found_object.is_ground_floor_window && (found_object.damage == object_durability || actor.inside || is_equal_approx(get_node(actor.replay[actor.id][3]).anim_player.current_animation_position,get_node(actor.replay[actor.id][3]).current_animation_clip_length)) && (actor.id == actor.replay.size()-1 or actor.replay[actor.id+1][2] != "movethroughwindow")):
+					actor.inside = !actor.replay[actor.id][5]
+					if(actor.inside):
+						disable_spring_arm()
 					else:
-						found_object.was_opened_by_burglar = false
-					#found_object.append_door_opening("forwards")
-					#actor.is_opening = true
-					actor.is_waiting = true
-					#print("waiting...\n")
-					var add_waiting_position = true
-					for i in range(0,ticks):
-						if(i == actor.waiting_positions.size()):
-							break
-						if(actor.waiting_positions[i][0] >= ticks%(actor.max_ticks+1)):
-							add_waiting_position = false
-							break
-						if(actor.waiting_positions[i][0] == ticks%(actor.max_ticks+1)):
-							add_waiting_position = false
-					
-					if (add_waiting_position):
-						var array = []
-						array.append(ticks)
-						array.append(found_object.get_path())
-						array.append(found_object.anim_player.current_animation_position)
-						actor.waiting_positions.append(array.duplicate())
-						#print("added waiting position for actor "+ actor.name + " while at position " + str(actor.global_position) + ", id: " + str(actor.id))
-						
-					move = false
-					#var array = []
-					#array.append(ticks)
-					#array.append(actor.global_position)
-					#actor.replay.insert(actor.id,array)
-					#TODO need to check if the ticks have already been moved
-					#TODO I commented this out to test setting it to is_waiting instead etc.
-					#for i in range(actor.replay.size()-1-actor.id):
-						#if(actor.replay[actor.id][0] == ticks || actor.change_ticks):
-							#actor.change_ticks = true
-							#actor.replay[actor.id+i][0] += 1
-					#actor.replay.size() +=1
-					#debug_file.store_line(str(ticks) + " ," + str(backwards))
-					
-						
-				elif(!is_equal_approx(found_object.anim_player.current_animation_position,found_object.current_animation_clip_length) || window_is_occupied):
-					#actor.is_opening = true
-					#debug_file.store_line(str(ticks) + " ," + str(backwards))
-					if(found_waiting_position):
-						found_object.anim_player.seek(actor.waiting_positions[found_index][2])
-					#var compute = true
-					#if(actor.waiting_positions.size() == 0):
-						#compute = true
-					#if (ticks != actor.waiting_positions[actor.waiting_positions.size()-1][0]):
-						#compute = true
-					#for i in range(0,actor.waiting_positions.size()):
-						#if(actor.waiting_positions[i][0]== ticks):
-							#print("ticks at index " + str(i)+ " do already exist")
-							#actor.waiting_positions.remove_at(i)
-							#break
-					
-					var add_waiting_position = true
-					for i in range(0,ticks):
-						if(i == actor.waiting_positions.size()):
-							break
-						if(actor.waiting_positions[i][0]== ticks):
-							add_waiting_position = false
-					
-					if (add_waiting_position):
-						var array = []
-						array.append(ticks)
-						array.append(found_object.get_path())
-						array.append(found_object.anim_player.current_animation_position)
-						actor.waiting_positions.append(array.duplicate())
-					
-					actor.is_waiting = true
-					move = false
-					#var array = []
-					#array.append(ticks)
-					#array.append(actor.globafensterl_position)
-					#actor.replay.insert(actor.id,array)
-					#TODO need to check if the ticks have already been moved
-					#TODO I commented this out to test setting it to is_waiting instead etc.
-					#for i in range(actor.replay.size()-1-actor.id):
-						#if(actor.replay[actor.id][0] == ticks || actor.change_ticks):
-							#actor.change_ticks = true
-							#actor.replay[actor.id+i][0] += 1
-					#actor.replay.size() +=1
-				elif(is_equal_approx(found_object.anim_player.current_animation_position,found_object.current_animation_clip_length)):
-					#if(actor.change_ticks):
-					pass
-			else:
-				actor.show_text_bubble("the object is locked!")
-				#push_ticks_forward_while_waiting(actor)
-				move = false
+						enable_spring_arm()
 				
-				#REMINDER dieser Code ist eventuell wichtig, habe ihn vorerst entfernt, da es nicht dem Verhalten aus Clou! 2 entspricht
-				if(actor.replay[actor.id][2] == "movethroughwindow"):
-					var found_specific_tick = false
-					for j in range(actor.id, actor.replay.size()):
-						if(actor.replay[j][0] != -1):
-							found_specific_tick = true
-					
-					if(!found_specific_tick):
-						for i in range(actor.replay.size()-1 - actor.id):
-							actor.replay.erase(actor.replay.back())
-						
-						for i in range(25):
-							var parts = []
-							parts.append(-1)
-							parts.append(actor.global_position)
-							parts.append("idle")
-							actor.replay.append(parts.duplicate())
-				
-				else:
-					#REMINDER this is probably not optimal, but actors need to be stopped from proceeding in some cases meaning the id (index) should not change
-					#actor.is_waiting = true
-					if(actor.wait_from_to_ticks.is_empty() or (ticks > actor.wait_from_to_ticks[actor.wait_from_to_ticks.size()-1][1])):
-						var from_to:Array[int] = [ticks, INT32_MAX]
-						actor.wait_from_to_ticks.append(from_to)
-					
-				#if(!forwards && !play):
-					##REMINDER this solution is not optimal, if you go press play or fast forward and then rewind the actor will move through doors
-					#if(actor == active_burglar):
-						#pause_recording()
-				#if(actor == active_burglar):
-					#pause = true
-					#pause_animations()
-					
-		
-		if(!found_object or is_equal_approx(found_object.anim_player.current_animation_position,found_object.current_animation_clip_length)):
-			offset = actor.mesh_root.global_position - actor.replay[actor.id][1]
-		else:
-			offset = actor.mesh_root.global_position - found_object.global_position
+				window_is_occupied = object_occupied(actor, found_object)
+				if(!is_equal_approx(get_node(actor.replay[actor.id][3]).anim_player.current_animation_position,get_node(actor.replay[actor.id][3]).current_animation_clip_length) || window_is_occupied):
+					found_door_or_window = true
 
-		
-		if(move):	
-			if(actor.is_waiting):
-				actor.is_waiting = false
-				#REMINDER I disabled this without testing, maybe it is needed
-				#actor.id += 1
-				#actor.currentid = actor.id + 1
-			if(actor.change_ticks):
-				actor.change_ticks = false
-				#if(!actor.is_opening):
-					#actor.id +=1
-					#actor.currentid = actor.id + 1
-			if(actor.is_opening):
-				actor.is_opening = false
-				actor.id +=1
-				actor.currentid = actor.id + 1
-				
-				
-			if(found_window and !found_object.is_ground_floor_window):
+				if(actor.id == actor.replay.size()-1):
+					actor.object_that_is_being_interacted_with = null
+				elif(actor.replay[actor.id + 1][2] != "movethroughwindow"):
+					actor.object_that_is_being_interacted_with = null
+					window_is_occupied = false
+				else:
+					if(!object_occupied(actor, found_object)):
+						actor.object_that_is_being_interacted_with = found_object
+						set_replay_not_occupied(actor, "movethroughwindow", true)
+					else:
+						set_replay_not_occupied(actor, "movethroughwindow", false)
+						actor.object_that_is_being_interacted_with = null
+			else:
+				actor.object_that_is_being_interacted_with = null
+
+			if(found_door_or_window):
+				#print("found door at: " + str(ticks))
+				var object_is_passable = false
+				if(actor.is_guard):
+					object_is_passable = true
+				if(found_object.damage == object_durability or is_equal_approx(found_object.anim_player.current_animation_position,found_object.current_animation_clip_length)):
+					object_is_passable = true
+				elif(found_object.object_type == 1):
+					if(actor.replay[actor.id][5] == true):
+						object_is_passable = true
+					
+				if(object_is_passable && !skip_anim):							
+					if((!found_object.anim_player.is_playing() && !is_equal_approx(found_object.anim_player.current_animation_position,found_object.current_animation_clip_length)) || found_waiting_position):
+						#print("playing animation at ticks " + str(ticks) + " and id " + str(active_burglar.id))
+						found_object.play_animation(found_object.animation_name, false, true)
+						if(found_waiting_position):
+							found_object.anim_player.seek(actor.waiting_positions[found_index][2])
+						if(!actor.is_guard):
+							found_object.was_opened_by_burglar = true
+						else:
+							found_object.was_opened_by_burglar = false
+						#found_object.append_door_opening("forwards")
+						#actor.is_opening = true
+						actor.is_waiting = true
+						#print("waiting...\n")
+						var add_waiting_position = true
+						for i in range(0,ticks):
+							if(i == actor.waiting_positions.size()):
+								break
+							if(actor.waiting_positions[i][0] >= ticks%(actor.max_ticks+1)):
+								add_waiting_position = false
+								break
+							if(actor.waiting_positions[i][0] == ticks%(actor.max_ticks+1)):
+								add_waiting_position = false
+						
+						if (add_waiting_position):
+							var array = []
+							array.append(ticks)
+							array.append(found_object.get_path())
+							array.append(found_object.anim_player.current_animation_position)
+							actor.waiting_positions.append(array.duplicate())
+							#print("added waiting position for actor "+ actor.name + " while at position " + str(actor.global_position) + ", id: " + str(actor.id))
+							
+						move = false
+						#var array = []
+						#array.append(ticks)
+						#array.append(actor.global_position)
+						#actor.replay.insert(actor.id,array)
+						#TODO need to check if the ticks have already been moved
+						#TODO I commented this out to test setting it to is_waiting instead etc.
+						#for i in range(actor.replay.size()-1-actor.id):
+							#if(actor.replay[actor.id][0] == ticks || actor.change_ticks):
+								#actor.change_ticks = true
+								#actor.replay[actor.id+i][0] += 1
+						#actor.replay.size() +=1
+						#debug_file.store_line(str(ticks) + " ," + str(backwards))
+						
+							
+					elif(!is_equal_approx(found_object.anim_player.current_animation_position,found_object.current_animation_clip_length) || window_is_occupied):
+						#actor.is_opening = true
+						#debug_file.store_line(str(ticks) + " ," + str(backwards))
+						if(found_waiting_position):
+							found_object.anim_player.seek(actor.waiting_positions[found_index][2])
+						#var compute = true
+						#if(actor.waiting_positions.size() == 0):
+							#compute = true
+						#if (ticks != actor.waiting_positions[actor.waiting_positions.size()-1][0]):
+							#compute = true
+						#for i in range(0,actor.waiting_positions.size()):
+							#if(actor.waiting_positions[i][0]== ticks):
+								#print("ticks at index " + str(i)+ " do already exist")
+								#actor.waiting_positions.remove_at(i)
+								#break
+						
+						var add_waiting_position = true
+						for i in range(0,ticks):
+							if(i == actor.waiting_positions.size()):
+								break
+							if(actor.waiting_positions[i][0]== ticks):
+								add_waiting_position = false
+						
+						if (add_waiting_position):
+							var array = []
+							array.append(ticks)
+							array.append(found_object.get_path())
+							array.append(found_object.anim_player.current_animation_position)
+							actor.waiting_positions.append(array.duplicate())
+						
+						actor.is_waiting = true
+						move = false
+						#var array = []
+						#array.append(ticks)
+						#array.append(actor.globafensterl_position)
+						#actor.replay.insert(actor.id,array)
+						#TODO need to check if the ticks have already been moved
+						#TODO I commented this out to test setting it to is_waiting instead etc.
+						#for i in range(actor.replay.size()-1-actor.id):
+							#if(actor.replay[actor.id][0] == ticks || actor.change_ticks):
+								#actor.change_ticks = true
+								#actor.replay[actor.id+i][0] += 1
+						#actor.replay.size() +=1
+					elif(is_equal_approx(found_object.anim_player.current_animation_position,found_object.current_animation_clip_length)):
+						#if(actor.change_ticks):
+						pass
+				else:
+					actor.show_text_bubble("the object is locked!")
+					#push_ticks_forward_while_waiting(actor)
+					move = false
+					
+					#REMINDER dieser Code ist eventuell wichtig, habe ihn vorerst entfernt, da es nicht dem Verhalten aus Clou! 2 entspricht
+					if(actor.replay[actor.id][2] == "movethroughwindow"):
+						var found_specific_tick = false
+						for j in range(actor.id, actor.replay.size()):
+							if(actor.replay[j][0] != -1):
+								found_specific_tick = true
+						
+						if(!found_specific_tick):
+							for i in range(actor.replay.size()-1 - actor.id):
+								actor.replay.erase(actor.replay.back())
+							
+							for i in range(25):
+								var parts = []
+								parts.append(-1)
+								parts.append(actor.global_position)
+								parts.append("idle")
+								actor.replay.append(parts.duplicate())
+					
+					else:
+						#REMINDER this is probably not optimal, but actors need to be stopped from proceeding in some cases meaning the id (index) should not change
+						#actor.is_waiting = true
+						if(actor.wait_from_to_ticks.is_empty() or (ticks > actor.wait_from_to_ticks[actor.wait_from_to_ticks.size()-1][1])):
+							var from_to:Array[int] = [ticks, INT32_MAX]
+							actor.wait_from_to_ticks.append(from_to)
+						
+					#if(!forwards && !play):
+						##REMINDER this solution is not optimal, if you go press play or fast forward and then rewind the actor will move through doors
+						#if(actor == active_burglar):
+							#pause_recording()
+					#if(actor == active_burglar):
+						#pause = true
+						#pause_animations()
+						
+			
+			if(!found_object or is_equal_approx(found_object.anim_player.current_animation_position,found_object.current_animation_clip_length)):
+				offset = actor.mesh_root.global_position - actor.replay[actor.id][1]
+			else:
 				offset = actor.mesh_root.global_position - found_object.global_position
-				actor.show_text_bubble("I am not gonna jump out the window!")				
-			else:	 
-				actor.global_position = actor.replay[actor.id][1]
-				if(actor.replay[actor.id][2] == "move"):
-					actor.replay[actor.id][3] = true
-				if(!debug_mode &&  actor.global_position.distance_squared_to(burglary_target_node.mission_center.global_position if burglary_target_node.mission_center else 0.0) > burglary_target_node.max_distance_squared_from_mission):
-					actor.show_text_bubble("I'm moving too far away from the mission")
-					_on_pause_button_button_up()
-		
-		if(!skip_anim):
-			rotate_actor(actor,offset)
-		
-		actor.progress_bar.visible = false
-		#TODO how should I code this
-		#$GUI/NoiseLevelProgessBar.visible = false
+
+			
+			if(move):	
+				if(actor.is_waiting):
+					actor.is_waiting = false
+					#REMINDER I disabled this without testing, maybe it is needed
+					#actor.id += 1
+					#actor.currentid = actor.id + 1
+				if(actor.change_ticks):
+					actor.change_ticks = false
+					#if(!actor.is_opening):
+						#actor.id +=1
+						#actor.currentid = actor.id + 1
+				if(actor.is_opening):
+					actor.is_opening = false
+					actor.id +=1
+					actor.currentid = actor.id + 1
+					
+					
+				if(found_window and !found_object.is_ground_floor_window):
+					offset = actor.mesh_root.global_position - found_object.global_position
+					actor.show_text_bubble("I am not gonna jump out the window!")				
+				else:	 
+					actor.global_position = actor.replay[actor.id][1]
+					if(actor.replay[actor.id][2] == "move"):
+						actor.replay[actor.id][3] = true
+					if(!debug_mode &&  actor.global_position.distance_squared_to(burglary_target_node.mission_center.global_position if burglary_target_node.mission_center else 0.0) > burglary_target_node.max_distance_squared_from_mission):
+						actor.show_text_bubble("I'm moving too far away from the mission")
+						_on_pause_button_button_up()
+			
+			if(!skip_anim):
+				rotate_actor(actor,offset)
+			
+			actor.progress_bar.visible = false
+			#TODO how should I code this
+			#$GUI/NoiseLevelProgessBar.visible = false
 	
 	if(!skip_anim):
 	
@@ -2365,21 +2395,20 @@ func replay_forwards(actor:Node3D):
 		
 func create_item_from_interactable(interactable:Node3D, actor:Node3D):
 	
-			var item = interactable.duplicate()
-			for c in item.get_all_children(item):
-				if(c is MeshInstance3D):
-					c.layers = 1 << 2 | 1
-				if(c is StaticBody3D):
-					item.remove_child(c)
-			item.set_script(load("res://assets/Scenes/Items/item.gd"))
-			item.remove_from_group("Interactable")
-			item.add_to_group("Item")
-			item.scale *= 4
-			item.visible = actor.bag.shown
-			item.item_type = 1
-			item.process_mode = Node.PROCESS_MODE_PAUSABLE
-			item._ready()
-			actor.bag.get_child(0).get_child(0).add_child(item)
+	interactable._on_area_3d_mouse_exited()
+	var item = interactable.duplicate()
+	for c in item.get_all_children(item):
+		if(c is MeshInstance3D):
+			c.layers = 1 << 2 | 1
+		if(c is StaticBody3D):
+			item.remove_child(c)
+	item.add_to_group("Item")
+	item.object_type = 10
+	item.scale *= 4
+	item.visible = actor.bag.shown
+	item.process_mode = Node.PROCESS_MODE_PAUSABLE
+	item.request_ready()
+	actor.bag.get_child(0).get_child(0).add_child(item)
 				
 #global_position = global_position.move_toward(next_position, delta * character_speed)
 

@@ -1,5 +1,7 @@
 extends Node3D
 
+const Line3D = preload("res://assets/scripts/line3d.gd")
+
 @onready var spotlight = $Spotlight
 @onready var area = $Spotlight/Area3D
 var anim_player:AnimationPlayer
@@ -16,8 +18,18 @@ var base_rotation_y:float
 
 var objects_in_sight_of_camera:Array
 
+var _nav_path_line : Line3D
+
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
+	
+	_nav_path_line = Line3D.new()
+	add_child(_nav_path_line)
+	_nav_path_line.set_as_top_level(true)
+	_nav_path_line.scale = Vector3.ONE
+	_nav_path_line.position = Vector3.ZERO
+	_nav_path_line.rotation = Vector3.ZERO
+	
 	camera_pos_node = $CameraPosNode
 	base_rotation_y = rotation_degrees.y
 	
@@ -28,7 +40,7 @@ func _ready() -> void:
 			break
 	
 	for c in GlobalFunctions.get_all_children(self):
-		if(c is MeshInstance3D):
+		if(c is MeshInstance3D && c.name != "Spotlight" && c.owner != null):
 			var array = []
 			var count = c.get_surface_override_material_count()
 			for i in range(count):
@@ -44,25 +56,45 @@ func _process(delta: float) -> void:
 
 func _on_area_3d_area_entered(area: Area3D) -> void:
 	
+	var control = get_node("/root/Control")
 	
 	if(objects_in_sight_of_camera.find(area.get_parent())== -1 && (area.get_parent().is_in_group("Interactable")|| area.get_parent().is_in_group("Actor"))): #|| body_area.get_parent().is_in_group("Actor"))):
 		objects_in_sight_of_camera.append(area.get_parent())
 	
-	if(area.get_parent().is_in_group("Actor") && !get_node("/root/Control/").backwards):
-		if(!area.get_parent().is_guard):
+	if(!control.backwards):
+		if(area.get_parent().is_in_group("Actor")):
+			if(!area.get_parent().is_guard):
+				var space_state = get_world_3d().direct_space_state
+									
+				var query = PhysicsRayQueryParameters3D.create(self.area.global_position,area.global_position)
+				#query.collision_mask = guard_sight_check_collision_mask
+				query.collide_with_areas = true
+				query.exclude = [self.area]
+				
+				var result = space_state.intersect_ray(query)#actor.ray.get_collider()	
+				if(result):
+					if(control.debug_mode):
+						draw_ray_to_caught_burglar(result.position)
+					if(result.collider.get_parent().is_in_group("Actor")):
+						control.print_caught_message(area.get_parent().unique_name + " caught at " +str(control.ticks) + " by " + name)
+		
+		if(area.get_parent().is_in_group("Interactable")):
 			var space_state = get_world_3d().direct_space_state
-								
-			var query = PhysicsRayQueryParameters3D.create(spotlight.global_position,area.global_position)
+						
+			var query = PhysicsRayQueryParameters3D.create(self.area.global_position,area.get_parent().global_position)
 			#query.collision_mask = guard_sight_check_collision_mask
 			query.collide_with_areas = true
-			query.exclude = [self.area]
-			
+			query.exclude = [area]
+
 			var result = space_state.intersect_ray(query)#actor.ray.get_collider()	
-			if(result):
-				if(result.collider.get_parent().is_in_group("Actor")):
-					get_node("/root/Control").print_caught_message(area.get_parent().unique_name + " caught at " +str(get_node("/root/Control/").ticks) + " by " + name)
-	
- 
+			if(result):	
+				if(control.debug_mode):
+					draw_ray_to_caught_burglar(result.position)
+				if(result.collider.get_parent().is_in_group("Interactable")):
+					if(result.collider.get_parent().object_type == 0 || result.collider.get_parent().object_type == 1  || result.collider.get_parent().object_type == 3):
+						if(result.collider.get_parent().anim_player.current_animation_position != 0.0 && result.collider.get_parent().was_opened_by_burglar):
+							control.print_caught_message("opened object was found at " +str(get_node("/root/Control").ticks) + " by " + name)
+
 func _on_area_3d_area_exited(area):
 	#if(!get_node("/root/Control").backwards):
 	var index = objects_in_sight_of_camera.find(area.get_parent())
@@ -71,18 +103,20 @@ func _on_area_3d_area_exited(area):
 
 func _physics_process(delta: float) -> void:
 	
+	var control = get_node("/root/Control")
+	
 	if(anim_player):
 		#anim_player.seek(float(get_node("/root/Control").ticks % int(anim_player.current_animation_length * 60)) / 60.0, true)
 		rotation_degrees.y =  base_rotation_y + acos(sin(get_node("/root/Control").ticks /range))/(PI/2.0) * range
 		
-	if(!get_node("/root/Control").backwards):
+	if(!control.backwards):
 		
 		for object in objects_in_sight_of_camera:
-			if(object.get_parent().is_in_group("Actor") && !get_node("/root/Control/").backwards):
+			if(object.get_parent().is_in_group("Actor")):
 				if(!object.get_parent().is_guard):
 					var space_state = get_world_3d().direct_space_state
 										
-					var query = PhysicsRayQueryParameters3D.create(spotlight.global_position,object.global_position)
+					var query = PhysicsRayQueryParameters3D.create(self.area.global_position,object.global_position)
 					#query.collision_mask = guard_sight_check_collision_mask
 					query.collide_with_areas = true
 					query.exclude = [self.area]
@@ -90,7 +124,26 @@ func _physics_process(delta: float) -> void:
 					var result = space_state.intersect_ray(query)#actor.ray.get_collider()	
 					if(result):
 						if(result.collider.get_parent().is_in_group("Actor")):
-							get_node("/root/Control").print_caught_message(object.get_parent().unique_name + " caught at " +str(get_node("/root/Control/").ticks) + " by " + name)
+							control.print_caught_message(object.get_parent().unique_name + " caught at " +str(control.ticks) + " by " + name)
+							
+			if(object.is_in_group("Interactable")):
+				
+				var space_state = get_world_3d().direct_space_state
+							
+				var query = PhysicsRayQueryParameters3D.create(self.area.global_position,object.global_position)
+				#query.collision_mask = guard_sight_check_collision_mask
+				query.collide_with_areas = true
+				query.exclude = [area]
+				
+				var result = space_state.intersect_ray(query)#actor.ray.get_collider()	
+				if(result):
+					if(control.debug_mode):
+						draw_ray_to_caught_burglar(result.position)			
+					if(result.collider.get_parent().is_in_group("Interactable")):
+						if(result.collider.get_parent().object_type == 0 || result.collider.get_parent().object_type == 1):
+							if(result.collider.get_parent().anim_player.current_animation_position != 0.0  && result.collider.get_parent().was_opened_by_burglar):
+								control.print_caught_message("opened object was found at " +str(get_node("/root/Control").ticks) + " by " + name)
+								objects_in_sight_of_camera.remove_at(objects_in_sight_of_camera.find(object))		
 		
 func toggle_power_state() -> void:
 	if(area.process_mode == Node.PROCESS_MODE_DISABLED):
@@ -105,3 +158,9 @@ func turn_on_power() -> void:
 func turn_off_power() -> void:
 	area.process_mode = Node.PROCESS_MODE_DISABLED
 	spotlight.visible = false	
+	
+func draw_ray_to_caught_burglar(target: Vector3):
+	var path: PackedVector3Array
+	path.append(self.area.global_position)
+	path.append(target)
+	_nav_path_line.draw_path(path)

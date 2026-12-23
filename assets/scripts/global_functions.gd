@@ -29,17 +29,18 @@ func get_all_parents(node):
 
 	var N = node.get_parent()
 	
-	if N.get_parent():
+	if(N):
+		if N.get_parent():
 
-		nodes.append(N)
-		
-		nodes.append_array(get_all_parents(N))
+			nodes.append(N)
+			
+			nodes.append_array(get_all_parents(N))
 
-	else:
+		else:
 
-		nodes.append(N)
+			nodes.append(N)
 
-	return nodes
+		return nodes
 
 func find_currently_enabled_floor() -> int:
 	var enabled_floor = -1
@@ -50,3 +51,4 @@ func find_currently_enabled_floor() -> int:
 			enabled_floor += 1
 
 	return enabled_floor
+	

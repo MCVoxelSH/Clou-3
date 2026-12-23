@@ -1,12 +1,13 @@
 [gd_scene format=3 uid="uid://dvnhkeyunxa80"]
 
 [ext_resource type="Script" uid="uid://be5togw3cunno" path="res://assets/scripts/burglar.gd" id="1_ucjbi"]
-[ext_resource type="PackedScene" uid="uid://3a3tg5vcb4vm" path="res://assets/Scenes/Items/Tools/Crowbar.tscn" id="3_7msq8"]
+[ext_resource type="PackedScene" uid="uid://3a3tg5vcb4vm" path="res://assets/Scenes/Items/Tools/Inventory Item/Crowbar.tscn" id="3_7msq8"]
 [ext_resource type="Script" uid="uid://brdaaktjp0ecx" path="res://assets/Scenes/Missions/bag.gd" id="3_7v5qx"]
-[ext_resource type="PackedScene" uid="uid://c43ocs4fanb6d" path="res://assets/Scenes/Items/Tools/Axe.tscn" id="4_7v5qx"]
-[ext_resource type="PackedScene" uid="uid://bnfrbr7j8bilv" path="res://assets/Scenes/Items/Tools/soldering_iron.tscn" id="4_uyv7r"]
-[ext_resource type="PackedScene" uid="uid://baelrphj8f8qr" path="res://assets/Scenes/Items/Tools/drill.tscn" id="7_i1uo5"]
-[ext_resource type="PackedScene" uid="uid://bp0lr35ip2spn" path="res://assets/Scenes/Items/Tools/lockpick.tscn" id="7_ky44y"]
+[ext_resource type="PackedScene" uid="uid://c43ocs4fanb6d" path="res://assets/Scenes/Items/Tools/Inventory Item/Axe.tscn" id="4_7v5qx"]
+[ext_resource type="PackedScene" uid="uid://bnfrbr7j8bilv" path="res://assets/Scenes/Items/Tools/Inventory Item/soldering_iron.tscn" id="4_uyv7r"]
+[ext_resource type="PackedScene" uid="uid://baelrphj8f8qr" path="res://assets/Scenes/Items/Tools/Inventory Item/drill.tscn" id="7_i1uo5"]
+[ext_resource type="PackedScene" uid="uid://bp0lr35ip2spn" path="res://assets/Scenes/Items/Tools/Inventory Item/lockpick.tscn" id="7_ky44y"]
+[ext_resource type="PackedScene" uid="uid://74de115ctt5d" path="res://assets/Scenes/Items/Tools/Inventory Item/hand_drill.tscn" id="8_ky44y"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_wo13b"]
 height = 2.7579346
@@ -39,7 +40,6 @@ input_ray_pickable = false
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Area3D" unique_id=828623892]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.0057706833, 0)
 shape = SubResource("CapsuleShape3D_wo13b")
-debug_color = Color(0.79, 0.43634337, 0.16589999, 1)
 
 [node name="NavigationAgent3D" type="NavigationAgent3D" parent="." unique_id=1091042113]
 path_desired_distance = 0.1
@@ -52,7 +52,7 @@ offset_bottom = 605.00006
 scale = Vector2(1.5888196, 1.5888196)
 mouse_filter = 2
 theme_override_styles/fill = SubResource("StyleBoxFlat_wo13b")
-max_value = 10000.0
+max_value = 40000.0
 show_percentage = false
 
 [node name="TextBubble" type="Label" parent="." unique_id=1432405381]
@@ -114,8 +114,6 @@ surface_material_override/0 = SubResource("StandardMaterial3D_uyv7r")
 
 [node name="Crowbar" parent="Bag/SubViewport/Camera" unique_id=1883026963 instance=ExtResource("3_7msq8")]
 visible = false
-tool_efficencies = Array[float]([50.0, 0.0, 0.0])
-loudness = Array[float]([50.0, 50.0, 75.0])
 
 [node name="SolderingIron" parent="Bag/SubViewport/Camera" unique_id=443840832 instance=ExtResource("4_uyv7r")]
 process_mode = 1
@@ -126,12 +124,14 @@ visible = false
 
 [node name="Drill" parent="Bag/SubViewport/Camera" unique_id=1009371699 instance=ExtResource("7_i1uo5")]
 visible = false
+object_type = 10
 
 [node name="Lockpick" parent="Bag/SubViewport/Camera" unique_id=430073392 instance=ExtResource("7_ky44y")]
 visible = false
-tool_efficencies = Array[float]([50.0, 0.0, 0.0])
-loudness = Array[float]([10.0, 10.0, 10.0])
+
+[node name="HandDrill" parent="Bag/SubViewport/Camera" unique_id=1015524779 instance=ExtResource("8_ky44y")]
+visible = false
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="Bag/SubViewport" unique_id=1023737730]
 layers = 4
-light_energy = 0.5
+light_energy = 0.25

@@ -5,6 +5,7 @@ var finalize_guard_replay = false
 @export var record_guard = false
 
 @onready var bag= $Bag
+@onready var sight_cone_area:Area3D = $Robot/Area3D2
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
@@ -22,43 +23,43 @@ func _process(delta: float) -> void:
 
 func _physics_process(_delta):
 	if(!get_node("/root/Control").backwards):
-		
 		for object in objects_in_sight_of_guard:
 			if(object.is_in_group("Actor")):
 				if(!object.is_guard):
 					var space_state = get_world_3d().direct_space_state
 								
-					var query = PhysicsRayQueryParameters3D.create(mesh_root.global_position,object.global_position)
+					var query = PhysicsRayQueryParameters3D.create($Robot/Area3D2/CollisionShape3D.global_position,object.burglar_area.global_position)
 					#query.collision_mask = guard_sight_check_collision_mask
 					query.collide_with_areas = true
-					query.exclude = [burglar_area]
+					query.exclude = [burglar_area, sight_cone_area]
 					
-					var result = space_state.intersect_ray(query)#actor.ray.get_collider()	
+					var result = space_state.intersect_ray(query)#actor.ray.get_collider()
+					
 					if(result):
+						if(control.debug_mode):
+							draw_ray_to_caught_burglar(result.position)
 						if(result.collider.get_parent().is_in_group("Actor")):
 							control.print_caught_message(object.unique_name + " caught at " + get_node("/root/Control/GUI/TimerLabel").get_time_as_string() +  " ("+str(get_node("/root/Control").ticks)+" ticks)" + " by " + unique_name)
 							print("burglar position: " + str(result.collider.get_parent().global_position)+ ",id: " + str(result.collider.get_parent().id) + ", own position: " + str(global_position) + ", id: " + str(id))
-							if(control.debug_mode):
-								draw_ray_to_caught_burglar(result.collider.get_parent().global_position)
 							objects_in_sight_of_guard.remove_at(objects_in_sight_of_guard.find(object))
 					
 			if(object.is_in_group("Interactable")):
+				
 				var space_state = get_world_3d().direct_space_state
 							
-				var query = PhysicsRayQueryParameters3D.create(mesh_root.global_position,object.global_position)
+				var query = PhysicsRayQueryParameters3D.create($Robot/Area3D2/CollisionShape3D.global_position,object.global_position)
 				#query.collision_mask = guard_sight_check_collision_mask
 				query.collide_with_areas = true
-				query.exclude = [burglar_area]
-
-
+				query.exclude = [burglar_area, sight_cone_area]
+				
 				var result = space_state.intersect_ray(query)#actor.ray.get_collider()	
-				if(result):	
+				if(result):
+					if(control.debug_mode):
+						draw_ray_to_caught_burglar(result.position)			
 					if(result.collider.get_parent().is_in_group("Interactable")):
 						if(result.collider.get_parent().object_type == 0 || result.collider.get_parent().object_type == 1):
 							if(result.collider.get_parent().anim_player.current_animation_position != 0.0  && result.collider.get_parent().was_opened_by_burglar):
 								get_parent().print_caught_message("opened object was found at " +str(get_node("/root/Control").ticks) + " by " + unique_name)
-								if(control.debug_mode):
-									draw_ray_to_caught_burglar(result.collider.get_parent().global_position)
 								objects_in_sight_of_guard.remove_at(objects_in_sight_of_guard.find(object))							
 		
 		
@@ -173,7 +174,6 @@ func save_replay():
 func _on_area_3d_area_entered(area: Area3D) -> void:
 	_on_body_or_area_entered(area)
 	
-
 func _on_area_3d_area_exited(area: Area3D) -> void:
 	_on_body_or_area_exited(area)
 
@@ -181,13 +181,12 @@ func _on_area_3d_area_exited(area: Area3D) -> void:
 func _on_area_3d_body_entered(body: Node3D) -> void:
 	_on_body_or_area_entered(body)
 
-
 func _on_area_3d_body_exited(body: Node3D) -> void:
 	_on_body_or_area_exited(body)
 
 func _on_body_or_area_entered(body_area):
 	#if(!get_node("/root/Control").backwards):
-
+		
 		if(objects_in_sight_of_guard.find(body_area.get_parent())== -1 && (body_area.get_parent().is_in_group("Interactable")|| body_area.get_parent().is_in_group("Actor"))): #|| body_area.get_parent().is_in_group("Actor"))):
 			objects_in_sight_of_guard.append(body_area.get_parent())
 
@@ -196,37 +195,35 @@ func _on_body_or_area_entered(body_area):
 			if(!body_area.get_parent().is_guard):
 				var space_state = get_world_3d().direct_space_state
 							
-				var query = PhysicsRayQueryParameters3D.create(mesh_root.global_position,body_area.get_parent().global_position)
+				var query = PhysicsRayQueryParameters3D.create($Robot/Area3D2/CollisionShape3D.global_position,body_area.global_position)
 				#query.collision_mask = guard_sight_check_collision_mask
 				query.collide_with_areas = true
-				query.exclude = [burglar_area]
-				
+				query.exclude = [burglar_area, sight_cone_area]
 				
 				var result = space_state.intersect_ray(query)#actor.ray.get_collider()	
 				if(result):
+					if(control.debug_mode):
+							draw_ray_to_caught_burglar(result.position)		
 					if(result.collider.get_parent().is_in_group("Actor")):
 						#get_parent().print_caught_message(body_area.get_parent().name,str(get_node("/root/Control").ticks),unique_name)
 						control.print_caught_message(body_area.get_parent().unique_name + " caught at " +str(get_node("/root/Control").ticks) + " by " + unique_name)
-						if(control.debug_mode):
-							draw_ray_to_caught_burglar(result.collider.get_parent().global_position)		
 				
 		if(body_area.get_parent().is_in_group("Interactable")):
 			var space_state = get_world_3d().direct_space_state
 						
-			var query = PhysicsRayQueryParameters3D.create(mesh_root.global_position,body_area.get_parent().global_position)
+			var query = PhysicsRayQueryParameters3D.create($Robot/Area3D2/CollisionShape3D.global_position,body_area.get_parent().global_position)
 			#query.collision_mask = guard_sight_check_collision_mask
 			query.collide_with_areas = true
-			query.exclude = [burglar_area]
+			query.exclude = [burglar_area, sight_cone_area]
 
 			var result = space_state.intersect_ray(query)#actor.ray.get_collider()	
 			if(result):	
+				if(control.debug_mode):
+					draw_ray_to_caught_burglar(result.position)
 				if(result.collider.get_parent().is_in_group("Interactable")):
 					if(result.collider.get_parent().object_type == 0 || result.collider.get_parent().object_type == 1  || result.collider.get_parent().object_type == 3):
-						if(result.collider.get_parent().anim_player.current_animation_position != 0 && result.collider.get_parent().was_opened_by_burglar):
+						if(result.collider.get_parent().anim_player.current_animation_position != 0.0 && result.collider.get_parent().was_opened_by_burglar):
 							get_parent().print_caught_message("opened object was found at " +str(get_node("/root/Control").ticks) + " by " + unique_name)
-							if(control.debug_mode):
-								draw_ray_to_caught_burglar(result.collider.get_parent().global_position)
-	
 func _on_body_or_area_exited(body_area):
 	#if(!get_node("/root/Control").backwards):
 	var index = objects_in_sight_of_guard.find(body_area.get_parent())
@@ -235,6 +232,6 @@ func _on_body_or_area_exited(body_area):
 
 func draw_ray_to_caught_burglar(target: Vector3):
 	var path: PackedVector3Array
-	path.append(mesh_root.global_position)
+	path.append($Robot/Area3D2/CollisionShape3D.global_position)
 	path.append(target)
-	_nav_path_line.draw_path(path, mesh_root.global_position)
+	_nav_path_line.draw_path(path)

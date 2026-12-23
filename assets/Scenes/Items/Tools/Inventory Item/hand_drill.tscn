@@ -1,0 +1,31 @@
+[gd_scene format=3 uid="uid://74de115ctt5d"]
+
+[ext_resource type="PackedScene" uid="uid://bbrk7i63co31c" path="res://assets/Scenes/Items/Tools/Inventory Item/tool.tscn" id="1_350fg"]
+[ext_resource type="PackedScene" uid="uid://dajbshpyhoa6" path="res://Clou2/Clou2_unpack_new_textures/models/Items/Werkzeug/Handbohrer_2019.glb" id="2_r6pmx"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_vxufe"]
+radius = 0.095703125
+height = 0.40429688
+
+[node name="HandDrill" unique_id=430073392 instance=ExtResource("1_350fg")]
+tool_efficencies = Array[float]([25.0, 1.0, 0.0])
+material_efficencies = Array[float]([30.0, 25.0, 0.0])
+loudness = Array[float]([10.0, 20.0, 0.0])
+damaging = true
+
+[node name="CollisionShape3D" parent="Area3D" parent_id_path=PackedInt32Array(261024409) index="0" unique_id=287201691]
+shape = SubResource("CapsuleShape3D_vxufe")
+
+[node name="Handbohrer_2019" parent="." index="1" unique_id=1256203402 instance=ExtResource("2_r6pmx")]
+transform = Transform3D(5, 0, 0, 0, 5, 0, 0, 0, 5, 0, 0, 0)
+
+[node name="pCylinderShape126" parent="Handbohrer_2019/Z_up_to_Y_up/loc_6_handbohrer/group58/group68/pCylinder126" parent_id_path=PackedInt32Array(1256203402, 1253905178) index="0" unique_id=1531623370]
+layers = 5
+
+[node name="pCylinderShape132" parent="Handbohrer_2019/Z_up_to_Y_up/loc_6_handbohrer/group58/group68/pCylinder132" parent_id_path=PackedInt32Array(1256203402, 1049582672) index="0" unique_id=1042035053]
+layers = 5
+
+[node name="pCylinderShape133" parent="Handbohrer_2019/Z_up_to_Y_up/loc_6_handbohrer/group58/group68/pCylinder133" parent_id_path=PackedInt32Array(1256203402, 1666589670) index="0" unique_id=296361199]
+layers = 5
+
+[editable path="Handbohrer_2019"]

@@ -9,7 +9,7 @@ func _ready():
 	set_material_override(material)
 
 
-func draw_path(path, pos):
+func draw_path(path):
 	var im: ImmediateMesh = mesh
 	im.clear_surfaces()
 	im.surface_begin(Mesh.PRIMITIVE_LINES)

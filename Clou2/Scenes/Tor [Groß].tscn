@@ -1,0 +1,128 @@
+[gd_scene format=4 uid="uid://dbi3iuheqx8vi"]
+
+[ext_resource type="PackedScene" uid="uid://csgcvp5e7oba6" path="res://Clou2/Clou2_unpack_new_textures/models/Tore/Tor_Groß_2712.glb" id="1_0tuvk"]
+[ext_resource type="Script" uid="uid://dlk0osyitr8af" path="res://assets/scripts/Interactable/interactable.gd" id="1_rhrw3"]
+[ext_resource type="Texture2D" uid="uid://dvqftr0qudta5" path="res://Clou2/Clou2_unpack_new_textures/models/Tore/Tor_Groß_2712_1.png" id="2_rhrw3"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_1a0gs"]
+resource_name = "lambert_pPlaneShape171"
+transparency = 1
+cull_mode = 2
+albedo_texture = ExtResource("2_rhrw3")
+metadata/_gltf_primary_texture_coord = 0
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_0m83o"]
+_surfaces = [{
+"aabb": AABB(-0.44227347, -1.110223e-16, -0.5, 0.9422735, 1e-05, 1.2094753),
+"format": 34896613377,
+"index_count": 6,
+"index_data": PackedByteArray("AAABAAIAAAACAAMA"),
+"name": "lambert_pPlaneShape171",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 4,
+"vertex_data": PackedByteArray("AAAAAP//AAD//wAA//8AAP//AAAAAAAAAAAAAAAAAAA=")
+}]
+blend_shape_mode = 0
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_haiht"]
+resource_name = "Tor_Groß_2712_pPlaneShape171"
+_surfaces = [{
+"aabb": AABB(-0.44227347, -1.110223e-16, -0.5, 0.9422735, 1e-05, 1.2094753),
+"attribute_data": PackedByteArray("AAAAAP/+AAD//v/+AAAAAP/+//4AAP/+"),
+"format": 34896613399,
+"index_count": 6,
+"index_data": PackedByteArray("AAABAAIAAwAEAAUA"),
+"material": SubResource("StandardMaterial3D_1a0gs"),
+"name": "lambert_pPlaneShape171",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 6,
+"vertex_data": PackedByteArray("AAAAAP///7///wAA////v///AAAAAP+/AAAAAP///7///wAAAAD/vwAAAAAAAP+/AAD/fwAA/38AAP9/AAD/fwAA/38AAP9/")
+}]
+blend_shape_mode = 0
+shadow_mesh = SubResource("ArrayMesh_0m83o")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_wnl1h"]
+resource_name = "lambert_pPlaneShape170"
+transparency = 1
+cull_mode = 2
+albedo_texture = ExtResource("2_rhrw3")
+metadata/_gltf_primary_texture_coord = 0
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_0twdy"]
+_surfaces = [{
+"aabb": AABB(-0.44227347, -1.110223e-16, -0.5, 0.9422735, 1e-05, 1.2094753),
+"format": 34896613377,
+"index_count": 6,
+"index_data": PackedByteArray("AAABAAIAAAACAAMA"),
+"name": "lambert_pPlaneShape170",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 4,
+"vertex_data": PackedByteArray("AAAAAP//AAD//wAA//8AAP//AAAAAAAAAAAAAAAAAAA=")
+}]
+blend_shape_mode = 0
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_4kl1h"]
+resource_name = "Tor_Groß_2712_pPlaneShape170"
+_surfaces = [{
+"aabb": AABB(-0.44227347, -1.110223e-16, -0.5, 0.9422735, 1e-05, 1.2094753),
+"attribute_data": PackedByteArray("AAAAAP/+AAD//v/+AAAAAP/+//4AAP/+"),
+"format": 34896613399,
+"index_count": 6,
+"index_data": PackedByteArray("AAABAAIAAwAEAAUA"),
+"material": SubResource("StandardMaterial3D_wnl1h"),
+"name": "lambert_pPlaneShape170",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 6,
+"vertex_data": PackedByteArray("AAAAAP///7///wAA////v///AAAAAP+/AAAAAP///7///wAAAAD/vwAAAAAAAP+/AAD/fwAA/38AAP9/AAD/fwAA/38AAP9/")
+}]
+blend_shape_mode = 0
+shadow_mesh = SubResource("ArrayMesh_0twdy")
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_rhrw3"]
+size = Vector3(0.056404382, 0.34113005, 0.53686523)
+
+[node name="Tor[groß]" type="Node3D" unique_id=1139170589 groups=["Interactable"]]
+script = ExtResource("1_rhrw3")
+is_breakable = true
+lock_type = 0
+object_type = 0
+object_material = 1
+animation_end = 6
+interaction_point = Vector3(0, 0, -1)
+
+[node name="Tor_Groß_2712" parent="." unique_id=232131114 instance=ExtResource("1_0tuvk")]
+
+[node name="pPlaneShape171" parent="Tor_Groß_2712/Z_up_to_Y_up/tor_max/wa1_xxxx/pPlane2/pPlane2_rotatePivot/pPlane2_rotatePivot_rz/pPlane2_rotatePivot_ry/pPlane2_rotatePivot_rx/pPlane2_scalePivotTranslate/pPlane2_scalePivot/pPlane2_pivot" parent_id_path=PackedInt32Array(232131114, 1485238564) index="0" unique_id=802897514]
+mesh = SubResource("ArrayMesh_haiht")
+
+[node name="pPlaneShape170" parent="Tor_Groß_2712/Z_up_to_Y_up/tor_max/wa1_xxxx/pPlane1/pPlane1_rotatePivot/pPlane1_rotatePivot_rz/pPlane1_rotatePivot_ry/pPlane1_rotatePivot_rx/pPlane1_scalePivotTranslate/pPlane1_scalePivot/pPlane1_pivot" parent_id_path=PackedInt32Array(232131114, 92635265) index="0" unique_id=443978941]
+mesh = SubResource("ArrayMesh_4kl1h")
+
+[node name="Area3D" type="StaticBody3D" parent="." unique_id=1258889073]
+collision_layer = 2
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Area3D" unique_id=517674432]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 0, 0, 0)
+shape = SubResource("BoxShape3D_rhrw3")
+
+[node name="CameraPosNode" type="Node3D" parent="." unique_id=1934875089]
+transform = Transform3D(0.1, 0, 0, 0, 0.1, 0, 0, 0, 0.1, 2.842171e-15, 0.07899356, 0.25515866)
+
+[node name="NavigationObstacle3D" type="NavigationObstacle3D" parent="." unique_id=655412366]
+transform = Transform3D(0.1, 0, 0, 0, 0.1, 0, 0, 0, 0.1, -0.17404425, -0.16515715, 0)
+vertices = PackedVector3Array(-1, 0, -0.5, -1, 0, 0.5, -0.6, 0, 0.5, -0.6, 0, -0.5)
+affect_navigation_mesh = true
+
+[node name="NavigationObstacle3D2" type="NavigationObstacle3D" parent="." unique_id=1556503099]
+transform = Transform3D(0.1, 0, 0, 0, 0.1, 0, 0, 0, 0.1, 0.31787115, -0.165, 0)
+vertices = PackedVector3Array(-0.9, 0, -0.5, -0.9, 0, 0.5, -0.5, 0, 0.5, -0.5, 0, -0.5)
+affect_navigation_mesh = true
+
+[connection signal="mouse_entered" from="Area3D" to="." method="_on_area_3d_mouse_entered"]
+[connection signal="mouse_exited" from="Area3D" to="." method="_on_area_3d_mouse_exited"]
+
+[editable path="Tor_Groß_2712"]

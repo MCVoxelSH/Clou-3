@@ -1,7 +1,10 @@
-extends "res://assets/Scenes/Items/item.gd"
+extends "res://assets/Scenes/Items/Loot/loot.gd"
 
 ## lockpicking, safecracking,alarms efficency in percent (e.g. 50.0%)
 @export var tool_efficencies:Array[float] = [0.0,0.0,0.0]
+
+## efficency for wood, metal, glass in percent (e.g. 50.0%)
+@export var material_efficencies:Array[float] = [0.0,0.0,0.0]
 
 ## loudness for wood, metal and glass in percent (e.g. 50.0%)
 @export var loudness:Array[float] = [0.0,0.0,0.0]
@@ -10,6 +13,10 @@ extends "res://assets/Scenes/Items/item.gd"
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
+	
+	if(unique_name == ""):
+		unique_name = name
+	
 	super()
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.

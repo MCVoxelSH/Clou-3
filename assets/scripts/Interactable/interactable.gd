@@ -3,7 +3,7 @@ extends Node3D
 @export var is_breakable := false
 
 @export_enum("Lock", "Safe", "Alarm", "none") var lock_type
-@export_enum("Door", "Window", "Switch", "Container","Loot","other", "Car", "Camera", "Alarm", "Noise Detector") var object_type
+@export_enum("Door", "Window", "Switch", "Container","Loot","other", "Car", "Camera", "Alarm", "Noise Detector", "Item", "Dropped Item") var object_type
 @export_enum("Wood", "Metal", "Glass") var object_material
 
 
@@ -51,8 +51,6 @@ var animation_rest_time := 0.0
 
 var base_albedos = []
 
-var floor_disabled = false
-
 var is_ground_floor_window = false
 
 @export var animation_end := 0
@@ -66,6 +64,12 @@ var floor = 0
 var area:Node3D
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
+	if Engine.is_editor_hint():
+		return
+	
+	setup()
+	
+func setup() -> void:
 	
 	if(object_type == 1):
 		var space_state = get_world_3d().direct_space_state
@@ -101,14 +105,16 @@ func _ready() -> void:
 			#related_objects_string_array.append(get_node(path).get_path())
 		
 	for c in get_all_children(self):
-		
 		if(!area):
 			if(c is Area3D or c is StaticBody3D):
 				if("object_type" in c.get_parent()):
 					if(c.get_parent().object_type != 4):
 						area = c
+						if(!area.mouse_entered.is_connected(_on_area_3d_mouse_entered)):
+							area.mouse_entered.connect(_on_area_3d_mouse_entered)
+							area.mouse_exited.connect(_on_area_3d_mouse_exited)
 	
-		if(object_type != 4 && object_type != 5  && object_type != 6 && object_type != 8 && object_type != 9):
+		if(object_type != 4 && object_type != 5  && object_type != 6 && object_type != 8 && object_type != 9 && object_type != 10):
 			if (c is AnimationPlayer):
 				anim_player = c
 				
@@ -157,9 +163,9 @@ func _physics_process(delta: float) -> void:
 	if(anim_player):
 		if anim_player.current_animation_position != 0.0 && was_opened_by_burglar:
 			if related_objects && (object_type == 0 || object_type == 1):
-				if !floor_disabled:
+				if !Global.floor_disabled:
 					disable_floor()
-					floor_disabled = true
+					Global.floor_disabled = true
 	
 	if(is_being_hovered_over):
 		was_being_hovered_over = true
@@ -169,30 +175,37 @@ func _physics_process(delta: float) -> void:
 		var index = int(floor(control.hover_over_timer))
 		
 		if(previous_index != index):
-			
+			var i := 0
 			for c in get_all_children(related_objects[previous_index]):
-				var i := 0
-				
-				if(c.owner.name != "Spotlight" && c.name != "Spotlight"):
+				if((c.owner != null and c.owner.name != "Spotlight") && c.name != "Spotlight"):
 					if(c is MeshInstance3D):
 						var count = c.get_surface_override_material_count()
 						for j in range(count):
 							var mesh_material = c.get_active_material(j).duplicate()
 							c.set_surface_override_material(j, mesh_material)
-							mesh_material.albedo_color = base_albedos[i][j] * 1.0
+							mesh_material.albedo_color = related_objects[index].base_albedos[i][j]
 						i += 1	
 		
 		previous_index = index
-		
+		var i := 0
 		for c in get_all_children(related_objects[index]):
-			var i := 0
-			if(c.owner.name != "Spotlight" && c.name != "Spotlight"):
+			if((c.owner != null and c.owner.name != "Spotlight") && c.name != "Spotlight"):
 				if(c is MeshInstance3D):
 					var count = c.get_surface_override_material_count()
 					for j in range(count):
 						var mesh_material = c.get_active_material(j).duplicate()
 						c.set_surface_override_material(j, mesh_material)
-						mesh_material.albedo_color = base_albedos[i][j] * 2.0
+						# Helligkeit des Materials erhöhen
+						var color = related_objects[index].base_albedos[i][j]
+						var hsv = color
+						hsv = Color.from_hsv(
+							color.h,
+							color.s,
+							min(color.v + 0.5, 2.0),
+							color.a
+						)
+
+						mesh_material.albedo_color = hsv
 					i += 1
 			
 		control.hover_over_camera.global_transform = related_objects[index].camera_pos_node.global_transform
@@ -201,16 +214,16 @@ func _physics_process(delta: float) -> void:
 	elif(was_being_hovered_over):
 		
 		for obj in related_objects:
+			var i := 0	
 			for c in get_all_children(obj):
-				var i := 0	
 				
-				if(c.owner.name != "Spotlight" && c.name != "Spotlight"):
+				if((c.owner != null and c.owner.name != "Spotlight") && c.name != "Spotlight"):
 					if(c is MeshInstance3D):
 						var count = c.get_surface_override_material_count()
 						for j in range(count):
 							var mesh_material = c.get_active_material(j).duplicate()
 							c.set_surface_override_material(j, mesh_material)
-							mesh_material.albedo_color = base_albedos[i][j] * 1.0
+							mesh_material.albedo_color = obj.base_albedos[i][j]
 						i += 1
 		was_being_hovered_over = false
 						
@@ -234,13 +247,14 @@ func update_interactable(delta):
 			if related_objects && (object_type == 0 || object_type == 1):
 				if(GlobalFunctions.find_currently_enabled_floor() > control.active_burglar.current_floor):
 					disable_floor()
-					floor_disabled = true
+					Global.floor_disabled = true
 		
 		if anim_position == 0.0 && previous_animation_position != 0.0:
 			if !control.active_burglar.inside:
 				if related_objects && (object_type == 0 || object_type == 1):
 					if(GlobalFunctions.find_currently_enabled_floor() < control.active_burglar.current_floor):
 						enable_floor()
+						Global.floor_disabled = false	
 					
 			close_door = false
 		if(close_door && !control.pause):
@@ -302,20 +316,35 @@ func update_interactable(delta):
 	if(anim_player):	
 		if(!control.pause):
 			previous_animation_position = anim_position	
-
-func _on_area_3d_mouse_entered() -> void:
 	
-	if(!get_node("/root/Control").active_burglar.bag.shown):
-		if(self != get_node("/root/Control").selected_tool):
-			var i = 0
+func _on_area_3d_mouse_entered() -> void:
+	if !get_node("/root/Control").active_burglar.bag.shown:
+		if self != get_node("/root/Control").selected_tool:
+			var i := 0
+
 			for c in get_all_children(self):
-				if(c is MeshInstance3D):
+				if c is MeshInstance3D:
 					var count = c.get_surface_override_material_count()
+
 					for j in range(count):
 						var mesh_material = c.get_active_material(j).duplicate()
+
+						# Originalmaterial als Grundlage behalten
 						c.set_surface_override_material(j, mesh_material)
-						mesh_material.albedo_color = base_albedos[i][j] * 2.0
-					i+=1
+
+						# Helligkeit des Materials erhöhen
+						var color = base_albedos[i][j]
+						var hsv = color
+						hsv = Color.from_hsv(
+							color.h,
+							color.s,
+							min(color.v + 0.5, 2.0),
+							color.a
+						)
+
+						mesh_material.albedo_color = hsv
+
+					i += 1
 						
 						
 			if(get_node("/root/Control/GUI/InteractionButtons").visible):
@@ -376,7 +405,7 @@ func _on_inside_check_area_entered(area: Area3D) -> void:
 			if(area.get_parent() == get_node("/root/Control").active_burglar):
 				if(GlobalFunctions.find_currently_enabled_floor() > control.active_burglar.current_floor):
 					disable_floor()
-					floor_disabled = true
+					Global.floor_disabled = true
 	
 func _on_outside_check_area_entered(area: Area3D) -> void:
 	if(object_type != 1 || is_ground_floor_window):
@@ -387,7 +416,7 @@ func _on_outside_check_area_entered(area: Area3D) -> void:
 			if(area.get_parent() == get_node("/root/Control").active_burglar):
 				if(GlobalFunctions.find_currently_enabled_floor() > control.active_burglar.current_floor):
 					disable_floor()
-					floor_disabled = true
+					Global.floor_disabled = true
 			
 func replay_door_animation():	
 	#TODO this whole thing doesnt work yet	
@@ -428,7 +457,7 @@ func enable_floor():
 					#c.set_deferred("visible", true)
 					if(c is MeshInstance3D):
 						c.set_layer_mask_value(1, true)
-						c.set_layer_mask_value(3, true)
+						c.set_layer_mask_value(4, true)
 				
 				if(c is CollisionObject3D):
 					c.collision_layer = 1
@@ -457,7 +486,7 @@ func disable_floor():
 				#c.set_deferred("visible", false)
 				if(c is MeshInstance3D):
 					c.set_layer_mask_value(1, false)
-					c.set_layer_mask_value(3, true)
+					c.set_layer_mask_value(4, true)
 		
 				if(c is CollisionObject3D):
 					c.collision_layer = 2

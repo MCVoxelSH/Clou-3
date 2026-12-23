@@ -5,6 +5,7 @@
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ljuip"]
 transparency = 1
+cull_mode = 2
 albedo_color = Color(1, 1, 1, 0.14117648)
 
 [sub_resource type="ArrayMesh" id="ArrayMesh_jn2v2"]
@@ -57,6 +58,7 @@ input_ray_pickable = false
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Spotlight/Area3D" unique_id=1518147015]
 transform = Transform3D(-0.08430172, -7.906298e-09, -0.005756244, -1.3193737e-08, 0.04500003, -7.65151e-09, 0.010872901, -6.6951675e-09, -0.044630338, -0.01425357, -0.019293746, -0.05063447)
 shape = SubResource("ConvexPolygonShape3D_hiky8")
+debug_color = Color(0.78686124, 0.42805904, 0.16226679, 0.41960785)
 
 [node name="CameraPosNode" type="Node3D" parent="." unique_id=2095706538]
 transform = Transform3D(-0.92560357, -0.23506103, 0.29665646, 0.09759387, 0.60905546, 0.78710103, -0.36569673, 0.7574949, -0.5408034, 0.1292702, 0.34854758, -0.6812453)

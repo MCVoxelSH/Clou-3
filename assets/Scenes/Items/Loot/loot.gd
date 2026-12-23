@@ -1,5 +1,5 @@
 @tool
-extends "res://assets/scripts/Interactable/interactable.gd"
+extends "res://assets/Scenes/Items/item.gd"
 
 @export_category("Loot")
 
@@ -26,16 +26,17 @@ var is_in_container = false
 func _ready() -> void:
 	if Engine.is_editor_hint():
 		return
-		
-	var parents = GlobalFunctions.get_all_parents(self)
 	
-	for p in parents:
-		if (p.is_in_group("Interactable")):
-			if(p.object_type == 3):
-				is_in_container = true
-				break
+	if(object_type == 4):	
+		var parents = GlobalFunctions.get_all_parents(self)
+		
+		for p in parents:
+			if (p.is_in_group("Interactable")):
+				if(p.object_type == 3):
+					is_in_container = true
+					break
 
-	var area := get_node_or_null("Area3D")
+		var area := get_node_or_null("Area3D")
 		
 	super()
 

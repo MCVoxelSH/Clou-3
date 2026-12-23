@@ -35,7 +35,7 @@ DebugMenu="*uid://cggqb75a8w8r"
 
 [debug]
 
-shapes/collision/shape_color=Color(0.78686124, 0.42805904, 0.16226679, 0.41960785)
+shapes/collision/shape_color=Color(0.79, 0.43634337, 0.16589999, 1)
 
 [display]
 

@@ -4,67 +4,68 @@ extends Node3D
 @export var floor = 0
 
 func _ready() -> void:
-	related_objects.append(get_node("/root/Control").burglary_target)
+	Global.control = get_node("/root/Control")
+	related_objects.append(Global.control.burglary_target)
 
 func enable_floor():
-	for i in range (get_node("/root/Control").active_burglar.current_floor, get_node("/root/Control").get_node(related_objects[0]).number_of_floors + 1):
-		#get_node("/root/Control/"+str(get_node("/root/Control").burglary_target)+"/Inside/Floor"+str(i)).cast_shadow = MeshInstance3D.SHADOW_CASTING_SETTING_ON
-		for c in get_all_children(get_node("/root/Control/"+str(get_node("/root/Control").burglary_target)+"/Inside/Floor"+str(i))):
+	for i in range (Global.control.active_burglar.current_floor, Global.control.get_node(related_objects[0]).number_of_floors + 1):
+		#get_node("/root/Control/"+str(Global.control.burglary_target)+"/Inside/Floor"+str(i)).cast_shadow = MeshInstance3D.SHADOW_CASTING_SETTING_ON
+		for c in get_all_children(get_node("/root/Control/"+str(Global.control.burglary_target)+"/Inside/Floor"+str(i))):
 			if(c.name != "Spotlight"):
 				if(c.is_in_group("Interactable")):
 					if(c.object_type == 4):
 						continue
 					elif(c.object_type == 0 || c.object_type == 1):
-						c.floor_disabled = false
+						Global.floor_disabled = false
 						
 				if(c.process_mode != ProcessMode.PROCESS_MODE_DISABLED):
 					#c.set_deferred("visible", true)
 					if(c is MeshInstance3D):
 						c.set_layer_mask_value(1, true)
-						c.set_layer_mask_value(3, true)
+						c.set_layer_mask_value(4, true)
 						
 				
 			if(c is CollisionObject3D):
 				c.collision_layer = 1
 				
-		#get_node("/root/Control/NavigationRegion3D/"+get_node("/root/Control").burglary_target.name+"/Floor"+str(i)).process_mode = Node.PROCESS_MODE_ALWAYS
+		#get_node("/root/Global.control/NavigationRegion3D/"+Global.control.burglary_target.name+"/Floor"+str(i)).process_mode = Node.PROCESS_MODE_ALWAYS
 		
-		#for c in get_node("/root/Control/NavigationRegion3D/"+related_objects[0]+"/Floor").get_children():
+		#for c in get_node("/root/Global.control/NavigationRegion3D/"+related_objects[0]+"/Floor").get_children():
 			#c.set_deferred("disabled", false)
 			#for ch in c.get_children():
 				#ch.set_deferred("disabled", false)
-		get_node("/root/Control/"+str(get_node("/root/Control").burglary_target)+"/Inside/Floor"+str(i)).process_mode = Node.PROCESS_MODE_INHERIT
+		get_node("/root/Control/"+str(Global.control.burglary_target)+"/Inside/Floor"+str(i)).process_mode = Node.PROCESS_MODE_INHERIT
 	
 func disable_floor():
-	if(!(get_node("/root/Control").active_burglar.inside)):
+	if(!(Global.control.active_burglar.inside)):
 		return
-	for i in range (get_node("/root/Control").active_burglar.current_floor + 1, get_node("/root/Control").get_node(str(related_objects[0])).number_of_floors + 1):
-		#get_node("/root/Control/NavigationRegion3D/"+get_node("/root/Control").burglary_target.name+"Inside/Floor"+str(i)).cast_shadow = MeshInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
-		for c in get_all_children(get_node("/root/Control/"+str(get_node("/root/Control").burglary_target)+"/Inside/Floor"+str(i))):
+	for i in range (Global.control.active_burglar.current_floor + 1, Global.control.get_node(str(related_objects[0])).number_of_floors + 1):
+		#get_node("/root/Global.control/NavigationRegion3D/"+Global.control.burglary_target.name+"Inside/Floor"+str(i)).cast_shadow = MeshInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+		for c in get_all_children(get_node("/root/Control/"+str(Global.control.burglary_target)+"/Inside/Floor"+str(i))):
 			if(c.name != "Spotlight"):
 				if(c.is_in_group("Interactable")):
 					if(c.object_type == 4):
 						continue					
 					elif(c.object_type == 0 || c.object_type == 1):
-						c.floor_disabled = true
+						Global.floor_disabled = true
 				#c.set_deferred("visible", false)
 				if(c is MeshInstance3D):
 					c.set_layer_mask_value(1, false)
-					c.set_layer_mask_value(3, true)
+					c.set_layer_mask_value(4, true)
 		
 			if(c is CollisionObject3D):
 				c.collision_layer = 2
 		
-		#get_node("/root/Control/NavigationRegion3D/"+get_node("/root/Control").burglary_target.name+"/Floor"+str(i)).process_mode = Node.PROCESS_MODE_DISABLED
+		#get_node("/root/Global.control/NavigationRegion3D/"+Global.control.burglary_target.name+"/Floor"+str(i)).process_mode = Node.PROCESS_MODE_DISABLED
 		
-		#for c in get_node("/root/Control/NavigationRegion3D/"+related_objects[0]+"/Floor").get_children():
+		#for c in get_node("/root/Global.control/NavigationRegion3D/"+related_objects[0]+"/Floor").get_children():
 			#for ch in c.get_children():
 				#ch.set_deferred("disabled", true)
 			#c.set_deferred("disabled", true)
 		
-		get_node("/root/Control/"+str(get_node("/root/Control").burglary_target)+"/Inside/Floor"+str(i)).process_mode = Node.PROCESS_MODE_DISABLED
+		get_node("/root/Control/"+str(Global.control.burglary_target)+"/Inside/Floor"+str(i)).process_mode = Node.PROCESS_MODE_DISABLED
 			
-		#get_node("/root/Control/NavigationRegion3D/"+related_objects[0]+"/Floor").set_deferred("disabled", true)
+		#get_node("/root/Global.control/NavigationRegion3D/"+related_objects[0]+"/Floor").set_deferred("disabled", true)
 
 
 func _on_area_3d_area_entered(area: Area3D) -> void:
@@ -98,7 +99,7 @@ func change_visibility(node,area, set_floor:bool):
 				
 		for actor in get_tree().get_nodes_in_group("Actor"):
 			if(true):#actor.is_guard):
-				if(actor.current_floor != get_node("/root/Control").active_burglar.current_floor):
+				if(actor.current_floor != Global.control.active_burglar.current_floor):
 					var mesh = actor.get_child(0)
 					for c in GlobalFunctions.get_all_children(mesh):
 						if(c is MeshInstance3D && c.name != "Plane"):
@@ -117,7 +118,7 @@ func change_visibility(node,area, set_floor:bool):
 								c.set_surface_override_material(i, mesh_material)
 								mesh_material.transparency = 0
 								mesh_material.albedo_color.a = 1
-		if(node == get_node("/root/Control").active_burglar):
+		if(node == Global.control.active_burglar):
 			enable_floor()
 			disable_floor()
 			
