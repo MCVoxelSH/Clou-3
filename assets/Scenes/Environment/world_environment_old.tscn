@@ -1,0 +1,24 @@
+[gd_scene format=3 uid="uid://dtabu1hdf0eeo"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_ps07l"]
+sky_horizon_color = Color(0.64625, 0.65575, 0.67075, 1)
+ground_horizon_color = Color(0.64625, 0.65575, 0.67075, 1)
+
+[sub_resource type="Sky" id="Sky_baxfs"]
+sky_material = SubResource("ProceduralSkyMaterial_ps07l")
+
+[sub_resource type="Environment" id="Environment_c0if4"]
+background_color = Color(0.0071415612, 0.0071415612, 0.0071415603, 1)
+sky = SubResource("Sky_baxfs")
+tonemap_white = 6.0
+ssao_enabled = true
+fog_enabled = true
+fog_mode = 1
+fog_density = 1.0
+fog_depth_curve = 2.0
+fog_depth_begin = 0.0
+fog_depth_end = 75.0
+
+[node name="WorldEnvironmentOld" type="WorldEnvironment" unique_id=827289508]
+process_mode = 4
+environment = SubResource("Environment_c0if4")

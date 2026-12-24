@@ -1,0 +1,19 @@
+/mnt/Samsung1/Godot/clou! 3 main/clou!-3 - latest attempt/.godot/mono/temp/bin/Debug/Clou! 2.2.deps.json
+/mnt/Samsung1/Godot/clou! 3 main/clou!-3 - latest attempt/.godot/mono/temp/bin/Debug/Clou! 2.2.runtimeconfig.json
+/mnt/Samsung1/Godot/clou! 3 main/clou!-3 - latest attempt/.godot/mono/temp/bin/Debug/Clou! 2.2.runtimeconfig.dev.json
+/mnt/Samsung1/Godot/clou! 3 main/clou!-3 - latest attempt/.godot/mono/temp/bin/Debug/Clou! 2.2.dll
+/mnt/Samsung1/Godot/clou! 3 main/clou!-3 - latest attempt/.godot/mono/temp/bin/Debug/Clou! 2.2.pdb
+/mnt/Samsung1/Godot/clou! 3 main/clou!-3 - latest attempt/.godot/mono/temp/bin/Debug/GodotSharp.dll
+/mnt/Samsung1/Godot/clou! 3 main/clou!-3 - latest attempt/.godot/mono/temp/bin/Debug/GodotSharpEditor.dll
+/mnt/Samsung1/Godot/clou! 3 main/clou!-3 - latest attempt/.godot/mono/temp/obj/Debug/Clou! 2.2.csproj.AssemblyReference.cache
+/mnt/Samsung1/Godot/clou! 3 main/clou!-3 - latest attempt/.godot/mono/temp/obj/Debug/Clou! 2.2.GeneratedMSBuildEditorConfig.editorconfig
+/mnt/Samsung1/Godot/clou! 3 main/clou!-3 - latest attempt/.godot/mono/temp/obj/Debug/Clou! 2.2.AssemblyInfoInputs.cache
+/mnt/Samsung1/Godot/clou! 3 main/clou!-3 - latest attempt/.godot/mono/temp/obj/Debug/Clou! 2.2.AssemblyInfo.cs
+/mnt/Samsung1/Godot/clou! 3 main/clou!-3 - latest attempt/.godot/mono/temp/obj/Debug/Clou! 2.2.csproj.CoreCompileInputs.cache
+/mnt/Samsung1/Godot/clou! 3 main/clou!-3 - latest attempt/.godot/mono/temp/obj/Debug/Clou! 2.2.sourcelink.json
+/mnt/Samsung1/Godot/clou! 3 main/clou!-3 - latest attempt/.godot/mono/temp/obj/Debug/Clou! 2.2.csproj.Up2Date
+/mnt/Samsung1/Godot/clou! 3 main/clou!-3 - latest attempt/.godot/mono/temp/obj/Debug/Clou! 2.2.dll
+/mnt/Samsung1/Godot/clou! 3 main/clou!-3 - latest attempt/.godot/mono/temp/obj/Debug/refint/Clou! 2.2.dll
+/mnt/Samsung1/Godot/clou! 3 main/clou!-3 - latest attempt/.godot/mono/temp/obj/Debug/Clou! 2.2.pdb
+/mnt/Samsung1/Godot/clou! 3 main/clou!-3 - latest attempt/.godot/mono/temp/obj/Debug/Clou! 2.2.genruntimeconfig.cache
+/mnt/Samsung1/Godot/clou! 3 main/clou!-3 - latest attempt/.godot/mono/temp/obj/Debug/ref/Clou! 2.2.dll

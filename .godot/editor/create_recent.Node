@@ -1,4 +1,6 @@
 Node3D
+OmniLight3D
+WeatherController
 CollisionShape3D
 StaticBody3D
 CSGSphere3D
@@ -10,5 +12,3 @@ RayCast3D
 AnimationPlayer
 Area3D
 MultiMeshInstance3D
-NavigationObstacle3D
-NavigationRegion3D

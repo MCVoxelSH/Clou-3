@@ -36,6 +36,7 @@
 [ext_resource type="PackedScene" uid="uid://ccfslyryvuwdi" path="res://Clou2/Clou2_unpack_new_textures/models/Characters/Oldman_2_2760.glb" id="35_n5dyn"]
 [ext_resource type="PackedScene" uid="uid://d0gkbrx73fxlc" path="res://Clou2/Clou2_unpack_new_textures/models/Kabeln/Kabel_Lichtmast2_2594.glb" id="36_n5dyn"]
 [ext_resource type="PackedScene" uid="uid://8futm6xbxjpu" path="res://Clou2/Scenes/moving_camera.tscn" id="37_l3al1"]
+[ext_resource type="PackedScene" uid="uid://c0xjv77cxudkr" path="res://Clou2/Scenes/laterne_[türkis].tscn" id="39_xgyxw"]
 [ext_resource type="Script" uid="uid://w5jen7f5xr1b" path="res://assets/scripts/building.gd" id="e1"]
 [ext_resource type="Script" uid="uid://mxilmvvlncsr" path="res://assets/Scenes/Items/Loot/loot.gd" id="e16"]
 
@@ -14594,6 +14595,107 @@ shape = SubResource("BoxShape3D_ee258")
 
 [node name="MovingCamera" parent="Outside" unique_id=760186089 instance=ExtResource("37_l3al1")]
 transform = Transform3D(0.79668665, -0.21841916, 0.5635453, -0.2477597, 0.73244745, 0.63414145, -0.5512762, -0.64483577, 0.5294156, -4.104268, 0.8420847, 21.205875)
+
+[node name="Lanterns" type="Node3D" parent="Outside" unique_id=1286730012]
+
+[node name="Laterne [Türkis]" parent="Outside/Lanterns" unique_id=262818944 instance=ExtResource("39_xgyxw")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 0.4615246, 0.34732333, 22.71772)
+
+[node name="Laterne [Türkis]2" parent="Outside/Lanterns" unique_id=2015361978 instance=ExtResource("39_xgyxw")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -0.5384754, 0.34732333, 22.71772)
+
+[node name="Laterne [Türkis]9" parent="Outside/Lanterns" unique_id=1321906379 instance=ExtResource("39_xgyxw")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -1.5384754, 0.34732333, 22.71772)
+
+[node name="Laterne [Türkis]13" parent="Outside/Lanterns" unique_id=717693774 instance=ExtResource("39_xgyxw")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -1.5384754, 0.34732333, 20.434874)
+
+[node name="Laterne [Türkis]21" parent="Outside/Lanterns" unique_id=57543583 instance=ExtResource("39_xgyxw")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -5.5384755, 0.34732333, 20.434874)
+
+[node name="Laterne [Türkis]22" parent="Outside/Lanterns" unique_id=963951255 instance=ExtResource("39_xgyxw")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -2.5, 0.347, 21.435)
+
+[node name="Laterne [Türkis]23" parent="Outside/Lanterns" unique_id=243045431 instance=ExtResource("39_xgyxw")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 0.57271624, 0.347, 20.618681)
+
+[node name="Laterne [Türkis]24" parent="Outside/Lanterns" unique_id=360103943 instance=ExtResource("39_xgyxw")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 1.1610234, 0.347, 21.518158)
+
+[node name="Laterne [Türkis]3" parent="Outside/Lanterns" unique_id=1633892872 instance=ExtResource("39_xgyxw")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 2.4615245, 0.34732333, 22.71772)
+
+[node name="Laterne [Türkis]4" parent="Outside/Lanterns" unique_id=2086536005 instance=ExtResource("39_xgyxw")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 1.4615246, 0.34732333, 22.71772)
+
+[node name="Laterne [Türkis]5" parent="Outside/Lanterns" unique_id=382189566 instance=ExtResource("39_xgyxw")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -2.7884755, 0.34732333, 22.71772)
+
+[node name="Laterne [Türkis]6" parent="Outside/Lanterns" unique_id=171154694 instance=ExtResource("39_xgyxw")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -3.7884755, 0.34732333, 22.71772)
+
+[node name="Laterne [Türkis]7" parent="Outside/Lanterns" unique_id=877670872 instance=ExtResource("39_xgyxw")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -4.7884755, 0.34732333, 22.71772)
+
+[node name="Laterne [Türkis]8" parent="Outside/Lanterns" unique_id=1969493129 instance=ExtResource("39_xgyxw")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -5.7884755, 0.34732333, 22.71772)
+
+[node name="Laterne [Türkis]20" parent="Outside/Lanterns" unique_id=1211525178 instance=ExtResource("39_xgyxw")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -6.7884755, 0.34732333, 22.71772)
+
+[node name="Laterne [Türkis]26" parent="Outside/Lanterns" unique_id=449598226 instance=ExtResource("39_xgyxw")]
+transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, -6.869225, 0.34732333, 22.2061)
+
+[node name="Laterne [Türkis]27" parent="Outside/Lanterns" unique_id=831578449 instance=ExtResource("39_xgyxw")]
+transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, -6.869225, 0.34732333, 21.2061)
+
+[node name="Laterne [Türkis]28" parent="Outside/Lanterns" unique_id=1567807320 instance=ExtResource("39_xgyxw")]
+transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, -6.869225, 0.34732333, 20.2061)
+
+[node name="Laterne [Türkis]29" parent="Outside/Lanterns" unique_id=1941069919 instance=ExtResource("39_xgyxw")]
+transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, -6.869225, 0.34732333, 19.2061)
+
+[node name="Laterne [Türkis]31" parent="Outside/Lanterns" unique_id=1680579448 instance=ExtResource("39_xgyxw")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.985425, 0.34732333, 19.20335)
+
+[node name="Laterne [Türkis]32" parent="Outside/Lanterns" unique_id=1272667593 instance=ExtResource("39_xgyxw")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.985425, 0.34732333, 20.20335)
+
+[node name="Laterne [Türkis]33" parent="Outside/Lanterns" unique_id=1226682782 instance=ExtResource("39_xgyxw")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.985425, 0.34732333, 21.20335)
+
+[node name="Laterne [Türkis]34" parent="Outside/Lanterns" unique_id=691607886 instance=ExtResource("39_xgyxw")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.985425, 0.34732333, 22.20335)
+
+[node name="Laterne [Türkis]30" parent="Outside/Lanterns" unique_id=1936758756 instance=ExtResource("39_xgyxw")]
+transform = Transform3D(1.3113416e-07, 0, 1, 0, 1, 0, -1, 0, 1.3113416e-07, -6.869225, 0.34732333, 18.2061)
+
+[node name="Laterne [Türkis]10" parent="Outside/Lanterns" unique_id=1063718790 instance=ExtResource("39_xgyxw")]
+transform = Transform3D(1.3113416e-07, 0, 1, 0, 1, 0, -1, 0, 1.3113416e-07, -4.929075, 0.34732333, 18.3013)
+
+[node name="Laterne [Türkis]11" parent="Outside/Lanterns" unique_id=929637360 instance=ExtResource("39_xgyxw")]
+transform = Transform3D(1.3113416e-07, 0, 1, 0, 1, 0, -1, 0, 1.3113416e-07, -3.9290752, 0.34732333, 18.3013)
+
+[node name="Laterne [Türkis]12" parent="Outside/Lanterns" unique_id=550276015 instance=ExtResource("39_xgyxw")]
+transform = Transform3D(1.3113416e-07, 0, 1, 0, 1, 0, -1, 0, 1.3113416e-07, -2.9290752, 0.34732333, 18.3013)
+
+[node name="Laterne [Türkis]14" parent="Outside/Lanterns" unique_id=263103816 instance=ExtResource("39_xgyxw")]
+transform = Transform3D(1.3113416e-07, 0, 1, 0, 1, 0, -1, 0, 1.3113416e-07, -5.929075, 0.34732333, 18.3013)
+
+[node name="Laterne [Türkis]15" parent="Outside/Lanterns" unique_id=604583777 instance=ExtResource("39_xgyxw")]
+transform = Transform3D(1.3113416e-07, 0, 1, 0, 1, 0, -1, 0, 1.3113416e-07, -1.6790733, 0.34732333, 18.3013)
+
+[node name="Laterne [Türkis]16" parent="Outside/Lanterns" unique_id=1582870452 instance=ExtResource("39_xgyxw")]
+transform = Transform3D(1.3113416e-07, 0, 1, 0, 1, 0, -1, 0, 1.3113416e-07, -0.67907333, 0.34732333, 18.3013)
+
+[node name="Laterne [Türkis]17" parent="Outside/Lanterns" unique_id=1605833967 instance=ExtResource("39_xgyxw")]
+transform = Transform3D(1.3113416e-07, 0, 1, 0, 1, 0, -1, 0, 1.3113416e-07, 0.32092667, 0.34732333, 18.3013)
+
+[node name="Laterne [Türkis]18" parent="Outside/Lanterns" unique_id=1509862363 instance=ExtResource("39_xgyxw")]
+transform = Transform3D(1.3113416e-07, 0, 1, 0, 1, 0, -1, 0, 1.3113416e-07, 1.3209267, 0.34732333, 18.3013)
+
+[node name="Laterne [Türkis]19" parent="Outside/Lanterns" unique_id=350764812 instance=ExtResource("39_xgyxw")]
+transform = Transform3D(1.3113416e-07, 0, 1, 0, 1, 0, -1, 0, 1.3113416e-07, 2.5709267, 0.34732333, 18.3013)
 
 [connection signal="mouse_entered" from="Inside/Floor0/Preisaufbewahrung/Loot/Teddy/Area3D" to="Inside/Floor0/Preisaufbewahrung/Loot/Teddy" method="_on_area_3d_mouse_entered"]
 [connection signal="mouse_exited" from="Inside/Floor0/Preisaufbewahrung/Loot/Teddy/Area3D" to="Inside/Floor0/Preisaufbewahrung/Loot/Teddy" method="_on_area_3d_mouse_exited"]

@@ -1,0 +1,8 @@
+[gd_scene format=3 uid="uid://cej3wxvxducwc"]
+
+[ext_resource type="PackedScene" uid="uid://xxi22fpf57jq" path="res://Clou2/Scenes/laterne.tscn" id="1_e0oi1"]
+[ext_resource type="PackedScene" uid="uid://7nf3m27grqxr" path="res://Clou2/Clou2_unpack_new_textures/models/Laternen/Laterne_Traditionell_961.glb" id="2_6p2sk"]
+
+[node name="Laterne [Traditionell]" unique_id=262818944 instance=ExtResource("1_e0oi1")]
+
+[node name="Laterne_Traditionell_961" parent="." index="0" unique_id=1035655088 instance=ExtResource("2_6p2sk")]

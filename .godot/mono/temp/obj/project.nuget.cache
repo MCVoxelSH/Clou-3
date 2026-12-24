@@ -1,0 +1,14 @@
+{
+  "version": 2,
+  "dgSpecHash": "LrqCDy6cw3c=",
+  "success": true,
+  "projectFilePath": "/mnt/Samsung1/Godot/clou! 3 main/clou!-3 - latest attempt/Clou! 2.2.csproj",
+  "expectedPackageFiles": [
+    "/home/adrianhorn/.nuget/packages/godot.sourcegenerators/4.8.0/godot.sourcegenerators.4.8.0.nupkg.sha512",
+    "/home/adrianhorn/.nuget/packages/godotsharp/4.8.0/godotsharp.4.8.0.nupkg.sha512",
+    "/home/adrianhorn/.nuget/packages/godotsharpeditor/4.8.0/godotsharpeditor.4.8.0.nupkg.sha512",
+    "/home/adrianhorn/.nuget/packages/microsoft.netcore.app.ref/10.0.16/microsoft.netcore.app.ref.10.0.16.nupkg.sha512",
+    "/home/adrianhorn/.nuget/packages/microsoft.aspnetcore.app.ref/10.0.16/microsoft.aspnetcore.app.ref.10.0.16.nupkg.sha512"
+  ],
+  "logs": []
+}

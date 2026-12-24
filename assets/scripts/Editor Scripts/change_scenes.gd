@@ -2,7 +2,7 @@
 extends EditorScript
 
 # 1. Path to your new scene
-const NEW_SCENE_PATH = "res://Clou2/Scenes/Tür_Innen.tscn"
+const NEW_SCENE_PATH = "res://Clou2/Scenes/laterne_[türkis].tscn"
 
 func _run() -> void:
 	var interface := EditorInterface

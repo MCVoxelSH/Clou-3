@@ -29,6 +29,9 @@
 [ext_resource type="PackedScene" uid="uid://cr86cxv848fjp" path="res://Clou2/Clou2_unpack_new_textures/models/Straßen/street_Straße_Gerade1Schräg_26.glb" id="19_jcrui"]
 [ext_resource type="PackedScene" uid="uid://c8vd73pwdvls" path="res://Clou2/Clou2_unpack_new_textures/models/Straßen/street_Straße_Gerade1_25.glb" id="20_dpdhc"]
 [ext_resource type="PackedScene" uid="uid://ceodpos6gilhc" path="res://Clou2/Scenes/Camera.tscn" id="20_l20mr"]
+[ext_resource type="PackedScene" uid="uid://c0xjv77cxudkr" path="res://Clou2/Scenes/laterne_[türkis].tscn" id="21_g0yg2"]
+[ext_resource type="PackedScene" uid="uid://cej3wxvxducwc" path="res://Clou2/Scenes/laterne_[traditionell].tscn" id="21_op2cs"]
+[ext_resource type="Script" uid="uid://24nd6q4lx7lu" path="res://Clou2/Scenes/laterne.gd" id="22_iuetg"]
 [ext_resource type="Texture2D" uid="uid://c7uv1q8vj56jk" path="res://Clou2/Clou2_unpack_new_textures/models/Wände/Außenwände/W_A3_xxxx [Steine]_1163_0.png" id="23_63smi"]
 [ext_resource type="PackedScene" uid="uid://do8e1vhs0ky8t" path="res://assets/Scenes/Items/Loot/loot.tscn" id="24_focqe"]
 [ext_resource type="PackedScene" uid="uid://cg0s0m5forc8x" path="res://Clou2/Clou2_unpack_new_textures/models/Türen/Tür [SchwarzesGlas]_802.glb" id="25_0g10l"]
@@ -7089,6 +7092,44 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.39825326, 7.748604e-07, 0.
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Outside/Water/WassertankHafen_984/Z_up_to_Y_up/WassertankHafen/group7/pPlane5/pPlaneShape5/StaticBody3D" unique_id=183868215]
 shape = SubResource("BoxShape3D_l20mr")
 debug_color = Color(0.78686124, 0.42805904, 0.16226679, 0.41960785)
+
+[node name="Laternen" type="Node3D" parent="Outside" unique_id=854539872]
+
+[node name="Laterne [Traditionell]" parent="Outside/Laternen" unique_id=1177344286 instance=ExtResource("21_op2cs")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.4004109, 0.398108, -0.28564826)
+
+[node name="Laterne [Traditionell]2" parent="Outside/Laternen" unique_id=2106272909 instance=ExtResource("21_op2cs")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.4004109, 0.398108, 0.71435183)
+
+[node name="Laterne [Traditionell]3" parent="Outside/Laternen" unique_id=209966347 instance=ExtResource("21_op2cs")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.4004109, 0.398108, 1.9643517)
+
+[node name="Laterne [Traditionell]4" parent="Outside/Laternen" unique_id=241411914 instance=ExtResource("21_op2cs")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.4004109, 0.398108, 2.9643521)
+
+[node name="Laterne [Türkis]" type="Node3D" parent="Outside/Laternen" unique_id=262818944 instance=ExtResource("21_g0yg2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.4695829, 0.97764874, -2.4176586)
+script = ExtResource("22_iuetg")
+
+[node name="Laterne [Türkis]2" type="Node3D" parent="Outside/Laternen" unique_id=1908635960 instance=ExtResource("21_g0yg2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.4695829, 0.97764874, -3.4176586)
+script = ExtResource("22_iuetg")
+
+[node name="Laterne [Türkis]3" type="Node3D" parent="Outside/Laternen" unique_id=2103161786 instance=ExtResource("21_g0yg2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.4695829, 0.97764874, -4.4176593)
+script = ExtResource("22_iuetg")
+
+[node name="Laterne [Türkis]4" type="Node3D" parent="Outside/Laternen" unique_id=472750713 instance=ExtResource("21_g0yg2")]
+transform = Transform3D(-1, 0, -8.7422784e-08, 0, 1, 0, 8.7422784e-08, 0, -1, -1.276433, 0.9776487, -4.4148097)
+script = ExtResource("22_iuetg")
+
+[node name="Laterne [Türkis]5" type="Node3D" parent="Outside/Laternen" unique_id=1127297232 instance=ExtResource("21_g0yg2")]
+transform = Transform3D(-1, 0, -8.7422784e-08, 0, 1, 0, 8.7422784e-08, 0, -1, -1.276433, 0.9776487, -3.4648094)
+script = ExtResource("22_iuetg")
+
+[node name="Laterne [Türkis]6" type="Node3D" parent="Outside/Laternen" unique_id=1156940869 instance=ExtResource("21_g0yg2")]
+transform = Transform3D(-1, 0, -8.7422784e-08, 0, 1, 0, 8.7422784e-08, 0, -1, -1.276433, 0.9776487, -2.4648094)
+script = ExtResource("22_iuetg")
 
 [node name="Inside" type="Node3D" parent="." unique_id=1753696501]
 

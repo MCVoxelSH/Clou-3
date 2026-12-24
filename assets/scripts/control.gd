@@ -11,8 +11,6 @@ const FPS:= 24.0
 @export var engine_speed_overwrite:float = 60.0
 
 @export var play = false
-#@export execute_plan = false
-#@export load_replay = false
 
 @export var burglary_target:NodePath
 @onready var burglary_target_name:StringName = get_node(burglary_target).name
@@ -2108,7 +2106,7 @@ func replay_forwards(actor:Node3D):
 								print_caught_message("missing object found at " + str(ticks)+" by "+ actor.unique_name)
 							elif(inspected_object.damaged):
 								print_caught_message("opened object found at " + str(ticks)+" by "+ actor.unique_name)
-					else:
+					elif(actor.is_guard):
 						print_caught_message("missing object found at " + str(ticks)+" by "+ actor.unique_name)
 				elif(actor.replay[actor.id][2] == "look at"):
 					if(get_node(str(actor.replay[actor.id][1])).damage == object_durability):

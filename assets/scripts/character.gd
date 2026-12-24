@@ -717,15 +717,10 @@ func set_target_position(target_position: Vector3, record: bool):
 							for j in range(25):
 								parts.clear()
 								parts.append(-1)
-								if(control.highlighted_object is MeshInstance3D):
-									parts.append(str(control.highlighted_object.get_path()))
-								else:	
-									parts.append(str(control.highlighted_object.get_path()))
+								parts.append(str(control.highlighted_object.get_path()))
 								parts.append("inspect")
 								replay.append(parts.duplicate())
 								ticks_at_position+= 1
-									
-					
 						else:
 							for j in range(25):
 								parts.clear()

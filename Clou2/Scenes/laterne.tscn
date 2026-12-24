@@ -1,0 +1,10 @@
+[gd_scene format=3 uid="uid://xxi22fpf57jq"]
+
+[ext_resource type="Script" uid="uid://24nd6q4lx7lu" path="res://Clou2/Scenes/laterne.gd" id="1_804ny"]
+
+[node name="Laterne" type="Node3D" unique_id=262818944]
+script = ExtResource("1_804ny")
+
+[node name="OmniLight3D" type="OmniLight3D" parent="." unique_id=461703991]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.05163627, 0.21135482, 0)
+omni_range = 25.0
