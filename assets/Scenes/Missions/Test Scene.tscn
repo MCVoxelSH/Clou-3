@@ -254,7 +254,7 @@ directionalLight = NodePath("../DirectionalLight3D")
 seasons = Array[Object]([ExtResource("5_vtu13"), ExtResource("74_3aybt")])
 timeSpeedMultiplier = 5.0
 startTime = 0.0
-startWeather = 4
+startWeather = 1
 metadata/_custom_type_script = "uid://csewarsh2v8fx"
 
 [node name="NavigationRegion3D" type="NavigationRegion3D" parent="." unique_id=65299734]

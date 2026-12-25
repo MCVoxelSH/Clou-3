@@ -214,13 +214,15 @@ func _process(delta: float) -> void:
 	if(selected_tool):	
 		selected_tool.global_position = _camera.project_position(get_viewport().get_mouse_position(), 3.0)
 	
+	if(Input.is_action_just_pressed("debug_toggle")):
+			#if(engine_speed != engine_speed_overwrite):
+			#	engine_speed = engine_speed_overwrite 
+			#else:
+			#	engine_speed = 60.0
+			#change_game_speed(previous_slider_value)
+			debug_mode = !debug_mode
+	
 	if(debug_mode):
-		if(Input.is_action_just_pressed("debug_speed_toggle")):
-			if(engine_speed != engine_speed_overwrite):
-				engine_speed = engine_speed_overwrite 
-			else:
-				engine_speed = 60.0
-			change_game_speed(previous_slider_value)
 		
 		if(Input.is_action_pressed("go_back_one_tick")):
 			if(ticks > 0):
@@ -1589,7 +1591,7 @@ func replay_backwards(actor:Node3D):
 				cash -= object.value
 				actor.current_carrying_weight -= object.weight
 				actor.bag.get_child(0).get_child(0).remove_child(object)
-				get_node("NavigationRegion3D/" + burglary_target_name + ("/Outside" if !active_burglar.inside else ("/Inside" + "/Floor" + str(active_burglar.current_floor)))).add_child(object)
+				get_node("NavigationRegion3D/" + burglary_target_name + ("/Outside" if !actor.inside else ("/Inside" + "/Floor" + str(actor.current_floor)))).add_child(object)
 				selected_car.current_load -= object.weight
 				object.remove_from_group("Item")
 				object.add_to_group("Interactable")
@@ -1679,12 +1681,13 @@ func replay_backwards(actor:Node3D):
 							actor.show_text_bubble("the object is locked!")
 						#get_node(str(actor.replay[actor.id][1])).anim_player.advance(-delta)
 				#actor.is_opening = true
-	elif(typeof(actor.replay[actor.id][1]) == TYPE_VECTOR3):
+	elif(typeof(actor.replay[actor.id][1]) == TYPE_VECTOR3 && (ticks <= actor.replay[actor.id][0] || actor.replay[actor.id][0] == -1)):
 		if(actor.replay[actor.id][2] == "droplootend"):
 			var dropped_loot = replay_items.get(str(actor.replay[actor.id][4]))
 			if(dropped_loot and dropped_loot.object_type == 11):
 				actor.current_carrying_weight += dropped_loot.weight
 				cash += dropped_loot.value
+				selected_car.current_load += dropped_loot.weight
 				create_item_from_interactable(dropped_loot, actor)
 		elif(actor.replay[actor.id][2] != "droplootstart"):
 			actor.is_zoomed_onto_object = false
@@ -2115,11 +2118,13 @@ func replay_forwards(actor:Node3D):
 	elif(typeof(actor.replay[actor.id][1]) == TYPE_VECTOR3 && (ticks >= actor.replay[actor.id][0] || actor.replay[actor.id][0] == -1)):
 		if(actor.replay[actor.id][2] == "droplootend"):
 			var dropped_loot = replay_items.get(str(actor.replay[actor.id][4]))
+		
 			if(dropped_loot and dropped_loot.object_type == 10):
 				actor.current_carrying_weight -= dropped_loot.weight
 				cash -= dropped_loot.value
+				selected_car.current_load -= dropped_loot.weight
 				dropped_loot.get_parent().remove_child(dropped_loot)
-				get_node("NavigationRegion3D/" + burglary_target_name + ("/Outside" if !active_burglar.inside else ("/Inside" + "/Floor" + str(active_burglar.current_floor)))).add_child(dropped_loot)
+				get_node("NavigationRegion3D/" + burglary_target_name + ("/Outside" if !actor.inside else ("/Inside" + "/Floor" + str(actor.current_floor)))).add_child(dropped_loot)
 				dropped_loot.remove_from_group("Item")
 				dropped_loot.add_to_group("Interactable")
 				dropped_loot.object_type = 11
@@ -2336,7 +2341,7 @@ func replay_forwards(actor:Node3D):
 						
 						if(!found_specific_tick):
 							for i in range(actor.replay.size()-1 - actor.id):
-								actor.replay.erase(actor.replay.back())
+								actor.replay.pop_back()
 							
 							for i in range(25):
 								var parts = []

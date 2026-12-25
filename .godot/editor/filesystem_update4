@@ -1,13 +1,7 @@
-res://Clou2/Scenes/laterne.tscn
+res://addons/GodotWeatherSystem/weather_controller.tscn
 res://addons/GodotWeatherSystem/shaders/weather_system_sky.gdshader
 res://addons/GodotWeatherSystem/seasons/summer.tres
 res://assets/Shaders/distance_fog.gdshader
 res://addons/GodotWeatherSystem/seasons/winter.tres
-res://addons/GodotWeatherSystem/scripts/WeatherController.cs
-res://addons/GodotWeatherSystem/scripts/PrecipitationResource.cs
-res://addons/GodotWeatherSystem/scripts/WeatherResource.cs
-res://addons/GodotWeatherSystem/scripts/WeatherOccurrenceResource.cs
-res://addons/GodotWeatherSystem/scripts/SkyColourResource.cs
-res://addons/GodotWeatherSystem/scripts/SeasonResource.cs
-res://sample_scene/scripts/TerrainWeatherHandler.cs
-res://addons/GodotWeatherSystem/weather/rain.tres
+res://assets/scripts/control.gd
+res://assets/Scenes/Missions/Test Scene.tscn
