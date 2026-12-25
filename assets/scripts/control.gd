@@ -1670,10 +1670,10 @@ func replay_backwards(actor:Node3D):
 					#TODO ??? why does it check for object type 1 and 2, I added to allow it when going through windows from the inside, does it work?
 						if(get_node(str(actor.replay[actor.id][1])).damage == object_durability || actor.is_guard): #&& get_node(str(actor.replay[actor.id][1])).object_type != 0 &&get_node(str(actor.replay[actor.id][1])).object_type != 1):
 							if(actor.replay[actor.id][3]== "last" && get_node(str(actor.replay[actor.id][1])).anim_player.current_animation_position == 0.0):#if(get_node(str(actor.replay[actor.id][1])).anim_player.is_playing()): 
-								get_node(str(actor.replay[actor.id][1])).play_animation(get_node(str(actor.replay[actor.id][1])).animation_name, false, true)
+								pass#REMINDER I removed this, since the doors should record this themselves#get_node(str(actor.replay[actor.id][1])).play_animation(get_node(str(actor.replay[actor.id][1])).animation_name, false, true)
 							elif(actor.replay[actor.id][3]== "last"):
 								if(get_node(str(actor.replay[actor.id][1])).object_type != 0):
-									get_node(str(actor.replay[actor.id][1])).play_animation(get_node(str(actor.replay[actor.id][1])).animation_name, true, true)
+									pass#get_node(str(actor.replay[actor.id][1])).play_animation(get_node(str(actor.replay[actor.id][1])).animation_name, true, true)
 						#REMINDER what is this for?
 						elif(get_node(str(actor.replay[actor.id][1])).damage != object_durability && !(get_node(str(actor.replay[actor.id][1])).object_type == 1 && actor.inside)):
 							actor.show_text_bubble("the object is locked!")

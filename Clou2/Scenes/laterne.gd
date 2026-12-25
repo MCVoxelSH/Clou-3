@@ -7,7 +7,7 @@ func _ready() -> void:
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _physics_process(_delta: float) -> void:
-	if(weather.timeOfDay < weather.dayDuration/4.0 || weather.timeOfDay > weather.dayDuration*0.75):
+	if(weather.timeOfDay < weather.dayDuration*0.25 || weather.timeOfDay > weather.dayDuration*0.75):
 		$OmniLight3D.visible = true
 	else:
 		$OmniLight3D.visible = false

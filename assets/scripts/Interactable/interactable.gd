@@ -227,9 +227,8 @@ func _physics_process(delta: float) -> void:
 						i += 1
 		was_being_hovered_over = false
 						
-func update_interactable(delta):
+func update_interactable(_delta):
 	
-	var control = get_node("/root/Control")
 	var anim_position := 0.0
 	
 	if anim_player:
@@ -303,8 +302,8 @@ func update_interactable(delta):
 		#print(anim_position * get_node("/root/Control/").FPS)
 	if (is_equal_approx(anim_position, current_animation_clip_length) && previous_animation_dir == 1) || (previous_animation_dir == -1 && is_equal_approx(anim_position, clip.end)):
 		if clip.loop:
-			if(!get_node("/root/Control/").backwards):
-				anim_player.seek(clip.start / get_node("/root/Control/").FPS, true)
+			if(!control.backwards):
+				anim_player.seek(clip.start / control.FPS, true)
 			else:
 				anim_player.seek(current_animation_clip_length, true)
 		else:
@@ -318,8 +317,8 @@ func update_interactable(delta):
 			previous_animation_position = anim_position	
 	
 func _on_area_3d_mouse_entered() -> void:
-	if !get_node("/root/Control").active_burglar.bag.shown:
-		if self != get_node("/root/Control").selected_tool:
+	if !control.active_burglar.bag.shown:
+		if self != control.selected_tool:
 			var i := 0
 
 			for c in get_all_children(self):
@@ -350,16 +349,16 @@ func _on_area_3d_mouse_entered() -> void:
 			if(get_node("/root/Control/GUI/InteractionButtons").visible):
 				return
 						
-			get_node("/root/Control").highlighted_object = self
+			control.highlighted_object = self
 			if(object_type == 2 || object_type == 8):
-				get_node("/root/Control").subviewport_container.visible = true
+				control.subviewport_container.visible = true
 				is_being_hovered_over = true
 				
 		#print(get_parent().name)
 
 func _on_area_3d_mouse_exited() -> void:
 	
-	if(!get_node("/root/Control").active_burglar.bag.shown):
+	if(!control.active_burglar.bag.shown):
 		var i = 0
 		for c in get_all_children(self):
 			if(c is MeshInstance3D):
@@ -373,13 +372,13 @@ func _on_area_3d_mouse_exited() -> void:
 		if(get_node("/root/Control/GUI/InteractionButtons").visible):
 			return				
 		if(!Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)):
-			get_node("/root/Control").highlighted_object = null
-			get_node("/root/Control").subviewport_container.visible = false
+			control.highlighted_object = null
+			control.subviewport_container.visible = false
 			is_being_hovered_over = false
 		if(object_type == 2 || object_type == 8):
-			get_node("/root/Control").subviewport_container.visible = false
+			control.subviewport_container.visible = false
 			is_being_hovered_over = false
-			get_node("/root/Control").hover_over_timer = 0.0
+			control.hover_over_timer = 0.0
 		#print(get_parent().highlighted_object)
 		
 func append_door_opening(direction:String):
@@ -387,7 +386,7 @@ func append_door_opening(direction:String):
 		#if(!door_closed_at_ticks.is_empty()):
 			#if(door_closed_at_ticks[index][0]== get_node("/root/Control").ticks):
 				#return
-		array.append(get_node("/root/Control").ticks)
+		array.append(control.ticks)
 		#if(get_node("/root/Control").backwards):
 			#array.append(direction)
 		#else:
@@ -400,9 +399,9 @@ func _on_inside_check_area_entered(area: Area3D) -> void:
 	if(area.get_parent().is_in_group("Actor")):
 		if(object_type != 1 || is_ground_floor_window):
 			area.get_parent().inside = true
-			if(area.owner == get_node("/root/Control").active_burglar):
-				get_node("/root/Control").disable_spring_arm()
-			if(area.get_parent() == get_node("/root/Control").active_burglar):
+			if(area.owner == control.active_burglar):
+				control.disable_spring_arm()
+			if(area.get_parent() == control.active_burglar):
 				if(GlobalFunctions.find_currently_enabled_floor() > control.active_burglar.current_floor):
 					disable_floor()
 					Global.floor_disabled = true
@@ -411,42 +410,42 @@ func _on_outside_check_area_entered(area: Area3D) -> void:
 	if(object_type != 1 || is_ground_floor_window):
 		if(area.get_parent().is_in_group("Actor")):
 			area.get_parent().inside = false
-			if(area.owner == get_node("/root/Control").active_burglar):
-				get_node("/root/Control").enable_spring_arm()
-			if(area.get_parent() == get_node("/root/Control").active_burglar):
+			if(area.owner == control.active_burglar):
+				control.enable_spring_arm()
+			if(area.get_parent() == control.active_burglar):
 				if(GlobalFunctions.find_currently_enabled_floor() > control.active_burglar.current_floor):
 					disable_floor()
 					Global.floor_disabled = true
 			
 func replay_door_animation():	
 	#TODO this whole thing doesnt work yet	
-	if(get_node("/root/Control").backwards): 
+	if(control.backwards): 
 		if(door_closed_at_ticks.size() > 0 && (object_type == 0 ||  object_type == 1)):	
 			#if(get_node("/root/Control").ticks == door_closed_at_ticks[door_closed_at_ticks.size()-1][0]):
 				#print("backwards? " + str(owner.backwards))	
-			if(get_node("/root/Control").ticks == door_closed_at_ticks[door_closed_at_ticks.size()-1][0] && door_closed_at_ticks[door_closed_at_ticks.size()-1][1] == "backwards"):
+			if(control.ticks == door_closed_at_ticks[door_closed_at_ticks.size()-1][0] && door_closed_at_ticks[door_closed_at_ticks.size()-1][1] == "backwards"):
 				play_animation(animation_name, false, true)
 				door_closed_at_ticks.erase(door_closed_at_ticks.back())
 				index -=1
-			elif(get_node("/root/Control").ticks < door_closed_at_ticks[door_closed_at_ticks.size()-1][0] && door_closed_at_ticks[door_closed_at_ticks.size()-1][1] == "backwards"):
+			elif(control.ticks < door_closed_at_ticks[door_closed_at_ticks.size()-1][0] && door_closed_at_ticks[door_closed_at_ticks.size()-1][1] == "backwards"):
 				play_animation(animation_name, false, true)
-				anim_player.advance(1.0/get_node("/root/Control").FPS)
+				anim_player.advance(1.0/control.FPS)
 				door_closed_at_ticks.erase(door_closed_at_ticks.back())
 				index -=1
-			elif(get_node("/root/Control").ticks == door_closed_at_ticks[door_closed_at_ticks.size()-1][0] && door_closed_at_ticks[door_closed_at_ticks.size()-1][1] == "forwards"): #+opening_time
+			elif(control.ticks == door_closed_at_ticks[door_closed_at_ticks.size()-1][0] && door_closed_at_ticks[door_closed_at_ticks.size()-1][1] == "forwards"): #+opening_time
 				play_animation(animation_name, true, true)
 				door_closed_at_ticks.erase(door_closed_at_ticks.back())
 				index -=1
-			elif(get_node("/root/Control").ticks < door_closed_at_ticks[door_closed_at_ticks.size()-1][0] && door_closed_at_ticks[door_closed_at_ticks.size()-1][1] == "forwards"):
+			elif(control.ticks < door_closed_at_ticks[door_closed_at_ticks.size()-1][0] && door_closed_at_ticks[door_closed_at_ticks.size()-1][1] == "forwards"):
 				play_animation(animation_name, true, true)
-				anim_player.advance(1.0/get_node("/root/Control").FPS)
+				anim_player.advance(1.0/control.FPS)
 				door_closed_at_ticks.erase(door_closed_at_ticks.back())
 				index -=1		
 				
 				
 	
 func enable_floor():
-	for i in range (get_node("/root/Control").active_burglar.current_floor, related_objects[0].number_of_floors +1):
+	for i in range (control.active_burglar.current_floor, related_objects[0].number_of_floors +1):
 		#get_node(str(related_objects[0])+"/Inside/Floor"+str(i)).cast_shadow = MeshInstance3D.SHADOW_CASTING_SETTING_ON
 		for c in get_all_children(get_node(str(related_objects[0].get_path())+"/Inside/Floor"+str(i))):
 			if(c.name != "Spotlight"):
@@ -476,7 +475,7 @@ func enable_floor():
 		#
 	
 func disable_floor():
-	for i in range (get_node("/root/Control").active_burglar.current_floor +1, related_objects[0].number_of_floors +1):
+	for i in range (control.active_burglar.current_floor +1, related_objects[0].number_of_floors +1):
 		#get_node(str(related_objects[0])+"/Inside/Floor"+str(i)).cast_shadow = MeshInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
 		for c in get_all_children(get_node(str(related_objects[0].get_path())+"/Inside/Floor"+str(i))):
 			if(c.name != "Spotlight"):
@@ -524,7 +523,7 @@ func play_animation(name:String, backwards:bool, save_anim_direction:bool):
 	current_animation_clip = "open"
 	
 	var clip = ANIMATIONS[current_animation_clip]
-	current_animation_clip_length = clip.end / get_node("/root/Control/").FPS
+	current_animation_clip_length = clip.end / control.FPS
 	
 	if(!backwards):
 		anim_player.play(animation_name)
