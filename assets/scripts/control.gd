@@ -2166,13 +2166,11 @@ func replay_forwards(actor:Node3D):
 						if(is_open):
 							actor.is_inspecting = true
 							actor.object_that_is_being_interacted_with = inspected_object
-
 						if(!play && !Global.load_replay && !forwards && !actor.is_guard):
 							if(actor == active_burglar):
 								var inspection_tooltip = get_node_or_null("GUI/HoverTooltip")
 								if inspection_tooltip != null:
-								inspection_tooltip.show_node_tooltip(inspected_object)
-
+									inspection_tooltip.show_node_tooltip(inspected_object)
 								# Looking through an open exterior door or window uses
 								# the same floor-culling behavior as entering the building.
 								if(is_open && (inspected_object.object_type == 0 || inspected_object.object_type == 1)):
@@ -2180,32 +2178,30 @@ func replay_forwards(actor:Node3D):
 									if(!related_targets.is_empty() && inspected_object.has_method("disable_floor") && !Global.floor_disabled):
 										inspected_object.disable_floor()
 										Global.floor_disabled = true
-
 							if(is_open && inspected_object.object_type != 4):
 								if(actor == active_burglar):
 									actor.is_zoomed_onto_object = true
 									for obj in get_tree().get_nodes_in_group("Interactable"):
 										if(obj.owner and obj.owner.name == burglary_target_name):
 											if(obj.object_type != 4):
-											obj.area.process_mode = Node.PROCESS_MODE_DISABLED
-
+												obj.area.process_mode = Node.PROCESS_MODE_DISABLED
 									if(!camera_base.global_position.is_equal_approx(inspected_object.zoom_in_position.global_position)):
-									actor.camera_position_before_zoom_onto_object = camera_base.global_position
-									actor.camera_rotation_before_zoom_onto_object = camera_base.global_rotation
-									spring_arm_length_before_zoom_in = spring_arm.spring_length
-								spring_arm.spring_length = zoom_in_spring_arm_length
-								camera_base.global_position = inspected_object.zoom_in_position.global_position
-								camera_base.global_rotation = inspected_object.zoom_in_position.global_rotation
-								active_burglar.mesh_root.visible = false
+										actor.camera_position_before_zoom_onto_object = camera_base.global_position
+										actor.camera_rotation_before_zoom_onto_object = camera_base.global_rotation
+										spring_arm_length_before_zoom_in = spring_arm.spring_length
+									spring_arm.spring_length = zoom_in_spring_arm_length
+									camera_base.global_position = inspected_object.zoom_in_position.global_position
+									camera_base.global_rotation = inspected_object.zoom_in_position.global_rotation
+									active_burglar.mesh_root.visible = false
 								active_burglar.object_that_is_being_interacted_with = inspected_object
 					elif(actor.is_guard):
 						# Guard inspection is used for detecting missing or damaged items.
 						if(!is_item_in_world(inspected_object) || !inspected_object.global_position.is_equal_approx(inspected_object.original_position)):
 							print_caught_message("missing object found at " + str(ticks)+" by "+ actor.unique_name)
-						elif(inspected_object.damaged):
-							print_caught_message("opened object found at " + str(ticks)+" by "+ actor.unique_name)
-				elif(actor.is_guard):
-					print_caught_message("missing object found at " + str(ticks)+" by "+ actor.unique_name)
+							elif(inspected_object.damaged):
+								print_caught_message("opened object found at " + str(ticks)+" by "+ actor.unique_name)
+					elif(actor.is_guard):
+						print_caught_message("missing object found at " + str(ticks)+" by "+ actor.unique_name)
 				elif(actor.replay[actor.id][2] == "look at"):
 					if(get_node(str(actor.replay[actor.id][1])).damage == object_durability):
 						print_caught_message("damaged object found at " + str(ticks)+" by "+ actor.unique_name)
