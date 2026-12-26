@@ -63,7 +63,7 @@
 [ext_resource type="Texture2D" uid="uid://bm0qpctff6h1k" path="res://assets/Textures/GUI/SkipToPreviousAction_Button.png" id="46_qlpnk"]
 [ext_resource type="Texture2D" uid="uid://da6q2g16o00q5" path="res://assets/Textures/GUI/Record_Button.png" id="46_rlm6b"]
 [ext_resource type="Texture2D" uid="uid://bvocot38fl74y" path="res://assets/Textures/GUI/SkipToNextAction_Button.png" id="47_ftytq"]
-[ext_resource type="Script" uid="uid://brdaaktjp0ecx" path="res://assets/Scenes/Missions/bag.gd" id="47_m1cuv"]
+[ext_resource type="Script" uid="uid://brdaaktjp0ecx" path="res://assets/scripts/bag.gd" id="47_m1cuv"]
 [ext_resource type="PackedScene" uid="uid://bxjpbc8sioki3" path="res://assets/Meshes/Weinglas.glb" id="47_wp7ki"]
 [ext_resource type="PackedScene" uid="uid://fcr4gciqu4va" path="res://assets/Scenes/Security/alarm_system.tscn" id="48_u8as7"]
 [ext_resource type="PackedScene" uid="uid://2hb2lbn3h83l" path="res://assets/Scenes/Missions/Clothing Store.tscn" id="48_xirf1"]
@@ -555,6 +555,22 @@ offset_right = 1515.6664
 offset_bottom = 787.42834
 focus_mode = 0
 expand_icon = true
+
+[node name="NextBagPage" type="Button" parent="GUI/Bag" unique_id=1958237856]
+visible = false
+layout_mode = 0
+offset_left = 14.333699
+offset_top = -148.66649
+offset_right = 63.333942
+offset_bottom = -99.666245
+
+[node name="PreviousBagPage" type="Button" parent="GUI/Bag" unique_id=1303189648]
+visible = false
+layout_mode = 0
+offset_left = 14.333697
+offset_top = -65.99983
+offset_right = 63.333942
+offset_bottom = -16.999588
 
 [node name="BurglarSwitcher" type="SubViewportContainer" parent="GUI" unique_id=1072525897]
 process_mode = 4
@@ -15828,6 +15844,8 @@ object_list_path = "res://Clou2/Clou2_unpack/object_list.json"
 [connection signal="button_up" from="GUI/PlayButton" to="." method="_on_play_button_button_up"]
 [connection signal="button_up" from="GUI/SkipToEndButton" to="." method="_on_skip_to_end_button_button_up"]
 [connection signal="button_up" from="GUI/Bag" to="." method="_on_bag_button_up"]
+[connection signal="button_up" from="GUI/Bag/NextBagPage" to="." method="_on_next_bag_page_button_up"]
+[connection signal="button_up" from="GUI/Bag/PreviousBagPage" to="." method="_on_previous_bag_page_button_up"]
 
 [editable path="NavigationRegion3D/Clou2CustomMission"]
 [editable path="NavigationRegion3D/Clou2CustomMission/Outside/Boden1x1 [GroberSchotter]_1014"]

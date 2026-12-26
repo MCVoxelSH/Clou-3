@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" uid="uid://be5togw3cunno" path="res://assets/scripts/burglar.gd" id="1_ucjbi"]
 [ext_resource type="PackedScene" uid="uid://3a3tg5vcb4vm" path="res://assets/Scenes/Items/Tools/Inventory Item/Crowbar.tscn" id="3_7msq8"]
-[ext_resource type="Script" uid="uid://brdaaktjp0ecx" path="res://assets/Scenes/Missions/bag.gd" id="3_7v5qx"]
+[ext_resource type="Script" uid="uid://brdaaktjp0ecx" path="res://assets/scripts/bag.gd" id="3_7v5qx"]
 [ext_resource type="PackedScene" uid="uid://c43ocs4fanb6d" path="res://assets/Scenes/Items/Tools/Inventory Item/Axe.tscn" id="4_7v5qx"]
 [ext_resource type="PackedScene" uid="uid://bnfrbr7j8bilv" path="res://assets/Scenes/Items/Tools/Inventory Item/soldering_iron.tscn" id="4_uyv7r"]
 [ext_resource type="PackedScene" uid="uid://baelrphj8f8qr" path="res://assets/Scenes/Items/Tools/Inventory Item/drill.tscn" id="7_i1uo5"]
@@ -86,6 +86,8 @@ offset_right = 2048.0
 offset_bottom = 512.0
 scale = Vector2(0.5, 0.5)
 script = ExtResource("3_7v5qx")
+item_start_x = -2.0
+horizontal_spacing = 0.8
 metadata/_edit_use_anchors_ = true
 
 [node name="SubViewport" type="SubViewport" parent="Bag" unique_id=1184454086]
@@ -130,6 +132,94 @@ object_type = 10
 visible = false
 
 [node name="HandDrill" parent="Bag/SubViewport/Camera" unique_id=1015524779 instance=ExtResource("8_ky44y")]
+visible = false
+
+[node name="Crowbar2" parent="Bag/SubViewport/Camera" unique_id=2033041658 instance=ExtResource("3_7msq8")]
+visible = false
+
+[node name="SolderingIron2" parent="Bag/SubViewport/Camera" unique_id=613724585 instance=ExtResource("4_uyv7r")]
+process_mode = 1
+visible = false
+
+[node name="Axe2" parent="Bag/SubViewport/Camera" unique_id=1974259323 instance=ExtResource("4_7v5qx")]
+visible = false
+
+[node name="Drill2" parent="Bag/SubViewport/Camera" unique_id=1929581154 instance=ExtResource("7_i1uo5")]
+visible = false
+object_type = 10
+
+[node name="Lockpick2" parent="Bag/SubViewport/Camera" unique_id=291106146 instance=ExtResource("7_ky44y")]
+visible = false
+
+[node name="HandDrill2" parent="Bag/SubViewport/Camera" unique_id=356553370 instance=ExtResource("8_ky44y")]
+visible = false
+
+[node name="Crowbar3" parent="Bag/SubViewport/Camera" unique_id=653050339 instance=ExtResource("3_7msq8")]
+visible = false
+
+[node name="SolderingIron3" parent="Bag/SubViewport/Camera" unique_id=1953961364 instance=ExtResource("4_uyv7r")]
+process_mode = 1
+visible = false
+
+[node name="Axe3" parent="Bag/SubViewport/Camera" unique_id=1822000620 instance=ExtResource("4_7v5qx")]
+visible = false
+
+[node name="Drill3" parent="Bag/SubViewport/Camera" unique_id=144920964 instance=ExtResource("7_i1uo5")]
+visible = false
+object_type = 10
+
+[node name="Lockpick3" parent="Bag/SubViewport/Camera" unique_id=1069418593 instance=ExtResource("7_ky44y")]
+visible = false
+
+[node name="HandDrill3" parent="Bag/SubViewport/Camera" unique_id=859605185 instance=ExtResource("8_ky44y")]
+visible = false
+
+[node name="Lockpick4" parent="Bag/SubViewport/Camera" unique_id=1325303621 instance=ExtResource("7_ky44y")]
+visible = false
+
+[node name="HandDrill4" parent="Bag/SubViewport/Camera" unique_id=1501997693 instance=ExtResource("8_ky44y")]
+visible = false
+
+[node name="Lockpick5" parent="Bag/SubViewport/Camera" unique_id=500089157 instance=ExtResource("7_ky44y")]
+visible = false
+
+[node name="HandDrill5" parent="Bag/SubViewport/Camera" unique_id=113992295 instance=ExtResource("8_ky44y")]
+visible = false
+
+[node name="Lockpick6" parent="Bag/SubViewport/Camera" unique_id=919041160 instance=ExtResource("7_ky44y")]
+visible = false
+
+[node name="HandDrill6" parent="Bag/SubViewport/Camera" unique_id=702043559 instance=ExtResource("8_ky44y")]
+visible = false
+
+[node name="Lockpick7" parent="Bag/SubViewport/Camera" unique_id=1191486747 instance=ExtResource("7_ky44y")]
+visible = false
+
+[node name="HandDrill7" parent="Bag/SubViewport/Camera" unique_id=516789329 instance=ExtResource("8_ky44y")]
+visible = false
+
+[node name="Lockpick8" parent="Bag/SubViewport/Camera" unique_id=109743645 instance=ExtResource("7_ky44y")]
+visible = false
+
+[node name="HandDrill8" parent="Bag/SubViewport/Camera" unique_id=2071459366 instance=ExtResource("8_ky44y")]
+visible = false
+
+[node name="Lockpick9" parent="Bag/SubViewport/Camera" unique_id=588014514 instance=ExtResource("7_ky44y")]
+visible = false
+
+[node name="HandDrill9" parent="Bag/SubViewport/Camera" unique_id=58275967 instance=ExtResource("8_ky44y")]
+visible = false
+
+[node name="Lockpick10" parent="Bag/SubViewport/Camera" unique_id=310379184 instance=ExtResource("7_ky44y")]
+visible = false
+
+[node name="HandDrill10" parent="Bag/SubViewport/Camera" unique_id=1396257780 instance=ExtResource("8_ky44y")]
+visible = false
+
+[node name="Lockpick11" parent="Bag/SubViewport/Camera" unique_id=1502596637 instance=ExtResource("7_ky44y")]
+visible = false
+
+[node name="HandDrill11" parent="Bag/SubViewport/Camera" unique_id=199629883 instance=ExtResource("8_ky44y")]
 visible = false
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="Bag/SubViewport" unique_id=1023737730]

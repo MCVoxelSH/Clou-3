@@ -6,9 +6,6 @@ extends "res://assets/scripts/character.gd"
 @export var slot := -1
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
-	if data:
-		_apply_data()
-	
 	if slot >= 0 and not Global.crew.is_empty():
 		if slot >= Global.crew.size():
 			# unbenutzter Platz: darf von control.gd nicht mitgezählt werden
@@ -17,6 +14,8 @@ func _ready() -> void:
 			queue_free()
 			return
 		data = Global.crew[slot]
+	if data:
+		_apply_data()
 	super()
 	
 	if(process_mode == PROCESS_MODE_DISABLED):
@@ -52,4 +51,5 @@ func update_bag():
 			elif(c.name == "Bag1"):
 				c.visible = true
 		
+ 
  
