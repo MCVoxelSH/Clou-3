@@ -67,7 +67,7 @@ class ToolDragButton extends Button:
 	func _get_drag_data(_at_position: Vector2) -> Variant:
 		var preview := Label.new()
 		preview.text = text
-		preview.add_theme_color_override("font_color", GOLD)
+		preview.add_theme_color_override("font_color", Color(0.91, 0.75, 0.31, 1.0))
 		preview.add_theme_font_size_override("font_size", 17)
 		set_drag_preview(preview)
 		return {"kind": "clou_tool", "id": tool_id}
@@ -84,8 +84,9 @@ class ToolDropSlot extends PanelContainer:
 		return bool(controller.call("_can_assign_tool", person, payload))
 
 	func _drop_data(_at_position: Vector2, payload: Variant) -> void:
-		if is_instance_valid(controller):
-			controller.call("_assign_tool", person, String(payload.get("id", "")))
+		if is_instance_valid(controller) and typeof(payload) == TYPE_DICTIONARY:
+			var drag_data: Dictionary = payload
+			controller.call("_assign_tool", person, String(drag_data.get("id", "")))
 
 
 var _leader: CharacterData
@@ -879,10 +880,11 @@ func _open_tools_window() -> void:
 func _can_assign_tool(person: CharacterData, payload: Variant) -> bool:
 	if person == null or typeof(payload) != TYPE_DICTIONARY:
 		return false
-	if payload.get("kind", "") != "clou_tool":
+	var drag_data: Dictionary = payload
+	if drag_data.get("kind", "") != "clou_tool":
 		return false
 
-	var tool_id := String(payload.get("id", ""))
+	var tool_id := String(drag_data.get("id", ""))
 	if _tool_display_name(tool_id) == "":
 		return false
 
