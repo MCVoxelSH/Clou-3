@@ -807,7 +807,11 @@ func _animate_tool_inventory_slide(open: bool) -> void:
 
 	var target_y := 0.0
 	if open and is_instance_valid(_inventory_panel):
-		var panel_top := _inventory_panel.global_position.y - _ui_slide_viewport.global_position.y
+		var panel_top := (
+			_inventory_panel.global_position.y
+			- _ui_slide_viewport.global_position.y
+			- _ui_slide_layout.position.y
+		)
 		var panel_height := _inventory_panel.size.y
 		if is_instance_valid(_inventory_navigation):
 			panel_height += _inventory_navigation.size.y
