@@ -392,7 +392,7 @@ func _build_target_and_vehicle_row(parent: VBoxContainer) -> void:
 
 	_vehicle_button = _make_button("", 66, PANEL_ALT, GOLD_DARK)
 	_vehicle_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_vehicle_button.pressed.connect(_open_vehicle_grid)
+	_vehicle_button.pressed.connect(_open_vehicle_inventory)
 	row.add_child(_vehicle_button)
 
 
@@ -721,7 +721,7 @@ func _on_crew_card_pressed(crew_index: int) -> void:
 
 	if _crew_slots[crew_index] == null:
 		if crew_index > 0:
-			_open_character_grid(crew_index)
+			_open_character_inventory(crew_index)
 		return
 
 	_active_crew_index = crew_index
@@ -784,7 +784,7 @@ func _select_target(index: int) -> void:
 	_set_status("Einbruchsziel: " + TARGETS[index]["name"])
 
 
-func _open_vehicle_grid() -> void:
+func _open_vehicle_inventory() -> void:
 	if _available_vehicles.is_empty():
 		_set_status("Es wurden keine VehicleData-Ressourcen geladen.")
 		return
@@ -807,7 +807,7 @@ func _select_vehicle(data: VehicleData) -> void:
 	_set_status("Fluchtfahrzeug: " + data.display_name)
 
 
-func _open_character_grid(crew_index: int) -> void:
+func _open_character_inventory(crew_index: int) -> void:
 	if crew_index <= 0 or crew_index >= CREW_SIZE:
 		return
 
