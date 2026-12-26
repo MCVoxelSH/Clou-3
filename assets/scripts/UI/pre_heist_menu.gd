@@ -1031,7 +1031,6 @@ func _create_inventory_preview(entry: Dictionary) -> Node3D:
 			wrapper.add_child(model)
 			_set_preview_visual_layers(wrapper)
 			_fit_shared_preview_model(wrapper, deg_to_rad(90.0), 0.88, 0.60)
-			_register_preview_model(wrapper, deg_to_rad(90.0))
 			call_deferred("_register_character_animation_when_ready", model)
 			return wrapper
 
@@ -1051,7 +1050,6 @@ func _create_inventory_preview(entry: Dictionary) -> Node3D:
 			vehicle_wrapper.add_child(vehicle_model)
 			_set_preview_visual_layers(vehicle_wrapper)
 			_fit_shared_preview_model(vehicle_wrapper, deg_to_rad(35.0), 0.64, 0.68)
-			_register_preview_model(vehicle_wrapper, deg_to_rad(35.0))
 			return vehicle_wrapper
 
 	return null
@@ -1082,9 +1080,9 @@ func _create_tool_inventory_preview(tool_id: String) -> Node3D:
 			child.free()
 
 	item_root.set_meta("inventory_base_rotation", 0.0)
-	item_root.set_meta("inventory_position_offset", Vector3.ZERO)
+	item_root.set_meta("inventory_bounds_center", Vector3.ZERO)
+	item_root.set_meta("inventory_fit_scale", 1.0)
 	_set_preview_visual_layers(item_root)
-	_register_preview_model(item_root, 0.0)
 	return item_root
 
 func _fit_shared_preview_model(
@@ -1096,7 +1094,8 @@ func _fit_shared_preview_model(
 	var bounds := _get_preview_model_bounds(model)
 	if bounds.size.length_squared() <= 0.000001:
 		model.set_meta("inventory_base_rotation", base_rotation)
-		model.set_meta("inventory_position_offset", Vector3.ZERO)
+		model.set_meta("inventory_bounds_center", Vector3.ZERO)
+		model.set_meta("inventory_fit_scale", 1.0)
 		return
 
 	var rotation_basis := Basis(Vector3.UP, base_rotation)
@@ -1111,10 +1110,8 @@ func _fit_shared_preview_model(
 
 	model.scale = Vector3.ONE * fit_scale
 	model.set_meta("inventory_base_rotation", base_rotation)
-	model.set_meta(
-		"inventory_position_offset",
-		-(rotation_basis * bounds.get_center()) * fit_scale
-	)
+	model.set_meta("inventory_bounds_center", bounds.get_center())
+	model.set_meta("inventory_fit_scale", fit_scale)
 
 
 func _set_preview_visual_layers(node: Node) -> void:
