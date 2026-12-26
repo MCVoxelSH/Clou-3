@@ -85,7 +85,7 @@ const GREEN := Color(0.15, 0.39, 0.19, 1.0)
 const RED := Color(0.43, 0.13, 0.10, 1.0)
 
 
-class ToolInventoryButton extends Button:
+class ToolInventorySource extends PanelContainer:
 	var controller: Node
 	var tool_id := ""
 	var count_label: Label
@@ -106,6 +106,12 @@ class ToolInventoryButton extends Button:
 			"kind": "player_inventory_tool",
 			"tool_id": tool_id
 		}
+
+	func _gui_input(event: InputEvent) -> void:
+		if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.is_pressed():
+			if is_instance_valid(controller):
+				controller.call("_assign_tool_to_active_burglar", tool_id)
+				accept_event()
 
 
 class ToolDropSlot extends PanelContainer:
@@ -553,7 +559,7 @@ func _build_player_inventory_row(parent: VBoxContainer) -> void:
 	layout.add_child(_inventory_header)
 
 	var hint := _label(
-		"Ziehe ein Werkzeug auf einen der zwölf Plätze. Die Zahl zeigt den freien Bestand / Gesamtbestand.",
+		"Ziehe ein Werkzeug auf einen der zwölf Plätze. Klickt man ein Werkzeug an, wird es dem aktuell gewählten Einbrecher zugeteilt.",
 		11,
 		MUTED
 	)
@@ -571,15 +577,13 @@ func _build_player_inventory_row(parent: VBoxContainer) -> void:
 	scroll.add_child(tool_row)
 
 	for entry in TOOLS:
-		var button := ToolInventoryButton.new()
+		var button := ToolInventorySource.new()
 		button.controller = self
 		button.tool_id = entry["id"]
 		button.custom_minimum_size = Vector2(145, 105)
 		button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-		button.add_theme_stylebox_override("normal", _button_style(PANEL_ALT, GOLD_DARK))
-		button.add_theme_stylebox_override("hover", _button_style(Color(0.16, 0.14, 0.075, 1.0), GOLD))
-		button.add_theme_stylebox_override("pressed", _button_style(Color(0.19, 0.16, 0.085, 1.0), GOLD))
-		button.add_theme_stylebox_override("disabled", _button_style(Color(0.045, 0.05, 0.04, 1.0), Color(0.24, 0.22, 0.15, 1.0)))
+		button.mouse_filter = Control.MOUSE_FILTER_STOP
+		button.add_theme_stylebox_override("panel", _button_style(PANEL_ALT, GOLD_DARK))
 
 		var card_layout := VBoxContainer.new()
 		card_layout.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -741,7 +745,7 @@ func _refresh_tool_inventory() -> void:
 		var available_count := maxi(owned_count - int(assigned_counts.get(tool_id, 0)), 0)
 
 		button.visible = owned_count > 0
-		button.disabled = available_count <= 0
+		button.modulate = Color(1.0, 1.0, 1.0, 1.0) if available_count > 0 else Color(0.55, 0.55, 0.55, 0.75)
 		button.count_label.text = "%d frei / %d" % [
 			available_count,
 			owned_count
@@ -835,36 +839,16 @@ func _open_vehicle_grid() -> void:
 		return
 
 	_vehicle_grid.set_items(_available_vehicles, true)
-	_show_modal("FLUCHTFAHRZEUG AUSWÄHLEN", Vector2(1580, 890))
-	_modal_body.add_child(_label(
-		"Wähle ein Fahrzeug aus der Clou!-2-Modellbibliothek. Die Darstellung verwendet dasselbe 6×2-3D-Raster und dieselbe Drehung wie das Inventar.",
-		13,
-		TEXT
-	))
+	_show_modal("FLUCHTFAHRZEUG AUSWÄHLEN", Vector2(1150, 560))
 
-	var preview := _create_shared_grid_preview(_modal_body, Vector2(1180, 664))
-	_vehicle_preview_stage = preview["stage"]
-	_vehicle_preview_models_root = preview["models_root"]
-	_vehicle_grid_container = preview["grid"]
+	var selector := _create_shared_grid_preview(_modal_body, Vector2.ZERO)
+	_vehicle_preview_stage = selector["stage"]
+	_vehicle_preview_models_root = selector["models_root"]
+	_vehicle_grid_container = selector["grid"]
 
-	var page_controls := HBoxContainer.new()
-	page_controls.add_theme_constant_override("separation", 8)
-	_modal_body.add_child(page_controls)
-
-	var previous := _make_button("◀  ZURÜCK", 36, PANEL_ALT, GOLD_DARK)
-	previous.custom_minimum_size.x = 145
-	previous.pressed.connect(_previous_vehicle_page)
-	page_controls.add_child(previous)
-
-	_vehicle_page_label = _label("", 13, MUTED)
-	_vehicle_page_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_vehicle_page_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	page_controls.add_child(_vehicle_page_label)
-
-	var next := _make_button("WEITER  ▶", 36, PANEL_ALT, GOLD_DARK)
-	next.custom_minimum_size.x = 145
-	next.pressed.connect(_next_vehicle_page)
-	page_controls.add_child(next)
+	selector["previous"].pressed.connect(_previous_vehicle_page)
+	selector["next"].pressed.connect(_next_vehicle_page)
+	selector["wrapper"].gui_input.connect(_inventory_selector_gui_input.bind(_vehicle_grid))
 
 	_add_modal_close_button()
 	_refresh_vehicle_grid()
@@ -900,93 +884,26 @@ func _refresh_vehicle_grid() -> void:
 		_register_preview_model(model, deg_to_rad(35.0))
 
 		var already_selected := _available_vehicles.find(data) == _selected_vehicle_index
-		var card := _make_preview_grid_button(
-			data.display_name + "\nTraglast %.0f · Tempo %.0f" % [
-				data.max_capacity,
-				data.speed
-			],
-			already_selected,
-			false
-		)
-		card.pressed.connect(_select_vehicle.bind(data))
-		_vehicle_grid_container.add_child(card)
-
-	if _vehicle_grid_container.get_child_count() == 0:
-		_vehicle_grid_container.add_child(_label("Keine Fahrzeugmodelle auf dieser Seite.", 14, MUTED))
-
-	if is_instance_valid(_vehicle_page_label):
-		_vehicle_page_label.text = "SEITE %d / %d · %d FAHRZEUGE" % [
-			_vehicle_grid.get_current_page_number(),
-			maxi(_vehicle_grid.get_page_count(), 1),
-			_available_vehicles.size()
-		]
-
-
-func _previous_vehicle_page() -> void:
-	if _vehicle_grid.previous_page():
-		_refresh_vehicle_grid()
-
-
-func _next_vehicle_page() -> void:
-	if _vehicle_grid.next_page():
-		_refresh_vehicle_grid()
-
-
-func _select_vehicle(data: VehicleData) -> void:
-	if data == null:
-		return
-
-	var index := _available_vehicles.find(data)
-	if index < 0:
-		return
-
-	_selected_vehicle_index = index
-	_close_modal()
-	_refresh_target_and_vehicle()
-	_set_status("Fluchtfahrzeug: " + data.display_name)
-
+		var cell := _make_preview_grid_button("", already_selected, false)
+		cell.pressed.connect(_select_vehicle.bind(data))
+		_vehicle_grid_container.add_child(cell)
 
 func _open_character_grid(crew_index: int) -> void:
 	if crew_index <= 0 or crew_index >= CREW_SIZE:
 		return
 
 	_character_grid.set_items(_available_accomplices, true)
-	_show_modal(
-		"KOMPLIZEN AUSWÄHLEN · PLATZ %d" % crew_index,
-		Vector2(1580, 890)
-	)
-	# _show_modal() setzt den Bearbeitungszustand zurück.
+	_show_modal("KOMPLIZEN AUSWÄHLEN · PLATZ %d" % crew_index, Vector2(1150, 560))
 	_editing_crew_slot = crew_index
 
-	_modal_body.add_child(_label(
-		"Wähle genau einen Komplizen für diesen Platz. Die Figuren stehen – wie die Items im normalen Inventar – in einem gemeinsamen 6×2-3D-Grid.",
-		13,
-		TEXT
-	))
+	var selector := _create_shared_grid_preview(_modal_body, Vector2.ZERO)
+	_character_preview_stage = selector["stage"]
+	_character_preview_models_root = selector["models_root"]
+	_character_grid_container = selector["grid"]
 
-	var preview := _create_shared_grid_preview(_modal_body, Vector2(1180, 664))
-	_character_preview_stage = preview["stage"]
-	_character_preview_models_root = preview["models_root"]
-	_character_grid_container = preview["grid"]
-
-	var page_controls := HBoxContainer.new()
-	page_controls.add_theme_constant_override("separation", 8)
-	_modal_body.add_child(page_controls)
-
-	var previous := _make_button("◀  ZURÜCK", 36, PANEL_ALT, GOLD_DARK)
-	previous.custom_minimum_size.x = 145
-	previous.pressed.connect(_previous_character_page)
-	page_controls.add_child(previous)
-
-	_character_page_label = _label("", 13, MUTED)
-	_character_page_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_character_page_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	page_controls.add_child(_character_page_label)
-
-	var next := _make_button("WEITER  ▶", 36, PANEL_ALT, GOLD_DARK)
-	next.custom_minimum_size.x = 145
-	next.pressed.connect(_next_character_page)
-	page_controls.add_child(next)
+	selector["previous"].pressed.connect(_previous_character_page)
+	selector["next"].pressed.connect(_next_character_page)
+	selector["wrapper"].gui_input.connect(_inventory_selector_gui_input.bind(_character_grid))
 
 	_add_modal_close_button()
 	_refresh_character_grid()
@@ -996,8 +913,6 @@ func _refresh_character_grid() -> void:
 	if not is_instance_valid(_character_grid_container) or not is_instance_valid(_character_preview_models_root):
 		return
 
-	# Die 3D-Modelle der vorherigen Seite werden aus dem gemeinsamen Viewport
-	# entfernt; keine Charaktere bleiben an derselben Position stehen.
 	for child in _character_preview_models_root.get_children():
 		_character_preview_models_root.remove_child(child)
 		child.queue_free()
@@ -1021,56 +936,49 @@ func _refresh_character_grid() -> void:
 		var model := model_instance as Node3D
 		_character_preview_models_root.add_child(model)
 
-		# Dieselben Startkoordinaten, Abstände und Skalierung wie Bag._apply_current_page().
-		var column := index % CHARACTER_GRID_COLUMNS
-		var row := int(index / CHARACTER_GRID_COLUMNS)
 		var bounds := _get_preview_model_bounds(model)
 		var model_height := maxf(bounds.size.y, 0.05)
-		# Diagonale statt nur X/Z: Auch bei voller Y-Rotation bleibt das Modell
-		# innerhalb seiner Rasterzelle.
-		var model_width := Vector2(bounds.size.x, bounds.size.z).length()
-		var preview_scale := minf(
-			10.0,
-			minf(0.82 / model_height, 0.60 / maxf(model_width, 0.05))
-		)
-		model.scale = Vector3.ONE * preview_scale
+		var model_width := maxf(Vector2(bounds.size.x, bounds.size.z).length(), 0.05)
+		var preview_scale := minf(10.0, minf(0.82 / model_height, 0.60 / model_width))
 		var base_rotation := deg_to_rad(90.0)
+		var column := index % CHARACTER_GRID_COLUMNS
+		var row := int(index / CHARACTER_GRID_COLUMNS)
 		var cell_position := Vector3(
 			-2.0 + float(column) * 0.8,
 			1.1 - float(row) * 1.0,
 			-2.5
 		)
+		model.scale = Vector3.ONE * preview_scale
 		model.position = cell_position - (Basis(Vector3.UP, base_rotation) * bounds.get_center()) * preview_scale
-		model.rotation.y = base_rotation + _preview_rotation
 		_register_preview_model(model, base_rotation)
 		_register_character_animation(model)
 
 		var already_selected := _is_character_in_other_slot(data, _editing_crew_slot)
-		var skills := _get_character_skills(data)
-		var card := _make_preview_grid_button(
-			"%s\nTempo %.1f · Traglast %.0f\n%d / %d / %d%s" % [
-				data.display_name,
-				data.speed,
-				data.max_capacity,
-				skills[0],
-				skills[1],
-				skills[2],
-				"\nBEREITS AUSGEWÄHLT" if already_selected else ""
-			],
-			false,
-			already_selected
-		)
-		card.pressed.connect(_choose_accomplice.bind(data))
-		_character_grid_container.add_child(card)
-
-	if _character_grid_container.get_child_count() == 0:
-		_character_grid_container.add_child(_label("Keine spielbaren Komplizen auf dieser Seite gefunden.", 14, MUTED))
+		var cell := _make_preview_grid_button("", false, already_selected)
+		cell.pressed.connect(_choose_accomplice.bind(data))
+		_character_grid_container.add_child(cell)
 
 	if is_instance_valid(_character_page_label):
-		_character_page_label.text = "SEITE %d / %d" % [
-			_character_grid.get_current_page_number(),
-			maxi(_character_grid.get_page_count(), 1)
-		]
+		_character_page_label.queue_free()
+		_character_page_label = null
+
+
+func _inventory_selector_gui_input(event: InputEvent, paged_grid) -> void:
+	if event is InputEventMouseButton and event.pressed:
+		if event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+			if paged_grid.next_page():
+				if paged_grid == _character_grid:
+					_refresh_character_grid()
+				else:
+					_refresh_vehicle_grid()
+			accept_event()
+		elif event.button_index == MOUSE_BUTTON_WHEEL_UP:
+			if paged_grid.previous_page():
+				if paged_grid == _character_grid:
+					_refresh_character_grid()
+				else:
+					_refresh_vehicle_grid()
+			accept_event()
 
 
 func _is_character_in_other_slot(data: CharacterData, ignored_slot: int) -> bool:
@@ -1117,9 +1025,9 @@ func _select_default_vehicle() -> void:
 
 func _create_shared_grid_preview(parent: Control, preview_size: Vector2) -> Dictionary:
 	var wrapper := Control.new()
-	wrapper.custom_minimum_size = preview_size
-	wrapper.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	wrapper.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	wrapper.custom_minimum_size = Vector2(1024, 256)
+	wrapper.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	wrapper.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	parent.add_child(wrapper)
 
 	var viewport_container := SubViewportContainer.new()
@@ -1129,58 +1037,66 @@ func _create_shared_grid_preview(parent: Control, preview_size: Vector2) -> Dict
 	wrapper.add_child(viewport_container)
 
 	var viewport := SubViewport.new()
-	viewport.size = Vector2i(2560, 1440)
+	viewport.size = Vector2i(2048, 512)
+	viewport.transparent_bg = true
+	viewport.physics_object_picking = true
 	viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
-	viewport.transparent_bg = false
 	viewport_container.add_child(viewport)
 
 	var stage := Node3D.new()
 	viewport.add_child(stage)
 
-	var environment := Environment.new()
-	environment.background_mode = Environment.BG_COLOR
-	environment.background_color = Color(0.025, 0.035, 0.03, 1.0)
-	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	environment.ambient_light_color = Color(0.78, 0.74, 0.60, 1.0)
-	environment.ambient_light_energy = 0.9
-
-	var world_environment := WorldEnvironment.new()
-	world_environment.environment = environment
-	stage.add_child(world_environment)
-
 	var camera := Camera3D.new()
-	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
+	camera.projection = Camera3D.PROJECTION_ORTHOGRAPHIC
 	camera.current = true
 	camera.size = 3.0
-	camera.position = Vector3(0.0, 1.2, 0.0)
 	stage.add_child(camera)
-	camera.look_at_from_position(
-		camera.position,
-		Vector3(0.0, 1.2, -2.5),
-		Vector3.UP
-	)
 
 	var light := DirectionalLight3D.new()
-	light.rotation_degrees = Vector3(-32.0, -25.0, 0.0)
-	light.light_energy = 2.0
+	light.rotation_degrees = Vector3(-35.0, -25.0, 0.0)
+	light.light_energy = 0.25
 	stage.add_child(light)
 
 	var models_root := Node3D.new()
 	models_root.name = "PreviewModels"
 	stage.add_child(models_root)
 
-	var grid := GridContainer.new()
-	grid.columns = CHARACTER_GRID_COLUMNS
-	grid.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	grid.add_theme_constant_override("h_separation", 0)
-	grid.add_theme_constant_override("v_separation", 0)
-	wrapper.add_child(grid)
+	var cell_grid := GridContainer.new()
+	cell_grid.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	cell_grid.columns = CHARACTER_GRID_COLUMNS
+	cell_grid.add_theme_constant_override("h_separation", 0)
+	cell_grid.add_theme_constant_override("v_separation", 0)
+	cell_grid.mouse_filter = Control.MOUSE_FILTER_PASS
+	wrapper.add_child(cell_grid)
+
+	var previous := Button.new()
+	previous.text = "◀"
+	previous.custom_minimum_size = Vector2(48, 48)
+	previous.set_anchors_preset(Control.PRESET_CENTER_LEFT)
+	previous.position = Vector2(6, -24)
+	previous.mouse_filter = Control.MOUSE_FILTER_STOP
+	previous.z_index = 10
+	previous.add_theme_font_size_override("font_size", 24)
+	wrapper.add_child(previous)
+
+	var next := Button.new()
+	next.text = "▶"
+	next.custom_minimum_size = Vector2(48, 48)
+	next.set_anchors_preset(Control.PRESET_CENTER_RIGHT)
+	next.position = Vector2(-54, -24)
+	next.mouse_filter = Control.MOUSE_FILTER_STOP
+	next.z_index = 10
+	next.add_theme_font_size_override("font_size", 24)
+	wrapper.add_child(next)
 
 	return {
 		"wrapper": wrapper,
 		"stage": stage,
+		"camera": camera,
 		"models_root": models_root,
-		"grid": grid
+		"grid": cell_grid,
+		"previous": previous,
+		"next": next
 	}
 
 
@@ -1190,59 +1106,23 @@ func _make_preview_grid_button(
 	is_disabled: bool
 ) -> Button:
 	var button := Button.new()
-	button.custom_minimum_size = Vector2(0, 250)
+	button.custom_minimum_size = Vector2(0, 128)
 	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	button.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	button.focus_mode = Control.FOCUS_NONE
+	button.mouse_filter = Control.MOUSE_FILTER_STOP
 	button.disabled = is_disabled
+	button.flat = true
 
-	var caption := Label.new()
-	caption.text = label_text
-	caption.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	caption.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
-	caption.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	caption.add_theme_font_size_override("font_size", 11)
-	caption.add_theme_color_override("font_color", MUTED if is_disabled else (GOLD if is_selected else TEXT))
-	caption.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	caption.add_theme_constant_override("outline_size", 3)
-	caption.add_theme_color_override("font_outline_color", Color(0.0, 0.0, 0.0, 0.9))
-	button.add_child(caption)
-
-	var normal_style := StyleBoxFlat.new()
-	normal_style.bg_color = Color(0.0, 0.0, 0.0, 0.04)
-	normal_style.border_color = Color(0.49, 0.37, 0.14, 0.25)
-	normal_style.set_border_width_all(1)
-	normal_style.set_corner_radius_all(0)
-	normal_style.content_margin_left = 4
-	normal_style.content_margin_top = 4
-	normal_style.content_margin_right = 4
-	normal_style.content_margin_bottom = 5
-	button.add_theme_stylebox_override("normal", normal_style)
-
-	var hover_style := StyleBoxFlat.new()
-	hover_style.bg_color = Color(0.91, 0.75, 0.31, 0.13)
-	hover_style.border_color = GOLD
-	hover_style.set_border_width_all(2)
-	hover_style.set_corner_radius_all(0)
-	button.add_theme_stylebox_override("hover", hover_style)
-
-	var pressed_style := StyleBoxFlat.new()
-	pressed_style.bg_color = Color(0.91, 0.75, 0.31, 0.19)
-	pressed_style.border_color = GOLD
-	pressed_style.set_border_width_all(2)
-	pressed_style.set_corner_radius_all(0)
-	button.add_theme_stylebox_override("pressed", pressed_style)
-
-	var disabled_style := StyleBoxFlat.new()
-	disabled_style.bg_color = Color(0.02, 0.025, 0.02, 0.58)
-	disabled_style.border_color = Color(0.24, 0.22, 0.15, 0.9)
-	disabled_style.set_border_width_all(1)
-	disabled_style.set_corner_radius_all(0)
-	button.add_theme_stylebox_override("disabled", disabled_style)
-
-	if is_selected:
-		button.add_theme_stylebox_override("normal", pressed_style)
+	var transparent_style := StyleBoxFlat.new()
+	transparent_style.bg_color = Color(0, 0, 0, 0)
+	transparent_style.border_color = Color(0, 0, 0, 0)
+	transparent_style.set_border_width_all(0)
+	button.add_theme_stylebox_override("normal", transparent_style)
+	button.add_theme_stylebox_override("hover", transparent_style)
+	button.add_theme_stylebox_override("pressed", transparent_style)
+	button.add_theme_stylebox_override("focus", transparent_style)
+	button.add_theme_stylebox_override("disabled", transparent_style)
 
 	return button
 
@@ -1559,6 +1439,25 @@ func _get_available_tool_count(
 	)
 
 	return maxi(owned_count - int(assigned_counts.get(tool_id, 0)), 0)
+
+
+
+func _assign_tool_to_active_burglar(tool_id: String) -> void:
+	if _active_crew_index < 0 or _active_crew_index >= CREW_SIZE:
+		return
+	if _crew_slots[_active_crew_index] == null:
+		_set_status("Wähle zuerst einen Einbrecher aus.")
+		return
+	if not _has_available_tool(tool_id):
+		_set_status("Dieses Werkzeug ist nicht mehr frei.")
+		return
+
+	for tool_index in range(MAX_TOOLS_PER_PERSON):
+		if String(_crew_tool_slots[_active_crew_index][tool_index]) == "":
+			_assign_tool(_active_crew_index, tool_index, tool_id)
+			return
+
+	_set_status("%s hat bereits drei Werkzeuge." % _crew_slots[_active_crew_index].display_name)
 
 
 func _has_available_tool(tool_id: String) -> bool:
