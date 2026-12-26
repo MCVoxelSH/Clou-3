@@ -812,9 +812,9 @@ func _animate_tool_inventory_slide(open: bool) -> void:
 			- _ui_slide_viewport.global_position.y
 			- _ui_slide_layout.position.y
 		)
+		# The page navigation is already a child of the inventory panel and
+		# therefore included in its measured height.
 		var panel_height := _inventory_panel.size.y
-		if is_instance_valid(_inventory_navigation):
-			panel_height += _inventory_navigation.size.y
 		var viewport_height := _ui_slide_viewport.size.y
 		var desired_top := maxf((viewport_height - panel_height) * 0.5, 18.0)
 		target_y = minf(desired_top - panel_top, 0.0)
