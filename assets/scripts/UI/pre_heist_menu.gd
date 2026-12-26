@@ -2800,6 +2800,7 @@ func _apply_vehicle_data(vehicle: Node3D, data: VehicleData) -> bool:
 	vehicle.set("max_capacity", data.max_capacity)
 	vehicle.set("speed", data.speed)
 	vehicle.set("current_load", 0.0)
+	vehicle.set_meta("selected_vehicle_data_path", data.resource_path)
 	return true
 
 
