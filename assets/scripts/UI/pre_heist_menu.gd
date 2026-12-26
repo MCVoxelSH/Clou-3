@@ -393,6 +393,8 @@ func _build_target_and_vehicle_row(parent: VBoxContainer) -> void:
 	_target_button.custom_minimum_size.y = 145
 	_target_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_target_button.pressed.connect(_open_target_grid)
+	_target_button.mouse_entered.connect(_on_target_button_mouse_entered)
+	_target_button.mouse_exited.connect(_on_target_button_mouse_exited)
 	row.add_child(_target_button)
 
 	_vehicle_panel = _make_panel(PANEL_ALT)
@@ -592,7 +594,9 @@ func _build_assignment_grid(parent: VBoxContainer) -> void:
 			preview_holder.custom_minimum_size = Vector2(0, 76)
 			preview_holder.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			preview_holder.size_flags_vertical = Control.SIZE_EXPAND_FILL
-			preview_holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			preview_holder.mouse_filter = Control.MOUSE_FILTER_PASS
+			preview_holder.mouse_entered.connect(_on_assigned_tool_preview_mouse_entered.bind(preview_holder))
+			preview_holder.mouse_exited.connect(_on_assigned_tool_preview_mouse_exited)
 			slot_layout.add_child(preview_holder)
 			slot.preview_holder = preview_holder
 
@@ -723,7 +727,8 @@ func _refresh_selected_vehicle_preview(data: VehicleData) -> void:
 	_attach_preview_interaction(
 		preview_root,
 		bounds,
-		"selected_vehicle"
+		"selected_vehicle",
+		{"kind": "vehicle", "data": data}
 	)
 
 	var container := SubViewportContainer.new()
@@ -784,6 +789,7 @@ func _refresh_assigned_tool_preview(slot: ToolDropSlot, tool_id: String) -> void
 		slot.preview_holder.remove_child(child)
 		child.queue_free()
 	slot.preview_tool_id = tool_id
+	slot.preview_holder.set_meta("tool_id", tool_id)
 
 	if tool_id == "":
 		return
@@ -972,6 +978,14 @@ func _remove_accomplice(crew_index: int) -> void:
 	_set_status("Burglar removed. Assigned tools are available again.")
 
 
+func _on_target_selection_mouse_entered(entry: Dictionary) -> void:
+	if is_instance_valid(_tooltip):
+		_tooltip.call("show_tooltip", String(entry.get("name", "")), "Heist target\\n%s\\n\\n%s" % [
+			String(entry.get("subtitle", "")),
+			String(entry.get("description", ""))
+		])
+
+
 func _open_target_grid() -> void:
 	_close_modal()
 	_show_selection_overlay("SELECT HEIST TARGET")
@@ -999,6 +1013,8 @@ func _open_target_grid() -> void:
 		button.custom_minimum_size = Vector2(0, 180)
 		button.add_theme_font_size_override("font_size", 15)
 		button.pressed.connect(_select_target.bind(index))
+		button.mouse_entered.connect(_on_target_selection_mouse_entered.bind(entry))
+		button.mouse_exited.connect(_on_target_button_mouse_exited)
 		grid.add_child(button)
 
 func _select_target(index: int) -> void:
@@ -1284,6 +1300,43 @@ func _cancel_held_tool() -> void:
 	_clear_held_tool_cursor()
 	_set_inventory_context("tools", -1, false)
 	_set_status("Tool returned to inventory.")
+
+
+func _on_target_button_mouse_entered() -> void:
+	if not is_instance_valid(_tooltip):
+		return
+	var target: Dictionary = TARGETS[_selected_target]
+	_tooltip.call("show_tooltip", target["name"], "Heist target\\n%s\\n\\n%s" % [
+		target["subtitle"],
+		target["description"]
+	])
+
+
+func _on_target_button_mouse_exited() -> void:
+	if is_instance_valid(_tooltip):
+		_tooltip.call("hide_tooltip")
+
+
+func _on_assigned_tool_preview_mouse_entered(preview_holder: Control) -> void:
+	if not is_instance_valid(_tooltip):
+		return
+	var tool_id := String(preview_holder.get_meta("tool_id", ""))
+	if tool_id == "":
+		return
+	var tool_entry := _get_tool_entry(tool_id)
+	var packed := load(tool_entry.get("scene", "")) as PackedScene
+	if packed == null:
+		return
+	var tool := packed.instantiate() as Node
+	if tool == null:
+		return
+	_tooltip.call("show_node_tooltip", tool)
+	tool.free()
+
+
+func _on_assigned_tool_preview_mouse_exited() -> void:
+	if is_instance_valid(_tooltip):
+		_tooltip.call("hide_tooltip")
 
 
 func _on_inventory_tool_pressed(entry: Dictionary) -> void:
@@ -2017,7 +2070,7 @@ func _create_character_preview(
 		preview_root,
 		bounds,
 		"crew_card",
-		{"crew_index": crew_index}
+		{"kind": "character", "data": data, "crew_index": crew_index}
 	)
 	_register_preview_model(preview_root, base_rotation)
 	_register_character_animation(model)
