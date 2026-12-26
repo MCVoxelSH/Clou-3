@@ -2682,12 +2682,12 @@ func _start_mission() -> void:
 
 	var packed := load(MISSION_SCENE) as PackedScene
 	if packed == null:
-		_set_status("Die Missionsszene konnte nicht geladen werden: " + MISSION_SCENE)
+		_set_status("Could not load the mission scene: " + MISSION_SCENE)
 		return
 
 	var mission := packed.instantiate() as Node3D
 	if mission == null:
-		_set_status("Die Missionsszene hat keinen Node3D-Root.")
+		_set_status("The mission scene does not have a Node3D root.")
 		return
 
 	# Viele vorhandene Skripte suchen den Missions-Root explizit unter /root/Control.
@@ -2711,7 +2711,7 @@ func _start_mission() -> void:
 
 	if not _apply_vehicle_data(vehicle, vehicle_data):
 		mission.free()
-		_set_status("Das Modell von %s konnte nicht in das Fluchtfahrzeug eingesetzt werden." % vehicle_data.display_name)
+		_set_status("Could not place the model for %s into the getaway vehicle." % vehicle_data.display_name)
 		return
 
 	if target.get("music_track") == null:
@@ -2734,7 +2734,7 @@ func _start_mission() -> void:
 		var burglar := mission.get_node_or_null("Burglar%d" % (slot + 1))
 		if burglar == null:
 			mission.free()
-			_set_status("In der Missionsszene fehlt Burglar%d." % (slot + 1))
+			_set_status("The mission scene is missing Burglar%d." % (slot + 1))
 			return
 		burglar.set("slot", slot)
 
