@@ -58,7 +58,7 @@ func _get_source_model_id() -> String:
 	var parts := model.resource_path.get_file().get_basename().split("_")
 	if parts.is_empty():
 		return ""
-	var candidate := String(parts.back())
+	var candidate := String(parts[parts.size() - 1])
 	return candidate if candidate.is_valid_int() else ""
 
 

@@ -644,4 +644,3 @@ func toggle_open_state():
 		play_animation("open", true, true)
 	else:
 		play_animation("open", false, true)
-

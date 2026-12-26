@@ -26,3 +26,12 @@ res://assets/scripts/Interactable/interactable.gd
 res://assets/scripts/UI/hover_tooltip.gd
 res://assets/scripts/player_inventory.gd
 res://assets/Scenes/Missions/TheLastShow.tscn
+res://assets/Scenes/Items/Tools/Inventory Item/Axe.tscn
+res://assets/Scenes/Items/Tools/Inventory Item/Crowbar.tscn
+res://assets/Scenes/Items/Tools/Inventory Item/drill.tscn
+res://assets/Scenes/Items/Tools/Inventory Item/hand_drill.tscn
+res://assets/Scenes/Items/Tools/Inventory Item/lockpick.tscn
+res://assets/Scenes/Items/Tools/Inventory Item/soldering_iron.tscn
+res://assets/scripts/character_data.gd
+res://assets/scripts/Tool.gd
+res://assets/scripts/vehicle_data.gd
