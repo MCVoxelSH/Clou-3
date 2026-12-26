@@ -108,13 +108,15 @@ func _on_area_3d_mouse_exited() -> void:
 
 	scale = base_scale
 				
-	if(get_node("/root/Control/GUI/InteractionButtons").visible):
-		return				
 	if(!Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)):
-		get_node("/root/Control").highlighted_object = null
 		var tooltip = get_node_or_null("/root/Control/GUI/HoverTooltip")
 		if tooltip != null and (not tooltip.has_method("is_node_tooltip_pinned") or not tooltip.is_node_tooltip_pinned()):
 			tooltip.hide_tooltip()
+
+	if(get_node("/root/Control/GUI/InteractionButtons").visible):
+		return
+	if(!Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)):
+		get_node("/root/Control").highlighted_object = null
 
 	#print(get_parent().highlighted_object)
 
