@@ -164,6 +164,9 @@ var _inventory_panel_index := -1
 var _inventory_navigation: HBoxContainer
 var _inventory_navigation_parent: Node
 var _inventory_navigation_index := -1
+var _inventory_panel_original_minimum_size := Vector2.ZERO
+var _inventory_panel_original_horizontal_flags := Control.SIZE_FILL
+var _inventory_panel_original_vertical_flags := Control.SIZE_FILL
 var _ui_slide_viewport: Control
 var _ui_slide_layout: VBoxContainer
 var _tool_inventory_open_button: Button
@@ -699,6 +702,9 @@ func _build_player_inventory_row(parent: VBoxContainer) -> void:
 	_inventory_panel_parent = parent
 	_inventory_panel_index = parent.get_child_count()
 	panel.custom_minimum_size.y = 250
+	_inventory_panel_original_minimum_size = panel.custom_minimum_size
+	_inventory_panel_original_horizontal_flags = panel.size_flags_horizontal
+	_inventory_panel_original_vertical_flags = panel.size_flags_vertical
 	parent.add_child(panel)
 
 	var layout := VBoxContainer.new()
@@ -2484,6 +2490,9 @@ func _close_selection_overlay() -> void:
 			_inventory_panel_parent.add_child(_inventory_panel)
 			if _inventory_panel_index >= 0 and _inventory_panel_index < _inventory_panel_parent.get_child_count():
 				_inventory_panel_parent.move_child(_inventory_panel, _inventory_panel_index)
+			_inventory_panel.custom_minimum_size = _inventory_panel_original_minimum_size
+			_inventory_panel.size_flags_horizontal = _inventory_panel_original_horizontal_flags
+			_inventory_panel.size_flags_vertical = _inventory_panel_original_vertical_flags
 
 	if is_instance_valid(_inventory_navigation) and _inventory_navigation.get_parent() == layout:
 		layout.remove_child(_inventory_navigation)
