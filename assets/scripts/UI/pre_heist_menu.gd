@@ -88,36 +88,6 @@ class SharedInventoryHitbox extends Button:
 	var controller: Node
 	var entry: Dictionary
 
-	func _get_drag_data(_at_position: Vector2) -> Variant:
-		if not is_instance_valid(controller):
-			return null
-		if String(entry.get("kind", "")) != "tool":
-			return null
-
-		var tool_id := String(entry.get("tool_id", ""))
-		if not bool(controller.call("_has_available_tool", tool_id)):
-			return null
-
-		var preview := Label.new()
-		preview.text = String(entry.get("display_name", tool_id))
-		preview.add_theme_color_override("font_color", Color(0.91, 0.75, 0.31, 1.0))
-		preview.add_theme_font_size_override("font_size", 16)
-		set_drag_preview(preview)
-
-		return {
-			"kind": "player_inventory_tool",
-			"tool_id": tool_id
-		}
-
-	func _gui_input(event: InputEvent) -> void:
-		if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_RIGHT and event.is_pressed():
-			if is_instance_valid(controller) and String(entry.get("kind", "")) == "tool":
-				controller.call(
-					"_assign_tool_to_active_burglar",
-					String(entry.get("tool_id", ""))
-				)
-				accept_event()
-
 
 class ToolDropSlot extends PanelContainer:
 	var controller: Node
@@ -126,23 +96,12 @@ class ToolDropSlot extends PanelContainer:
 	var caption: Label
 	var remove_button: Button
 
-	func _can_drop_data(_at_position: Vector2, payload: Variant) -> bool:
-		if not is_instance_valid(controller):
-			return false
-		return bool(controller.call("_can_drop_tool", crew_index, tool_index, payload))
-
-	func _drop_data(_at_position: Vector2, payload: Variant) -> void:
-		if not is_instance_valid(controller) or typeof(payload) != TYPE_DICTIONARY:
-			return
-
-		var drag_data: Dictionary = payload
-		controller.call(
-			"_assign_tool",
-			crew_index,
-			tool_index,
-			String(drag_data.get("tool_id", ""))
-		)
-
+	func _gui_input(event: InputEvent) -> void:
+		if event is InputEventMouseButton:
+			if event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
+				if is_instance_valid(controller):
+					controller.call("_drop_held_tool", crew_index, tool_index)
+					accept_event()
 
 var _leader: CharacterData
 var _available_accomplices: Array[CharacterData] = []
@@ -171,6 +130,13 @@ var _inventory_page_label: Label
 var _inventory_back_button: Button
 var _inventory_previous_button: Button
 var _inventory_next_button: Button
+var _shared_inventory_scale := 0.5
+
+# Das ausgewählte Werkzeug hängt wie im normalen Spiel am Mauszeiger.
+var _held_tool_id := ""
+var _held_tool_cursor: SubViewportContainer
+var _held_tool_camera: Camera3D
+var _held_tool_preview_model: Node3D
 
 var _crew_card_buttons: Array[Button] = []
 var _crew_preview_holders: Array[Control] = []
@@ -208,6 +174,7 @@ func _ready() -> void:
 	_select_default_vehicle()
 
 	_build_interface()
+	_create_held_tool_cursor()
 	_set_inventory_context("tools", -1, true)
 	PlayerInventory.inventory_changed.connect(_on_player_inventory_changed)
 	_refresh_all()
@@ -222,6 +189,9 @@ func _process(delta: float) -> void:
 
 	if is_instance_valid(_shared_inventory_bag):
 		_shared_inventory_bag.call("set_preview_rotation", _preview_rotation)
+
+	_update_shared_inventory_layout()
+	_update_held_tool_cursor()
 
 	for i in range(_rotating_preview_models.size() - 1, -1, -1):
 		var model_object: Object = _rotating_preview_models[i].get_ref()
@@ -275,6 +245,22 @@ func _process(delta: float) -> void:
 		var end_position := MOVE_END_FRAME / ANIMATION_FPS
 		if player.current_animation_position >= end_position:
 			player.seek(MOVE_LOOP_START_FRAME / ANIMATION_FPS, true)
+
+
+func _input(event: InputEvent) -> void:
+	if _held_tool_id == "":
+		return
+
+	if event is InputEventKey and event.pressed and not event.echo:
+		if event.keycode == KEY_ESCAPE:
+			_cancel_held_tool()
+			get_viewport().set_input_as_handled()
+			return
+
+	if event is InputEventMouseButton and event.pressed:
+		if event.button_index == MOUSE_BUTTON_RIGHT:
+			_cancel_held_tool()
+			get_viewport().set_input_as_handled()
 
 
 func _load_accomplices() -> void:
@@ -340,14 +326,17 @@ func _build_interface() -> void:
 	add_child(margin)
 
 	var layout := VBoxContainer.new()
+	layout.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	layout.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	layout.add_theme_constant_override("separation", 9)
 	margin.add_child(layout)
 
 	# Der Hauptinhalt kann auf kleineren Monitoren vertikal scrollen.
 	# Die Aktionsleiste bleibt dabei am unteren Rand sichtbar.
 	var content_scroll := ScrollContainer.new()
+	content_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	content_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	content_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	content_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
 	content_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
 	layout.add_child(content_scroll)
 
@@ -374,6 +363,7 @@ func _build_header(parent: VBoxContainer) -> void:
 
 	var subtitle := _label("EINBRUCHSVORBEREITUNG", 17, TEXT)
 	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	subtitle.clip_text = true
 	header.add_child(subtitle)
 
 	parent.add_child(_divider(2))
@@ -408,7 +398,9 @@ func _build_crew_row(parent: VBoxContainer) -> void:
 		12,
 		MUTED
 	)
+	instruction.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	instruction.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	instruction.clip_text = true
 	heading.add_child(instruction)
 
 	var row := HBoxContainer.new()
@@ -453,6 +445,7 @@ func _build_crew_row(parent: VBoxContainer) -> void:
 
 		var name_label := _label("", 15, GOLD)
 		name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		name_label.clip_text = true
 		name_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		name_row.add_child(name_label)
 
@@ -465,8 +458,9 @@ func _build_crew_row(parent: VBoxContainer) -> void:
 		remove_button.pressed.connect(_remove_accomplice.bind(crew_index))
 		name_row.add_child(remove_button)
 
-		var stats_label := _label("", 11, MUTED)
+		var stats_label := _label("", 10, MUTED)
 		stats_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		stats_label.clip_text = true
 		stats_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		content.add_child(stats_label)
 
@@ -497,8 +491,9 @@ func _build_assignment_grid(parent: VBoxContainer) -> void:
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	heading.add_child(title)
 
-	var subtitle := _label("Drei Plätze pro Einbrecher · Werkzeuge können auf alle vier verteilt werden", 12, MUTED)
+	var subtitle := _label("Drei Plätze pro Einbrecher · Werkzeuge können auf alle vier verteilt werden", 11, MUTED)
 	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	subtitle.clip_text = true
 	heading.add_child(subtitle)
 
 	var columns := GridContainer.new()
@@ -849,8 +844,8 @@ func _select_default_vehicle() -> void:
 func _create_shared_inventory_view(parent: VBoxContainer) -> void:
 	# Sichtbereich wie beim regulären Burglar-Bag: 2560x512 bei Faktor 0.5.
 	_shared_inventory_wrapper = Control.new()
-	_shared_inventory_wrapper.custom_minimum_size = Vector2(1280, 256)
-	_shared_inventory_wrapper.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_shared_inventory_wrapper.custom_minimum_size = Vector2(0, 256)
+	_shared_inventory_wrapper.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_shared_inventory_wrapper.clip_contents = true
 	parent.add_child(_shared_inventory_wrapper)
 
@@ -860,6 +855,7 @@ func _create_shared_inventory_view(parent: VBoxContainer) -> void:
 	bag_view.position = Vector2.ZERO
 	bag_view.size = Vector2(2560, 512)
 	bag_view.scale = Vector2(0.5, 0.5)
+	bag_view.stretch = true
 	bag_view.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	bag_view.set("light_mask", 2)
 	bag_view.set("visibility_layer", 4)
@@ -875,8 +871,9 @@ func _create_shared_inventory_view(parent: VBoxContainer) -> void:
 	viewport.name = "SubViewport"
 	viewport.size = Vector2i(2560, 1440)
 	viewport.transparent_bg = true
+	viewport.own_world_3d = true
 	viewport.handle_input_locally = false
-	viewport.physics_object_picking = true
+	viewport.physics_object_picking = false
 	viewport.set("canvas_item_default_texture_filter", 4)
 	viewport.set("canvas_cull_mask", 4293918724)
 	viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
@@ -919,7 +916,7 @@ func _create_shared_inventory_view(parent: VBoxContainer) -> void:
 
 	# Die transparenten Buttons liegen exakt über den zwölf Inventarplätzen.
 	var hitbox_overlay := Control.new()
-	hitbox_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	hitbox_overlay.set_anchors_preset(Control.PRESET_TOP_LEFT)
 	hitbox_overlay.mouse_filter = Control.MOUSE_FILTER_PASS
 	_shared_inventory_wrapper.add_child(hitbox_overlay)
 
@@ -958,7 +955,189 @@ func _create_shared_inventory_view(parent: VBoxContainer) -> void:
 	bag_view.connect("page_changed", Callable(self, "_on_shared_inventory_page_changed"))
 
 
+func _create_held_tool_cursor() -> void:
+	_held_tool_cursor = SubViewportContainer.new()
+	_held_tool_cursor.name = "HeldToolCursor"
+	_held_tool_cursor.custom_minimum_size = Vector2(144, 144)
+	_held_tool_cursor.size = Vector2(144, 144)
+	_held_tool_cursor.stretch = true
+	_held_tool_cursor.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_held_tool_cursor.z_index = 1000
+	_held_tool_cursor.visible = false
+	add_child(_held_tool_cursor)
+
+	var viewport := SubViewport.new()
+	viewport.size = Vector2i(256, 256)
+	viewport.transparent_bg = true
+	viewport.own_world_3d = true
+	viewport.handle_input_locally = false
+	viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	_held_tool_cursor.add_child(viewport)
+
+	var environment := Environment.new()
+	environment.background_mode = Environment.BG_COLOR
+	environment.background_color = Color(0.0, 0.0, 0.0, 0.0)
+	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	environment.ambient_light_color = Color(0.78, 0.74, 0.60, 1.0)
+	environment.ambient_light_energy = 0.8
+	var world_environment := WorldEnvironment.new()
+	world_environment.environment = environment
+	viewport.add_child(world_environment)
+
+	var camera := Camera3D.new()
+	camera.cull_mask = 4
+	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
+	camera.current = true
+	camera.size = 3.0
+	viewport.add_child(camera)
+	_held_tool_camera = camera
+
+	var light := DirectionalLight3D.new()
+	light.layers = 4
+	light.light_cull_mask = 4
+	light.light_energy = 0.8
+	light.rotation_degrees = Vector3(-35.0, -25.0, 0.0)
+	viewport.add_child(light)
+
+
+func _update_held_tool_cursor() -> void:
+	if not is_instance_valid(_held_tool_cursor):
+		return
+
+	if _held_tool_id == "":
+		_held_tool_cursor.visible = false
+		return
+
+	var cursor_size := _held_tool_cursor.size
+	var mouse_position := get_viewport().get_mouse_position()
+	var viewport_size := get_viewport_rect().size
+	var cursor_position := mouse_position + Vector2(18, 18)
+	cursor_position.x = clampf(cursor_position.x, 0.0, maxf(viewport_size.x - cursor_size.x, 0.0))
+	cursor_position.y = clampf(cursor_position.y, 0.0, maxf(viewport_size.y - cursor_size.y, 0.0))
+
+	_held_tool_cursor.position = cursor_position
+	_held_tool_cursor.visible = true
+
+	if is_instance_valid(_held_tool_preview_model):
+		_held_tool_preview_model.rotation.y = _preview_rotation
+
+
+func _show_held_tool_cursor(tool_id: String) -> void:
+	if not is_instance_valid(_held_tool_cursor) or not is_instance_valid(_held_tool_camera):
+		return
+
+	if is_instance_valid(_held_tool_preview_model):
+		_held_tool_preview_model.queue_free()
+		_held_tool_preview_model = null
+
+	var preview := _create_tool_inventory_preview(tool_id)
+	if preview == null:
+		_set_status("Die Werkzeugvorschau konnte nicht erstellt werden.")
+		return
+
+	preview.position = Vector3(0.0, 0.0, -2.5)
+	preview.rotation.y = _preview_rotation
+	_held_tool_camera.add_child(preview)
+	_held_tool_preview_model = preview
+
+
+func _clear_held_tool_cursor() -> void:
+	if is_instance_valid(_held_tool_preview_model):
+		_held_tool_preview_model.queue_free()
+	_held_tool_preview_model = null
+
+	if is_instance_valid(_held_tool_cursor):
+		_held_tool_cursor.visible = false
+
+
+func _cancel_held_tool() -> void:
+	if _held_tool_id == "":
+		return
+
+	_held_tool_id = ""
+	_clear_held_tool_cursor()
+	_set_inventory_context("tools", -1, false)
+	_set_status("Werkzeug zurück ins Inventar gelegt.")
+
+
+func _on_inventory_tool_pressed(entry: Dictionary) -> void:
+	if _inventory_context != "tools":
+		return
+
+	var tool_id := String(entry.get("tool_id", ""))
+	if _get_tool_entry(tool_id).is_empty() or not _has_available_tool(tool_id):
+		_set_status("Dieses Werkzeug ist nicht mehr verfügbar.")
+		return
+
+	# Ein neues Werkzeug ersetzt gegebenenfalls das gerade gehaltene.
+	_held_tool_id = tool_id
+	_show_held_tool_cursor(tool_id)
+	_set_inventory_context("tools", -1, false)
+	_set_status("%s aufgenommen. Klicke jetzt auf einen freien Werkzeugplatz." % _tool_display_name(tool_id))
+
+
+func _drop_held_tool(crew_index: int, tool_index: int) -> void:
+	if _held_tool_id == "":
+		return
+
+	var tool_id := _held_tool_id
+	if not _can_assign_tool(crew_index, tool_index, tool_id):
+		if crew_index >= 0 and crew_index < CREW_SIZE and _crew_slots[crew_index] == null:
+			_set_status("Auf diesem Platz ist noch kein Einbrecher ausgewählt.")
+		else:
+			_set_status("Dieser Werkzeugplatz kann das Werkzeug nicht aufnehmen.")
+		return
+
+	# Erst nach erfolgreicher Prüfung aus dem Mauszeiger lösen. _assign_tool()
+	# aktualisiert danach den gemeinsamen Bag-Inhalt und die freien Bestände.
+	_held_tool_id = ""
+	_clear_held_tool_cursor()
+	_assign_tool(crew_index, tool_index, tool_id)
+	_set_status("%s wurde %s zugeteilt." % [
+		_tool_display_name(tool_id),
+		_crew_slots[crew_index].display_name
+	])
+
+
+func _update_shared_inventory_layout() -> void:
+	if not is_instance_valid(_shared_inventory_wrapper):
+		return
+	if not is_instance_valid(_shared_inventory_bag):
+		return
+	if not is_instance_valid(_shared_inventory_hitbox_grid):
+		return
+
+	var available_width := _shared_inventory_wrapper.size.x
+	if available_width <= 1.0:
+		return
+
+	var target_scale := minf(0.5, available_width / 2560.0)
+	target_scale = maxf(target_scale, 0.1)
+	var visible_size := Vector2(2560.0, 512.0) * target_scale
+	var bag_position := Vector2(
+		maxf((available_width - visible_size.x) * 0.5, 0.0),
+		0.0
+	)
+
+	if not is_equal_approx(_shared_inventory_scale, target_scale):
+		_shared_inventory_scale = target_scale
+		_shared_inventory_bag.scale = Vector2.ONE * target_scale
+		_shared_inventory_wrapper.custom_minimum_size.y = visible_size.y
+
+		for child in _shared_inventory_hitbox_grid.get_children():
+			if child is Control:
+				(child as Control).custom_minimum_size.y = 256.0 * target_scale
+
+	_shared_inventory_bag.position = bag_position
+	_shared_inventory_hitbox_grid.position = bag_position
+	_shared_inventory_hitbox_grid.size = visible_size
+
+
 func _set_inventory_context(context: String, crew_slot: int = -1, reset_page: bool = true) -> void:
+	if context != "tools" and _held_tool_id != "":
+		_held_tool_id = ""
+		_clear_held_tool_cursor()
+
 	_inventory_context = context
 	_inventory_context_crew_slot = crew_slot
 	_editing_crew_slot = crew_slot if context == "characters" else -1
@@ -970,8 +1149,9 @@ func _set_inventory_context(context: String, crew_slot: int = -1, reset_page: bo
 			for tool_entry in TOOLS:
 				var tool_id: String = tool_entry["id"]
 				var owned_count := PlayerInventory.get_tool_count(tool_id)
+				var held_count := 1 if _held_tool_id == tool_id else 0
 				var free_count := maxi(
-					owned_count - int(assigned_counts.get(tool_id, 0)),
+					owned_count - int(assigned_counts.get(tool_id, 0)) - held_count,
 					0
 				)
 
@@ -1159,7 +1339,7 @@ func _refresh_shared_inventory_hitboxes() -> void:
 		hitbox.flat = true
 		hitbox.focus_mode = Control.FOCUS_NONE
 		hitbox.mouse_filter = Control.MOUSE_FILTER_STOP
-		hitbox.custom_minimum_size = Vector2(0, 128)
+		hitbox.custom_minimum_size = Vector2(0, 256.0 * _shared_inventory_scale)
 		hitbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		hitbox.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		hitbox.tooltip_text = String(entry.get("display_name", ""))
@@ -1170,6 +1350,8 @@ func _refresh_shared_inventory_hitboxes() -> void:
 		hitbox.add_theme_stylebox_override("disabled", _transparent_style())
 
 		match String(entry.get("kind", "")):
+			"tool":
+				hitbox.pressed.connect(_on_inventory_tool_pressed.bind(entry))
 			"character":
 				hitbox.pressed.connect(
 					_choose_accomplice.bind(entry.get("data") as CharacterData)
@@ -1353,6 +1535,7 @@ func _create_character_preview(
 	)
 	viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	viewport.transparent_bg = true
+	viewport.own_world_3d = true
 	container.add_child(viewport)
 
 	var stage := Node3D.new()
@@ -1370,6 +1553,7 @@ func _create_character_preview(
 	stage.add_child(world_environment)
 
 	var camera := Camera3D.new()
+	camera.cull_mask = 4
 	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
 	camera.current = true
 	camera.size = 2.2
@@ -1505,10 +1689,10 @@ func _has_available_tool(tool_id: String) -> bool:
 	return _get_available_tool_count(tool_id) > 0
 
 
-func _can_drop_tool(
+func _can_assign_tool(
 	crew_index: int,
 	tool_index: int,
-	payload: Variant
+	tool_id: String
 ) -> bool:
 	if crew_index < 0 or crew_index >= CREW_SIZE:
 		return false
@@ -1516,14 +1700,6 @@ func _can_drop_tool(
 		return false
 	if _crew_slots[crew_index] == null:
 		return false
-	if typeof(payload) != TYPE_DICTIONARY:
-		return false
-
-	var drag_data: Dictionary = payload
-	if drag_data.get("kind", "") != "player_inventory_tool":
-		return false
-
-	var tool_id := String(drag_data.get("tool_id", ""))
 	if _get_tool_entry(tool_id).is_empty():
 		return false
 
@@ -1532,7 +1708,6 @@ func _can_drop_tool(
 		crew_index,
 		tool_index
 	) > 0
-
 
 func _assign_tool(crew_index: int, tool_index: int, tool_id: String) -> void:
 	if crew_index < 0 or crew_index >= CREW_SIZE:
@@ -1544,11 +1719,7 @@ func _assign_tool(crew_index: int, tool_index: int, tool_id: String) -> void:
 	if _get_tool_entry(tool_id).is_empty():
 		return
 
-	var payload := {
-		"kind": "player_inventory_tool",
-		"tool_id": tool_id
-	}
-	if not _can_drop_tool(crew_index, tool_index, payload):
+	if not _can_assign_tool(crew_index, tool_index, tool_id):
 		_set_status("Dieses Werkzeug ist bereits vollständig verteilt oder nicht im Spielerinventar.")
 		return
 
@@ -1706,6 +1877,10 @@ func _validate_character_data(data: CharacterData) -> String:
 
 
 func _start_mission() -> void:
+	if _held_tool_id != "":
+		_set_status("Lege das ausgewählte Werkzeug zuerst ab oder brich die Auswahl mit Escape ab.")
+		return
+
 	if _leader == null:
 		_set_status("Die Hauptfigur konnte nicht geladen werden.")
 		return
