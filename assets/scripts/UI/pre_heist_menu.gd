@@ -16,6 +16,8 @@ const INVENTORY_COLUMNS := 6
 const INVENTORY_PREVIEW_LAYER := 4
 const CREW_PREVIEW_LAYER_BASE := 8
 const HELD_TOOL_PREVIEW_LAYER := 128
+const SELECTED_VEHICLE_PREVIEW_LAYER := 256
+const TOOL_SLOT_PREVIEW_LAYER := 512
 
 # Die Charakteranimationen verwenden dieselbe Take-001-Zeitachse wie character.gd.
 const ANIMATION_FPS := 24.0
@@ -685,6 +687,158 @@ func _refresh_target_and_vehicle() -> void:
 	]
 	_refresh_selected_vehicle_preview(data)
 
+
+
+func _refresh_selected_vehicle_preview(data: VehicleData) -> void:
+	if not is_instance_valid(_vehicle_preview_holder):
+		return
+	if _vehicle_preview_data == data and not _vehicle_preview_holder.get_children().is_empty():
+		return
+
+	for child in _vehicle_preview_holder.get_children():
+		_vehicle_preview_holder.remove_child(child)
+		child.queue_free()
+	_vehicle_preview_data = data
+
+	if data == null or data.model == null:
+		return
+
+	var model_instance := data.model.instantiate()
+	if model_instance == null or not model_instance is Node3D:
+		if model_instance != null:
+			model_instance.free()
+		push_warning("Fahrzeugmodell konnte nicht angezeigt werden: " + data.display_name)
+		return
+
+	var model := model_instance as Node3D
+	var preview_root := Node3D.new()
+	preview_root.add_child(model)
+
+	var base_rotation := deg_to_rad(25.0)
+	var bounds := _get_preview_model_bounds(preview_root)
+	_set_preview_visual_layers(preview_root, SELECTED_VEHICLE_PREVIEW_LAYER)
+	_fit_shared_preview_model(preview_root, base_rotation, 1.3, 2.2)
+	_attach_preview_interaction(
+		preview_root,
+		bounds,
+		"selected_vehicle"
+	)
+
+	var container := SubViewportContainer.new()
+	container.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	container.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	container.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	container.stretch = true
+	container.mouse_filter = Control.MOUSE_FILTER_STOP
+	_vehicle_preview_holder.add_child(container)
+
+	var viewport := SubViewport.new()
+	viewport.size = Vector2i(512, 256)
+	viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	viewport.transparent_bg = true
+	viewport.own_world_3d = true
+	viewport.handle_input_locally = false
+	viewport.physics_object_picking = true
+	container.add_child(viewport)
+
+	var stage := Node3D.new()
+	viewport.add_child(stage)
+
+	var environment := Environment.new()
+	environment.background_mode = Environment.BG_COLOR
+	environment.background_color = Color(0.035, 0.04, 0.035, 1.0)
+	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	environment.ambient_light_color = Color(0.78, 0.74, 0.60, 1.0)
+	environment.ambient_light_energy = 0.9
+	var world_environment := WorldEnvironment.new()
+	world_environment.environment = environment
+	stage.add_child(world_environment)
+
+	var camera := Camera3D.new()
+	camera.cull_mask = SELECTED_VEHICLE_PREVIEW_LAYER
+	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
+	camera.current = true
+	camera.size = 2.4
+	camera.position = Vector3(0.0, 0.75, 5.5)
+	stage.add_child(camera)
+	camera.look_at_from_position(camera.position, Vector3.ZERO, Vector3.UP)
+
+	var light := DirectionalLight3D.new()
+	light.layers = SELECTED_VEHICLE_PREVIEW_LAYER
+	light.light_cull_mask = SELECTED_VEHICLE_PREVIEW_LAYER
+	light.rotation_degrees = Vector3(-32.0, -25.0, 0.0)
+	light.light_energy = 1.8
+	stage.add_child(light)
+
+	stage.add_child(preview_root)
+	_register_inventory_preview_rotation(preview_root, base_rotation)
+
+
+func _refresh_assigned_tool_preview(slot: ToolDropSlot, tool_id: String) -> void:
+	if slot.preview_tool_id == tool_id:
+		return
+
+	for child in slot.preview_holder.get_children():
+		slot.preview_holder.remove_child(child)
+		child.queue_free()
+	slot.preview_tool_id = tool_id
+
+	if tool_id == "":
+		return
+
+	var container := SubViewportContainer.new()
+	container.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	container.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	container.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	container.stretch = true
+	container.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	slot.preview_holder.add_child(container)
+
+	var viewport := SubViewport.new()
+	viewport.size = Vector2i(320, 160)
+	viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	viewport.transparent_bg = true
+	viewport.own_world_3d = true
+	viewport.handle_input_locally = false
+	viewport.physics_object_picking = false
+	container.add_child(viewport)
+
+	var stage := Node3D.new()
+	viewport.add_child(stage)
+
+	var environment := Environment.new()
+	environment.background_mode = Environment.BG_COLOR
+	environment.background_color = Color(0.0, 0.0, 0.0, 0.0)
+	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	environment.ambient_light_color = Color(0.78, 0.74, 0.60, 1.0)
+	environment.ambient_light_energy = 0.9
+	var world_environment := WorldEnvironment.new()
+	world_environment.environment = environment
+	stage.add_child(world_environment)
+
+	var camera := Camera3D.new()
+	camera.cull_mask = TOOL_SLOT_PREVIEW_LAYER
+	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
+	camera.current = true
+	camera.size = 1.25
+	camera.position = Vector3(0.0, 0.0, 3.2)
+	stage.add_child(camera)
+	camera.look_at_from_position(camera.position, Vector3.ZERO, Vector3.UP)
+
+	var light := DirectionalLight3D.new()
+	light.layers = TOOL_SLOT_PREVIEW_LAYER
+	light.light_cull_mask = TOOL_SLOT_PREVIEW_LAYER
+	light.rotation_degrees = Vector3(-32.0, -25.0, 0.0)
+	light.light_energy = 1.8
+	stage.add_child(light)
+
+	var model := _create_tool_inventory_preview(tool_id, false)
+	if model == null:
+		return
+	_set_preview_visual_layers(model, TOOL_SLOT_PREVIEW_LAYER)
+	_fit_shared_preview_model(model, 0.0, 0.72, 0.72)
+	stage.add_child(model)
+	_register_inventory_preview_rotation(model, 0.0)
 
 func _refresh_crew_cards() -> void:
 	for crew_index in range(CREW_SIZE):
