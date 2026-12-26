@@ -10,10 +10,9 @@ func _ready() -> void:
 
 
 func _ensure_mission_setup() -> bool:
-	var mission_control = Global.control
-	if not is_instance_valid(mission_control):
-		mission_control = get_node_or_null("/root/Control")
-
+	# Wichtig: floor_visibility_check steht vor Global in der Autoload-Liste.
+	# Beim Start zuerst /root/Control prüfen, ohne Global schon anzusprechen.
+	var mission_control := get_node_or_null("/root/Control")
 	if not is_instance_valid(mission_control):
 		return false
 
