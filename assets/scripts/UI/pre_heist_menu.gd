@@ -4,12 +4,12 @@ extends Control
 
 const MISSION_SCENE := "res://assets/Scenes/Missions/Test Scene.tscn"
 const LEADER_RESOURCE := "res://data/characters/Hero_2777.tres"
-const PagedGrid = preload("res://assets/scripts/UI/paged_grid.gd")
+const BagScript = preload("res://assets/scripts/bag.gd")
 
 const CREW_SIZE := 4
 const MAX_TOOLS_PER_PERSON := 3
-const CHARACTERS_PER_PAGE := 12
-const CHARACTER_GRID_COLUMNS := 6
+const INVENTORY_ITEMS_PER_PAGE := 12
+const INVENTORY_COLUMNS := 6
 
 # Die Charakteranimationen verwenden dieselbe Take-001-Zeitachse wie character.gd.
 const ANIMATION_FPS := 24.0
@@ -85,19 +85,22 @@ const GREEN := Color(0.15, 0.39, 0.19, 1.0)
 const RED := Color(0.43, 0.13, 0.10, 1.0)
 
 
-class ToolInventorySource extends PanelContainer:
+class SharedInventoryHitbox extends Button:
 	var controller: Node
-	var tool_id := ""
-	var count_label: Label
+	var entry: Dictionary
 
 	func _get_drag_data(_at_position: Vector2) -> Variant:
 		if not is_instance_valid(controller):
 			return null
+		if String(entry.get("kind", "")) != "tool":
+			return null
+
+		var tool_id := String(entry.get("tool_id", ""))
 		if not bool(controller.call("_has_available_tool", tool_id)):
 			return null
 
 		var preview := Label.new()
-		preview.text = String(controller.call("_tool_display_name", tool_id))
+		preview.text = String(entry.get("display_name", tool_id))
 		preview.add_theme_color_override("font_color", Color(0.91, 0.75, 0.31, 1.0))
 		preview.add_theme_font_size_override("font_size", 16)
 		set_drag_preview(preview)
@@ -108,19 +111,21 @@ class ToolInventorySource extends PanelContainer:
 		}
 
 	func _gui_input(event: InputEvent) -> void:
-		# Rechtsklick dient als Fallback zur direkten Zuteilung.
-		# Linksklick bleibt vollständig für Godots Drag-&-Drop reserviert.
 		if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_RIGHT and event.is_pressed():
-			if is_instance_valid(controller):
-				controller.call("_assign_tool_to_active_burglar", tool_id)
+			if is_instance_valid(controller) and String(entry.get("kind", "")) == "tool":
+				controller.call(
+					"_assign_tool_to_active_burglar",
+					String(entry.get("tool_id", ""))
+				)
 				accept_event()
 
+
+class ToolDropSlot extends PanelContainer:
 
 class ToolDropSlot extends PanelContainer:
 	var controller: Node
 	var crew_index := 0
 	var tool_index := 0
-	var icon: TextureRect
 	var caption: Label
 	var remove_button: Button
 
@@ -147,8 +152,6 @@ var _available_accomplices: Array[CharacterData] = []
 var _crew_slots: Array[CharacterData] = []
 var _crew_tool_slots: Array = []
 
-var _character_grid = PagedGrid.new()
-var _vehicle_grid = PagedGrid.new()
 var _editing_crew_slot := -1
 var _active_crew_index := 0
 var _selected_target := 0
@@ -158,8 +161,21 @@ var _available_vehicles: Array[VehicleData] = []
 var _animated_previews: Array[Dictionary] = []
 var _rotating_preview_models: Array[WeakRef] = []
 var _preview_rotation := 0.0
-var _tool_preview_textures: Dictionary = {}
-var _tool_inventory_buttons: Dictionary = {}
+
+# Ein gemeinsamer Bag-Viewport für Werkzeuge, Komplizen und Fahrzeuge.
+var _inventory_context := "tools"
+var _inventory_context_crew_slot := -1
+var _shared_inventory_bag: SubViewportContainer
+var _shared_inventory_camera: Camera3D
+var _shared_inventory_wrapper: Control
+var _shared_inventory_hitbox_grid: GridContainer
+var _shared_inventory_entries: Array[Dictionary] = []
+var _inventory_hint: Label
+var _inventory_page_label: Label
+var _inventory_previous_button: Button
+var _inventory_next_button: Button
+
+var _crew_card_buttons: Array[Button] = []
 
 var _crew_card_buttons: Array[Button] = []
 var _crew_preview_holders: Array[Control] = []
@@ -180,15 +196,6 @@ var _start_button: Button
 var _modal_overlay: ColorRect
 var _modal_body: VBoxContainer
 var _modal_footer: HBoxContainer
-var _character_grid_container: GridContainer
-var _character_page_label: Label
-var _character_preview_stage: Node3D
-var _character_preview_models_root: Node3D
-var _vehicle_preview_stage: Node3D
-var _vehicle_preview_models_root: Node3D
-var _vehicle_grid_container: GridContainer
-var _vehicle_page_label: Label
-
 
 func _ready() -> void:
 	_leader = load(LEADER_RESOURCE) as CharacterData
@@ -202,18 +209,13 @@ func _ready() -> void:
 		_crew_tool_slots.append(["", "", ""])
 
 	_load_accomplices()
-	_character_grid.items_per_page = CHARACTERS_PER_PAGE
-	_character_grid.set_items(_available_accomplices, true)
-
 	_available_vehicles = VehicleData.load_all()
-	_vehicle_grid.items_per_page = CHARACTERS_PER_PAGE
-	_vehicle_grid.set_items(_available_vehicles, true)
 	_select_default_vehicle()
 
 	_build_interface()
+	_set_inventory_context("tools", -1, true)
 	PlayerInventory.inventory_changed.connect(_on_player_inventory_changed)
 	_refresh_all()
-
 
 func _process(delta: float) -> void:
 	# Alle Figuren und Fahrzeugmodelle teilen sich einen Rotationswinkel.
@@ -513,14 +515,6 @@ func _build_assignment_grid(parent: VBoxContainer) -> void:
 			slot_layout.add_theme_constant_override("separation", 2)
 			slot.add_child(slot_layout)
 
-			var icon := TextureRect.new()
-			icon.custom_minimum_size = Vector2(62, 45)
-			icon.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-			icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-			icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			slot_layout.add_child(icon)
-
 			var caption := _label("FREI", 10, MUTED)
 			caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 			caption.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -538,7 +532,6 @@ func _build_assignment_grid(parent: VBoxContainer) -> void:
 			)
 			slot_layout.add_child(remove_button)
 
-			slot.icon = icon
 			slot.caption = caption
 			slot.remove_button = remove_button
 
@@ -550,7 +543,7 @@ func _build_assignment_grid(parent: VBoxContainer) -> void:
 
 func _build_player_inventory_row(parent: VBoxContainer) -> void:
 	var panel := _make_panel(Color(0.105, 0.092, 0.055, 1.0))
-	panel.custom_minimum_size.y = 165
+	panel.custom_minimum_size.y = 315
 	parent.add_child(panel)
 
 	var layout := VBoxContainer.new()
@@ -560,58 +553,10 @@ func _build_player_inventory_row(parent: VBoxContainer) -> void:
 	_inventory_header = _label("SPIELERINVENTAR", 15, GOLD)
 	layout.add_child(_inventory_header)
 
-	var hint := _label(
-		"Ziehe ein Werkzeug auf einen der zwölf Plätze. Rechtsklick ist nur ein optionaler Fallback zur direkten Zuteilung.",
-		11,
-		MUTED
-	)
-	layout.add_child(hint)
+	_inventory_hint = _label("", 11, MUTED)
+	layout.add_child(_inventory_hint)
 
-	var tool_row := HBoxContainer.new()
-	tool_row.add_theme_constant_override("separation", 8)
-	tool_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	layout.add_child(tool_row)
-
-	for entry in TOOLS:
-		var button := ToolInventorySource.new()
-		button.controller = self
-		button.tool_id = entry["id"]
-		button.custom_minimum_size = Vector2(145, 105)
-		button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-		button.mouse_filter = Control.MOUSE_FILTER_STOP
-		button.add_theme_stylebox_override("panel", _button_style(PANEL_ALT, GOLD_DARK))
-
-		var card_layout := VBoxContainer.new()
-		card_layout.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		card_layout.offset_left = 4
-		card_layout.offset_top = 4
-		card_layout.offset_right = -4
-		card_layout.offset_bottom = -4
-		card_layout.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		card_layout.add_theme_constant_override("separation", 1)
-		button.add_child(card_layout)
-
-		_create_tool_preview(
-			card_layout,
-			entry["id"],
-			Vector2(130, 67)
-		)
-
-		var tool_name := _label(entry["name"], 11, TEXT)
-		tool_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		tool_name.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		card_layout.add_child(tool_name)
-
-		var count_label := _label("", 10, GOLD)
-		count_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		count_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		card_layout.add_child(count_label)
-
-		button.count_label = count_label
-		tool_row.add_child(button)
-
-		_tool_inventory_buttons[entry["id"]] = button
-
+	_create_shared_inventory_view(layout)
 
 func _build_footer(parent: VBoxContainer) -> void:
 	parent.add_child(_divider(1))
@@ -716,8 +661,6 @@ func _refresh_tool_slots() -> void:
 			var slot: ToolDropSlot = _tool_drop_slots[crew_index][tool_index]
 			var tool_id := String(_crew_tool_slots[crew_index][tool_index])
 
-			slot.icon.texture = _tool_preview_textures.get(tool_id) as Texture2D
-			slot.icon.visible = tool_id != ""
 			slot.caption.text = _tool_display_name(tool_id) if tool_id != "" else (
 				"Komplize wählen" if data == null else "FREI"
 			)
@@ -730,31 +673,14 @@ func _refresh_tool_slots() -> void:
 				Control.MOUSE_FILTER_STOP if data != null else Control.MOUSE_FILTER_IGNORE
 			)
 
-
 func _refresh_tool_inventory() -> void:
-	var assigned_counts := _get_assigned_tool_counts()
-
-	for entry in TOOLS:
-		var tool_id: String = entry["id"]
-		var button: ToolInventorySource = _tool_inventory_buttons[tool_id]
-		var owned_count := PlayerInventory.get_tool_count(tool_id)
-		var available_count := maxi(owned_count - int(assigned_counts.get(tool_id, 0)), 0)
-
-		button.visible = owned_count > 0
-		button.modulate = Color(1.0, 1.0, 1.0, 1.0) if available_count > 0 else Color(0.55, 0.55, 0.55, 0.75)
-		button.count_label.text = "%d frei / %d" % [
-			available_count,
-			owned_count
-		]
-
-	if _inventory_header != null:
-		var active_person: CharacterData = _crew_slots[_active_crew_index]
-		var active_name := active_person.display_name if active_person != null else "kein Einbrecher ausgewählt"
-		_inventory_header.text = "SPIELERINVENTAR  ·  ZUTEILUNG FÜR %s  ·  %d WERKZEUGTYPEN" % [
-			active_name.to_upper(),
-			PlayerInventory.get_owned_tool_ids().size()
-		]
-
+	# Im Werkzeugmodus zeigt der gemeinsame Bag nur noch nicht zugeteilte
+	# Exemplare. Wird ein Werkzeug zugeteilt oder entfernt, wird dieselbe
+	# Inventaransicht aktualisiert statt eine neue Leiste aufzubauen.
+	if _inventory_context == "tools":
+		_set_inventory_context("tools", -1, false)
+	else:
+		_refresh_inventory_header()
 
 func _refresh_start_button() -> void:
 	if _start_button != null:
@@ -834,64 +760,8 @@ func _open_vehicle_grid() -> void:
 		_set_status("Es wurden keine VehicleData-Ressourcen geladen.")
 		return
 
-	_vehicle_grid.set_items(_available_vehicles, true)
-	_show_modal("FLUCHTFAHRZEUG AUSWÄHLEN", Vector2(1150, 400))
-
-	var selector := _create_shared_grid_preview(_modal_body, Vector2.ZERO)
-	_vehicle_preview_stage = selector["stage"]
-	_vehicle_preview_models_root = selector["models_root"]
-	_vehicle_grid_container = selector["grid"]
-
-	selector["previous"].pressed.connect(_previous_vehicle_page)
-	selector["next"].pressed.connect(_next_vehicle_page)
-	selector["wrapper"].gui_input.connect(_inventory_selector_gui_input.bind(_vehicle_grid))
-
-	_add_modal_close_button()
-	_refresh_vehicle_grid()
-
-
-func _refresh_vehicle_grid() -> void:
-	if not is_instance_valid(_vehicle_grid_container) or not is_instance_valid(_vehicle_preview_models_root):
-		return
-
-	for child in _vehicle_preview_models_root.get_children():
-		_vehicle_preview_models_root.remove_child(child)
-		child.queue_free()
-
-	for child in _vehicle_grid_container.get_children():
-		_vehicle_grid_container.remove_child(child)
-		child.queue_free()
-
-	var page_items: Array = _vehicle_grid.get_current_page_items()
-	for index in range(page_items.size()):
-		var data := page_items[index] as VehicleData
-		if data == null or data.model == null:
-			continue
-
-		var model_instance := data.model.instantiate()
-		if model_instance == null or not model_instance is Node3D:
-			if model_instance != null:
-				model_instance.free()
-			continue
-
-		var model := model_instance as Node3D
-		_vehicle_preview_models_root.add_child(model)
-		_fit_vehicle_preview_model(model, index)
-		_register_preview_model(model, deg_to_rad(35.0))
-
-		var already_selected := _available_vehicles.find(data) == _selected_vehicle_index
-		var cell := _make_preview_grid_button("", already_selected, false)
-		cell.pressed.connect(_select_vehicle.bind(data))
-		_vehicle_grid_container.add_child(cell)
-
-func _previous_vehicle_page() -> void:
-	if _vehicle_grid.previous_page():
-		_refresh_vehicle_grid()
-
-
-func _next_vehicle_page() -> void:
-	if _vehicle_grid.next_page():
-		_refresh_vehicle_grid()
+	_set_inventory_context("vehicles", -1, true)
+	_set_status("Wähle ein Fluchtfahrzeug im gemeinsamen Inventar aus.")
 
 
 func _select_vehicle(data: VehicleData) -> void:
@@ -903,7 +773,7 @@ func _select_vehicle(data: VehicleData) -> void:
 		return
 
 	_selected_vehicle_index = index
-	_close_modal()
+	_set_inventory_context("tools", -1, true)
 	_refresh_target_and_vehicle()
 	_set_status("Fluchtfahrzeug: " + data.display_name)
 
@@ -912,105 +782,9 @@ func _open_character_grid(crew_index: int) -> void:
 	if crew_index <= 0 or crew_index >= CREW_SIZE:
 		return
 
-	_character_grid.set_items(_available_accomplices, true)
-	_show_modal("KOMPLIZEN AUSWÄHLEN · PLATZ %d" % crew_index, Vector2(1150, 400))
 	_editing_crew_slot = crew_index
-
-	var selector := _create_shared_grid_preview(_modal_body, Vector2.ZERO)
-	_character_preview_stage = selector["stage"]
-	_character_preview_models_root = selector["models_root"]
-	_character_grid_container = selector["grid"]
-
-	selector["previous"].pressed.connect(_previous_character_page)
-	selector["next"].pressed.connect(_next_character_page)
-	selector["wrapper"].gui_input.connect(_inventory_selector_gui_input.bind(_character_grid))
-
-	_add_modal_close_button()
-	_refresh_character_grid()
-
-
-func _refresh_character_grid() -> void:
-	if not is_instance_valid(_character_grid_container) or not is_instance_valid(_character_preview_models_root):
-		return
-
-	for child in _character_preview_models_root.get_children():
-		_character_preview_models_root.remove_child(child)
-		child.queue_free()
-
-	for child in _character_grid_container.get_children():
-		_character_grid_container.remove_child(child)
-		child.queue_free()
-
-	var page_items: Array = _character_grid.get_current_page_items()
-	for index in range(page_items.size()):
-		var data := page_items[index] as CharacterData
-		if data == null or data.model == null:
-			continue
-
-		var model_instance := data.model.instantiate()
-		if model_instance == null or not model_instance is Node3D:
-			if model_instance != null:
-				model_instance.free()
-			continue
-
-		var model := model_instance as Node3D
-		_character_preview_models_root.add_child(model)
-
-		# Die Animationspose wird vor dem Framing gesetzt. Dadurch werden
-		# Charaktere mit stark unterschiedlichen Rest-/Animations-Transforms
-		# trotzdem wie Inventar-Items in einen gemeinsamen Vorschaukasten gesetzt.
-		var base_rotation := deg_to_rad(90.0)
-		_register_preview_model(model, base_rotation)
-		_register_character_animation(model)
-
-		var bounds := _get_preview_model_bounds(model)
-		var model_height := maxf(bounds.size.y, 0.05)
-		var model_width := maxf(Vector2(bounds.size.x, bounds.size.z).length(), 0.05)
-		var preview_scale := minf(
-			10.0,
-			minf(0.82 / model_height, 0.60 / model_width)
-		)
-
-		var column := index % CHARACTER_GRID_COLUMNS
-		var row := int(index / CHARACTER_GRID_COLUMNS)
-		var cell_position := Vector3(
-			-2.0 + float(column) * 0.8,
-			1.1 - float(row) * 1.0,
-			-2.5
-		)
-
-		model.scale = Vector3.ONE * preview_scale
-		model.position = cell_position - (
-			Basis(Vector3.UP, base_rotation) * bounds.get_center()
-		) * preview_scale
-
-		var already_selected := _is_character_in_other_slot(data, _editing_crew_slot)
-		var cell := _make_preview_grid_button("", false, already_selected)
-		cell.pressed.connect(_choose_accomplice.bind(data))
-		_character_grid_container.add_child(cell)
-
-	if is_instance_valid(_character_page_label):
-		_character_page_label.queue_free()
-		_character_page_label = null
-
-
-func _inventory_selector_gui_input(event: InputEvent, paged_grid) -> void:
-	if event is InputEventMouseButton and event.pressed:
-		if event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
-			if paged_grid.next_page():
-				if paged_grid == _character_grid:
-					_refresh_character_grid()
-				else:
-					_refresh_vehicle_grid()
-			get_viewport().set_input_as_handled()
-		elif event.button_index == MOUSE_BUTTON_WHEEL_UP:
-			if paged_grid.previous_page():
-				if paged_grid == _character_grid:
-					_refresh_character_grid()
-				else:
-					_refresh_vehicle_grid()
-			get_viewport().set_input_as_handled()
-
+	_set_inventory_context("characters", crew_index, true)
+	_set_status("Wähle einen Komplizen im gemeinsamen Inventar für Platz %d." % crew_index)
 
 func _is_character_in_other_slot(data: CharacterData, ignored_slot: int) -> bool:
 	for i in range(1, CREW_SIZE):
@@ -1030,21 +804,11 @@ func _choose_accomplice(data: CharacterData) -> void:
 	_crew_slots[_editing_crew_slot] = data
 	_crew_tool_slots[_editing_crew_slot] = ["", "", ""]
 	_active_crew_index = _editing_crew_slot
+	_editing_crew_slot = -1
 
-	_close_modal()
+	_set_inventory_context("tools", -1, true)
 	_refresh_all()
 	_set_status("%s wurde in die Crew aufgenommen." % data.display_name)
-
-
-func _previous_character_page() -> void:
-	if _character_grid.previous_page():
-		_refresh_character_grid()
-
-
-func _next_character_page() -> void:
-	if _character_grid.next_page():
-		_refresh_character_grid()
-
 
 func _select_default_vehicle() -> void:
 	_selected_vehicle_index = 0
@@ -1054,111 +818,394 @@ func _select_default_vehicle() -> void:
 			return
 
 
-func _create_shared_grid_preview(parent: Control, preview_size: Vector2) -> Dictionary:
-	var wrapper := Control.new()
-	# Das ist die sichtbare Größe des bestehenden 3D-Inventars:
-	# 2048x512 bei 50% Skalierung entspricht 1024x256.
-	wrapper.custom_minimum_size = Vector2(1024, 256)
-	wrapper.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	wrapper.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	parent.add_child(wrapper)
+func _create_shared_inventory_view(parent: VBoxContainer) -> void:
+	# Sichtbereich wie beim regulären Burglar-Bag: 2560x512 bei Faktor 0.5.
+	_shared_inventory_wrapper = Control.new()
+	_shared_inventory_wrapper.custom_minimum_size = Vector2(1280, 256)
+	_shared_inventory_wrapper.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_shared_inventory_wrapper.clip_contents = true
+	parent.add_child(_shared_inventory_wrapper)
 
-	var viewport_container := SubViewportContainer.new()
-	viewport_container.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	viewport_container.stretch = true
-	viewport_container.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	wrapper.add_child(viewport_container)
+	var bag_view := SubViewportContainer.new()
+	bag_view.name = "SharedInventoryBag"
+	bag_view.set_script(BagScript)
+	bag_view.position = Vector2.ZERO
+	bag_view.size = Vector2(2560, 512)
+	bag_view.scale = Vector2(0.5, 0.5)
+	bag_view.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bag_view.set("items_per_page", INVENTORY_ITEMS_PER_PAGE)
+	bag_view.set("grid_columns", INVENTORY_COLUMNS)
+	bag_view.set("item_start_x", -2.0)
+	bag_view.set("item_start_y", 1.1)
+	bag_view.set("item_start_z", -2.5)
+	bag_view.set("horizontal_spacing", 0.8)
+	bag_view.set("vertical_spacing", 1.0)
 
 	var viewport := SubViewport.new()
-	viewport.size = Vector2i(2048, 512)
+	viewport.name = "SubViewport"
+	viewport.size = Vector2i(2560, 1440)
 	viewport.transparent_bg = true
-	viewport.physics_object_picking = false
+	viewport.handle_input_locally = false
+	viewport.physics_object_picking = true
 	viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
-	viewport_container.add_child(viewport)
-
-	var stage := Node3D.new()
-	viewport.add_child(stage)
+	bag_view.add_child(viewport)
 
 	var camera := Camera3D.new()
+	camera.name = "Camera"
+	camera.cull_mask = 4
 	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
 	camera.current = true
 	camera.size = 3.0
-	stage.add_child(camera)
+
+	var background := MeshInstance3D.new()
+	background.name = "Background"
+	background.layers = 4
+	background.visible = false
+	camera.add_child(background)
+	viewport.add_child(camera)
 
 	var light := DirectionalLight3D.new()
-	light.rotation_degrees = Vector3(-35.0, -25.0, 0.0)
+	light.layers = 4
+	light.light_cull_mask = 4
 	light.light_energy = 0.25
-	stage.add_child(light)
+	viewport.add_child(light)
 
-	var models_root := Node3D.new()
-	models_root.name = "PreviewModels"
-	stage.add_child(models_root)
+	_shared_inventory_wrapper.add_child(bag_view)
+	_shared_inventory_bag = bag_view
+	_shared_inventory_camera = camera
 
-	var cell_grid := GridContainer.new()
-	cell_grid.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	cell_grid.columns = CHARACTER_GRID_COLUMNS
-	cell_grid.add_theme_constant_override("h_separation", 0)
-	cell_grid.add_theme_constant_override("v_separation", 0)
-	cell_grid.mouse_filter = Control.MOUSE_FILTER_PASS
-	wrapper.add_child(cell_grid)
+	# Die transparenten Buttons liegen exakt über den zwölf Inventarplätzen.
+	var hitbox_overlay := Control.new()
+	hitbox_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	hitbox_overlay.mouse_filter = Control.MOUSE_FILTER_PASS
+	_shared_inventory_wrapper.add_child(hitbox_overlay)
 
-	var previous := Button.new()
-	previous.text = "◀"
-	previous.custom_minimum_size = Vector2(49, 49)
-	previous.position = Vector2(14, 104)
-	previous.mouse_filter = Control.MOUSE_FILTER_STOP
-	previous.z_index = 10
-	previous.focus_mode = Control.FOCUS_NONE
-	previous.add_theme_font_size_override("font_size", 24)
-	wrapper.add_child(previous)
+	_shared_inventory_hitbox_grid = GridContainer.new()
+	_shared_inventory_hitbox_grid.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_shared_inventory_hitbox_grid.columns = INVENTORY_COLUMNS
+	_shared_inventory_hitbox_grid.add_theme_constant_override("h_separation", 0)
+	_shared_inventory_hitbox_grid.add_theme_constant_override("v_separation", 0)
+	_shared_inventory_hitbox_grid.mouse_filter = Control.MOUSE_FILTER_PASS
+	hitbox_overlay.add_child(_shared_inventory_hitbox_grid)
 
-	var next := Button.new()
-	next.text = "▶"
-	next.custom_minimum_size = Vector2(49, 49)
-	next.position = Vector2(961, 104)
-	next.mouse_filter = Control.MOUSE_FILTER_STOP
-	next.z_index = 10
-	next.focus_mode = Control.FOCUS_NONE
-	next.add_theme_font_size_override("font_size", 24)
-	wrapper.add_child(next)
+	_inventory_previous_button = _make_button("◀", 32, PANEL_ALT, GOLD_DARK)
+	_inventory_previous_button.custom_minimum_size = Vector2(58, 32)
+	_inventory_previous_button.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	_inventory_previous_button.pressed.connect(_previous_inventory_page)
+	var navigation := HBoxContainer.new()
+	navigation.add_child(_inventory_previous_button)
 
-	return {
-		"wrapper": wrapper,
-		"stage": stage,
-		"camera": camera,
-		"models_root": models_root,
-		"grid": cell_grid,
-		"previous": previous,
-		"next": next
-	}
+	_inventory_page_label = _label("1 / 1", 11, MUTED)
+	_inventory_page_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_inventory_page_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	navigation.add_child(_inventory_page_label)
+
+	_inventory_next_button = _make_button("▶", 32, PANEL_ALT, GOLD_DARK)
+	_inventory_next_button.custom_minimum_size = Vector2(58, 32)
+	_inventory_next_button.size_flags_horizontal = Control.SIZE_SHRINK_END
+	_inventory_next_button.pressed.connect(_next_inventory_page)
+	navigation.add_child(_inventory_next_button)
+	parent.add_child(navigation)
+
+	_shared_inventory_bag.page_changed.connect(_on_shared_inventory_page_changed)
 
 
-func _make_preview_grid_button(
-	label_text: String,
-	is_selected: bool,
-	is_disabled: bool
-) -> Button:
-	var button := Button.new()
-	button.custom_minimum_size = Vector2(0, 128)
-	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	button.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	button.focus_mode = Control.FOCUS_NONE
-	button.mouse_filter = Control.MOUSE_FILTER_STOP
-	button.disabled = is_disabled
-	button.flat = true
+func _set_inventory_context(context: String, crew_slot: int = -1, reset_page: bool = true) -> void:
+	_inventory_context = context
+	_inventory_context_crew_slot = crew_slot
+	_shared_inventory_entries.clear()
 
-	var transparent_style := StyleBoxFlat.new()
-	transparent_style.bg_color = Color(0, 0, 0, 0)
-	transparent_style.border_color = Color(0, 0, 0, 0)
-	transparent_style.set_border_width_all(0)
-	button.add_theme_stylebox_override("normal", transparent_style)
-	button.add_theme_stylebox_override("hover", transparent_style)
-	button.add_theme_stylebox_override("pressed", transparent_style)
-	button.add_theme_stylebox_override("focus", transparent_style)
-	button.add_theme_stylebox_override("disabled", transparent_style)
+	match _inventory_context:
+		"tools":
+			var assigned_counts := _get_assigned_tool_counts()
+			for tool_entry in TOOLS:
+				var tool_id: String = tool_entry["id"]
+				var owned_count := PlayerInventory.get_tool_count(tool_id)
+				var free_count := maxi(
+					owned_count - int(assigned_counts.get(tool_id, 0)),
+					0
+				)
 
-	return button
+				for copy_index in range(free_count):
+					_shared_inventory_entries.append({
+						"kind": "tool",
+						"tool_id": tool_id,
+						"display_name": tool_entry["name"],
+						"copy_index": copy_index
+					})
 
+		"characters":
+			for data in _available_accomplices:
+				if data == null or _is_character_in_other_slot(data, crew_slot):
+					continue
+
+				_shared_inventory_entries.append({
+					"kind": "character",
+					"data": data,
+					"display_name": data.display_name
+				})
+
+		"vehicles":
+			for data in _available_vehicles:
+				if data == null:
+					continue
+
+				_shared_inventory_entries.append({
+					"kind": "vehicle",
+					"data": data,
+					"display_name": data.display_name
+				})
+
+	if is_instance_valid(_shared_inventory_bag):
+		_shared_inventory_bag.call(
+			"set_preview_entries",
+			_shared_inventory_entries,
+			Callable(self, "_create_inventory_preview"),
+			reset_page
+		)
+		_refresh_shared_inventory_hitboxes()
+
+	_refresh_inventory_header()
+
+
+func _create_inventory_preview(entry: Dictionary) -> Node3D:
+	var kind := String(entry.get("kind", ""))
+
+	match kind:
+		"tool":
+			return _create_tool_inventory_preview(String(entry.get("tool_id", "")))
+
+		"character":
+			var character_data := entry.get("data") as CharacterData
+			if character_data == null or character_data.model == null:
+				return null
+
+			var model_instance := character_data.model.instantiate()
+			if model_instance == null or not model_instance is Node3D:
+				if model_instance != null:
+					model_instance.free()
+				return null
+
+			var model := model_instance as Node3D
+			var wrapper := Node3D.new()
+			wrapper.add_child(model)
+			_set_preview_visual_layers(wrapper)
+			_fit_shared_preview_model(wrapper, deg_to_rad(90.0), 0.72, 0.48)
+			_register_preview_model(wrapper, deg_to_rad(90.0))
+			_register_character_animation(model)
+			return wrapper
+
+		"vehicle":
+			var vehicle_data := entry.get("data") as VehicleData
+			if vehicle_data == null or vehicle_data.model == null:
+				return null
+
+			var vehicle_instance := vehicle_data.model.instantiate()
+			if vehicle_instance == null or not vehicle_instance is Node3D:
+				if vehicle_instance != null:
+					vehicle_instance.free()
+				return null
+
+			var vehicle_model := vehicle_instance as Node3D
+			var vehicle_wrapper := Node3D.new()
+			vehicle_wrapper.add_child(vehicle_model)
+			_set_preview_visual_layers(vehicle_wrapper)
+			_fit_shared_preview_model(vehicle_wrapper, deg_to_rad(35.0), 0.64, 0.68)
+			_register_preview_model(vehicle_wrapper, deg_to_rad(35.0))
+			return vehicle_wrapper
+
+	return null
+
+
+func _create_tool_inventory_preview(tool_id: String) -> Node3D:
+	var entry := _get_tool_entry(tool_id)
+	if entry.is_empty():
+		return null
+
+	var packed := load(entry["scene"]) as PackedScene
+	if packed == null:
+		push_warning("Werkzeugvorschau konnte nicht geladen werden: " + tool_id)
+		return null
+
+	var item_root := packed.instantiate() as Node3D
+	if item_root == null:
+		return null
+
+	var visual: Node3D
+	for child in item_root.get_children():
+		if child is Node3D and not child is CollisionObject3D:
+			visual = child as Node3D
+			break
+
+	if visual == null:
+		item_root.free()
+		push_warning("Werkzeugmodell fehlt: " + tool_id)
+		return null
+
+	item_root.remove_child(visual)
+	item_root.free()
+
+	var wrapper := Node3D.new()
+	wrapper.add_child(visual)
+	wrapper.set_meta("inventory_base_rotation", 0.0)
+	wrapper.set_meta("inventory_position_offset", Vector3.ZERO)
+	_set_preview_visual_layers(wrapper)
+	_register_preview_model(wrapper, 0.0)
+	return wrapper
+
+
+func _fit_shared_preview_model(
+	model: Node3D,
+	base_rotation: float,
+	target_height: float,
+	target_width: float
+) -> void:
+	var bounds := _get_preview_model_bounds(model)
+	if bounds.size.length_squared() <= 0.000001:
+		model.set_meta("inventory_base_rotation", base_rotation)
+		model.set_meta("inventory_position_offset", Vector3.ZERO)
+		return
+
+	var rotation_basis := Basis(Vector3.UP, base_rotation)
+	var rotated_bounds := Transform3D(rotation_basis, Vector3.ZERO) * bounds
+	var model_height := maxf(rotated_bounds.size.y, 0.05)
+	var model_width := maxf(rotated_bounds.size.x, rotated_bounds.size.z)
+	var fit_scale := minf(
+		target_height / model_height,
+		target_width / maxf(model_width, 0.05)
+	)
+	fit_scale = clampf(fit_scale, 0.001, 100.0)
+
+	model.scale = Vector3.ONE * fit_scale
+	model.set_meta("inventory_base_rotation", base_rotation)
+	model.set_meta(
+		"inventory_position_offset",
+		-(rotation_basis * bounds.get_center()) * fit_scale
+	)
+
+
+func _set_preview_visual_layers(node: Node) -> void:
+	if node is VisualInstance3D:
+		(node as VisualInstance3D).layers = 4
+
+	for child in node.get_children():
+		_set_preview_visual_layers(child)
+
+
+func _refresh_shared_inventory_hitboxes() -> void:
+	if not is_instance_valid(_shared_inventory_hitbox_grid):
+		return
+
+	for child in _shared_inventory_hitbox_grid.get_children():
+		_shared_inventory_hitbox_grid.remove_child(child)
+		child.queue_free()
+
+	if not is_instance_valid(_shared_inventory_bag):
+		return
+
+	var page_entries: Array = _shared_inventory_bag.call("get_current_page_items")
+	for entry_variant in page_entries:
+		if typeof(entry_variant) != TYPE_DICTIONARY:
+			continue
+
+		var entry: Dictionary = entry_variant
+		var hitbox := SharedInventoryHitbox.new()
+		hitbox.controller = self
+		hitbox.entry = entry
+		hitbox.flat = true
+		hitbox.focus_mode = Control.FOCUS_NONE
+		hitbox.mouse_filter = Control.MOUSE_FILTER_STOP
+		hitbox.custom_minimum_size = Vector2(0, 128)
+		hitbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		hitbox.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		hitbox.tooltip_text = String(entry.get("display_name", ""))
+		hitbox.add_theme_stylebox_override("normal", _transparent_style())
+		hitbox.add_theme_stylebox_override("hover", _transparent_style())
+		hitbox.add_theme_stylebox_override("pressed", _transparent_style())
+		hitbox.add_theme_stylebox_override("focus", _transparent_style())
+		hitbox.add_theme_stylebox_override("disabled", _transparent_style())
+
+		match String(entry.get("kind", "")):
+			"character":
+				hitbox.pressed.connect(
+					_choose_accomplice.bind(entry.get("data") as CharacterData)
+				)
+			"vehicle":
+				hitbox.pressed.connect(
+					_select_vehicle.bind(entry.get("data") as VehicleData)
+				)
+
+		_shared_inventory_hitbox_grid.add_child(hitbox)
+
+
+func _transparent_style() -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0, 0, 0, 0)
+	style.border_color = Color(0, 0, 0, 0)
+	style.set_border_width_all(0)
+	return style
+
+
+func _on_shared_inventory_page_changed(current_page: int, page_count: int) -> void:
+	_refresh_shared_inventory_hitboxes()
+
+	if is_instance_valid(_inventory_page_label):
+		_inventory_page_label.text = "%d / %d" % [current_page, page_count]
+
+
+func _previous_inventory_page() -> void:
+	if is_instance_valid(_shared_inventory_bag):
+		_shared_inventory_bag.call("previous_page")
+
+
+func _next_inventory_page() -> void:
+	if is_instance_valid(_shared_inventory_bag):
+		_shared_inventory_bag.call("next_page")
+
+
+func _refresh_inventory_header() -> void:
+	if not is_instance_valid(_inventory_header):
+		return
+
+	match _inventory_context:
+		"tools":
+			var active_person: CharacterData = _crew_slots[_active_crew_index]
+			var active_name := active_person.display_name if active_person != null else "kein Einbrecher ausgewählt"
+			var owned_total := 0
+			var free_total := 0
+			var assigned_counts := _get_assigned_tool_counts()
+
+			for entry in TOOLS:
+				var tool_id: String = entry["id"]
+				var owned_count := PlayerInventory.get_tool_count(tool_id)
+				owned_total += owned_count
+				free_total += maxi(
+					owned_count - int(assigned_counts.get(tool_id, 0)),
+					0
+				)
+
+			_inventory_header.text = "SPIELERINVENTAR · WERKZEUGE · %s · %d FREI / %d" % [
+				active_name.to_upper(),
+				free_total,
+				owned_total
+			]
+			_inventory_hint.text = "Ziehe ein Werkzeug aus dem Inventar auf einen der zwölf Zuteilungsplätze. Rechtsklick weist es dem ausgewählten Einbrecher zu."
+
+		"characters":
+			_inventory_header.text = "SPIELERINVENTAR · KOMPLIZEN FÜR PLATZ %d" % _inventory_context_crew_slot
+			_inventory_hint.text = "Klicke einen Komplizen im Inventar an. Bereits zugeteilte Komplizen werden nicht erneut angeboten."
+
+		"vehicles":
+			_inventory_header.text = "SPIELERINVENTAR · FLUCHTFAHRZEUGE"
+			_inventory_hint.text = "Klicke ein Fahrzeug im Inventar an, um es als Fluchtfahrzeug auszuwählen."
+
+
+func _on_shared_inventory_entry_pressed(entry: Dictionary) -> void:
+	match String(entry.get("kind", "")):
+		"character":
+			_choose_accomplice(entry.get("data") as CharacterData)
+		"vehicle":
+			_select_vehicle(entry.get("data") as VehicleData)
 
 func _register_preview_model(model: Node3D, base_rotation: float) -> void:
 	model.set_meta("preview_base_rotation", base_rotation)
@@ -1180,48 +1227,36 @@ func _register_character_animation(model: Node3D) -> void:
 
 
 func _get_preview_model_bounds(model: Node3D) -> AABB:
-	var bounds := AABB()
-	var found_mesh := false
+	var state := {
+		"found": false,
+		"bounds": AABB()
+	}
+	_collect_preview_bounds(model, Transform3D.IDENTITY, state)
+	return state["bounds"] if bool(state["found"]) else AABB()
 
-	var mesh_nodes := model.find_children("*", "MeshInstance3D", true, false)
-	if model is MeshInstance3D:
-		mesh_nodes.push_front(model)
 
-	for node in mesh_nodes:
+func _collect_preview_bounds(
+	node: Node,
+	parent_transform: Transform3D,
+	state: Dictionary
+) -> void:
+	var current_transform := parent_transform
+	if node is Node3D:
+		current_transform = parent_transform * (node as Node3D).transform
+
+	if node is MeshInstance3D:
 		var mesh_instance := node as MeshInstance3D
-		if mesh_instance.mesh == null:
-			continue
+		if mesh_instance.mesh != null:
+			var mesh_bounds := current_transform * mesh_instance.mesh.get_aabb()
+			if not bool(state["found"]):
+				state["bounds"] = mesh_bounds
+				state["found"] = true
+			else:
+				var current_bounds: AABB = state["bounds"]
+				state["bounds"] = current_bounds.merge(mesh_bounds)
 
-		var relative_transform := model.global_transform.affine_inverse() * mesh_instance.global_transform
-		var mesh_bounds := relative_transform * mesh_instance.get_aabb()
-		if not found_mesh:
-			bounds = mesh_bounds
-			found_mesh = true
-		else:
-			bounds = bounds.merge(mesh_bounds)
-
-	return bounds if found_mesh else AABB()
-
-
-func _fit_vehicle_preview_model(model: Node3D, page_index: int) -> void:
-	var bounds := _get_preview_model_bounds(model)
-	if bounds.size.length_squared() <= 0.0001:
-		return
-
-	var column := page_index % CHARACTER_GRID_COLUMNS
-	var row := int(page_index / CHARACTER_GRID_COLUMNS)
-	var horizontal_extent := Vector2(bounds.size.x, bounds.size.z).length()
-	var vertical_extent := maxf(bounds.size.y, 0.1)
-	var fit_scale := minf(0.68 / maxf(horizontal_extent, 0.1), 0.58 / vertical_extent)
-
-	model.scale = Vector3.ONE * fit_scale
-	var cell_position := Vector3(
-		-2.0 + float(column) * 0.8,
-		1.1 - float(row) * 1.0,
-		-2.5
-	)
-	model.position = cell_position - (Basis(Vector3.UP, deg_to_rad(35.0)) * bounds.get_center()) * fit_scale
-
+	for child in node.get_children():
+		_collect_preview_bounds(child, current_transform, state)
 
 func _create_character_preview(
 	parent: Control,
@@ -1298,124 +1333,6 @@ func _find_character_animation_player(model: Node3D) -> AnimationPlayer:
 	return model.find_child("AnimationPlayer", true, false) as AnimationPlayer
 
 
-func _create_tool_preview(
-	parent: Control,
-	tool_id: String,
-	preview_size: Vector2
-) -> SubViewportContainer:
-	var container := SubViewportContainer.new()
-	container.custom_minimum_size = preview_size
-	container.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	container.stretch = true
-	container.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	parent.add_child(container)
-
-	var viewport := SubViewport.new()
-	viewport.size = Vector2i(
-		maxi(int(preview_size.x * 2.0), 64),
-		maxi(int(preview_size.y * 2.0), 64)
-	)
-	viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
-	viewport.transparent_bg = false
-	container.add_child(viewport)
-
-	var stage := Node3D.new()
-	viewport.add_child(stage)
-
-	var environment := Environment.new()
-	environment.background_mode = Environment.BG_COLOR
-	environment.background_color = Color(0.025, 0.035, 0.03, 1.0)
-	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	environment.ambient_light_color = Color(0.85, 0.82, 0.72, 1.0)
-	environment.ambient_light_energy = 1.0
-
-	var world_environment := WorldEnvironment.new()
-	world_environment.environment = environment
-	stage.add_child(world_environment)
-
-	var camera := Camera3D.new()
-	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
-	camera.current = true
-	camera.size = 1.8
-	camera.position = Vector3(0.0, 0.0, 4.0)
-	stage.add_child(camera)
-	camera.look_at_from_position(camera.position, Vector3.ZERO, Vector3.UP)
-
-	var light := DirectionalLight3D.new()
-	light.rotation_degrees = Vector3(-35.0, -25.0, 0.0)
-	light.light_energy = 2.2
-	stage.add_child(light)
-
-	var entry := _get_tool_entry(tool_id)
-	if entry.is_empty():
-		return container
-
-	var packed := load(entry["scene"]) as PackedScene
-	if packed == null:
-		push_warning("Werkzeugvorschau konnte nicht geladen werden: " + tool_id)
-		return container
-
-	# Nur das eigentliche Modell in die Vorschau übernehmen, nicht das
-	# Loot-/Tool-Skript oder die interaktive Area3D des Spielobjekts.
-	var item_root := packed.instantiate() as Node3D
-	if item_root == null:
-		return container
-
-	var visual: Node3D
-	for child in item_root.get_children():
-		if child is Node3D and not child is CollisionObject3D:
-			visual = child as Node3D
-			break
-
-	if visual == null:
-		item_root.free()
-		return container
-
-	item_root.remove_child(visual)
-	item_root.free()
-	stage.add_child(visual)
-
-	call_deferred("_frame_tool_preview", stage, visual, camera)
-	_tool_preview_textures[tool_id] = viewport.get_texture()
-	return container
-
-
-func _frame_tool_preview(stage: Node3D, visual: Node3D, camera: Camera3D) -> void:
-	if not is_instance_valid(stage) or not is_instance_valid(visual) or not is_instance_valid(camera):
-		return
-
-	var bounds := AABB()
-	var found_mesh := false
-
-	for node in stage.find_children("*", "MeshInstance3D", true, false):
-		var mesh_instance := node as MeshInstance3D
-		if mesh_instance.mesh == null:
-			continue
-
-		var relative_transform := stage.global_transform.affine_inverse() * mesh_instance.global_transform
-		var mesh_bounds := relative_transform * mesh_instance.get_aabb()
-
-		if not found_mesh:
-			bounds = mesh_bounds
-			found_mesh = true
-		else:
-			bounds = bounds.merge(mesh_bounds)
-
-	if not found_mesh:
-		return
-
-	var center := bounds.get_center()
-	visual.position -= center
-
-	var largest_dimension := maxf(
-		maxf(bounds.size.x, bounds.size.y),
-		bounds.size.z
-	)
-	largest_dimension = maxf(largest_dimension, 0.15)
-
-	camera.size = largest_dimension * 1.55
-	camera.position = Vector3(0.0, 0.0, largest_dimension * 3.0)
-	camera.look_at_from_position(camera.position, Vector3.ZERO, Vector3.UP)
 
 
 func _get_tool_entry(tool_id: String) -> Dictionary:
@@ -1675,14 +1592,6 @@ func _close_modal() -> void:
 	_modal_overlay = null
 	_modal_body = null
 	_modal_footer = null
-	_character_grid_container = null
-	_character_page_label = null
-	_character_preview_stage = null
-	_character_preview_models_root = null
-	_vehicle_preview_stage = null
-	_vehicle_preview_models_root = null
-	_vehicle_grid_container = null
-	_vehicle_page_label = null
 	_editing_crew_slot = -1
 
 
