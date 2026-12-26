@@ -1203,8 +1203,7 @@ func _make_preview_grid_button(
 	caption.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
 	caption.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	caption.add_theme_font_size_override("font_size", 11)
-	caption.add_theme_color_override("font_color", GOLD if is_selected else TEXT)
-	caption.add_theme_color_override("font_disabled_color", MUTED)
+	caption.add_theme_color_override("font_color", MUTED if is_disabled else (GOLD if is_selected else TEXT))
 	caption.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	caption.add_theme_constant_override("outline_size", 3)
 	caption.add_theme_color_override("font_outline_color", Color(0.0, 0.0, 0.0, 0.9))
@@ -1271,7 +1270,11 @@ func _get_preview_model_bounds(model: Node3D) -> AABB:
 	var bounds := AABB()
 	var found_mesh := false
 
-	for node in model.find_children("*", "MeshInstance3D", true, false):
+	var mesh_nodes := model.find_children("*", "MeshInstance3D", true, false)
+	if model is MeshInstance3D:
+		mesh_nodes.push_front(model)
+
+	for node in mesh_nodes:
 		var mesh_instance := node as MeshInstance3D
 		if mesh_instance.mesh == null:
 			continue
@@ -1876,7 +1879,7 @@ func _apply_vehicle_data(vehicle: Node3D, data: VehicleData) -> bool:
 	if vehicle == null or data == null or data.model == null:
 		return false
 
-	var old_visual := vehicle.get_node_or_null("LootVisual")
+	var old_visual := vehicle.get_node_or_null("LootVisual") as Node3D
 	if old_visual == null:
 		push_warning("Das Fluchtfahrzeug besitzt keinen LootVisual-Knoten.")
 		return false
