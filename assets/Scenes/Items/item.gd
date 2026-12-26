@@ -16,24 +16,22 @@ var was_dropped = false
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
+	
 	add_to_group("ReplayItem")
-	base_albedos.clear()
+	
+	for c in get_all_children(self):
+		if(c is Area3D):
+			area = c
+			
+		if(c is MeshInstance3D):
+			var array = []
+			var count = c.get_surface_override_material_count()
+			for i in range(count):
+				var mesh_material = c.get_active_material(i).duplicate()
+				mesh_material.disable_receive_shadows = true
+				array.append(mesh_material.albedo_color)
+			base_albedos.append(array)
 
-	for child in get_all_children(self):
-		if child is MeshInstance3D:
-			var mesh_instance := child as MeshInstance3D
-			var surface_colors: Array = []
-			if mesh_instance.mesh != null:
-				# Die Mesh-Surface-Anzahl berücksichtigt auch importierte Materialien.
-				for surface_index in range(mesh_instance.mesh.get_surface_count()):
-					var source_material := mesh_instance.get_active_material(surface_index)
-					if source_material is BaseMaterial3D:
-						var highlight_material := (source_material as BaseMaterial3D).duplicate() as BaseMaterial3D
-						mesh_instance.set_surface_override_material(surface_index, highlight_material)
-						surface_colors.append(highlight_material.albedo_color)
-					else:
-						surface_colors.append(null)
-			base_albedos.append(surface_colors)
 
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
@@ -55,61 +53,61 @@ func _process(delta: float) -> void:
 
 
 func _on_area_3d_mouse_entered() -> void:
-	var control = get_node("/root/Control")
-	if control.selected_tool == self:
-		return
+	
+	if(get_node("/root/Control").selected_tool != self):
+		var i := 0	
+		for c in get_all_children(self):
+			if(c is MeshInstance3D):
+				var count = c.get_surface_override_material_count()
+				for j in range(count):
+					var mesh_material = c.get_active_material(j).duplicate()
+					
+					# Originalmaterial als Grundlage behalten
+					c.set_surface_override_material(j, mesh_material)
 
-	var mesh_index := 0
-	for child in get_all_children(self):
-		if child is MeshInstance3D:
-			var mesh_instance := child as MeshInstance3D
-			if mesh_instance.mesh != null and mesh_index < base_albedos.size():
-				for surface_index in range(mesh_instance.mesh.get_surface_count()):
-					if surface_index >= base_albedos[mesh_index].size():
-						continue
-					if typeof(base_albedos[mesh_index][surface_index]) != TYPE_COLOR:
-						continue
-					var active_material := mesh_instance.get_active_material(surface_index)
-					if active_material is BaseMaterial3D:
-						var base_color: Color = base_albedos[mesh_index][surface_index]
-						(active_material as BaseMaterial3D).albedo_color = Color.from_hsv(
-							base_color.h,
-							base_color.s,
-							minf(base_color.v + 0.5, 2.0),
-							base_color.a
-						)
-			mesh_index += 1
+					# Helligkeit des Materials erhöhen
+					var color = base_albedos[i][j]
+					var hsv = color
+					hsv = Color.from_hsv(
+						color.h,
+						color.s,
+						min(color.v + 0.5, 2.0),
+						color.a
+					)
 
-	control.highlighted_object = self
-	scale = base_scale * 1.2
-
+					mesh_material.albedo_color = hsv
+				i+=1
+					
+		get_node("/root/Control").highlighted_object = self	
+		scale = base_scale * 1.2
+				
+		if(get_node("/root/Control/GUI/InteractionButtons").visible):
+			return
+					
+		
+	#print(get_parent().name)
 
 func _on_area_3d_mouse_exited() -> void:
-	var control = get_node("/root/Control")
-	var mesh_index := 0
 
-	for child in get_all_children(self):
-		if child is MeshInstance3D:
-			var mesh_instance := child as MeshInstance3D
-			if mesh_instance.mesh != null and mesh_index < base_albedos.size():
-				for surface_index in range(mesh_instance.mesh.get_surface_count()):
-					if surface_index >= base_albedos[mesh_index].size():
-						continue
-					if typeof(base_albedos[mesh_index][surface_index]) != TYPE_COLOR:
-						continue
-					var active_material := mesh_instance.get_active_material(surface_index)
-					if active_material is BaseMaterial3D:
-						(active_material as BaseMaterial3D).albedo_color = base_albedos[mesh_index][surface_index]
-			mesh_index += 1
+	var i := 0	
+
+	for c in get_all_children(self):
+		if(c is MeshInstance3D):
+			var count = c.get_surface_override_material_count()
+			for j in range(count):
+				var mesh_material = c.get_active_material(j).duplicate()
+				c.set_surface_override_material(j, mesh_material)
+				mesh_material.albedo_color = base_albedos[i][j]
+			i+=1
 
 	scale = base_scale
+				
+	if(get_node("/root/Control/GUI/InteractionButtons").visible):
+		return				
+	if(!Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)):
+		get_node("/root/Control").highlighted_object = null
 
-	if get_node("/root/Control/GUI/InteractionButtons").visible:
-		return
-
-	# Ein Mouse-Exit darf keine neuere Hover-Auswahl eines anderen Objekts löschen.
-	if control.highlighted_object == self and not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
-		control.highlighted_object = null
+	#print(get_parent().highlighted_object)
 
 func get_all_children(node):
 	var nodes : Array = []
