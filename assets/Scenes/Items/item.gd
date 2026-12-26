@@ -79,9 +79,12 @@ func _on_area_3d_mouse_entered() -> void:
 				i+=1
 					
 		get_node("/root/Control").highlighted_object = self
-		var tooltip = get_node_or_null("/root/Control/GUI/HoverTooltip")
-		if tooltip != null:
-			tooltip.show_node_tooltip(self)
+		# Only actual inventory items show a hover tooltip.
+		# Loot placed in the world belongs to Interactable and is inspected explicitly.
+		if is_in_group("Item"):
+			var tooltip = get_node_or_null("/root/Control/GUI/HoverTooltip")
+			if tooltip != null:
+				tooltip.show_node_tooltip(self)
 		scale = base_scale * 1.2
 				
 		if(get_node("/root/Control/GUI/InteractionButtons").visible):
@@ -110,7 +113,7 @@ func _on_area_3d_mouse_exited() -> void:
 	if(!Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)):
 		get_node("/root/Control").highlighted_object = null
 		var tooltip = get_node_or_null("/root/Control/GUI/HoverTooltip")
-		if tooltip != null:
+		if tooltip != null and (not tooltip.has_method("is_node_tooltip_pinned") or not tooltip.is_node_tooltip_pinned()):
 			tooltip.hide_tooltip()
 
 	#print(get_parent().highlighted_object)
