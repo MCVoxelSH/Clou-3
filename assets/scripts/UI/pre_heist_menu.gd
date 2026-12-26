@@ -1686,7 +1686,7 @@ func _on_inventory_preview_mouse_entered(preview: Node3D) -> void:
 
 	_hovered_inventory_preview = preview
 	var base_scale: Vector3 = preview.get_meta("preview_base_scale", preview.scale)
-	preview.scale = base_scale * 1.18
+	preview.scale = base_scale * 1.2
 
 	for mesh_entry in preview.get_meta("preview_hover_materials", []):
 		for surface_entry in mesh_entry.get("surfaces", []):
