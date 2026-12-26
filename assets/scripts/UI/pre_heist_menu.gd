@@ -1593,6 +1593,7 @@ func _attach_preview_interaction(
 	if preview == null:
 		return
 
+	preview.add_to_group("Item")
 	preview.set_meta("preview_kind", preview_kind)
 	preview.set_meta("preview_entry", entry)
 	preview.set_meta("preview_base_scale", preview.scale)
@@ -1604,6 +1605,16 @@ func _attach_preview_interaction(
 		area.name = "PreviewPickArea"
 		preview.add_child(area)
 
+	var has_collision_shape := false
+	for child in area.get_children():
+		if child is CollisionShape3D or child is CollisionPolygon3D:
+			has_collision_shape = true
+			break
+
+	# Importierte Figuren-/Fahrzeugmodelle haben normalerweise keine Area3D.
+	# Falls ein vorhandenes Item zwar eine Area, aber keine Form besitzt,
+	# ergänzen wir nur die fehlende Form an dieser Area.
+	if not has_collision_shape:
 		var safe_size := bounds.size
 		if safe_size.length_squared() <= 0.000001:
 			safe_size = Vector3(0.5, 0.8, 0.5)
@@ -1615,7 +1626,7 @@ func _attach_preview_interaction(
 		var box_shape := BoxShape3D.new()
 		box_shape.size = safe_size
 		collision_shape.shape = box_shape
-		collision_shape.position = bounds.get_center()
+		collision_shape.position = area.transform.affine_inverse() * bounds.get_center()
 		area.add_child(collision_shape)
 
 	# Nur diese Area3D darf die Maus abfangen. Eventuelle weitere Bodies oder
