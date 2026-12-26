@@ -561,7 +561,7 @@ func _build_player_inventory_row(parent: VBoxContainer) -> void:
 	layout.add_child(_inventory_header)
 
 	var hint := _label(
-		"Ziehe ein Werkzeug auf einen der zwölf Plätze. Klickt man ein Werkzeug an, wird es dem aktuell gewählten Einbrecher zugeteilt.",
+		"Ziehe ein Werkzeug auf einen der zwölf Plätze. Rechtsklick ist nur ein optionaler Fallback zur direkten Zuteilung.",
 		11,
 		MUTED
 	)
@@ -973,14 +973,14 @@ func _inventory_selector_gui_input(event: InputEvent, paged_grid) -> void:
 					_refresh_character_grid()
 				else:
 					_refresh_vehicle_grid()
-			accept_event()
+			get_viewport().set_input_as_handled()
 		elif event.button_index == MOUSE_BUTTON_WHEEL_UP:
 			if paged_grid.previous_page():
 				if paged_grid == _character_grid:
 					_refresh_character_grid()
 				else:
 					_refresh_vehicle_grid()
-			accept_event()
+			get_viewport().set_input_as_handled()
 
 
 func _is_character_in_other_slot(data: CharacterData, ignored_slot: int) -> bool:
