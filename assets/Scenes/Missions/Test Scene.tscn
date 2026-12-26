@@ -1,6 +1,7 @@
 [gd_scene format=4 uid="uid://dj06sfv7vgcjg"]
 
 [ext_resource type="Script" uid="uid://okvmpkngna77" path="res://assets/scripts/control.gd" id="1_hhusy"]
+[ext_resource type="Script" path="res://assets/scripts/UI/hover_tooltip.gd" id="75_tooltip"]
 [ext_resource type="PackedScene" uid="uid://8ogv7r6rto37" path="res://addons/GodotWeatherSystem/nodes/world_environment.tscn" id="2_xirf1"]
 [ext_resource type="Script" uid="uid://w5jen7f5xr1b" path="res://assets/scripts/building.gd" id="3_62x87"]
 [ext_resource type="PackedScene" uid="uid://c7dy7pkfuf3ht" path="res://house_test.tscn" id="3_tpnuq"]
@@ -340,6 +341,9 @@ anchors_preset = 0
 offset_right = 291.0
 offset_bottom = 96.0
 scale = Vector2(0.75, 0.75)
+
+[node name="HoverTooltip" type="CanvasLayer" parent="GUI"]
+script = ExtResource("75_tooltip")
 
 [node name="InteractionButtons" type="Node2D" parent="GUI" unique_id=1461847495]
 position = Vector2(600.99994, 500)
