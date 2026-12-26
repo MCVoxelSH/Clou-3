@@ -162,6 +162,8 @@ var _inventory_panel: PanelContainer
 var _inventory_panel_parent: Node
 var _inventory_panel_index := -1
 var _inventory_navigation: HBoxContainer
+var _inventory_navigation_parent: Node
+var _inventory_navigation_index := -1
 var _ui_slide_viewport: Control
 var _ui_slide_layout: VBoxContainer
 var _tool_inventory_open_button: Button
@@ -2438,7 +2440,7 @@ func _show_selection_overlay(title_text: String) -> void:
 
 	var close_button := _make_button("BACK", 38, RED, GOLD_DARK)
 	close_button.custom_minimum_size.x = 130
-	close_button.pressed.connect(_close_selection_overlay)
+	close_button.pressed.connect(_on_inventory_back_button_pressed)
 	header.add_child(close_button)
 
 	layout.add_child(_divider(2))
@@ -2458,6 +2460,12 @@ func _move_inventory_panel_to_selection() -> void:
 		_inventory_panel.get_parent().remove_child(_inventory_panel)
 		layout.add_child(_inventory_panel)
 
+	if is_instance_valid(_inventory_navigation) and _inventory_navigation.get_parent() != layout:
+		_inventory_navigation_parent = _inventory_navigation.get_parent()
+		_inventory_navigation_index = _inventory_navigation.get_index()
+		_inventory_navigation.get_parent().remove_child(_inventory_navigation)
+		layout.add_child(_inventory_navigation)
+
 	_inventory_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_inventory_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_inventory_panel.custom_minimum_size.y = 0
@@ -2476,6 +2484,13 @@ func _close_selection_overlay() -> void:
 			_inventory_panel_parent.add_child(_inventory_panel)
 			if _inventory_panel_index >= 0 and _inventory_panel_index < _inventory_panel_parent.get_child_count():
 				_inventory_panel_parent.move_child(_inventory_panel, _inventory_panel_index)
+
+	if is_instance_valid(_inventory_navigation) and _inventory_navigation.get_parent() == layout:
+		layout.remove_child(_inventory_navigation)
+		if is_instance_valid(_inventory_navigation_parent):
+			_inventory_navigation_parent.add_child(_inventory_navigation)
+			if _inventory_navigation_index >= 0 and _inventory_navigation_index < _inventory_navigation_parent.get_child_count():
+				_inventory_navigation_parent.move_child(_inventory_navigation, _inventory_navigation_index)
 
 	_selection_overlay.queue_free()
 	_selection_overlay = null
