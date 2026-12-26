@@ -567,16 +567,10 @@ func _build_player_inventory_row(parent: VBoxContainer) -> void:
 	)
 	layout.add_child(hint)
 
-	var scroll := ScrollContainer.new()
-	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
-	scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	layout.add_child(scroll)
-
 	var tool_row := HBoxContainer.new()
 	tool_row.add_theme_constant_override("separation", 8)
 	tool_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	scroll.add_child(tool_row)
+	layout.add_child(tool_row)
 
 	for entry in TOOLS:
 		var button := ToolInventorySource.new()
