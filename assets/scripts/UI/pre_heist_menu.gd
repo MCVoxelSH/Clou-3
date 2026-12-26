@@ -835,7 +835,7 @@ func _open_vehicle_grid() -> void:
 		return
 
 	_vehicle_grid.set_items(_available_vehicles, true)
-	_show_modal("FLUCHTFAHRZEUG AUSWÄHLEN", Vector2(1150, 560))
+	_show_modal("FLUCHTFAHRZEUG AUSWÄHLEN", Vector2(1150, 400))
 
 	var selector := _create_shared_grid_preview(_modal_body, Vector2.ZERO)
 	_vehicle_preview_stage = selector["stage"]
@@ -913,7 +913,7 @@ func _open_character_grid(crew_index: int) -> void:
 		return
 
 	_character_grid.set_items(_available_accomplices, true)
-	_show_modal("KOMPLIZEN AUSWÄHLEN · PLATZ %d" % crew_index, Vector2(1150, 560))
+	_show_modal("KOMPLIZEN AUSWÄHLEN · PLATZ %d" % crew_index, Vector2(1150, 400))
 	_editing_crew_slot = crew_index
 
 	var selector := _create_shared_grid_preview(_modal_body, Vector2.ZERO)
@@ -956,11 +956,21 @@ func _refresh_character_grid() -> void:
 		var model := model_instance as Node3D
 		_character_preview_models_root.add_child(model)
 
+		# Die Animationspose wird vor dem Framing gesetzt. Dadurch werden
+		# Charaktere mit stark unterschiedlichen Rest-/Animations-Transforms
+		# trotzdem wie Inventar-Items in einen gemeinsamen Vorschaukasten gesetzt.
+		var base_rotation := deg_to_rad(90.0)
+		model.rotation.y = base_rotation + _preview_rotation
+		_register_character_animation(model)
+
 		var bounds := _get_preview_model_bounds(model)
 		var model_height := maxf(bounds.size.y, 0.05)
 		var model_width := maxf(Vector2(bounds.size.x, bounds.size.z).length(), 0.05)
-		var preview_scale := minf(10.0, minf(0.82 / model_height, 0.60 / model_width))
-		var base_rotation := deg_to_rad(90.0)
+		var preview_scale := minf(
+			10.0,
+			minf(0.82 / model_height, 0.60 / model_width)
+		)
+
 		var column := index % CHARACTER_GRID_COLUMNS
 		var row := int(index / CHARACTER_GRID_COLUMNS)
 		var cell_position := Vector3(
@@ -968,10 +978,11 @@ func _refresh_character_grid() -> void:
 			1.1 - float(row) * 1.0,
 			-2.5
 		)
+
 		model.scale = Vector3.ONE * preview_scale
-		model.position = cell_position - (Basis(Vector3.UP, base_rotation) * bounds.get_center()) * preview_scale
-		_register_preview_model(model, base_rotation)
-		_register_character_animation(model)
+		model.position = cell_position - (
+			Basis(Vector3.UP, base_rotation) * bounds.get_center()
+		) * preview_scale
 
 		var already_selected := _is_character_in_other_slot(data, _editing_crew_slot)
 		var cell := _make_preview_grid_button("", false, already_selected)
@@ -1045,6 +1056,8 @@ func _select_default_vehicle() -> void:
 
 func _create_shared_grid_preview(parent: Control, preview_size: Vector2) -> Dictionary:
 	var wrapper := Control.new()
+	# Das ist die sichtbare Größe des bestehenden 3D-Inventars:
+	# 2048x512 bei 50% Skalierung entspricht 1024x256.
 	wrapper.custom_minimum_size = Vector2(1024, 256)
 	wrapper.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	wrapper.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -1059,7 +1072,7 @@ func _create_shared_grid_preview(parent: Control, preview_size: Vector2) -> Dict
 	var viewport := SubViewport.new()
 	viewport.size = Vector2i(2048, 512)
 	viewport.transparent_bg = true
-	viewport.physics_object_picking = true
+	viewport.physics_object_picking = false
 	viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	viewport_container.add_child(viewport)
 
@@ -1091,21 +1104,21 @@ func _create_shared_grid_preview(parent: Control, preview_size: Vector2) -> Dict
 
 	var previous := Button.new()
 	previous.text = "◀"
-	previous.custom_minimum_size = Vector2(48, 48)
-	previous.set_anchors_preset(Control.PRESET_CENTER_LEFT)
-	previous.position = Vector2(6, -24)
+	previous.custom_minimum_size = Vector2(49, 49)
+	previous.position = Vector2(14, 104)
 	previous.mouse_filter = Control.MOUSE_FILTER_STOP
 	previous.z_index = 10
+	previous.focus_mode = Control.FOCUS_NONE
 	previous.add_theme_font_size_override("font_size", 24)
 	wrapper.add_child(previous)
 
 	var next := Button.new()
 	next.text = "▶"
-	next.custom_minimum_size = Vector2(48, 48)
-	next.set_anchors_preset(Control.PRESET_CENTER_RIGHT)
-	next.position = Vector2(-54, -24)
+	next.custom_minimum_size = Vector2(49, 49)
+	next.position = Vector2(961, 104)
 	next.mouse_filter = Control.MOUSE_FILTER_STOP
 	next.z_index = 10
+	next.focus_mode = Control.FOCUS_NONE
 	next.add_theme_font_size_override("font_size", 24)
 	wrapper.add_child(next)
 
