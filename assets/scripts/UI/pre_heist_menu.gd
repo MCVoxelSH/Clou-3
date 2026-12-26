@@ -1083,6 +1083,7 @@ func _update_held_tool_cursor() -> void:
 		_held_tool_preview_model.rotation.y = _preview_rotation
 
 
+
 func _show_held_tool_cursor(tool_id: String) -> void:
 	if not is_instance_valid(_held_tool_cursor) or not is_instance_valid(_held_tool_camera):
 		return
@@ -1091,7 +1092,7 @@ func _show_held_tool_cursor(tool_id: String) -> void:
 		_held_tool_preview_model.queue_free()
 		_held_tool_preview_model = null
 
-	var preview := _create_tool_inventory_preview(tool_id)
+	var preview := _create_tool_inventory_preview(tool_id, false)
 	if preview == null:
 		_set_status("Die Werkzeugvorschau konnte nicht erstellt werden.")
 		return
@@ -1102,7 +1103,6 @@ func _show_held_tool_cursor(tool_id: String) -> void:
 	preview.rotation.y = _preview_rotation
 	_held_tool_camera.add_child(preview)
 	_held_tool_preview_model = preview
-
 
 func _clear_held_tool_cursor() -> void:
 	if is_instance_valid(_held_tool_preview_model):
@@ -1262,12 +1262,13 @@ func _set_inventory_context(context: String, crew_slot: int = -1, reset_page: bo
 	_refresh_inventory_header()
 
 
+
 func _create_inventory_preview(entry: Dictionary) -> Node3D:
 	var kind := String(entry.get("kind", ""))
 
 	match kind:
 		"tool":
-			return _create_tool_inventory_preview(String(entry.get("tool_id", "")))
+			return _create_tool_inventory_preview(String(entry.get("tool_id", "")), true, entry)
 
 		"character":
 			var character_data := entry.get("data") as CharacterData
@@ -1283,8 +1284,15 @@ func _create_inventory_preview(entry: Dictionary) -> Node3D:
 			var model := model_instance as Node3D
 			var wrapper := Node3D.new()
 			wrapper.add_child(model)
+			wrapper.add_to_group("Item")
 			_set_preview_visual_layers(wrapper)
 			_fit_shared_preview_model(wrapper, deg_to_rad(90.0), 0.96, 0.74)
+			_attach_preview_interaction(
+				wrapper,
+				_get_preview_model_bounds(wrapper),
+				"character",
+				entry
+			)
 			call_deferred("_register_character_animation_when_ready", model)
 			return wrapper
 
@@ -1302,14 +1310,25 @@ func _create_inventory_preview(entry: Dictionary) -> Node3D:
 			var vehicle_model := vehicle_instance as Node3D
 			var vehicle_wrapper := Node3D.new()
 			vehicle_wrapper.add_child(vehicle_model)
+			vehicle_wrapper.add_to_group("Item")
 			_set_preview_visual_layers(vehicle_wrapper)
-			_fit_shared_preview_model(vehicle_wrapper, deg_to_rad(35.0), 0.88, 0.74)
+			_fit_shared_preview_model(vehicle_wrapper, deg_to_rad(35.0), 0.96, 0.92)
+			_attach_preview_interaction(
+				vehicle_wrapper,
+				_get_preview_model_bounds(vehicle_wrapper),
+				"vehicle",
+				entry
+			)
 			return vehicle_wrapper
 
 	return null
 
 
-func _create_tool_inventory_preview(tool_id: String) -> Node3D:
+func _create_tool_inventory_preview(
+	tool_id: String,
+	interactive: bool = true,
+	inventory_entry: Dictionary = {}
+) -> Node3D:
 	var entry := _get_tool_entry(tool_id)
 	if entry.is_empty():
 		return null
@@ -1323,21 +1342,29 @@ func _create_tool_inventory_preview(tool_id: String) -> Node3D:
 	if item_root == null:
 		return null
 
-	# Die Original-Szene enthält bereits die korrekte Modellskalierung und
-	# Ausrichtung für das Burglar-Bag. Nur das Gameplay-Skript und die
-	# Kollisionsobjekte werden entfernt; alle visuellen Child-Transforms bleiben.
+	# Die originale Item-Szene und ihre Area3D-/CollisionShape-Geometrie bleiben
+	# erhalten. Nur das Gameplay-Skript wird entfernt, da das Pre-Heist-Menü
+	# keinen Missions-Root /root/Control besitzt.
 	item_root.set_script(null)
-
-	for child in item_root.get_children():
-		if child is CollisionObject3D:
-			item_root.remove_child(child)
-			child.free()
-
-	item_root.set_meta("inventory_base_rotation", 0.0)
-	item_root.set_meta("inventory_bounds_center", Vector3.ZERO)
-	item_root.set_meta("inventory_fit_scale", 1.0)
+	item_root.add_to_group("Item")
 	_set_preview_visual_layers(item_root, INVENTORY_PREVIEW_LAYER)
-	_fit_shared_preview_model(item_root, 0.0, 0.86, 0.74)
+	_fit_shared_preview_model(item_root, 0.0, 0.96, 0.74)
+
+	if interactive:
+		var selection_entry := inventory_entry
+		if selection_entry.is_empty():
+			selection_entry = {
+				"kind": "tool",
+				"tool_id": tool_id,
+				"display_name": entry["name"]
+			}
+		_attach_preview_interaction(
+				item_root,
+				_get_preview_model_bounds(item_root),
+				"tool",
+				selection_entry
+			)
+
 	return item_root
 
 func _fit_shared_preview_model(
@@ -1380,53 +1407,201 @@ func _set_preview_visual_layers(
 		_set_preview_visual_layers(child, visual_layer)
 
 
-func _refresh_shared_inventory_hitboxes() -> void:
-	if not is_instance_valid(_shared_inventory_hitbox_grid):
+
+func _get_preview_mesh_instances(node: Node) -> Array[MeshInstance3D]:
+	var result: Array[MeshInstance3D] = []
+	for child in node.get_children():
+		if child is MeshInstance3D:
+			result.append(child as MeshInstance3D)
+		result.append_array(_get_preview_mesh_instances(child))
+	return result
+
+
+func _find_preview_area(node: Node) -> Area3D:
+	for child in node.get_children():
+		if child is Area3D:
+			return child as Area3D
+		var nested := _find_preview_area(child)
+		if nested != null:
+			return nested
+	return null
+
+
+func _attach_preview_interaction(
+	preview: Node3D,
+	bounds: AABB,
+	preview_kind: String,
+	entry: Dictionary = {}
+) -> void:
+	if preview == null:
 		return
 
-	for child in _shared_inventory_hitbox_grid.get_children():
-		_shared_inventory_hitbox_grid.remove_child(child)
-		child.queue_free()
+	preview.set_meta("preview_kind", preview_kind)
+	preview.set_meta("preview_entry", entry)
+	preview.set_meta("preview_base_scale", preview.scale)
+	_cache_preview_hover_materials(preview)
 
-	if not is_instance_valid(_shared_inventory_bag):
+	var area := _find_preview_area(preview)
+	if area == null:
+		area = Area3D.new()
+		area.name = "PreviewPickArea"
+		preview.add_child(area)
+
+		var safe_size := bounds.size
+		if safe_size.length_squared() <= 0.000001:
+			safe_size = Vector3(0.5, 0.8, 0.5)
+		safe_size.x = maxf(safe_size.x * 1.12, 0.12)
+		safe_size.y = maxf(safe_size.y * 1.12, 0.18)
+		safe_size.z = maxf(safe_size.z * 1.12, 0.12)
+
+		var collision_shape := CollisionShape3D.new()
+		var box_shape := BoxShape3D.new()
+		box_shape.size = safe_size
+		collision_shape.shape = box_shape
+		collision_shape.position = bounds.get_center()
+		area.add_child(collision_shape)
+
+	# Nur diese Area3D darf die Maus abfangen. Eventuelle weitere Bodies oder
+	# Areas in importierten Modellen bleiben reine visuelle Bestandteile.
+	for collision_object in _get_preview_collision_objects(preview):
+		if collision_object != area:
+			collision_object.input_ray_pickable = false
+
+	area.input_ray_pickable = true
+	area.monitoring = true
+	area.monitorable = true
+	area.collision_layer = 1
+	area.collision_mask = 1
+	area.mouse_entered.connect(_on_inventory_preview_mouse_entered.bind(preview))
+	area.mouse_exited.connect(_on_inventory_preview_mouse_exited.bind(preview))
+	area.input_event.connect(_on_inventory_preview_input_event.bind(preview))
+
+
+func _get_preview_collision_objects(node: Node) -> Array[CollisionObject3D]:
+	var result: Array[CollisionObject3D] = []
+	for child in node.get_children():
+		if child is CollisionObject3D:
+			result.append(child as CollisionObject3D)
+		result.append_array(_get_preview_collision_objects(child))
+	return result
+
+
+func _cache_preview_hover_materials(preview: Node3D) -> void:
+	var mesh_entries: Array[Dictionary] = []
+	for mesh_instance in _get_preview_mesh_instances(preview):
+		var surface_entries: Array[Dictionary] = []
+		if mesh_instance.mesh != null:
+			for surface_index in range(mesh_instance.mesh.get_surface_count()):
+				var source_material := mesh_instance.get_active_material(surface_index)
+				if source_material is BaseMaterial3D:
+					var preview_material := (source_material as BaseMaterial3D).duplicate() as BaseMaterial3D
+					mesh_instance.set_surface_override_material(surface_index, preview_material)
+					surface_entries.append({
+						"material": preview_material,
+						"color": preview_material.albedo_color
+					})
+				else:
+					surface_entries.append({})
+		mesh_entries.append({
+			"mesh": mesh_instance,
+			"surfaces": surface_entries
+		})
+	preview.set_meta("preview_hover_materials", mesh_entries)
+
+
+func _on_inventory_preview_mouse_entered(preview: Node3D) -> void:
+	if not is_instance_valid(preview):
 		return
 
-	var page_entries: Array = _shared_inventory_bag.call("get_current_page_items")
-	for entry_variant in page_entries:
-		if typeof(entry_variant) != TYPE_DICTIONARY:
-			continue
+	if is_instance_valid(_hovered_inventory_preview) and _hovered_inventory_preview != preview:
+		_on_inventory_preview_mouse_exited(_hovered_inventory_preview)
 
-		var entry: Dictionary = entry_variant
-		var hitbox := SharedInventoryHitbox.new()
-		hitbox.controller = self
-		hitbox.entry = entry
-		hitbox.flat = true
-		hitbox.focus_mode = Control.FOCUS_NONE
-		hitbox.mouse_filter = Control.MOUSE_FILTER_STOP
-		hitbox.custom_minimum_size = Vector2(0, 256.0 * _shared_inventory_scale)
-		hitbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		hitbox.size_flags_vertical = Control.SIZE_EXPAND_FILL
-		hitbox.tooltip_text = String(entry.get("display_name", ""))
-		hitbox.add_theme_stylebox_override("normal", _transparent_style())
-		hitbox.add_theme_stylebox_override("hover", _transparent_style())
-		hitbox.add_theme_stylebox_override("pressed", _transparent_style())
-		hitbox.add_theme_stylebox_override("focus", _transparent_style())
-		hitbox.add_theme_stylebox_override("disabled", _transparent_style())
+	_hovered_inventory_preview = preview
+	var base_scale: Vector3 = preview.get_meta("preview_base_scale", preview.scale)
+	preview.scale = base_scale * 1.18
 
-		match String(entry.get("kind", "")):
-			"tool":
-				hitbox.pressed.connect(_on_inventory_tool_pressed.bind(entry))
-			"character":
-				hitbox.pressed.connect(
-					_choose_accomplice.bind(entry.get("data") as CharacterData)
-				)
-			"vehicle":
-				hitbox.pressed.connect(
-					_select_vehicle.bind(entry.get("data") as VehicleData)
-				)
+	for mesh_entry in preview.get_meta("preview_hover_materials", []):
+		for surface_entry in mesh_entry.get("surfaces", []):
+			if not surface_entry.has("material") or not surface_entry.has("color"):
+				continue
+			var material := surface_entry["material"] as BaseMaterial3D
+			if material == null:
+				continue
+			var base_color: Color = surface_entry["color"]
+			material.albedo_color = Color.from_hsv(
+				base_color.h,
+				base_color.s,
+				minf(base_color.v + 0.5, 2.0),
+				base_color.a
+			)
 
-		_shared_inventory_hitbox_grid.add_child(hitbox)
 
+func _on_inventory_preview_mouse_exited(preview: Node3D) -> void:
+	if not is_instance_valid(preview):
+		return
+
+	for mesh_entry in preview.get_meta("preview_hover_materials", []):
+		for surface_entry in mesh_entry.get("surfaces", []):
+			if not surface_entry.has("material") or not surface_entry.has("color"):
+				continue
+			var material := surface_entry["material"] as BaseMaterial3D
+			if material != null:
+				material.albedo_color = surface_entry["color"]
+
+	preview.scale = preview.get_meta("preview_base_scale", preview.scale)
+	if _hovered_inventory_preview == preview:
+		_hovered_inventory_preview = null
+
+
+func _on_inventory_preview_input_event(
+	_camera: Camera3D,
+	event: InputEvent,
+	_event_position: Vector3,
+	_normal: Vector3,
+	_shape_index: int,
+	preview: Node3D
+) -> void:
+	if not event is InputEventMouseButton:
+		return
+	if not event.pressed or event.button_index != MOUSE_BUTTON_LEFT:
+		return
+	if not is_instance_valid(preview):
+		return
+
+	match String(preview.get_meta("preview_kind", "")):
+		"tool":
+			_on_inventory_tool_pressed(preview.get_meta("preview_entry", {}))
+		"character":
+			var entry: Dictionary = preview.get_meta("preview_entry", {})
+			_choose_accomplice(entry.get("data") as CharacterData)
+		"vehicle":
+			var entry: Dictionary = preview.get_meta("preview_entry", {})
+			_select_vehicle(entry.get("data") as VehicleData)
+		"crew_card":
+			_on_crew_card_pressed(int(preview.get_meta("crew_index", -1)))
+		"selected_vehicle":
+			_open_vehicle_inventory()
+
+	get_viewport().set_input_as_handled()
+
+
+func _register_inventory_preview_rotation(model: Node3D, base_rotation: float) -> void:
+	var bounds := _get_preview_model_bounds(model)
+	var fit_scale := float(model.get_meta("inventory_fit_scale", 1.0))
+	model.set_meta("preview_base_position", model.position)
+	model.set_meta("preview_bounds_center", bounds.get_center())
+	model.set_meta("preview_fit_scale", fit_scale)
+	_register_preview_model(model, base_rotation)
+
+
+
+func _on_shared_inventory_page_changed(current_page: int, page_count: int) -> void:
+	if is_instance_valid(_inventory_page_label):
+		_inventory_page_label.text = "%d / %d" % [current_page, page_count]
+	if is_instance_valid(_inventory_previous_button):
+		_inventory_previous_button.disabled = current_page <= 1
+	if is_instance_valid(_inventory_next_button):
+		_inventory_next_button.disabled = page_count == 0 or current_page >= page_count
 
 func _transparent_style() -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()
@@ -1577,6 +1752,7 @@ func _collect_preview_bounds(
 	for child in node.get_children():
 		_collect_preview_bounds(child, current_transform, state)
 
+
 func _create_character_preview(
 	parent: Control,
 	data: CharacterData,
@@ -1591,15 +1767,17 @@ func _create_character_preview(
 	container.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	container.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	container.stretch = true
-	container.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	container.mouse_filter = Control.MOUSE_FILTER_STOP
 	container.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	parent.add_child(container)
 
 	var viewport := SubViewport.new()
-	viewport.size = Vector2i(1024, 400)
+	viewport.size = Vector2i(1024, 512)
 	viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	viewport.transparent_bg = true
 	viewport.own_world_3d = true
+	viewport.handle_input_locally = false
+	viewport.physics_object_picking = true
 	container.add_child(viewport)
 
 	var stage := Node3D.new()
@@ -1622,7 +1800,7 @@ func _create_character_preview(
 	camera.cull_mask = preview_layer
 	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
 	camera.current = true
-	camera.size = 1.7
+	camera.size = 1.8
 	camera.position = Vector3(0.0, 0.0, 5.2)
 	stage.add_child(camera)
 	camera.look_at_from_position(camera.position, Vector3.ZERO, Vector3.UP)
@@ -1655,8 +1833,8 @@ func _create_character_preview(
 		var model_height := maxf(rotated_bounds.size.y, 0.05)
 		var model_width := maxf(rotated_bounds.size.x, rotated_bounds.size.z)
 		var fit_scale := minf(
-			1.55 / model_height,
-			1.05 / maxf(model_width, 0.05)
+			1.7 / model_height,
+			1.15 / maxf(model_width, 0.05)
 		)
 		fit_scale = clampf(fit_scale, 0.001, 100.0)
 		preview_root.scale = Vector3.ONE * fit_scale
@@ -1665,7 +1843,14 @@ func _create_character_preview(
 		preview_root.set_meta("preview_fit_scale", fit_scale)
 		preview_root.position = -(rotation_basis * bounds.get_center()) * fit_scale
 
+	preview_root.set_meta("crew_index", crew_index)
 	_set_preview_visual_layers(preview_root, preview_layer)
+	_attach_preview_interaction(
+		preview_root,
+		bounds,
+		"crew_card",
+		{"crew_index": crew_index}
+	)
 	_register_preview_model(preview_root, base_rotation)
 	_register_character_animation(model)
 
