@@ -1181,11 +1181,7 @@ func _remove_accomplice(crew_index: int) -> void:
 
 func _on_target_selection_mouse_entered(entry: Dictionary) -> void:
 	if is_instance_valid(_tooltip):
-		_tooltip.call("show_tooltip", String(entry.get("name", "")), "Heist target\\n%s\\n\\n%s" % [
-			String(entry.get("subtitle", "")),
-			String(entry.get("description", ""))
-		])
-
+		_tooltip.call("show_tooltip", String(entry.get("name", "")), "Click to select this heist.")
 
 func _open_target_grid() -> void:
 	_close_modal()
@@ -1237,7 +1233,9 @@ func _open_target_grid() -> void:
 		subtitle_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		card_layout.add_child(subtitle_label)
 
-		card_layout.add_child(_divider(1))
+		var card_divider := _divider(1)
+		card_divider.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		card_layout.add_child(card_divider)
 
 		var description_label := _label(String(entry["description"]), 14, TEXT)
 		description_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
