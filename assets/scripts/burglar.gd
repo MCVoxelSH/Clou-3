@@ -32,9 +32,21 @@ func _ready() -> void:
 			c.visible = false
 
 
+const TOOL_IDS: Array[String] = [
+	"Crowbar",
+	"SolderingIron",
+	"Axe",
+	"Drill",
+	"Lockpick",
+	"HandDrill"
+]
+
+
 func _apply_selected_tools(selected_tools: Array) -> void:
-	# Die vorbereiteten doppelten Item-Nodes entfernen, bevor character.gd
-	# in super() die Traglast aus den ausgewählten Werkzeugen berechnet.
+	# Im Inventar liegen mehrere Kopien bestimmter Werkzeuge (Crowbar2,
+	# Crowbar3 usw.). Die Zuteilung speichert den Werkzeugtyp und darf ihn
+	# deshalb auch mehrfach enthalten. Hier werden genau so viele Kopien
+	# behalten, wie für diesen Einbrecher vorgesehen sind.
 	if bag == null or not is_instance_valid(bag):
 		push_error("Die Tasche von %s konnte nicht gefunden werden." % name)
 		return
@@ -44,10 +56,37 @@ func _apply_selected_tools(selected_tools: Array) -> void:
 		push_error("Die Inventarkamera von %s konnte nicht gefunden werden." % name)
 		return
 
+	var remaining_by_tool: Dictionary = {}
+	for tool_id in selected_tools:
+		var id := String(tool_id)
+		if TOOL_IDS.has(id):
+			remaining_by_tool[id] = int(remaining_by_tool.get(id, 0)) + 1
+
 	for item in camera.get_children():
-		if item.is_in_group("Item") and not selected_tools.has(String(item.name)):
+		if not item.is_in_group("Item"):
+			continue
+
+		var tool_id := _get_tool_id_from_item_name(String(item.name))
+		var remaining := int(remaining_by_tool.get(tool_id, 0))
+
+		if tool_id == "" or remaining <= 0:
 			camera.remove_child(item)
 			item.free()
+		else:
+			remaining_by_tool[tool_id] = remaining - 1
+
+
+func _get_tool_id_from_item_name(item_name: String) -> String:
+	for tool_id in TOOL_IDS:
+		if item_name == tool_id:
+			return tool_id
+
+		if item_name.begins_with(tool_id):
+			var suffix := item_name.substr(tool_id.length())
+			if suffix.is_valid_int():
+				return tool_id
+
+	return ""
 func _process(delta: float) -> void:
 	super(delta)
  
