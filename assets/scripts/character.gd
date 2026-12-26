@@ -141,7 +141,9 @@ func _ready():
 	var model: Node3D = null
 	if character_model != null:
 		var model_instance := character_model.instantiate()
-		if model_instance is Node3D:
+		if model_instance == null:
+			push_error("Das Charaktermodell von %s konnte nicht instanziiert werden." % name)
+		elif model_instance is Node3D:
 			model = model_instance
 			mesh_root.add_child(model)
 			model.scale = Vector3(10.0, 10.0, 10.0)
