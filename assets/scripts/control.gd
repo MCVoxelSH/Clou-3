@@ -131,6 +131,13 @@ func _restore_selected_vehicle_data() -> void:
 		push_warning("Could not find the selected getaway vehicle in the mission scene.")
 		return
 
+	if String(vehicle.get_meta("selected_vehicle_data_path", "")) == Global.selected_vehicle_data_path:
+		vehicle.set("max_capacity", vehicle_data.max_capacity)
+		vehicle.set("speed", vehicle_data.speed)
+		vehicle.set("current_load", 0.0)
+		selected_car = vehicle
+		return
+
 	var old_visual := vehicle.get_node_or_null("LootVisual") as Node3D
 	if old_visual == null:
 		push_warning("The getaway vehicle has no LootVisual node.")
@@ -159,6 +166,7 @@ func _restore_selected_vehicle_data() -> void:
 	vehicle.set("max_capacity", vehicle_data.max_capacity)
 	vehicle.set("speed", vehicle_data.speed)
 	vehicle.set("current_load", 0.0)
+	vehicle.set_meta("selected_vehicle_data_path", Global.selected_vehicle_data_path)
 	selected_car = vehicle
 
 
