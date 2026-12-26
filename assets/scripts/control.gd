@@ -1441,46 +1441,27 @@ func quit_plan():
 	get_tree().quit()
 	
 func _on_bag_button_up() -> void:
-	
-	if(burglar_switcher.shown || active_burglar.is_guard):
+	if burglar_switcher.shown or active_burglar.is_guard:
 		return
-	
+
 	_on_pause_button_button_up()
-	
-	var vertical_cell_size = 128
-	var horizontal_cell_size = 256
-	var index = 0
-	if(active_burglar.bag.process_mode == PROCESS_MODE_DISABLED):
-		active_burglar.bag.process_mode = PROCESS_MODE_INHERIT
-		active_burglar.bag.mouse_filter = SubViewportContainer.MOUSE_FILTER_STOP
+
+	var bag = active_burglar.bag
+
+	if bag.process_mode == PROCESS_MODE_DISABLED:
+		bag.process_mode = PROCESS_MODE_INHERIT
+		bag.mouse_filter = SubViewportContainer.MOUSE_FILTER_STOP
 	else:
-		active_burglar.bag.process_mode = PROCESS_MODE_DISABLED
-		active_burglar.bag.mouse_filter = SubViewportContainer.MOUSE_FILTER_IGNORE
-	if(!active_burglar.bag.shown):
-		if(selected_tool):
+		bag.process_mode = PROCESS_MODE_DISABLED
+		bag.mouse_filter = SubViewportContainer.MOUSE_FILTER_IGNORE
+
+	if !bag.shown:
+		if selected_tool:
 			selected_tool.visible = false
 			selected_tool.area.process_mode = ProcessMode.PROCESS_MODE_INHERIT
 		selected_tool = null
-	active_burglar.bag.shown = !active_burglar.bag.shown
-	
-	var total_width = 4
-	
-	for c in active_burglar.bag.get_child(0).get_child(0).get_children():
-		if(c != selected_tool && c.is_in_group("Item")):
-			var spacing: float = 1.5
-			var start_offset = -total_width
 
-			# Calculate the current item's distance from the center
-			var horizontal_distance = start_offset + (index%6 * spacing)
-			c.global_position = Vector3(horizontal_distance / 1.75,1.1+ -1.0 * floor(index/6),-2.5)
-			c.global_rotation = Vector3.ZERO
-			#c.global_rotation.z = deg_to_rad(-5)
-			c.visible = !c.visible
-			index += 1
-		elif(!c.is_in_group("Item")):
-			c.global_position = Vector3(0.0,0.0, -3.5)
-			#c.global_rotation = _camera.global_rotation
-			c.visible = !c.visible
+	bag.set_inventory_shown(!bag.shown)
 		
 
 
