@@ -324,11 +324,23 @@ func _input(event: InputEvent) -> void:
 					return
 
 			elif control.highlighted_object.is_in_group("burglar_in_burglar_switcher"):
-				var index := 0
-				for child in control.burglar_switcher.get_child(0).get_child(0).get_children():
-					if child == control.highlighted_object:
-						control.switch_to_actor(index)
-						control._on_burglar_switcher_button_up()
+				var selected_preview: Node3D = control.highlighted_object
+				var actor_index := int(selected_preview.get_meta("actor_switcher_index", -1))
+
+				# Fallback: Nur echte Actor-Vorschauen zählen, nicht Background-
+				# oder sonstige Hilfs-Nodes im Viewport.
+				if actor_index < 1:
+					actor_index = 1
+					for child in control.burglar_switcher.get_child(0).get_child(0).get_children():
+						if child == selected_preview:
+							break
+						if child.is_in_group("burglar_in_burglar_switcher"):
+							actor_index += 1
+
+				if actor_index >= 1:
+					control.switch_to_actor(actor_index)
+					control._on_burglar_switcher_button_up()
+					if control.highlighted_object == selected_preview:
 						control.highlighted_object = null
-						return
-					index += 1
+					get_viewport().set_input_as_handled()
+					return
