@@ -621,7 +621,7 @@ func _build_assignment_grid(parent: VBoxContainer) -> void:
 
 func _build_player_inventory_row(parent: VBoxContainer) -> void:
 	var panel := _make_panel(Color(0.105, 0.092, 0.055, 1.0))
-	panel.custom_minimum_size.y = 315
+	panel.custom_minimum_size.y = 600
 	parent.add_child(panel)
 
 	var layout := VBoxContainer.new()
@@ -1439,11 +1439,12 @@ func _create_inventory_preview(entry: Dictionary) -> Node3D:
 			var wrapper := Node3D.new()
 			wrapper.add_child(model)
 			wrapper.add_to_group("Item")
+			var preview_bounds := _get_preview_model_bounds(wrapper)
 			_set_preview_visual_layers(wrapper)
 			_fit_shared_preview_model(wrapper, deg_to_rad(90.0), 0.96, 0.74)
 			_attach_preview_interaction(
 				wrapper,
-				_get_preview_model_bounds(wrapper),
+				preview_bounds,
 				"character",
 				entry
 			)
@@ -1465,11 +1466,12 @@ func _create_inventory_preview(entry: Dictionary) -> Node3D:
 			var vehicle_wrapper := Node3D.new()
 			vehicle_wrapper.add_child(vehicle_model)
 			vehicle_wrapper.add_to_group("Item")
+			var preview_bounds := _get_preview_model_bounds(vehicle_wrapper)
 			_set_preview_visual_layers(vehicle_wrapper)
 			_fit_shared_preview_model(vehicle_wrapper, deg_to_rad(35.0), 0.96, 0.74)
 			_attach_preview_interaction(
 				vehicle_wrapper,
-				_get_preview_model_bounds(vehicle_wrapper),
+				preview_bounds,
 				"vehicle",
 				entry
 			)
@@ -1501,6 +1503,7 @@ func _create_tool_inventory_preview(
 	# keinen Missions-Root /root/Control besitzt.
 	item_root.set_script(null)
 	item_root.add_to_group("Item")
+	var preview_bounds := _get_preview_model_bounds(item_root)
 	_set_preview_visual_layers(item_root, INVENTORY_PREVIEW_LAYER)
 	_fit_shared_preview_model(item_root, 0.0, 0.96, 0.74)
 
@@ -1514,7 +1517,7 @@ func _create_tool_inventory_preview(
 			}
 		_attach_preview_interaction(
 				item_root,
-				_get_preview_model_bounds(item_root),
+				preview_bounds,
 				"tool",
 				selection_entry
 			)
@@ -1715,7 +1718,7 @@ func _on_inventory_preview_input_event(
 	_shape_index: int,
 	preview: Node3D
 ) -> void:
-	if not event is InputEventMouseButton:
+	if not (event is InputEventMouseButton):
 		return
 	if not event.pressed or event.button_index != MOUSE_BUTTON_LEFT:
 		return
@@ -1740,10 +1743,17 @@ func _on_inventory_preview_input_event(
 
 
 func _register_inventory_preview_rotation(model: Node3D, base_rotation: float) -> void:
-	var bounds := _get_preview_model_bounds(model)
+	# _fit_shared_preview_model speichert den Mittelpunkt in den Koordinaten
+	# vor der Skalierung. Den hier erneut aus dem bereits skalierten Modell zu
+	# berechnen und nochmals mit fit_scale zu multiplizieren, verschiebt es beim
+	# Drehen sichtbar von seiner Mitte weg.
+	var bounds_center: Vector3 = model.get_meta(
+		"inventory_bounds_center",
+		_get_preview_model_bounds(model).get_center()
+	)
 	var fit_scale := float(model.get_meta("inventory_fit_scale", 1.0))
 	model.set_meta("preview_base_position", model.position)
-	model.set_meta("preview_bounds_center", bounds.get_center())
+	model.set_meta("preview_bounds_center", bounds_center)
 	model.set_meta("preview_fit_scale", fit_scale)
 	_register_preview_model(model, base_rotation)
 
