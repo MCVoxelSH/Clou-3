@@ -758,7 +758,7 @@ func _refresh_selected_vehicle_preview(data: VehicleData) -> void:
 	camera.cull_mask = SELECTED_VEHICLE_PREVIEW_LAYER
 	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
 	camera.current = true
-	camera.size = 2.4
+	camera.size = 1.45
 	camera.position = Vector3(0.0, 0.75, 5.5)
 	stage.add_child(camera)
 	camera.look_at_from_position(camera.position, Vector3.ZERO, Vector3.UP)
@@ -820,7 +820,7 @@ func _refresh_assigned_tool_preview(slot: ToolDropSlot, tool_id: String) -> void
 	camera.cull_mask = TOOL_SLOT_PREVIEW_LAYER
 	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
 	camera.current = true
-	camera.size = 1.25
+	camera.size = 1.1
 	camera.position = Vector3(0.0, 0.0, 3.2)
 	stage.add_child(camera)
 	camera.look_at_from_position(camera.position, Vector3.ZERO, Vector3.UP)
@@ -836,7 +836,7 @@ func _refresh_assigned_tool_preview(slot: ToolDropSlot, tool_id: String) -> void
 	if model == null:
 		return
 	_set_preview_visual_layers(model, TOOL_SLOT_PREVIEW_LAYER)
-	_fit_shared_preview_model(model, 0.0, 0.72, 0.72)
+	_fit_shared_preview_model(model, 0.0, 0.82, 0.72)
 	stage.add_child(model)
 	_register_inventory_preview_rotation(model, 0.0)
 
@@ -1090,10 +1090,10 @@ func _create_shared_inventory_view(parent: VBoxContainer) -> void:
 	bag_view.set("visibility_layer", 4)
 	bag_view.set("items_per_page", INVENTORY_ITEMS_PER_PAGE)
 	bag_view.set("grid_columns", INVENTORY_COLUMNS)
-	bag_view.set("item_start_x", -2.0)
+	bag_view.set("item_start_x", -1.85)
 	bag_view.set("item_start_y", 1.1)
 	bag_view.set("item_start_z", -2.5)
-	bag_view.set("horizontal_spacing", 0.8)
+	bag_view.set("horizontal_spacing", 0.74)
 	bag_view.set("vertical_spacing", 1.0)
 
 	var viewport := SubViewport.new()
@@ -1466,7 +1466,7 @@ func _create_inventory_preview(entry: Dictionary) -> Node3D:
 			vehicle_wrapper.add_child(vehicle_model)
 			vehicle_wrapper.add_to_group("Item")
 			_set_preview_visual_layers(vehicle_wrapper)
-			_fit_shared_preview_model(vehicle_wrapper, deg_to_rad(35.0), 0.96, 0.92)
+			_fit_shared_preview_model(vehicle_wrapper, deg_to_rad(35.0), 0.96, 0.74)
 			_attach_preview_interaction(
 				vehicle_wrapper,
 				_get_preview_model_bounds(vehicle_wrapper),
@@ -1756,25 +1756,6 @@ func _on_shared_inventory_page_changed(current_page: int, page_count: int) -> vo
 		_inventory_previous_button.disabled = current_page <= 1
 	if is_instance_valid(_inventory_next_button):
 		_inventory_next_button.disabled = page_count == 0 or current_page >= page_count
-
-func _transparent_style() -> StyleBoxFlat:
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0, 0, 0, 0)
-	style.border_color = Color(0, 0, 0, 0)
-	style.set_border_width_all(0)
-	return style
-
-
-func _on_shared_inventory_page_changed(current_page: int, page_count: int) -> void:
-	_refresh_shared_inventory_hitboxes()
-
-	if is_instance_valid(_inventory_page_label):
-		_inventory_page_label.text = "%d / %d" % [current_page, page_count]
-	if is_instance_valid(_inventory_previous_button):
-		_inventory_previous_button.disabled = current_page <= 1
-	if is_instance_valid(_inventory_next_button):
-		_inventory_next_button.disabled = page_count == 0 or current_page >= page_count
-
 
 func _return_to_tool_inventory() -> void:
 	_set_inventory_context("tools", -1, true)
