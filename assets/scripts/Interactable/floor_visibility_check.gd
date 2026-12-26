@@ -4,16 +4,32 @@ extends Node3D
 @export var floor = 0
 
 func _ready() -> void:
-	# Dieses Skript wird auch als Autoload geladen. Beim Spielstart ist
-	# dort noch das Planungsmenü aktiv und /root/Control existiert nicht.
-	var mission_control := get_node_or_null("/root/Control")
-	if mission_control == null:
-		return
+	# Dieses Skript existiert sowohl als Autoload als auch an einzelnen
+	# Etagen-Knoten. Beim Start im Planungsmenü ist noch keine Mission aktiv.
+	_ensure_mission_setup()
+
+
+func _ensure_mission_setup() -> bool:
+	var mission_control = Global.control
+	if not is_instance_valid(mission_control):
+		mission_control = get_node_or_null("/root/Control")
+
+	if not is_instance_valid(mission_control):
+		return false
 
 	Global.control = mission_control
-	related_objects.append(Global.control.burglary_target)
+
+	# Der Autoload wird beim Wechsel vom Menü in die Mission nicht erneut
+	# mit _ready() initialisiert. Deshalb die Zielreferenz bei Bedarf hier setzen.
+	if related_objects.is_empty():
+		related_objects.append(Global.control.burglary_target)
+
+	return not related_objects.is_empty()
 
 func enable_floor():
+	if not _ensure_mission_setup():
+		return
+
 	for i in range (Global.control.active_burglar.current_floor, Global.control.get_node(related_objects[0]).number_of_floors + 1):
 		#get_node("/root/Control/"+str(Global.control.burglary_target)+"/Inside/Floor"+str(i)).cast_shadow = MeshInstance3D.SHADOW_CASTING_SETTING_ON
 		for c in get_all_children(get_node("/root/Control/"+str(Global.control.burglary_target)+"/Inside/Floor"+str(i))):
@@ -43,7 +59,10 @@ func enable_floor():
 		get_node("/root/Control/"+str(Global.control.burglary_target)+"/Inside/Floor"+str(i)).process_mode = Node.PROCESS_MODE_INHERIT
 	
 func disable_floor():
-	if(!(Global.control.active_burglar.inside)):
+	if not _ensure_mission_setup():
+		return
+
+	if not Global.control.active_burglar.inside:
 		return
 	for i in range (Global.control.active_burglar.current_floor + 1, Global.control.get_node(str(related_objects[0])).number_of_floors + 1):
 		#get_node("/root/Global.control/NavigationRegion3D/"+Global.control.burglary_target.name+"Inside/Floor"+str(i)).cast_shadow = MeshInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
@@ -95,8 +114,10 @@ func get_all_children(node):
 	return nodes
 
 func change_visibility(node,area, set_floor:bool):
-	
-	if(node.is_in_group("Actor")):
+	if not _ensure_mission_setup():
+		return
+
+	if node.is_in_group("Actor"):
 		if(set_floor):
 			if(area):
 				node.current_floor = area.floor
