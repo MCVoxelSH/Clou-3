@@ -847,6 +847,8 @@ func _create_shared_inventory_view(parent: VBoxContainer) -> void:
 	bag_view.size = Vector2(2560, 512)
 	bag_view.scale = Vector2(0.5, 0.5)
 	bag_view.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bag_view.set("light_mask", 2)
+	bag_view.set("visibility_layer", 4)
 	bag_view.set("items_per_page", INVENTORY_ITEMS_PER_PAGE)
 	bag_view.set("grid_columns", INVENTORY_COLUMNS)
 	bag_view.set("item_start_x", -2.0)
@@ -861,6 +863,8 @@ func _create_shared_inventory_view(parent: VBoxContainer) -> void:
 	viewport.transparent_bg = true
 	viewport.handle_input_locally = false
 	viewport.physics_object_picking = true
+	viewport.set("canvas_item_default_texture_filter", 4)
+	viewport.set("canvas_cull_mask", 4293918724)
 	viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	bag_view.add_child(viewport)
 
@@ -875,6 +879,18 @@ func _create_shared_inventory_view(parent: VBoxContainer) -> void:
 	background.name = "Background"
 	background.layers = 4
 	background.visible = false
+	background.mesh = QuadMesh.new()
+	background.transform = Transform3D(
+		Basis.from_scale(Vector3(133.35136, 91.54081, 17.294746)),
+		Vector3.ZERO
+	)
+
+	var background_material := StandardMaterial3D.new()
+	background_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	background_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	background_material.albedo_color = Color(0.36, 0.36, 0.36, 0.18039216)
+	background_material.disable_receive_shadows = true
+	background.set_surface_override_material(0, background_material)
 	camera.add_child(background)
 	viewport.add_child(camera)
 
