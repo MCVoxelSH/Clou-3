@@ -138,7 +138,7 @@ var _inventory_page_label: Label
 var _inventory_back_button: Button
 var _inventory_previous_button: Button
 var _inventory_next_button: Button
-var _shared_inventory_scale := 0.5
+var _shared_inventory_scale := 1.0
 
 # Das ausgewählte Werkzeug hängt wie im normalen Spiel am Mauszeiger.
 var _held_tool_id := ""
@@ -424,7 +424,7 @@ func _build_crew_row(parent: VBoxContainer) -> void:
 
 	for crew_index in range(CREW_SIZE):
 		var card := Button.new()
-		card.custom_minimum_size = Vector2(0, 205)
+		card.custom_minimum_size = Vector2(0, 300)
 		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		card.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		card.toggle_mode = true
@@ -443,7 +443,8 @@ func _build_crew_row(parent: VBoxContainer) -> void:
 		content.add_theme_constant_override("separation", 4)
 		card.add_child(content)
 
-		var preview_holder := CenterContainer.new()
+		var preview_holder := Control.new()
+		preview_holder.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		preview_holder.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		preview_holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		content.add_child(preview_holder)
@@ -659,7 +660,7 @@ func _refresh_crew_cards() -> void:
 				_create_character_preview(
 					preview_holder,
 					data,
-					Vector2(150, 145),
+					Vector2.ZERO,
 					crew_index
 				)
 			else:
@@ -860,7 +861,8 @@ func _select_default_vehicle() -> void:
 
 
 func _create_shared_inventory_view(parent: VBoxContainer) -> void:
-	# Sichtbereich wie beim regulären Burglar-Bag: 2560x512 bei Faktor 0.5.
+	# Sichtbereich wie beim regulären Burglar-Bag: 2560x512.
+	# Die Skalierung richtet sich nach der verfügbaren Bildschirmbreite.
 	_shared_inventory_wrapper = Control.new()
 	_shared_inventory_wrapper.custom_minimum_size = Vector2(0, 256)
 	_shared_inventory_wrapper.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -903,6 +905,7 @@ func _create_shared_inventory_view(parent: VBoxContainer) -> void:
 	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
 	camera.current = true
 	camera.size = 3.0
+	camera.position.y = 0.1
 
 	var background := MeshInstance3D.new()
 	background.name = "Background"
@@ -977,8 +980,8 @@ func _create_shared_inventory_view(parent: VBoxContainer) -> void:
 func _create_held_tool_cursor() -> void:
 	_held_tool_cursor = SubViewportContainer.new()
 	_held_tool_cursor.name = "HeldToolCursor"
-	_held_tool_cursor.custom_minimum_size = Vector2(144, 144)
-	_held_tool_cursor.size = Vector2(144, 144)
+	_held_tool_cursor.custom_minimum_size = Vector2(184, 184)
+	_held_tool_cursor.size = Vector2(184, 184)
 	_held_tool_cursor.stretch = true
 	_held_tool_cursor.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_held_tool_cursor.z_index = 1000
@@ -1007,7 +1010,7 @@ func _create_held_tool_cursor() -> void:
 	camera.cull_mask = HELD_TOOL_PREVIEW_LAYER
 	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
 	camera.current = true
-	camera.size = 3.0
+	camera.size = 1.7
 	viewport.add_child(camera)
 	_held_tool_camera = camera
 
@@ -1055,6 +1058,7 @@ func _show_held_tool_cursor(tool_id: String) -> void:
 		return
 
 	_set_preview_visual_layers(preview, HELD_TOOL_PREVIEW_LAYER)
+	_fit_shared_preview_model(preview, 0.0, 1.15, 1.15)
 	preview.position = Vector3(0.0, 0.0, -2.5)
 	preview.rotation.y = _preview_rotation
 	_held_tool_camera.add_child(preview)
@@ -1140,8 +1144,8 @@ func _update_shared_inventory_layout() -> void:
 	if available_width <= 1.0:
 		return
 
-	var target_scale := minf(0.5, available_width / 2560.0)
-	target_scale = maxf(target_scale, 0.1)
+	var target_scale := minf(1.0, available_width / 2560.0)
+	target_scale = maxf(target_scale, 0.25)
 	var visible_size := Vector2(2560.0, 512.0) * target_scale
 	var bag_position := Vector2(
 		maxf((available_width - visible_size.x) * 0.5, 0.0),
@@ -1253,7 +1257,7 @@ func _create_inventory_preview(entry: Dictionary) -> Node3D:
 			var wrapper := Node3D.new()
 			wrapper.add_child(model)
 			_set_preview_visual_layers(wrapper)
-			_fit_shared_preview_model(wrapper, deg_to_rad(90.0), 0.88, 0.60)
+			_fit_shared_preview_model(wrapper, deg_to_rad(90.0), 0.96, 0.74)
 			call_deferred("_register_character_animation_when_ready", model)
 			return wrapper
 
@@ -1272,7 +1276,7 @@ func _create_inventory_preview(entry: Dictionary) -> Node3D:
 			var vehicle_wrapper := Node3D.new()
 			vehicle_wrapper.add_child(vehicle_model)
 			_set_preview_visual_layers(vehicle_wrapper)
-			_fit_shared_preview_model(vehicle_wrapper, deg_to_rad(35.0), 0.64, 0.68)
+			_fit_shared_preview_model(vehicle_wrapper, deg_to_rad(35.0), 0.88, 0.74)
 			return vehicle_wrapper
 
 	return null
@@ -1305,7 +1309,8 @@ func _create_tool_inventory_preview(tool_id: String) -> Node3D:
 	item_root.set_meta("inventory_base_rotation", 0.0)
 	item_root.set_meta("inventory_bounds_center", Vector3.ZERO)
 	item_root.set_meta("inventory_fit_scale", 1.0)
-	_set_preview_visual_layers(item_root)
+	_set_preview_visual_layers(item_root, INVENTORY_PREVIEW_LAYER)
+	_fit_shared_preview_model(item_root, 0.0, 0.86, 0.74)
 	return item_root
 
 func _fit_shared_preview_model(
@@ -1556,17 +1561,15 @@ func _create_character_preview(
 
 	var container := SubViewportContainer.new()
 	container.custom_minimum_size = preview_size
-	container.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	container.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	container.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	container.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	container.stretch = true
 	container.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	container.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	parent.add_child(container)
 
 	var viewport := SubViewport.new()
-	viewport.size = Vector2i(
-		maxi(int(preview_size.x * 2.0), 64),
-		maxi(int(preview_size.y * 2.0), 64)
-	)
+	viewport.size = Vector2i(1024, 400)
 	viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	viewport.transparent_bg = true
 	viewport.own_world_3d = true
@@ -1592,7 +1595,7 @@ func _create_character_preview(
 	camera.cull_mask = preview_layer
 	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
 	camera.current = true
-	camera.size = 2.2
+	camera.size = 1.7
 	camera.position = Vector3(0.0, 0.0, 5.2)
 	stage.add_child(camera)
 	camera.look_at_from_position(camera.position, Vector3.ZERO, Vector3.UP)
@@ -1625,8 +1628,8 @@ func _create_character_preview(
 		var model_height := maxf(rotated_bounds.size.y, 0.05)
 		var model_width := maxf(rotated_bounds.size.x, rotated_bounds.size.z)
 		var fit_scale := minf(
-			1.45 / model_height,
-			0.95 / maxf(model_width, 0.05)
+			1.55 / model_height,
+			1.05 / maxf(model_width, 0.05)
 		)
 		fit_scale = clampf(fit_scale, 0.001, 100.0)
 		preview_root.scale = Vector3.ONE * fit_scale
