@@ -740,6 +740,13 @@ func set_target_position(target_position: Vector3, record: bool):
 								ticks_at_position+= 1
 									
 				if(selected_interaction == 2):
+					# Object information is shown only when a burglar explicitly
+					# chooses Inspect, never merely by hovering and never for guards.
+					if(!is_guard):
+						var inspection_tooltip = control.get_node_or_null("GUI/HoverTooltip")
+						if inspection_tooltip != null:
+							inspection_tooltip.show_node_tooltip(control.highlighted_object)
+
 					if(control.highlighted_object.object_type == 3 || control.highlighted_object.object_type == 4):
 						if(!is_guard):
 							for j in range(25):
