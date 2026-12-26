@@ -156,17 +156,35 @@ func _ready() -> void:
 		pause = false
 		
 		
-	var switcher_preview_entries: Array[Dictionary] = []
 	for actor in get_tree().get_nodes_in_group("Actor"):
 		#REMINDER this needs to be changed later, as burglars will probably not be in the main scene under "Control" anymore
 		if(actor.get_parent() == self || actor.is_guard):
 			if(!actor.is_guard):
 				number_of_burglars += 1
 				actor.filepath_addon = str(number_of_burglars)
-				switcher_preview_entries.append({
-					"actor": actor,
-					"actor_index": number_of_burglars
-				})
+				var mesh = actor.mesh_root.duplicate()
+				mesh.set_script(load("res://assets/Scenes/Items/item.gd"))
+				var area = actor.burglar_area.duplicate()
+				area.input_ray_pickable = true
+				area.mouse_entered.connect(mesh._on_area_3d_mouse_entered)
+				area.mouse_exited.connect(mesh._on_area_3d_mouse_exited)
+				mesh.add_child(area)
+				mesh.add_to_group("burglar_in_burglar_switcher")
+				mesh.object_type = 10
+				
+				for c in mesh.get_all_children(mesh):
+					if(c is MeshInstance3D):
+						var count = c.get_surface_override_material_count()
+						for i in range(count):
+							var mesh_material = c.get_active_material(i).duplicate()
+							mesh_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+							c.set_surface_override_material(i, mesh_material)
+							c.layers = 2
+							
+								
+				mesh.scale *= 0.4
+				mesh.visible = false
+				burglar_switcher.get_child(0).get_child(0).add_child(mesh)
 			else:
 				if(actor.owner and actor.owner.name != burglary_target_name):
 					actor.visible = false
@@ -175,27 +193,12 @@ func _ready() -> void:
 				else:
 					number_of_guards += 1
 					actor.filepath_addon = str(number_of_burglars + number_of_guards)
-					if actor.record_guard or debug_mode:
-						switcher_preview_entries.append({
-							"actor": actor,
-							"guard_index": number_of_guards
-						})
-					actor.reparent(self)
+				actor.reparent(self)
 				
 				if(actor.record_guard):
 					guards_are_recording = true
 			
 			actor.load_replay()
-
-	# Erst nachdem alle Actor-Nummern feststehen, werden die Vorschaumodelle
-	# erzeugt. Dadurch stimmen auch Guard-Indizes, wenn Guards im SceneTree
-	# vor oder zwischen den Einbrechern gefunden werden.
-	for preview_entry in switcher_preview_entries:
-		var preview_actor = preview_entry["actor"]
-		var actor_index := int(preview_entry["actor_index"]) if preview_entry.has("actor_index") else (
-			number_of_burglars + int(preview_entry["guard_index"])
-		)
-		_create_actor_switcher_preview(preview_actor, actor_index)
 
 		
 	#if(play):
@@ -210,64 +213,6 @@ func _ready() -> void:
 	enable_spring_arm()		
 	floor_visibility_check.change_visibility(active_burglar,null, false)
 		
-func _create_actor_switcher_preview(actor, actor_index: int) -> void:
-	if actor == null or not is_instance_valid(actor):
-		return
-	if not is_instance_valid(actor.mesh_root) or not is_instance_valid(actor.burglar_area):
-		return
-
-	var mesh := actor.mesh_root.duplicate() as Node3D
-	if mesh == null:
-		return
-	mesh.name = "ActorSwitcherPreview_%d" % actor_index
-	mesh.set_script(load("res://assets/Scenes/Items/item.gd"))
-
-	# Die Original-Area ist ein Child des Actor-Roots, nicht des Robot-Meshes.
-	# Daher ihre Transformation vor dem Hinzufügen in das lokale
-	# Koordinatensystem des duplizierten Mesh-Roots umrechnen.
-	var source_area := actor.burglar_area as Area3D
-	var area_local_transform: Transform3D = (
-		actor.mesh_root.global_transform.affine_inverse()
-		* source_area.global_transform
-	)
-	var area := source_area.duplicate() as Area3D
-	if area == null:
-		mesh.free()
-		return
-	mesh.add_child(area)
-	area.transform = area_local_transform
-	area.input_ray_pickable = true
-	area.mouse_entered.connect(Callable(mesh, "_on_area_3d_mouse_entered"))
-	area.mouse_exited.connect(Callable(mesh, "_on_area_3d_mouse_exited"))
-
-	mesh.add_to_group("burglar_in_burglar_switcher")
-	mesh.set_meta("actor_switcher_index", actor_index)
-	mesh.object_type = 10
-
-	# Render-Layer 2 muss unabhängig von Material-Overrides gesetzt werden.
-	for child in mesh.get_all_children(mesh):
-		if child is MeshInstance3D:
-			var mesh_instance := child as MeshInstance3D
-			mesh_instance.layers = 2
-			if mesh_instance.mesh == null:
-				continue
-			for surface_index in range(mesh_instance.mesh.get_surface_count()):
-				var source_material := mesh_instance.get_active_material(surface_index)
-				if source_material is BaseMaterial3D:
-					var preview_material := (source_material as BaseMaterial3D).duplicate() as BaseMaterial3D
-					preview_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-					mesh_instance.set_surface_override_material(surface_index, preview_material)
-
-	# Die alte 0.4-Skalierung machte die Figuren im Switcher auffällig klein.
-	mesh.scale *= 0.55
-	mesh.visible = false
-	var switcher_camera := burglar_switcher.get_node_or_null("SubViewport/Camera") as Node3D
-	if switcher_camera == null:
-		mesh.free()
-		push_warning("BurglarSwitcher-Kamera wurde nicht gefunden.")
-		return
-	switcher_camera.add_child(mesh)
-
 func _process(delta: float) -> void:
 
 	# Alle Inventar-Items teilen sich einen globalen Rotationswinkel.
