@@ -7,7 +7,7 @@
 script = ExtResource("2_data")
 display_name = "LKW CL-1 new (Copy 1)"
 model = ExtResource("1_model")
-max_capacity = 100.0
-speed = 90.0
+max_capacity = 300.0
+speed = 50.0
 source_path = "res://Clou2/Clou2_unpack_new_textures/models/cars/LKW_CL~1_new [Copy 1]_2826.glb"
 source_folder = "cars"
