@@ -2194,10 +2194,10 @@ func replay_forwards(actor:Node3D):
 									camera_base.global_rotation = inspected_object.zoom_in_position.global_rotation
 									active_burglar.mesh_root.visible = false
 								active_burglar.object_that_is_being_interacted_with = inspected_object
-					elif(actor.is_guard):
-						# Guard inspection is used for detecting missing or damaged items.
-						if(!is_item_in_world(inspected_object) || !inspected_object.global_position.is_equal_approx(inspected_object.original_position)):
-							print_caught_message("missing object found at " + str(ticks)+" by "+ actor.unique_name)
+						elif(actor.is_guard):
+							# Guard inspection is used for detecting missing or damaged items.
+							if(!is_item_in_world(inspected_object) || !inspected_object.global_position.is_equal_approx(inspected_object.original_position)):
+								print_caught_message("missing object found at " + str(ticks)+" by "+ actor.unique_name)
 							elif(inspected_object.damaged):
 								print_caught_message("opened object found at " + str(ticks)+" by "+ actor.unique_name)
 					elif(actor.is_guard):
