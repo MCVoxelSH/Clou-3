@@ -100,7 +100,8 @@ func set_preview_rotation(value: float) -> void:
 
 
 func _on_paged_grid_page_changed(current_page: int, page_count: int) -> void:
-	page_changed.emit(current_page + 1 if page_count > 0 else 0, page_count)
+	var visible_page := current_page + 1 if page_count > 0 else 0
+	page_changed.emit(visible_page, page_count)
 
 
 func _clear_preview_items() -> void:
@@ -289,6 +290,12 @@ func _input(event: InputEvent) -> void:
 			return
 
 	if event is InputEventMouseButton and event.pressed:
+		# Der gemeinsame Planungs-Bag ist ständig im UI eingeblendet. Das Mausrad
+		# soll dort nur blättern, wenn der Zeiger tatsächlich über dem Inventar ist;
+		# außerhalb darf der übergeordnete ScrollContainer weiter scrollen.
+		if _preview_mode and not get_global_rect().has_point(event.position):
+			return
+
 		if event.button_index == MOUSE_BUTTON_WHEEL_UP:
 			previous_page()
 			get_viewport().set_input_as_handled()
