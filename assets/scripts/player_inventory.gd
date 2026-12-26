@@ -5,6 +5,7 @@ extends Node
 signal inventory_changed
 
 const SAVE_PATH := "user://player_inventory.cfg"
+const INVENTORY_VERSION := 2
 
 const TOOL_IDS: Array[String] = [
 	"Crowbar",
@@ -15,15 +16,16 @@ const TOOL_IDS: Array[String] = [
 	"HandDrill"
 ]
 
-# Startausrüstung für einen neuen Spielstand.
+# Bis zu zwölf identische Werkzeuge können für vier Einbrecher mit jeweils
+# drei Werkzeugplätzen verteilt werden.
 # Spätere Shops, Belohnungen oder Fundsysteme können add_tool() verwenden.
 const STARTING_TOOL_COUNTS := {
-	"Crowbar": 1,
-	"SolderingIron": 1,
-	"Axe": 1,
-	"Drill": 1,
-	"Lockpick": 1,
-	"HandDrill": 1
+	"Crowbar": 12,
+	"SolderingIron": 12,
+	"Axe": 12,
+	"Drill": 12,
+	"Lockpick": 12,
+	"HandDrill": 12
 }
 
 var _tool_counts: Dictionary = {}
@@ -38,13 +40,22 @@ func load_inventory() -> void:
 	var error := config.load(SAVE_PATH)
 
 	if error == OK:
+		var saved_version := int(config.get_value("inventory", "version", 1))
 		for tool_id in TOOL_IDS:
 			var saved_count: Variant = config.get_value(
 				"tools",
 				tool_id,
 				STARTING_TOOL_COUNTS.get(tool_id, 0)
 			)
-			_tool_counts[tool_id] = maxi(int(saved_count), 0)
+			var count := maxi(int(saved_count), 0)
+			if saved_version < INVENTORY_VERSION:
+				count = maxi(count, int(STARTING_TOOL_COUNTS.get(tool_id, 0)))
+			_tool_counts[tool_id] = count
+
+		# Einmalige Migration: bestehende Spielstände bekommen genügend Kopien
+		# für Mehrfachzuweisungen. Spätere Käufe/Verkäufe bleiben erhalten.
+		if saved_version < INVENTORY_VERSION:
+			save_inventory()
 	elif error == ERR_FILE_NOT_FOUND:
 		_tool_counts = STARTING_TOOL_COUNTS.duplicate(true)
 		save_inventory()
@@ -60,6 +71,7 @@ func load_inventory() -> void:
 
 func save_inventory() -> Error:
 	var config := ConfigFile.new()
+	config.set_value("inventory", "version", INVENTORY_VERSION)
 
 	for tool_id in TOOL_IDS:
 		config.set_value("tools", tool_id, get_tool_count(tool_id))
