@@ -2162,7 +2162,9 @@ func replay_forwards(actor:Node3D):
 				elif(actor.replay[actor.id][2] == "inspect"):
 					var inspected_object = get_node(str(actor.replay[actor.id][1]))
 					if(is_item_in_world(inspected_object) and inspected_object.object_type != 11):
-						var is_open = inspected_object.object_type != 4 and is_equal_approx(inspected_object.anim_player.current_animation_position, inspected_object.current_animation_clip_length)
+						var is_open := false
+						if(inspected_object.object_type != 4 && inspected_object.anim_player != null):
+							is_open = is_equal_approx(inspected_object.anim_player.current_animation_position, inspected_object.current_animation_clip_length)
 						if(is_open):
 							actor.is_inspecting = true
 							actor.object_that_is_being_interacted_with = inspected_object
