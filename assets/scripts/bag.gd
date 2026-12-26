@@ -81,8 +81,22 @@ func set_preview_rotation(value: float) -> void:
 		if not is_instance_valid(item):
 			continue
 
-		var base_rotation := float(item.get_meta("inventory_base_rotation", 0.0))
-		item.rotation.y = base_rotation + _preview_rotation
+		var total_rotation := float(item.get_meta("inventory_base_rotation", 0.0)) + _preview_rotation
+		var slot_position: Vector3 = item.get_meta(
+			"inventory_slot_position",
+			item.global_position
+		)
+		var bounds_center: Vector3 = item.get_meta(
+			"inventory_bounds_center",
+			Vector3.ZERO
+		)
+		var fit_scale := float(item.get_meta("inventory_fit_scale", 1.0))
+
+		item.global_rotation = Vector3.ZERO
+		item.rotation.y = total_rotation
+		item.global_position = slot_position - (
+			Basis(Vector3.UP, total_rotation) * bounds_center
+		) * fit_scale
 
 
 func _on_paged_grid_page_changed(current_page: int, page_count: int) -> void:
@@ -204,15 +218,22 @@ func _apply_current_page() -> void:
 			item_start_z
 		)
 
-		if _preview_mode:
-			item_position += item.get_meta("inventory_position_offset", Vector3.ZERO)
-
 		item.global_position = item_position
 		item.global_rotation = Vector3.ZERO
 
 		if _preview_mode:
-			var base_rotation := float(item.get_meta("inventory_base_rotation", 0.0))
-			item.rotation.y = base_rotation + _preview_rotation
+			var total_rotation := float(item.get_meta("inventory_base_rotation", 0.0)) + _preview_rotation
+			var bounds_center: Vector3 = item.get_meta(
+				"inventory_bounds_center",
+				Vector3.ZERO
+			)
+			var fit_scale := float(item.get_meta("inventory_fit_scale", 1.0))
+
+			item.set_meta("inventory_slot_position", item_position)
+			item.rotation.y = total_rotation
+			item.global_position = item_position - (
+				Basis(Vector3.UP, total_rotation) * bounds_center
+			) * fit_scale
 		else:
 			var control = get_node_or_null("/root/Control")
 			if control:
