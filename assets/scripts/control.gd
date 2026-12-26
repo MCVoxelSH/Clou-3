@@ -1557,7 +1557,7 @@ func replay_backwards(actor:Node3D):
 	var found_window := false
 	var window_is_occupied := false
 	var found_waiting_position := false
-	if((actor.replay[actor.id][2] != "move" && actor.replay[actor.id][2] != "movethroughwindow" && actor.replay[actor.id][2] != "droplootstart" && actor.replay[actor.id][2] != "droplootend") && (ticks <= actor.replay[actor.id][0] || actor.replay[actor.id][0] == -1)): 
+	if((actor.replay[actor.id][2] != "move" && actor.replay[actor.id][2] != "movethroughwindow" && actor.replay[actor.id][2] != "droplootstart" && actor.replay[actor.id][2] != "droplootend" && actor.replay[actor.id][2] != "moveinsidecar") && (ticks <= actor.replay[actor.id][0] || actor.replay[actor.id][0] == -1)): 
 		if(actor.replay[actor.id][2] == "use"):
 			if(!actor.replay[actor.id][4]):
 				actor.object_that_is_being_interacted_with = null
@@ -1867,7 +1867,7 @@ func replay_forwards(actor:Node3D):
 				actor.replay[actor.id][3] = false		
 			return
 	
-	if((actor.replay[actor.id][2] != "move" && actor.replay[actor.id][2] != "movethroughwindow" && actor.replay[actor.id][2] != "droplootstart" && actor.replay[actor.id][2] != "droplootend" && actor.replay[actor.id][2] != "idle") && (ticks >= actor.replay[actor.id][0] || actor.replay[actor.id][0] == -1)):
+	if((actor.replay[actor.id][2] != "move" && actor.replay[actor.id][2] != "movethroughwindow" && actor.replay[actor.id][2] != "droplootstart" && actor.replay[actor.id][2] != "droplootend" && actor.replay[actor.id][2] != "idle" && actor.replay[actor.id][2] != "moveinsidecar") && (ticks >= actor.replay[actor.id][0] || actor.replay[actor.id][0] == -1)):
 		var object:Node3D
 		if(actor.replay[actor.id][2] !="takestart" &&actor.replay[actor.id][2] != "takeend"):
 			object = get_node(str(actor.replay[actor.id][1]))

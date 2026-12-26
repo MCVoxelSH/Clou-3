@@ -1,8 +1,8 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://bdlhhufwctdhg"]
 
-[ext_resource type="Script" path="res://assets/scripts/UI/pre_heist_menu.gd" id="1_menu"]
+[ext_resource type="Script" uid="uid://crdfc5km5vvri" path="res://assets/scripts/UI/pre_heist_menu.gd" id="1_menu"]
 
-[node name="PreHeistMenu" type="Control"]
+[node name="PreHeistMenu" type="Control" unique_id=1893233261]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
