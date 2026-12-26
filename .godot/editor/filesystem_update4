@@ -22,3 +22,7 @@ res://assets/scripts/UI/pre_heist_menu.gd
 res://assets/scripts/Interactable/floor_visibility_check.gd
 res://assets/scripts/character.gd
 res://assets/Scenes/UI/pre_heist_menu.tscn
+res://assets/scripts/Interactable/interactable.gd
+res://assets/scripts/UI/hover_tooltip.gd
+res://assets/scripts/player_inventory.gd
+res://assets/Scenes/Missions/TheLastShow.tscn

@@ -4067,7 +4067,7 @@ animation_end = 8
 [node name="Tür_Panzer_1303" parent="Inside/Floor0/Preisaufbewahrung/Tür" unique_id=489688141 instance=ExtResource("22_7askb")]
 transform = Transform3D(-4.371139e-07, 0, 10, 0, 10, 0, -10, 0, -4.371139e-07, 0, 0, 0)
 
-[node name="pPlaneShape25" parent="Inside/Floor0/Preisaufbewahrung/Tür/Tür_Panzer_1303/Z_up_to_Y_up/Tuer_Panzer/group6/pPlane25/pPlane25_rotatePivot/pPlane25_rotatePivot_rz/pPlane25_rotatePivot_ry/pPlane25_rotatePivot_rx/pPlane25_scalePivotTranslate/pPlane25_scalePivot/pPlane25_pivot" parent_id_path=PackedInt32Array(489688141, 936992084) index="0" unique_id=886918869]
+[node name="pPlaneShape25" parent="Inside/Floor0/Preisaufbewahrung/Tür/Tür_Panzer_1303/Z_up_to_Y_up/Tuer_Panzer/group6/pPlane25/pPlane25_rotatePivot/pPlane25_rotatePivot_rz/pPlane25_rotatePivot_ry/pPlane25_rotatePivot_rx/pPlane25_scalePivotTranslate/pPlane25_scalePivot/pPlane25_pivot" parent_id_path=PackedInt32Array(489688141, 863197104) index="0" unique_id=1512033293]
 mesh = SubResource("ArrayMesh_n5dyn")
 
 [node name="Floor" type="Node3D" parent="Inside/Floor0/Preisaufbewahrung" unique_id=862411923]
@@ -14919,8 +14919,6 @@ shape = SubResource("BoxShape3D_2vjm0")
 [node name="Guard1" parent="Outside" unique_id=468724566 instance=ExtResource("34_e3q4g")]
 transform = Transform3D(0.1, 0, 0, 0, 0.1, 0, 0, 0, 0.1, -4.6337605, 0.001082031, 22.46031)
 selected_interaction = 3
-character_speed = 0.8
-unique_name = "Old Man"
 hearing = 0.5
 character_model = ExtResource("35_n5dyn")
 data = ExtResource("35_xgyxw")

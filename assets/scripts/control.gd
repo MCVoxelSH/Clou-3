@@ -1674,7 +1674,7 @@ func replay_backwards(actor:Node3D):
 		var current_action := String(actor.replay[actor.id][2])
 		if current_action != "inspect":
 			var tooltip = get_node_or_null("GUI/HoverTooltip")
-			var has_pinned_inspect_tooltip := (
+			var has_pinned_inspect_tooltip = (
 				tooltip != null
 				and tooltip.has_method("is_node_tooltip_pinned")
 				and tooltip.is_node_tooltip_pinned()

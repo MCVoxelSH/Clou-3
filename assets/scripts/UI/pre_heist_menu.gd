@@ -412,9 +412,9 @@ func _build_interface() -> void:
 	var margin := MarginContainer.new()
 	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	margin.add_theme_constant_override("margin_left", 24)
-	margin.add_theme_constant_override("margin_top", 17)
+	margin.add_theme_constant_override("margin_top", 12)
 	margin.add_theme_constant_override("margin_right", 24)
-	margin.add_theme_constant_override("margin_bottom", 17)
+	margin.add_theme_constant_override("margin_bottom", 0)
 	add_child(margin)
 
 	# Only the planning content moves. The action footer remains anchored below
