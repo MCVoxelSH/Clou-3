@@ -126,54 +126,65 @@ var anim_player:AnimationPlayer
 var idle_anim_rng = RandomNumberGenerator.new()
 
 func _ready():
-	
-	var n = $Bag/SubViewport/Camera.get_child_count()-1
-	
-	for i in range(n+1):
-		if(i != 0):
-			current_carrying_weight += $Bag/SubViewport/Camera.get_child(i).weight 
-	
+	# Nur echte Item-Nodes zählen. Die erste Version ging starr davon aus,
+	# dass jedes Kind außer dem Hintergrund ein Werkzeug mit weight ist.
+	var bag_camera := get_node_or_null("Bag/SubViewport/Camera")
+	if bag_camera != null:
+		for item in bag_camera.get_children():
+			if item.is_in_group("Item"):
+				var item_weight = item.get("weight")
+				if item_weight != null:
+					current_carrying_weight += float(item_weight)
+
 	idle_anim_rng.randomize()
-	
-	var model:Node3D
-	if character_model:
-		model = character_model.instantiate()
-		mesh_root.add_child(model)
-		model.scale = Vector3(10.0,10.0,10.0)
-		model.global_position.y -= 0.3
-		model.rotation.y = deg_to_rad(90)
-		if(model.get_child_count() > 1):
-			anim_player = model.get_child(1)
-			animation_name = "Take 001"
-			anim_player.current_animation = animation_name
-			anim_player.set_auto_capture(false)
-			#REMINDER update animation only in physics step  
-			anim_player.callback_mode_process = 2
-			anim_player.advance(1.5)
-			#anim_player.callback_mode_method = 1
-			anim_player.pause()
-			
-			mesh_root_bone = model.find_child("joint1",true, true)
-			
-	if(starting_floor != get_node("/root/Control/Burglar1").starting_floor):
-		var mesh = model
-		for c in GlobalFunctions.get_all_children(mesh):
-			if(c is MeshInstance3D && c.name != "Plane"):
-				for i in range(c.get_surface_override_material_count()):
+
+	var model: Node3D = null
+	if character_model != null:
+		var model_instance := character_model.instantiate()
+		if model_instance is Node3D:
+			model = model_instance
+			mesh_root.add_child(model)
+			model.scale = Vector3(10.0, 10.0, 10.0)
+			model.global_position.y -= 0.3
+			model.rotation.y = deg_to_rad(90.0)
+
+			if model.get_child_count() > 1 and model.get_child(1) is AnimationPlayer:
+				anim_player = model.get_child(1) as AnimationPlayer
+			else:
+				anim_player = model.find_child("AnimationPlayer", true, false) as AnimationPlayer
+
+			if anim_player != null:
+				if anim_player.has_animation("Take 001"):
+					animation_name = "Take 001"
+					anim_player.current_animation = animation_name
+					anim_player.set_auto_capture(false)
+					# Animationen werden wie bisher im Physikschritt aktualisiert.
+					anim_player.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_PHYSICS
+					anim_player.advance(1.5)
+					anim_player.pause()
+
+			mesh_root_bone = model.find_child("joint1", true, true) as Node3D
+		else:
+			model_instance.free()
+			push_error("Das Charaktermodell von %s hat keinen Node3D-Root." % name)
+
+	if model != null:
+		if starting_floor != get_node("/root/Control/Burglar1").starting_floor:
+			for c in GlobalFunctions.get_all_children(model):
+				if c is MeshInstance3D and c.name != "Plane":
+					for i in range(c.get_surface_override_material_count()):
+						var mesh_material = c.get_active_material(i).duplicate()
+						c.set_surface_override_material(i, mesh_material)
+						mesh_material.transparency = 1
+						mesh_material.albedo_color.a = 0
+
+		for c in GlobalFunctions.get_all_children(model):
+			if c is MeshInstance3D:
+				var count = c.get_surface_override_material_count()
+				for i in range(count):
 					var mesh_material = c.get_active_material(i).duplicate()
 					c.set_surface_override_material(i, mesh_material)
-					mesh_material.transparency = 1
-					mesh_material.albedo_color.a = 0
-	
-			
-	for c in GlobalFunctions.get_all_children(model):
-		if(c is MeshInstance3D):
-			var count = c.get_surface_override_material_count()
-			for i in range(count):
-				var mesh_material = c.get_active_material(i).duplicate()
-				#mesh_material.transparency = 1
-				c.set_surface_override_material(i, mesh_material)
-	
+
 	$TextBubble.visible = false
 	if(starts_inside):
 		inside = true
@@ -207,7 +218,11 @@ func _physics_process(_delta):
 	if(control.ticks == text_bubble_reset_at_ticks || control.ticks == text_bubble_reset_at_ticks -text_bubble_show_ticks_amount -1):
 		text_bubble.visible = false
 	
-	burglar_area.global_position = mesh_root_bone.global_position
+	if is_instance_valid(mesh_root_bone):
+		burglar_area.global_position = mesh_root_bone.global_position
+	else:
+		# Bei einem Modell ohne joint1 bleibt die Klickfläche am Charakterroot.
+		burglar_area.global_position = mesh_root.global_position
 	
 	if current_animation_clip == "":
 		return
