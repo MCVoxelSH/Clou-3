@@ -124,6 +124,7 @@ var _inventory_context_crew_slot := -1
 var _shared_inventory_bag: SubViewportContainer
 var _shared_inventory_wrapper: Control
 var _shared_inventory_hitbox_grid: GridContainer
+var _shared_inventory_hitbox_overlay: Control
 var _shared_inventory_entries: Array[Dictionary] = []
 var _inventory_hint: Label
 var _inventory_page_label: Label
@@ -919,6 +920,7 @@ func _create_shared_inventory_view(parent: VBoxContainer) -> void:
 	hitbox_overlay.set_anchors_preset(Control.PRESET_TOP_LEFT)
 	hitbox_overlay.mouse_filter = Control.MOUSE_FILTER_PASS
 	_shared_inventory_wrapper.add_child(hitbox_overlay)
+	_shared_inventory_hitbox_overlay = hitbox_overlay
 
 	_shared_inventory_hitbox_grid = GridContainer.new()
 	_shared_inventory_hitbox_grid.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -1068,10 +1070,17 @@ func _on_inventory_tool_pressed(entry: Dictionary) -> void:
 	if _get_tool_entry(tool_id).is_empty() or not _has_available_tool(tool_id):
 		_set_status("Dieses Werkzeug ist nicht mehr verfügbar.")
 		return
+	if _held_tool_id != "":
+		_set_status("Es wird bereits ein Werkzeug gehalten. Lege es zuerst ab oder brich die Auswahl mit Escape ab.")
+		return
 
-	# Ein neues Werkzeug ersetzt gegebenenfalls das gerade gehaltene.
 	_held_tool_id = tool_id
 	_show_held_tool_cursor(tool_id)
+	if not is_instance_valid(_held_tool_preview_model):
+		_held_tool_id = ""
+		_set_inventory_context("tools", -1, false)
+		return
+
 	_set_inventory_context("tools", -1, false)
 	_set_status("%s aufgenommen. Klicke jetzt auf einen freien Werkzeugplatz." % _tool_display_name(tool_id))
 
@@ -1106,6 +1115,8 @@ func _update_shared_inventory_layout() -> void:
 		return
 	if not is_instance_valid(_shared_inventory_hitbox_grid):
 		return
+	if not is_instance_valid(_shared_inventory_hitbox_overlay):
+		return
 
 	var available_width := _shared_inventory_wrapper.size.x
 	if available_width <= 1.0:
@@ -1129,8 +1140,8 @@ func _update_shared_inventory_layout() -> void:
 				(child as Control).custom_minimum_size.y = 256.0 * target_scale
 
 	_shared_inventory_bag.position = bag_position
-	_shared_inventory_hitbox_grid.position = bag_position
-	_shared_inventory_hitbox_grid.size = visible_size
+	_shared_inventory_hitbox_overlay.position = bag_position
+	_shared_inventory_hitbox_overlay.size = visible_size
 
 
 func _set_inventory_context(context: String, crew_slot: int = -1, reset_page: bool = true) -> void:
