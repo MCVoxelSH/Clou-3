@@ -385,6 +385,7 @@ func _create_preview(parent: VBoxContainer) -> void:
 
 	var camera := Camera3D.new()
 	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
+	camera.current = true
 	camera.size = 4.8
 	camera.position = Vector3(0.0, 1.2, 5.2)
 	camera.look_at(Vector3(0.0, 1.0, 0.0), Vector3.UP)
@@ -947,6 +948,8 @@ func _validate_character_data(data: CharacterData) -> String:
 		return "Für %s fehlen Fähigkeitswerte." % data.display_name
 
 	var model_instance := data.model.instantiate()
+	if model_instance == null:
+		return "Das Modell von %s konnte nicht instanziiert werden." % data.display_name
 	if not model_instance is Node3D:
 		model_instance.free()
 		return "Das Modell von %s ist keine 3D-Szene." % data.display_name
