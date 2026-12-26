@@ -356,6 +356,11 @@ func _build_crew_row(parent: VBoxContainer) -> void:
 		preview_holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		content.add_child(preview_holder)
 
+		if _crew_slots[crew_index] == null:
+			var placeholder := _label("＋", 42, MUTED)
+			placeholder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			preview_holder.add_child(placeholder)
+
 		var name_row := HBoxContainer.new()
 		name_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		content.add_child(name_row)
@@ -688,7 +693,7 @@ func _refresh_tool_inventory() -> void:
 	if _inventory_header != null:
 		var active_person: CharacterData = _crew_slots[_active_crew_index]
 		var active_name := active_person.display_name if active_person != null else "kein Einbrecher ausgewählt"
-		_inventory_header.text = "SPIELERINVENTAR  ·  ZUTEILUNG FÜR %s  ·  %d WERKZEUGE" % [
+		_inventory_header.text = "SPIELERINVENTAR  ·  ZUTEILUNG FÜR %s  ·  %d WERKZEUGTYPEN" % [
 			active_name.to_upper(),
 			PlayerInventory.get_owned_tool_ids().size()
 		]
