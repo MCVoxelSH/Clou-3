@@ -7,8 +7,8 @@ extends "res://assets/scripts/character.gd"
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
 	if slot >= 0 and not Global.crew.is_empty():
-		if slot >= Global.crew.size():
-			# Unbenutzter Platz darf von control.gd nicht mitgezählt werden.
+		if slot >= Global.crew.size() or Global.crew[slot] == null:
+			# Empty crew slots must not become active burglars after a reload.
 			remove_from_group("Actor")
 			process_mode = Node.PROCESS_MODE_DISABLED
 			queue_free()
