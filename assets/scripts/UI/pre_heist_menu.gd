@@ -736,7 +736,7 @@ func _refresh_tool_inventory() -> void:
 
 	for entry in TOOLS:
 		var tool_id: String = entry["id"]
-		var button: ToolInventoryButton = _tool_inventory_buttons[tool_id]
+		var button: ToolInventorySource = _tool_inventory_buttons[tool_id]
 		var owned_count := PlayerInventory.get_tool_count(tool_id)
 		var available_count := maxi(owned_count - int(assigned_counts.get(tool_id, 0)), 0)
 
@@ -883,6 +883,30 @@ func _refresh_vehicle_grid() -> void:
 		var cell := _make_preview_grid_button("", already_selected, false)
 		cell.pressed.connect(_select_vehicle.bind(data))
 		_vehicle_grid_container.add_child(cell)
+
+func _previous_vehicle_page() -> void:
+	if _vehicle_grid.previous_page():
+		_refresh_vehicle_grid()
+
+
+func _next_vehicle_page() -> void:
+	if _vehicle_grid.next_page():
+		_refresh_vehicle_grid()
+
+
+func _select_vehicle(data: VehicleData) -> void:
+	if data == null:
+		return
+
+	var index := _available_vehicles.find(data)
+	if index < 0:
+		return
+
+	_selected_vehicle_index = index
+	_close_modal()
+	_refresh_target_and_vehicle()
+	_set_status("Fluchtfahrzeug: " + data.display_name)
+
 
 func _open_character_grid(crew_index: int) -> void:
 	if crew_index <= 0 or crew_index >= CREW_SIZE:
@@ -1043,7 +1067,7 @@ func _create_shared_grid_preview(parent: Control, preview_size: Vector2) -> Dict
 	viewport.add_child(stage)
 
 	var camera := Camera3D.new()
-	camera.projection = Camera3D.PROJECTION_ORTHOGRAPHIC
+	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
 	camera.current = true
 	camera.size = 3.0
 	stage.add_child(camera)
