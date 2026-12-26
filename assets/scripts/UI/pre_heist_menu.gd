@@ -10,6 +10,13 @@ const MAX_TOOLS_PER_PERSON := 3
 const INVENTORY_ITEMS_PER_PAGE := 12
 const INVENTORY_COLUMNS := 6
 
+# Jede gleichzeitig sichtbare 3D-Vorschau bekommt einen eigenen Visual-Layer.
+# Damit können sich Viewports auch dann nicht gegenseitig sehen, falls sie
+# entgegen der Erwartung dieselbe World3D verwenden sollten.
+const INVENTORY_PREVIEW_LAYER := 4
+const CREW_PREVIEW_LAYER_BASE := 8
+const HELD_TOOL_PREVIEW_LAYER := 128
+
 # Die Charakteranimationen verwenden dieselbe Take-001-Zeitachse wie character.gd.
 const ANIMATION_FPS := 24.0
 const MOVE_START_FRAME := 6.0
@@ -360,9 +367,12 @@ func _build_header(parent: VBoxContainer) -> void:
 
 	var title := _label("DER CLOU! 2.2", 25, GOLD)
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	title.custom_minimum_size.x = 0
 	header.add_child(title)
 
-	var subtitle := _label("EINBRUCHSVORBEREITUNG", 17, TEXT)
+	var subtitle := _label("EINBRUCHSVORBEREITUNG", 15, TEXT)
+	subtitle.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	subtitle.custom_minimum_size.x = 0
 	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	subtitle.clip_text = true
 	header.add_child(subtitle)
@@ -395,16 +405,19 @@ func _build_crew_row(parent: VBoxContainer) -> void:
 	heading.add_child(title)
 
 	var instruction := _label(
-		"Freie Plätze öffnen die Komplizenauswahl. Ein Klick auf eine besetzte Karte wählt den Einbrecher.",
-		12,
+		"Freie Plätze wählen Komplizen, besetzte Karten den Einbrecher.",
+		11,
 		MUTED
 	)
 	instruction.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	instruction.custom_minimum_size.x = 0
 	instruction.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	instruction.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	instruction.clip_text = true
 	heading.add_child(instruction)
 
 	var row := HBoxContainer.new()
+	row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	row.add_theme_constant_override("separation", 10)
 	parent.add_child(row)
@@ -492,13 +505,16 @@ func _build_assignment_grid(parent: VBoxContainer) -> void:
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	heading.add_child(title)
 
-	var subtitle := _label("Drei Plätze pro Einbrecher · Werkzeuge können auf alle vier verteilt werden", 11, MUTED)
+	var subtitle := _label("3 Werkzeuge je Einbrecher · 12 Plätze insgesamt", 10, MUTED)
+	subtitle.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	subtitle.custom_minimum_size.x = 0
 	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	subtitle.clip_text = true
 	heading.add_child(subtitle)
 
 	var columns := GridContainer.new()
 	columns.columns = CREW_SIZE
+	columns.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	columns.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	columns.add_theme_constant_override("h_separation", 10)
 	columns.add_theme_constant_override("v_separation", 4)
@@ -643,7 +659,8 @@ func _refresh_crew_cards() -> void:
 				_create_character_preview(
 					preview_holder,
 					data,
-					Vector2(150, 145)
+					Vector2(150, 145),
+					crew_index
 				)
 			else:
 				var empty_label := _label("＋", 42, MUTED)
@@ -882,14 +899,14 @@ func _create_shared_inventory_view(parent: VBoxContainer) -> void:
 
 	var camera := Camera3D.new()
 	camera.name = "Camera"
-	camera.cull_mask = 4
+	camera.cull_mask = INVENTORY_PREVIEW_LAYER
 	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
 	camera.current = true
 	camera.size = 3.0
 
 	var background := MeshInstance3D.new()
 	background.name = "Background"
-	background.layers = 4
+	background.layers = INVENTORY_PREVIEW_LAYER
 	background.visible = false
 	background.mesh = QuadMesh.new()
 	background.transform = Transform3D(
@@ -907,8 +924,8 @@ func _create_shared_inventory_view(parent: VBoxContainer) -> void:
 	viewport.add_child(camera)
 
 	var light := DirectionalLight3D.new()
-	light.layers = 4
-	light.light_cull_mask = 4
+	light.layers = INVENTORY_PREVIEW_LAYER
+	light.light_cull_mask = INVENTORY_PREVIEW_LAYER
 	light.light_energy = 0.25
 	viewport.add_child(light)
 
@@ -987,7 +1004,7 @@ func _create_held_tool_cursor() -> void:
 	viewport.add_child(world_environment)
 
 	var camera := Camera3D.new()
-	camera.cull_mask = 4
+	camera.cull_mask = HELD_TOOL_PREVIEW_LAYER
 	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
 	camera.current = true
 	camera.size = 3.0
@@ -995,8 +1012,8 @@ func _create_held_tool_cursor() -> void:
 	_held_tool_camera = camera
 
 	var light := DirectionalLight3D.new()
-	light.layers = 4
-	light.light_cull_mask = 4
+	light.layers = HELD_TOOL_PREVIEW_LAYER
+	light.light_cull_mask = HELD_TOOL_PREVIEW_LAYER
 	light.light_energy = 0.8
 	light.rotation_degrees = Vector3(-35.0, -25.0, 0.0)
 	viewport.add_child(light)
@@ -1037,6 +1054,7 @@ func _show_held_tool_cursor(tool_id: String) -> void:
 		_set_status("Die Werkzeugvorschau konnte nicht erstellt werden.")
 		return
 
+	_set_preview_visual_layers(preview, HELD_TOOL_PREVIEW_LAYER)
 	preview.position = Vector3(0.0, 0.0, -2.5)
 	preview.rotation.y = _preview_rotation
 	_held_tool_camera.add_child(preview)
@@ -1319,12 +1337,15 @@ func _fit_shared_preview_model(
 	model.set_meta("inventory_fit_scale", fit_scale)
 
 
-func _set_preview_visual_layers(node: Node) -> void:
+func _set_preview_visual_layers(
+	node: Node,
+	visual_layer: int = INVENTORY_PREVIEW_LAYER
+) -> void:
 	if node is VisualInstance3D:
-		(node as VisualInstance3D).layers = 4
+		(node as VisualInstance3D).layers = visual_layer
 
 	for child in node.get_children():
-		_set_preview_visual_layers(child)
+		_set_preview_visual_layers(child, visual_layer)
 
 
 func _refresh_shared_inventory_hitboxes() -> void:
@@ -1527,7 +1548,8 @@ func _collect_preview_bounds(
 func _create_character_preview(
 	parent: Control,
 	data: CharacterData,
-	preview_size: Vector2
+	preview_size: Vector2,
+	crew_index: int
 ) -> void:
 	if data == null or data.model == null:
 		return
@@ -1564,8 +1586,10 @@ func _create_character_preview(
 	world_environment.environment = environment
 	stage.add_child(world_environment)
 
+	var preview_layer := CREW_PREVIEW_LAYER_BASE << crew_index
+
 	var camera := Camera3D.new()
-	camera.cull_mask = 4
+	camera.cull_mask = preview_layer
 	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
 	camera.current = true
 	camera.size = 2.2
@@ -1574,6 +1598,8 @@ func _create_character_preview(
 	camera.look_at_from_position(camera.position, Vector3.ZERO, Vector3.UP)
 
 	var light := DirectionalLight3D.new()
+	light.layers = preview_layer
+	light.light_cull_mask = preview_layer
 	light.rotation_degrees = Vector3(-32.0, -25.0, 0.0)
 	light.light_energy = 2.0
 	stage.add_child(light)
@@ -1609,7 +1635,7 @@ func _create_character_preview(
 		preview_root.set_meta("preview_fit_scale", fit_scale)
 		preview_root.position = -(rotation_basis * bounds.get_center()) * fit_scale
 
-	_set_preview_visual_layers(preview_root)
+	_set_preview_visual_layers(preview_root, preview_layer)
 	_register_preview_model(preview_root, base_rotation)
 	_register_character_animation(model)
 
