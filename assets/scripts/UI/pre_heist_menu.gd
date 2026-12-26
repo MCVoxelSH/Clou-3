@@ -627,6 +627,9 @@ func _build_assignment_grid(parent: VBoxContainer) -> void:
 
 func _build_player_inventory_row(parent: VBoxContainer) -> void:
 	var panel := _make_panel(Color(0.105, 0.092, 0.055, 1.0))
+	_inventory_panel = panel
+	_inventory_panel_parent = parent
+	_inventory_panel_index = parent.get_child_count()
 	panel.custom_minimum_size.y = 250
 	parent.add_child(panel)
 
@@ -675,7 +678,7 @@ func _refresh_all() -> void:
 
 func _refresh_target_and_vehicle() -> void:
 	if is_instance_valid(_target_button):
-		_target_button.text = "START HEISTSZIEL\n" + TARGETS[_selected_target]["name"]
+		_target_button.text = "HEIST TARGET\n" + TARGETS[_selected_target]["name"]
 
 	if not is_instance_valid(_vehicle_info_label):
 		return
@@ -2297,7 +2300,9 @@ func _close_selection_overlay() -> void:
 	if not is_instance_valid(_selection_overlay):
 		return
 
-	var layout := _selection_panel.get_child(0) as VBoxContainer if is_instance_valid(_selection_panel) else null
+	var layout: VBoxContainer = null
+	if is_instance_valid(_selection_panel):
+		layout = _selection_panel.get_child(0) as VBoxContainer
 	if is_instance_valid(_inventory_panel) and _inventory_panel.get_parent() == layout:
 		layout.remove_child(_inventory_panel)
 		if is_instance_valid(_inventory_panel_parent):
