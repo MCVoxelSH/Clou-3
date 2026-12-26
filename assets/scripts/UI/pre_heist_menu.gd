@@ -2737,10 +2737,11 @@ func _start_mission() -> void:
 	mission.set("burglary_target", NodePath(target_path))
 	mission.set("selected_car", vehicle)
 
+	# Keep the original four crew slots, including empty positions, so reloads
+	# cannot shift a burglar (or their tools) into a different slot.
 	Global.crew.clear()
-	Global.crew.append_array(selected_crew)
-	Global.crew_tools.clear()
-	Global.crew_tools.append_array(selected_tools)
+	Global.crew.append_array(_crew_slots)
+	Global.crew_tools = _crew_tool_slots.duplicate(true)
 
 	Global.execute_plan = false
 	Global.load_replay = false
