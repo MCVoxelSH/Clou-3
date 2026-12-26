@@ -85,9 +85,7 @@ func show_node_tooltip(object: Node) -> void:
 			title = unique_name
 
 	var lines := PackedStringArray()
-	var object_type := -1
-	if _has_property(object, "object_type"):
-		object_type = int(object.get("object_type"))
+	var object_type := _get_int_property(object, "object_type", -1)
 
 	if _has_property(object, "tool_efficencies"):
 		lines.append("Tool")
@@ -148,13 +146,13 @@ func show_node_tooltip(object: Node) -> void:
 
 	if _has_property(object, "object_material"):
 		var materials := ["Wood", "Metal", "Glass"]
-		var material_index := int(object.get("object_material"))
+		var material_index := _get_int_property(object, "object_material", -1)
 		if material_index >= 0 and material_index < materials.size():
 			lines.append("Material: " + materials[material_index])
 
 	if _has_property(object, "lock_type"):
 		var lock_types := ["Lock", "Safe", "Alarm", "None"]
-		var lock_index := int(object.get("lock_type"))
+		var lock_index := _get_int_property(object, "lock_type", -1)
 		if lock_index >= 0 and lock_index < lock_types.size() and lock_index < 3:
 			lines.append("Security type: " + lock_types[lock_index])
 
@@ -196,6 +194,31 @@ func _has_property(object: Object, property_name: String) -> bool:
 		if String(property_info.get("name", "")) == property_name:
 			return true
 	return false
+
+
+func _get_int_property(object: Object, property_name: String, default_value: int = -1) -> int:
+	if not _has_property(object, property_name):
+		return default_value
+
+	var value: Variant = object.get(property_name)
+	if value == null:
+		return default_value
+
+	match typeof(value):
+		TYPE_INT:
+			return value
+		TYPE_FLOAT:
+			return int(value)
+		TYPE_BOOL:
+			return int(value)
+		TYPE_STRING:
+			var string_value := String(value)
+			if string_value.is_valid_int():
+				return string_value.to_int()
+			if string_value.is_valid_float():
+				return int(string_value.to_float())
+
+	return default_value
 
 
 func _get_tool_id(node_name: String) -> String:
