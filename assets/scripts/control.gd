@@ -112,6 +112,56 @@ var play_idle_anim_rng = RandomNumberGenerator.new()
 
 var replay_items := {}
 
+func _restore_selected_vehicle_data() -> void:
+	if Global.selected_vehicle_data_path.is_empty():
+		selected_car = get_node_or_null(
+			"NavigationRegion3D/Clou2CustomMission/Outside/Car Schlachters"
+		) as Node3D
+		return
+
+	var vehicle_data := load(Global.selected_vehicle_data_path) as VehicleData
+	if vehicle_data == null or vehicle_data.model == null:
+		push_warning("Could not restore selected vehicle data: " + Global.selected_vehicle_data_path)
+		return
+
+	var vehicle := get_node_or_null(
+		"NavigationRegion3D/Clou2CustomMission/Outside/Car Schlachters"
+	) as Node3D
+	if vehicle == null:
+		push_warning("Could not find the selected getaway vehicle in the mission scene.")
+		return
+
+	var old_visual := vehicle.get_node_or_null("LootVisual") as Node3D
+	if old_visual == null:
+		push_warning("The getaway vehicle has no LootVisual node.")
+		return
+
+	var replacement_instance := vehicle_data.model.instantiate()
+	if replacement_instance == null or not replacement_instance is Node3D:
+		if replacement_instance != null:
+			replacement_instance.free()
+		push_warning("Could not instantiate vehicle model: " + vehicle_data.display_name)
+		return
+
+	var replacement := replacement_instance as Node3D
+	var visual_parent := old_visual.get_parent()
+	var visual_index := old_visual.get_index()
+	var visual_transform := old_visual.transform
+
+	visual_parent.remove_child(old_visual)
+	old_visual.free()
+
+	replacement.name = "LootVisual"
+	replacement.transform = visual_transform
+	visual_parent.add_child(replacement)
+	visual_parent.move_child(replacement, mini(visual_index, visual_parent.get_child_count() - 1))
+
+	vehicle.set("max_capacity", vehicle_data.max_capacity)
+	vehicle.set("speed", vehicle_data.speed)
+	vehicle.set("current_load", 0.0)
+	selected_car = vehicle
+
+
 func register_initial_replay_items() -> void:
 	replay_items.clear()
 
@@ -119,11 +169,20 @@ func register_initial_replay_items() -> void:
 		item.replay_id = str(item.get_path())
 		replay_items[item.replay_id] = item
 
+func _enter_tree() -> void:
+	# reload_current_scene() restores the packed scene, not the runtime NodePath
+	# selected in the Pre-Heist menu. Apply it before @onready references resolve.
+	if not Global.mission_target_path.is_empty():
+		burglary_target = NodePath(Global.mission_target_path)
+
+
 func _ready() -> void:
-	
+	Global.control = self
+
 	register_initial_replay_items()
-	
+
 	burglary_target_node = get_node(burglary_target)
+	_restore_selected_vehicle_data()
 	
 	Engine.max_physics_steps_per_frame = 1000
 	
@@ -1397,13 +1456,15 @@ func find_changed_ticks_at_current_id(actor:Node3D):
 
 func _on_load_plan_button_up() -> void:
 	get_tree().paused = false
+	Global.return_to_pre_heist = false
 	Global.load_replay = true
 	Global.execute_plan = false
 	Global.musicProgress = audio_player.get_playback_position()
 	get_tree().reload_current_scene()
-	
+
 func _on_execute_plan_button_up() -> void:
 	get_tree().paused = false
+	Global.return_to_pre_heist = false
 	Global.execute_plan = true
 	Global.load_replay = false
 	get_tree().reload_current_scene()
@@ -1412,8 +1473,9 @@ func _on_restart_mission_button_up() -> void:
 	get_tree().paused = false
 	Global.load_replay = false
 	Global.execute_plan = false
-	get_tree().reload_current_scene()
-	Global.control = self
+	Global.musicProgress = 0.0
+	Global.return_to_pre_heist = true
+	get_tree().change_scene_to_file("res://assets/Scenes/UI/pre_heist_menu.tscn")
 
 func _on_quit_mission_button_up() -> void:
 	if(!Global.execute_plan):
