@@ -2176,7 +2176,7 @@ func replay_forwards(actor:Node3D):
 								# Looking through an open exterior door or window uses
 								# the same floor-culling behavior as entering the building.
 								if(is_open && (inspected_object.object_type == 0 || inspected_object.object_type == 1)):
-									var related_targets: Array = inspected_object.related_objects
+									var related_targets = inspected_object.related_objects
 									if(!related_targets.is_empty() && inspected_object.has_method("disable_floor") && !Global.floor_disabled):
 										inspected_object.disable_floor()
 										Global.floor_disabled = true
