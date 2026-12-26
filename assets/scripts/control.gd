@@ -1614,7 +1614,23 @@ func _on_burglar_switcher_button_up() -> void:
 
 func play_music(name: String):
 	audio_player.stream = load(name)
-	audio_player.play(Global.musicProgress)   
+	audio_player.play(Global.musicProgress)
+
+
+func _show_actor_message(actor, message: String) -> void:
+	if actor == null or not is_instance_valid(actor):
+		return
+
+	# The active burglar gets the same styled tooltip used by Inspect.
+	# Guards retain their existing speech bubbles and never get burglar tooltips.
+	if actor == active_burglar && !actor.is_guard:
+		var tooltip = get_node_or_null("GUI/HoverTooltip")
+		if tooltip != null:
+			tooltip.show_tooltip("Information", message)
+			return
+
+	if actor.has_method("show_text_bubble"):
+		actor.show_text_bubble(message)
 
 func object_occupied(actor:Node3D, object):
 	if(object):
@@ -1639,7 +1655,7 @@ func replay_backwards(actor:Node3D):
 		if(actor.replay[actor.id][2] == "use"):
 			if(!actor.replay[actor.id][4]):
 				actor.object_that_is_being_interacted_with = null
-				actor.show_text_bubble("That won't work")
+				_show_actor_message(actor, "That won't work")
 			else:
 				actor.object_that_is_being_interacted_with = get_node(str(actor.replay[actor.id][1]))
 				#get_node(str(actor.replay[actor.id][1])).anim_player.current_animation = "Action"
@@ -1734,12 +1750,12 @@ func replay_backwards(actor:Node3D):
 								actor.progress_bar.value = object.damage
 								#print("backwards, actor.progress_bar.value: " +str(actor.progress_bar.value)+" at id" + str(actor.id) + " at ticks" + str(ticks))
 					else: 
-						actor.show_text_bubble("That won't work")
+						_show_actor_message(actor, "That won't work")
 				elif(actor.replay[actor.id][2] == "open"):
 					#TODO I disabled most of this, is this a good idea?
 					if(!actor.replay[actor.id][4]): #&& (object.anim_player.current_animation_position != 0.0 && !is_equal_approx(object.anim_player.current_animation_position,object.current_animation_clip_length))):
 						actor.object_that_is_being_interacted_with = null
-						actor.show_text_bubble("someone is already working here!")
+						_show_actor_message(actor, "someone is already working here!")
 					else:
 						actor.object_that_is_being_interacted_with = object
 					#get_node(str(actor.replay[actor.id][1])).anim_player.current_animation = "Action"
@@ -1752,7 +1768,7 @@ func replay_backwards(actor:Node3D):
 									pass#get_node(str(actor.replay[actor.id][1])).play_animation(get_node(str(actor.replay[actor.id][1])).animation_name, true, true)
 						#REMINDER what is this for?
 						elif(get_node(str(actor.replay[actor.id][1])).damage != object_durability && !(get_node(str(actor.replay[actor.id][1])).object_type == 1 && actor.inside)):
-							actor.show_text_bubble("the object is locked!")
+							_show_actor_message(actor, "the object is locked!")
 						#get_node(str(actor.replay[actor.id][1])).anim_player.advance(-delta)
 				#actor.is_opening = true
 	elif(typeof(actor.replay[actor.id][1]) == TYPE_VECTOR3 && (ticks <= actor.replay[actor.id][0] || actor.replay[actor.id][0] == -1)):
@@ -1884,11 +1900,11 @@ func replay_backwards(actor:Node3D):
 				
 				if(found_window and !found_object.is_ground_floor_window):
 					offset = actor.mesh_root.global_position - found_object.global_position
-					actor.show_text_bubble("I am not gonna jump out the window!")	
+					_show_actor_message(actor, "I am not gonna jump out the window!")	
 				else:		
 					actor.global_position = actor.replay[actor.id][1]
 					if(!debug_mode && actor.global_position.distance_squared_to(burglary_target_node.mission_center.global_position if burglary_target_node.mission_center else 0.0) > burglary_target_node.max_distance_squared_from_mission):
-						actor.show_text_bubble("I'm moving too far away from the mission")
+						_show_actor_message(actor, "I'm moving too far away from the mission")
 				
 			rotate_actor(actor,offset)
 			actor.progress_bar.visible = false
@@ -1954,7 +1970,7 @@ func replay_forwards(actor:Node3D):
 		if(actor.replay[actor.id][2] == "use"):
 			if(object_occupied(actor, object)):
 				actor.object_that_is_being_interacted_with = null
-				actor.show_text_bubble("That won't work")
+				_show_actor_message(actor, "That won't work")
 				set_replay_not_occupied(actor, "use", false)
 			else:
 				set_replay_not_occupied(actor, "use", true)
@@ -1991,7 +2007,7 @@ func replay_forwards(actor:Node3D):
 			object = replay_items.get(str(actor.replay[actor.id][4]))
 			if(!is_item_in_world(object)):
 				can_pick_up = false
-				actor.show_text_bubble("someone already picked it up")
+				_show_actor_message(actor, "someone already picked it up")
 				for i in range(actor.id,actor.id-actor.pickup_time,-1):
 					if(actor.replay[i][2] == "takestart" or actor.replay[i][2] == "takeend"):
 						actor.replay[i][3] = false
@@ -2001,14 +2017,14 @@ func replay_forwards(actor:Node3D):
 				if((actor.current_carrying_weight + object.weight) > actor.max_capacity):
 					can_pick_up = false
 					if(is_item_in_world(object)):
-						actor.show_text_bubble("it doesn't fit in my bag anymore")
+						_show_actor_message(actor, "it doesn't fit in my bag anymore")
 				if((selected_car.current_load + object.weight) > selected_car.max_capacity):
 					can_pick_up = false
 					if(is_item_in_world(object)):
-						actor.show_text_bubble("it doesn't fit in the car anymore")
+						_show_actor_message(actor, "it doesn't fit in the car anymore")
 				if(!actor.is_inspecting && object.is_in_container):
 					can_pick_up = false
-					actor.show_text_bubble("I can't see anything from the outside")
+					_show_actor_message(actor, "I can't see anything from the outside")
 				if(can_pick_up):
 					cash += object.value
 					actor.current_carrying_weight += object.weight
@@ -2094,7 +2110,7 @@ func replay_forwards(actor:Node3D):
 							if(object.damage != object_durability):
 								#actor.is_waiting = true
 								actor.object_that_is_being_interacted_with = null
-								actor.show_text_bubble("someone is already working here!")
+								_show_actor_message(actor, "someone is already working here!")
 							else:
 								actor.is_waiting = false
 								actor.finished_working = true
@@ -2102,14 +2118,14 @@ func replay_forwards(actor:Node3D):
 								###actor.change_ticks = true
 								#actor.replay[actor.id+i][0] += 1
 					else:
-						actor.show_text_bubble("That won't work")
+						_show_actor_message(actor, "That won't work")
 				#TODO this is currently skipped, aka the first tick is skipped
 				elif(actor.replay[actor.id][2] == "open"):
 					if(get_node(str(actor.replay[actor.id][1])).damage == object_durability || actor.is_guard || (get_node(str(actor.replay[actor.id][1])).object_type == 1 && actor.inside)):
 						#get_node(str(actor.replay[actor.id][1])).anim_player.current_animation = "Action"
 						if(object_occupied(actor,object)): #&& (object.anim_player.current_animation_position != 0.0 && !is_equal_approx(object.anim_player.current_animation_position,object.current_animation_clip_length))):
 							actor.object_that_is_being_interacted_with = null
-							actor.show_text_bubble("someone is already working here!")
+							_show_actor_message(actor, "someone is already working here!")
 							set_replay_not_occupied(actor, "open", false)
 						else:
 							if(actor.replay[actor.id][3]== "first"):
@@ -2140,7 +2156,7 @@ func replay_forwards(actor:Node3D):
 							#TODO this fixes some issues (the id being to low for the burglar to move) but introduces others
 							#actor.id += 1
 					else:
-						actor.show_text_bubble("the object is locked!")
+						_show_actor_message(actor, "the object is locked!")
 						#get_node(str(actor.replay[actor.id][1])).anim_player.advance(delta)
 		
 				elif(actor.replay[actor.id][2] == "inspect"):
@@ -2150,41 +2166,46 @@ func replay_forwards(actor:Node3D):
 						if(is_open):
 							actor.is_inspecting = true
 							actor.object_that_is_being_interacted_with = inspected_object
-						else:
-							if(!actor.is_guard):
-								actor.show_text_bubble("The object is not opened!")
+
 						if(!play && !Global.load_replay && !forwards && !actor.is_guard):
-							if(inspected_object.object_type == 4):
-								actor.show_text_bubble(inspected_object.unique_name + "\nvalue: " + str(inspected_object.value) + "$" + "\nweight: " + str(inspected_object.weight) + "kg")
-							elif(is_open):
+							if(actor == active_burglar):
+								var inspection_tooltip = get_node_or_null("GUI/HoverTooltip")
+								if inspection_tooltip != null:
+								inspection_tooltip.show_node_tooltip(inspected_object)
+
+								# Looking through an open exterior door or window uses
+								# the same floor-culling behavior as entering the building.
+								if(is_open && (inspected_object.object_type == 0 || inspected_object.object_type == 1)):
+									var related_targets: Array = inspected_object.related_objects
+									if(!related_targets.is_empty() && inspected_object.has_method("disable_floor") && !Global.floor_disabled):
+										inspected_object.disable_floor()
+										Global.floor_disabled = true
+
+							if(is_open && inspected_object.object_type != 4):
 								if(actor == active_burglar):
 									actor.is_zoomed_onto_object = true
 									for obj in get_tree().get_nodes_in_group("Interactable"):
 										if(obj.owner and obj.owner.name == burglary_target_name):
 											if(obj.object_type != 4):
-												obj.area.process_mode = Node.PROCESS_MODE_DISABLED
-												#elif(obj.object_type == 1):
-													#obj.area.process_mode = Node.PROCESS_MODE_DISABLED
-													
+											obj.area.process_mode = Node.PROCESS_MODE_DISABLED
+
 									if(!camera_base.global_position.is_equal_approx(inspected_object.zoom_in_position.global_position)):
-										actor.camera_position_before_zoom_onto_object = camera_base.global_position
-										actor.camera_rotation_before_zoom_onto_object = camera_base.global_rotation
-										spring_arm_length_before_zoom_in = spring_arm.spring_length
-									spring_arm.spring_length = zoom_in_spring_arm_length
-									camera_base.global_position = inspected_object.zoom_in_position.global_position
-									camera_base.global_rotation = inspected_object.zoom_in_position.global_rotation
-									active_burglar.mesh_root.visible = false
+									actor.camera_position_before_zoom_onto_object = camera_base.global_position
+									actor.camera_rotation_before_zoom_onto_object = camera_base.global_rotation
+									spring_arm_length_before_zoom_in = spring_arm.spring_length
+								spring_arm.spring_length = zoom_in_spring_arm_length
+								camera_base.global_position = inspected_object.zoom_in_position.global_position
+								camera_base.global_rotation = inspected_object.zoom_in_position.global_rotation
+								active_burglar.mesh_root.visible = false
 								active_burglar.object_that_is_being_interacted_with = inspected_object
-							else:
-								actor.show_text_bubble("The object is not opened!")
-						elif(actor.is_guard):
-							#TODO not done, need to differnetiate two interaction types
-							if(!is_item_in_world(inspected_object) or !inspected_object.global_position.is_equal_approx(inspected_object.original_position)):
-								print_caught_message("missing object found at " + str(ticks)+" by "+ actor.unique_name)
-							elif(inspected_object.damaged):
-								print_caught_message("opened object found at " + str(ticks)+" by "+ actor.unique_name)
 					elif(actor.is_guard):
-						print_caught_message("missing object found at " + str(ticks)+" by "+ actor.unique_name)
+						# Guard inspection is used for detecting missing or damaged items.
+						if(!is_item_in_world(inspected_object) || !inspected_object.global_position.is_equal_approx(inspected_object.original_position)):
+							print_caught_message("missing object found at " + str(ticks)+" by "+ actor.unique_name)
+						elif(inspected_object.damaged):
+							print_caught_message("opened object found at " + str(ticks)+" by "+ actor.unique_name)
+				elif(actor.is_guard):
+					print_caught_message("missing object found at " + str(ticks)+" by "+ actor.unique_name)
 				elif(actor.replay[actor.id][2] == "look at"):
 					if(get_node(str(actor.replay[actor.id][1])).damage == object_durability):
 						print_caught_message("damaged object found at " + str(ticks)+" by "+ actor.unique_name)
@@ -2402,7 +2423,7 @@ func replay_forwards(actor:Node3D):
 						#if(actor.change_ticks):
 						pass
 				else:
-					actor.show_text_bubble("the object is locked!")
+					_show_actor_message(actor, "the object is locked!")
 					#push_ticks_forward_while_waiting(actor)
 					move = false
 					
@@ -2465,13 +2486,13 @@ func replay_forwards(actor:Node3D):
 					
 				if(found_window and !found_object.is_ground_floor_window):
 					offset = actor.mesh_root.global_position - found_object.global_position
-					actor.show_text_bubble("I am not gonna jump out the window!")				
+					_show_actor_message(actor, "I am not gonna jump out the window!")				
 				else:	 
 					actor.global_position = actor.replay[actor.id][1]
 					if(actor.replay[actor.id][2] == "move"):
 						actor.replay[actor.id][3] = true
 					if(!debug_mode &&  actor.global_position.distance_squared_to(burglary_target_node.mission_center.global_position if burglary_target_node.mission_center else 0.0) > burglary_target_node.max_distance_squared_from_mission):
-						actor.show_text_bubble("I'm moving too far away from the mission")
+						_show_actor_message(actor, "I'm moving too far away from the mission")
 						_on_pause_button_button_up()
 			
 			if(!skip_anim):
