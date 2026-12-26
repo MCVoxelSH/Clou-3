@@ -417,12 +417,20 @@ func _build_interface() -> void:
 	margin.add_theme_constant_override("margin_bottom", 17)
 	add_child(margin)
 
+	# Only the planning content moves. The action footer remains anchored below
+	# the clipped viewport so Start Heist and Cancel are always available.
+	var main_layout := VBoxContainer.new()
+	main_layout.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	main_layout.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	main_layout.add_theme_constant_override("separation", 9)
+	margin.add_child(main_layout)
+
 	_ui_slide_viewport = Control.new()
 	_ui_slide_viewport.name = "SlideViewport"
 	_ui_slide_viewport.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_ui_slide_viewport.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_ui_slide_viewport.clip_contents = true
-	margin.add_child(_ui_slide_viewport)
+	main_layout.add_child(_ui_slide_viewport)
 
 	var layout := VBoxContainer.new()
 	layout.name = "SlidingInterface"
@@ -446,7 +454,7 @@ func _build_interface() -> void:
 	_build_crew_row(content)
 	_build_assignment_grid(content)
 	_build_player_inventory_row(content)
-	_build_footer(layout)
+	_build_footer(main_layout)
 	_update_ui_slide_layout_size()
 
 
@@ -837,7 +845,9 @@ func _animate_tool_inventory_slide(open: bool) -> void:
 		var panel_height := _inventory_panel.size.y
 		var viewport_height := _ui_slide_viewport.size.y
 		var desired_top := maxf((viewport_height - panel_height) * 0.5, 18.0)
-		target_y = minf(desired_top - panel_top, 0.0)
+		# Keep the crew name row visible while revealing the tool inventory.
+		# The footer is outside this viewport and therefore never moves.
+		target_y = maxf(minf(desired_top - panel_top, 0.0), -220.0)
 
 	_tool_inventory_slide_tween = create_tween()
 	_tool_inventory_slide_tween.set_trans(Tween.TRANS_SINE)
