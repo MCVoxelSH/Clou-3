@@ -1026,9 +1026,9 @@ func _refresh_character_grid() -> void:
 		var row := int(index / CHARACTER_GRID_COLUMNS)
 		var bounds := _get_preview_model_bounds(model)
 		var model_height := maxf(bounds.size.y, 0.05)
-		var model_width := maxf(bounds.size.x, bounds.size.z)
-		# Die Modelle werden pro Rasterzelle eingepasst. Damit bleiben auch
-		# größere Figuren innerhalb ihres Feldes und überlappen nicht die Nachbarreihe.
+		# Diagonale statt nur X/Z: Auch bei voller Y-Rotation bleibt das Modell
+		# innerhalb seiner Rasterzelle.
+		var model_width := Vector2(bounds.size.x, bounds.size.z).length()
 		var preview_scale := minf(
 			10.0,
 			minf(0.82 / model_height, 0.60 / maxf(model_width, 0.05))
@@ -1294,7 +1294,7 @@ func _fit_vehicle_preview_model(model: Node3D, page_index: int) -> void:
 
 	var column := page_index % CHARACTER_GRID_COLUMNS
 	var row := int(page_index / CHARACTER_GRID_COLUMNS)
-	var horizontal_extent := maxf(bounds.size.x, bounds.size.z)
+	var horizontal_extent := Vector2(bounds.size.x, bounds.size.z).length()
 	var vertical_extent := maxf(bounds.size.y, 0.1)
 	var fit_scale := minf(0.68 / maxf(horizontal_extent, 0.1), 0.58 / vertical_extent)
 
