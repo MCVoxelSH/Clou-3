@@ -1,6 +1,5 @@
 extends Control
-## Einsatzplanung im Inventarprinzip:
-## Vier feste Crew-Plätze, ein Komplizen-Grid und eine gemeinsame Werkzeugleiste.
+## Einsatzplanung mit einem gemeinsamen Bag-Inventar für Werkzeuge, Komplizen und Fluchtfahrzeuge.
 
 const MISSION_SCENE := "res://assets/Scenes/Missions/Test Scene.tscn"
 const LEADER_RESOURCE := "res://data/characters/Hero_2777.tres"
