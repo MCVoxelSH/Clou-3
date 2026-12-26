@@ -108,7 +108,9 @@ class ToolInventorySource extends PanelContainer:
 		}
 
 	func _gui_input(event: InputEvent) -> void:
-		if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.is_pressed():
+		# Rechtsklick dient als Fallback zur direkten Zuteilung.
+		# Linksklick bleibt vollständig für Godots Drag-&-Drop reserviert.
+		if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_RIGHT and event.is_pressed():
 			if is_instance_valid(controller):
 				controller.call("_assign_tool_to_active_burglar", tool_id)
 				accept_event()
