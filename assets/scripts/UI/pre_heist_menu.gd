@@ -108,7 +108,7 @@ func _ready() -> void:
 	_build_interface()
 	_refresh_all()
 	if _leader != null:
-		_show_character(_leader)
+		_load_character_preview(_leader)
 
 
 func _load_accomplices() -> void:
@@ -691,6 +691,11 @@ func _start_mission() -> void:
 
 	var tree := get_tree()
 	var previous_scene := tree.current_scene
+
+	# Die Autoloads und die Kind-Skripte der Mission greifen in _ready()
+	# auf Global.control zu. Deshalb vor add_child() setzen.
+	Global.control = mission
+
 	tree.root.add_child(mission)
 	tree.current_scene = mission
 	if previous_scene != null:
