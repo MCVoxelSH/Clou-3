@@ -121,8 +121,6 @@ class SharedInventoryHitbox extends Button:
 
 
 class ToolDropSlot extends PanelContainer:
-
-class ToolDropSlot extends PanelContainer:
 	var controller: Node
 	var crew_index := 0
 	var tool_index := 0
@@ -174,8 +172,6 @@ var _inventory_hint: Label
 var _inventory_page_label: Label
 var _inventory_previous_button: Button
 var _inventory_next_button: Button
-
-var _crew_card_buttons: Array[Button] = []
 
 var _crew_card_buttons: Array[Button] = []
 var _crew_preview_holders: Array[Control] = []
@@ -907,7 +903,7 @@ func _create_shared_inventory_view(parent: VBoxContainer) -> void:
 	navigation.add_child(_inventory_next_button)
 	parent.add_child(navigation)
 
-	_shared_inventory_bag.page_changed.connect(_on_shared_inventory_page_changed)
+	bag_view.connect("page_changed", Callable(self, "_on_shared_inventory_page_changed"))
 
 
 func _set_inventory_context(context: String, crew_slot: int = -1, reset_page: bool = true) -> void:
@@ -964,6 +960,10 @@ func _set_inventory_context(context: String, crew_slot: int = -1, reset_page: bo
 			reset_page
 		)
 		_refresh_shared_inventory_hitboxes()
+		_on_shared_inventory_page_changed(
+			int(_shared_inventory_bag.call("get_page_number")),
+			int(_shared_inventory_bag.call("get_page_count"))
+		)
 
 	_refresh_inventory_header()
 
@@ -992,7 +992,7 @@ func _create_inventory_preview(entry: Dictionary) -> Node3D:
 			_set_preview_visual_layers(wrapper)
 			_fit_shared_preview_model(wrapper, deg_to_rad(90.0), 0.72, 0.48)
 			_register_preview_model(wrapper, deg_to_rad(90.0))
-			_register_character_animation(model)
+			call_deferred("_register_character_animation_when_ready", model)
 			return wrapper
 
 		"vehicle":
@@ -1151,6 +1151,10 @@ func _on_shared_inventory_page_changed(current_page: int, page_count: int) -> vo
 
 	if is_instance_valid(_inventory_page_label):
 		_inventory_page_label.text = "%d / %d" % [current_page, page_count]
+	if is_instance_valid(_inventory_previous_button):
+		_inventory_previous_button.disabled = current_page <= 1
+	if is_instance_valid(_inventory_next_button):
+		_inventory_next_button.disabled = page_count == 0 or current_page >= page_count
 
 
 func _previous_inventory_page() -> void:
@@ -1213,7 +1217,15 @@ func _register_preview_model(model: Node3D, base_rotation: float) -> void:
 	_rotating_preview_models.append(weakref(model))
 
 
+func _register_character_animation_when_ready(model: Node3D) -> void:
+	if is_instance_valid(model) and model.is_inside_tree():
+		_register_character_animation(model)
+
+
 func _register_character_animation(model: Node3D) -> void:
+	if not is_instance_valid(model) or not model.is_inside_tree():
+		return
+
 	var animation_player := _find_character_animation_player(model)
 	if animation_player == null or not animation_player.has_animation("Take 001"):
 		return
