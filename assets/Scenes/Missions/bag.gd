@@ -100,6 +100,8 @@ func _apply_current_page() -> void:
 			-2.5
 		)
 		item.global_rotation = Vector3.ZERO
+		# Neue Seiten übernehmen denselben Rotationswinkel wie die bisherige Seite.
+		item.rotation.y = get_node("/root/Control").inventory_item_rotation
 		item.visible = true
 
 

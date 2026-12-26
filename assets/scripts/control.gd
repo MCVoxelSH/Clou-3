@@ -59,6 +59,10 @@ var _cam_rotation_y := 0.0
 var highlighted_object:Node3D = null
 var selected_tool:Node3D = null
 
+# Ein gemeinsamer Rotationswinkel für alle Items im geöffneten Inventar.
+var inventory_item_rotation: float = 0.0
+var inventory_item_rotation_speed: float = 1.25
+
 var burglar_moved = false
 
 var was_backwards = false		
@@ -210,6 +214,13 @@ func _ready() -> void:
 	floor_visibility_check.change_visibility(active_burglar,null, false)
 		
 func _process(delta: float) -> void:
+
+	# Die Rotation läuft einmal zentral weiter, statt pro Item separat.
+	if active_burglar.bag.shown:
+		inventory_item_rotation = fposmod(
+			inventory_item_rotation - delta * inventory_item_rotation_speed,
+			TAU
+		)
 
 	if(selected_tool):	
 		selected_tool.global_position = _camera.project_position(get_viewport().get_mouse_position(), 3.0)

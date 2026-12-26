@@ -42,10 +42,13 @@ func _process(delta: float) -> void:
 	#global_rotation = get_node("/root/Control")._camera.global_rotation
 	if(visible):
 		current_rotation -= delta * speed
-		if(get_node("/root/Control").selected_tool != self):
-			rotation.y = current_rotation
+		var control = get_node("/root/Control")
+		if(control.selected_tool != self):
+			# Alle Inventar-Items teilen sich denselben Rotationswinkel.
+			rotation.y = control.inventory_item_rotation
 		else:
-			global_rotation = get_node("/root/Control")._camera.global_rotation
+			# Das ausgewählte Werkzeug behält seine bisherige Rotation im Spiel.
+			global_rotation = control._camera.global_rotation
 			rotate_object_local(Vector3.UP, current_rotation)
 
 
