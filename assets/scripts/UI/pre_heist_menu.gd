@@ -2,6 +2,7 @@ extends Control
 ## Einsatzplanung mit einem gemeinsamen Bag-Inventar für Werkzeuge, Komplizen und Fluchtfahrzeuge.
 
 const MISSION_SCENE := "res://assets/Scenes/Missions/Test Scene.tscn"
+const PRE_HEIST_MUSIC_PATH := "res://assets/Clou original files/Audio/Music/Track11.ogg"
 const LEADER_RESOURCE := "res://data/characters/Hero_2777.tres"
 const BagScript = preload("res://assets/scripts/bag.gd")
 const HoverTooltip = preload("res://assets/scripts/UI/hover_tooltip.gd")
@@ -30,21 +31,21 @@ const PREVIEW_ANIMATION_SPEED := 0.8
 const TARGETS := [
 	{
 		"name": "The Last Show",
-		"subtitle": "Freizeitpark",
+		"subtitle": "Amusement Park",
 		"path": "NavigationRegion3D/TheLastShow",
-		"description": "Das Gelände von The Last Show."
+		"description": "The amusement park was once the loudest place in the district. These days the curfew empties the streets long before the lights go out, and the owner, Silas Merriweather, is preparing to sell the grounds. He claims the park has nothing left to offer, yet the carousel still turns after closing and a few workers are paid to keep visitors away. A former mechanic says the last season's takings were never deposited; the money is supposedly hidden somewhere among the attractions, together with the owner's private accounts. This may be the final night the gates remain unattended — but the park is not quite as deserted as it looks."
 	},
 	{
 		"name": "Clothing Store",
-		"subtitle": "Bekleidungsgeschäft",
+		"subtitle": "Tailored Goods & Private Orders",
 		"path": "NavigationRegion3D/ClothingStore",
-		"description": "Das Bekleidungsgeschäft mit seinen eigenen Räumen und Sicherheitsvorkehrungen."
+		"description": "The boutique on Mercer Street caters to the city's wealthiest residents. Since the night curfew was introduced, its owner, Evelyn Threadwell, has kept the doors shut after dusk — but the shop's back rooms are still busy. A private collection of imported evening clothes has just arrived, and several regular customers have paid in cash to keep their purchases out of the public eye. The delivery was recorded in a ledger that is said to be more valuable than the garments themselves: it lists names, sums, and a few orders that were never meant to be written down. Getting inside should be straightforward; leaving without attracting attention is another matter."
 	},
 	{
-		"name": "Hafenlager",
-		"subtitle": "Clou 2 Custom Mission",
+		"name": "Harbor Warehouse",
+		"subtitle": "The Docks",
 		"path": "NavigationRegion3D/Clou2CustomMission",
-		"description": "Das Hafengelände mit dem Lager."
+		"description": "The harbor is the city's lifeline, and the curfew has done little to quiet it. Ships still arrive from distant ports, while tired sailors trade rumours in the old waterfront bar. Daisy has heard that the prisms she is looking for were unloaded here, but the official cargo lists show no such shipment. One warehouse has been taking deliveries after midnight under the name of a transport company that rarely appears in public records. The foreman insists every crate is accounted for. Someone is lying — and the missing cargo may be worth far more than the ordinary stock surrounding it. The night crew knows the building well, so don't mistake the empty loading bays for an easy entrance."
 	}
 ]
 
@@ -129,7 +130,10 @@ var _preview_rotation := 0.0
 var _inventory_context := "tools"
 var _inventory_context_crew_slot := -1
 var _shared_inventory_bag: SubViewportContainer
+var _shared_inventory_viewport: SubViewport
 var _shared_inventory_wrapper: Control
+var _shared_inventory_wrapper_saved_minimum_size := Vector2.ZERO
+var _shared_inventory_wrapper_saved_vertical_flags := Control.SIZE_FILL
 var _shared_inventory_entries: Array[Dictionary] = []
 var _inventory_hint: Label
 var _inventory_page_label: Label
@@ -175,6 +179,7 @@ var _tool_inventory_slide_open := false
 var _selection_overlay: ColorRect
 var _selection_panel: PanelContainer
 var _tooltip: CanvasLayer
+var _pre_heist_music_player: AudioStreamPlayer
 var _vehicle_preview_data: VehicleData
 var _hovered_inventory_preview: Node3D
 var _inventory_header: Label
@@ -208,6 +213,7 @@ func _ready() -> void:
 		_restore_previous_setup()
 
 	_build_interface()
+	_start_pre_heist_music()
 	_create_held_tool_cursor()
 	_set_inventory_context("tools", -1, true)
 	PlayerInventory.inventory_changed.connect(_on_player_inventory_changed)
@@ -243,6 +249,20 @@ func _restore_previous_setup() -> void:
 		if _crew_slots[crew_index] != null:
 			_active_crew_index = crew_index
 			break
+
+
+func _start_pre_heist_music() -> void:
+	var music_stream := load(PRE_HEIST_MUSIC_PATH) as AudioStreamOggVorbis
+	if music_stream == null:
+		push_error("Could not load Pre-Heist music: " + PRE_HEIST_MUSIC_PATH)
+		return
+
+	music_stream.loop = true
+	_pre_heist_music_player = AudioStreamPlayer.new()
+	_pre_heist_music_player.name = "PreHeistMusicPlayer"
+	_pre_heist_music_player.stream = music_stream
+	add_child(_pre_heist_music_player)
+	_pre_heist_music_player.play()
 
 
 func _process(delta: float) -> void:
@@ -1186,16 +1206,46 @@ func _open_target_grid() -> void:
 	for index in range(TARGETS.size()):
 		var entry: Dictionary = TARGETS[index]
 		var button := _make_button(
-			entry["name"] + "\n" + entry["subtitle"] + "\n\n" + entry["description"],
-			180,
+			"",
+			360,
 			PANEL_ALT,
 			GOLD_DARK if index != _selected_target else GOLD
 		)
-		button.custom_minimum_size = Vector2(0, 180)
-		button.add_theme_font_size_override("font_size", 15)
+		button.custom_minimum_size = Vector2(0, 360)
+		button.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		button.pressed.connect(_select_target.bind(index))
 		button.mouse_entered.connect(_on_target_selection_mouse_entered.bind(entry))
 		button.mouse_exited.connect(_on_target_button_mouse_exited)
+
+		var card_layout := VBoxContainer.new()
+		card_layout.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		card_layout.offset_left = 18
+		card_layout.offset_top = 18
+		card_layout.offset_right = -18
+		card_layout.offset_bottom = -18
+		card_layout.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		card_layout.add_theme_constant_override("separation", 10)
+		button.add_child(card_layout)
+
+		var name_label := _label(String(entry["name"]), 19, GOLD)
+		name_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		name_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		card_layout.add_child(name_label)
+
+		var subtitle_label := _label(String(entry["subtitle"]), 12, MUTED)
+		subtitle_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		subtitle_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		card_layout.add_child(subtitle_label)
+
+		card_layout.add_child(_divider(1))
+
+		var description_label := _label(String(entry["description"]), 14, TEXT)
+		description_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		description_label.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		description_label.vertical_alignment = VERTICAL_ALIGNMENT_TOP
+		description_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		card_layout.add_child(description_label)
+
 		grid.add_child(button)
 
 func _select_target(index: int) -> void:
@@ -1310,6 +1360,7 @@ func _create_shared_inventory_view(parent: VBoxContainer) -> void:
 	viewport.set("canvas_cull_mask", 4293918724)
 	viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	bag_view.add_child(viewport)
+	_shared_inventory_viewport = viewport
 
 	var camera := Camera3D.new()
 	camera.name = "Camera"
@@ -1579,7 +1630,21 @@ func _update_shared_inventory_layout() -> void:
 		return
 
 	var target_scale := clampf(available_width / 2560.0, 0.35, 1.0)
-	var visible_size := Vector2(2560.0, 512.0) * target_scale
+	var selection_is_open := is_instance_valid(_selection_overlay)
+	var render_height := 512.0
+	if selection_is_open:
+		var available_height := _shared_inventory_wrapper.size.y
+		if available_height <= 1.0:
+			return
+
+		# In der Vollbildauswahl soll der 3D-Bag die gesamte freie Höhe nutzen.
+		# Die Viewport-Auflösung wächst proportional mit, damit das Bild nicht
+		# nur gestreckt oder an den Seiten abgeschnitten wird.
+		render_height = maxf(512.0, available_height / target_scale)
+		_shared_inventory_wrapper.custom_minimum_size.y = 0.0
+
+	var render_size := Vector2(2560.0, render_height)
+	var visible_size := render_size * target_scale
 	var bag_position := Vector2(
 		maxf((available_width - visible_size.x) * 0.5, 0.0),
 		0.0
@@ -1588,7 +1653,18 @@ func _update_shared_inventory_layout() -> void:
 	if not is_equal_approx(_shared_inventory_scale, target_scale):
 		_shared_inventory_scale = target_scale
 		_shared_inventory_bag.scale = Vector2.ONE * target_scale
-		_shared_inventory_wrapper.custom_minimum_size.y = visible_size.y
+		if not selection_is_open:
+			_shared_inventory_wrapper.custom_minimum_size.y = visible_size.y
+	else:
+		_shared_inventory_bag.scale = Vector2.ONE * target_scale
+
+	if _shared_inventory_bag.size != render_size:
+		_shared_inventory_bag.size = render_size
+
+	if is_instance_valid(_shared_inventory_viewport):
+		var desired_viewport_size := Vector2i(2560, roundi(render_height))
+		if _shared_inventory_viewport.size != desired_viewport_size:
+			_shared_inventory_viewport.size = desired_viewport_size
 
 	_shared_inventory_bag.position = bag_position
 
@@ -2480,6 +2556,12 @@ func _move_inventory_panel_to_selection() -> void:
 	_inventory_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_inventory_panel.custom_minimum_size.y = 0
 
+	if is_instance_valid(_shared_inventory_wrapper):
+		_shared_inventory_wrapper_saved_minimum_size = _shared_inventory_wrapper.custom_minimum_size
+		_shared_inventory_wrapper_saved_vertical_flags = _shared_inventory_wrapper.size_flags_vertical
+		_shared_inventory_wrapper.custom_minimum_size.y = 0.0
+		_shared_inventory_wrapper.size_flags_vertical = Control.SIZE_EXPAND_FILL
+
 
 func _close_selection_overlay() -> void:
 	if not is_instance_valid(_selection_overlay):
@@ -2504,6 +2586,10 @@ func _close_selection_overlay() -> void:
 			_inventory_navigation_parent.add_child(_inventory_navigation)
 			if _inventory_navigation_index >= 0 and _inventory_navigation_index < _inventory_navigation_parent.get_child_count():
 				_inventory_navigation_parent.move_child(_inventory_navigation, _inventory_navigation_index)
+
+	if is_instance_valid(_shared_inventory_wrapper):
+		_shared_inventory_wrapper.custom_minimum_size = _shared_inventory_wrapper_saved_minimum_size
+		_shared_inventory_wrapper.size_flags_vertical = _shared_inventory_wrapper_saved_vertical_flags
 
 	_selection_overlay.queue_free()
 	_selection_overlay = null
