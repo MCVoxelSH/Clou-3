@@ -909,6 +909,7 @@ func _create_shared_inventory_view(parent: VBoxContainer) -> void:
 func _set_inventory_context(context: String, crew_slot: int = -1, reset_page: bool = true) -> void:
 	_inventory_context = context
 	_inventory_context_crew_slot = crew_slot
+	_editing_crew_slot = crew_slot if context == "characters" else -1
 	_shared_inventory_entries.clear()
 
 	match _inventory_context:
@@ -1204,13 +1205,6 @@ func _refresh_inventory_header() -> void:
 			_inventory_hint.text = "Klicke ein Fahrzeug im Inventar an, um es als Fluchtfahrzeug auszuwählen."
 
 
-func _on_shared_inventory_entry_pressed(entry: Dictionary) -> void:
-	match String(entry.get("kind", "")):
-		"character":
-			_choose_accomplice(entry.get("data") as CharacterData)
-		"vehicle":
-			_select_vehicle(entry.get("data") as VehicleData)
-
 func _register_preview_model(model: Node3D, base_rotation: float) -> void:
 	model.set_meta("preview_base_rotation", base_rotation)
 	model.rotation.y = base_rotation + _preview_rotation
@@ -1256,7 +1250,7 @@ func _collect_preview_bounds(
 	if node is Node3D:
 		current_transform = parent_transform * (node as Node3D).transform
 
-	if node is MeshInstance3D:
+	if node is MeshInstance3D and node.name != "Plane":
 		var mesh_instance := node as MeshInstance3D
 		if mesh_instance.mesh != null:
 			var mesh_bounds := current_transform * mesh_instance.mesh.get_aabb()
@@ -1604,7 +1598,6 @@ func _close_modal() -> void:
 	_modal_overlay = null
 	_modal_body = null
 	_modal_footer = null
-	_editing_crew_slot = -1
 
 
 func _validate_character_data(data: CharacterData) -> String:
