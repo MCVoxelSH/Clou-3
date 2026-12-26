@@ -8,26 +8,39 @@ extends "res://assets/scripts/character.gd"
 func _ready() -> void:
 	if slot >= 0 and not Global.crew.is_empty():
 		if slot >= Global.crew.size():
-			# unbenutzter Platz: darf von control.gd nicht mitgezählt werden
+			# Unbenutzter Platz darf von control.gd nicht mitgezählt werden.
 			remove_from_group("Actor")
 			process_mode = Node.PROCESS_MODE_DISABLED
 			queue_free()
 			return
+
 		data = Global.crew[slot]
+		if slot < Global.crew_tools.size():
+			_apply_selected_tools(Global.crew_tools[slot])
+
 	if data:
 		_apply_data()
 	super()
-	
-	if(process_mode == PROCESS_MODE_DISABLED):
-		self.call_deferred("queue_free")
-	
+
+	if process_mode == ProcessMode.PROCESS_MODE_DISABLED:
+		call_deferred("queue_free")
+
 	for c in GlobalFunctions.get_all_children(self):
-		if(c.name == "Bag2" || c.name == "Bag3"):
+		if c.name == "Bag2" or c.name == "Bag3":
 			c.visible = false
-		elif(c.name == "Bag1" && is_guard):
+		elif c.name == "Bag1" and is_guard:
 			c.visible = false
- 
-# Called every frame. 'delta' is the elapsed time since the previous frame.
+
+
+func _apply_selected_tools(selected_tools: Array) -> void:
+	# Die vorbereiteten doppelten Item-Nodes entfernen, bevor character.gd
+	# in super() die Traglast aus den verbliebenen Nodes berechnet.
+	var camera := bag.get_node("SubViewport/Camera")
+
+	for item in camera.get_children():
+		if item.is_in_group("Item") and not selected_tools.has(String(item.name)):
+			camera.remove_child(item)
+			item.free()
 func _process(delta: float) -> void:
 	super(delta)
  
