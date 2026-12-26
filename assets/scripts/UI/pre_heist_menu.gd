@@ -235,7 +235,22 @@ func _process(delta: float) -> void:
 			_rotating_preview_models.remove_at(i)
 			continue
 
-		model.rotation.y = float(model.get_meta("preview_base_rotation", 0.0)) + _preview_rotation
+		var total_rotation := float(model.get_meta("preview_base_rotation", 0.0)) + _preview_rotation
+		var base_position: Vector3 = model.get_meta(
+			"preview_base_position",
+			model.position
+		)
+		var bounds_center: Vector3 = model.get_meta(
+			"preview_bounds_center",
+			Vector3.ZERO
+		)
+		var fit_scale := float(model.get_meta("preview_fit_scale", 1.0))
+
+		model.global_rotation = Vector3.ZERO
+		model.rotation.y = total_rotation
+		model.position = base_position - (
+			Basis(Vector3.UP, total_rotation) * bounds_center
+		) * fit_scale
 
 	# WeakRef verhindert, dass ein bereits freigegebener AnimationPlayer vor dem
 	# Gültigkeitstest gecastet wird (Fehler: Trying to cast a freed object).
@@ -1244,7 +1259,21 @@ func _refresh_inventory_header() -> void:
 
 func _register_preview_model(model: Node3D, base_rotation: float) -> void:
 	model.set_meta("preview_base_rotation", base_rotation)
-	model.rotation.y = base_rotation + _preview_rotation
+	if not model.has_meta("preview_base_position"):
+		model.set_meta("preview_base_position", model.position)
+	if not model.has_meta("preview_bounds_center"):
+		model.set_meta("preview_bounds_center", Vector3.ZERO)
+	if not model.has_meta("preview_fit_scale"):
+		model.set_meta("preview_fit_scale", 1.0)
+
+	var total_rotation := base_rotation + _preview_rotation
+	var base_position: Vector3 = model.get_meta("preview_base_position")
+	var bounds_center: Vector3 = model.get_meta("preview_bounds_center")
+	var fit_scale := float(model.get_meta("preview_fit_scale"))
+	model.rotation.y = total_rotation
+	model.position = base_position - (
+		Basis(Vector3.UP, total_rotation) * bounds_center
+	) * fit_scale
 	_rotating_preview_models.append(weakref(model))
 
 
@@ -1379,6 +1408,9 @@ func _create_character_preview(
 		)
 		fit_scale = clampf(fit_scale, 0.001, 100.0)
 		preview_root.scale = Vector3.ONE * fit_scale
+		preview_root.set_meta("preview_base_position", Vector3.ZERO)
+		preview_root.set_meta("preview_bounds_center", bounds.get_center())
+		preview_root.set_meta("preview_fit_scale", fit_scale)
 		preview_root.position = -(rotation_basis * bounds.get_center()) * fit_scale
 
 	_set_preview_visual_layers(preview_root)
