@@ -895,9 +895,18 @@ func _refresh_vehicle_grid() -> void:
 			continue
 
 		var model := model_instance as Node3D
-		_vehicle_preview_models_root.add_child(model)
-		_fit_vehicle_preview_model(model, index)
-		_register_preview_model(model, deg_to_rad(35.0))
+
+		# Die Fahrzeugmodelle sind in den Missionsszenen ebenfalls unter
+		# Z_up_to_Y_up eingebettet. Diese Achsendrehung gilt auch im Preview.
+		var preview_root := Node3D.new()
+		var z_up_to_y_up := Node3D.new()
+		z_up_to_y_up.rotation.x = deg_to_rad(-90.0)
+		preview_root.add_child(z_up_to_y_up)
+		z_up_to_y_up.add_child(model)
+		_vehicle_preview_models_root.add_child(preview_root)
+
+		_fit_vehicle_preview_model(preview_root, index)
+		_register_preview_model(preview_root, deg_to_rad(35.0))
 
 		var already_selected := _available_vehicles.find(data) == _selected_vehicle_index
 		var card := _make_preview_grid_button(
