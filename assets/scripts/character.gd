@@ -740,15 +740,11 @@ func set_target_position(target_position: Vector3, record: bool):
 								ticks_at_position+= 1
 									
 				if(selected_interaction == 2):
-					# Object information is shown only when a burglar explicitly
-					# chooses Inspect, never merely by hovering and never for guards.
 					if(!is_guard):
-						var inspection_tooltip = control.get_node_or_null("GUI/HoverTooltip")
-						if inspection_tooltip != null:
-							inspection_tooltip.show_node_tooltip(control.highlighted_object)
-
-					if(control.highlighted_object.object_type == 3 || control.highlighted_object.object_type == 4):
-						if(!is_guard):
+						# Every inspected interactable gets an inspect replay entry.
+						# The actual information tooltip is shown by control.gd when
+						# that replay entry is executed, not while the plan is created.
+						if(control.highlighted_object.object_type != 11):
 							for j in range(25):
 								parts.clear()
 								parts.append(-1)
@@ -756,14 +752,16 @@ func set_target_position(target_position: Vector3, record: bool):
 								parts.append("inspect")
 								replay.append(parts.duplicate())
 								ticks_at_position+= 1
-						else:
-							for j in range(25):
-								parts.clear()
-								parts.append(-1)
-								parts.append(str(control.highlighted_object.get_path()))	
-								parts.append("inspect")
-								replay.append(parts.duplicate())
-								ticks_at_position+= 1
+					elif(control.highlighted_object.object_type == 3 || control.highlighted_object.object_type == 4):
+						# Keep the existing guard inspection behavior for containers
+						# and loot; guards do not receive burglar information tooltips.
+						for j in range(25):
+							parts.clear()
+							parts.append(-1)
+							parts.append(str(control.highlighted_object.get_path()))
+							parts.append("inspect")
+							replay.append(parts.duplicate())
+							ticks_at_position+= 1
 									
 					
 				if(selected_interaction == 4):
