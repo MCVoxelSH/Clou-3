@@ -206,7 +206,7 @@ func _get_int_property(object: Object, property_name: String, default_value: int
 
 	match typeof(value):
 		TYPE_INT:
-			return value
+			return int(value)
 		TYPE_FLOAT:
 			return int(value)
 		TYPE_BOOL:
