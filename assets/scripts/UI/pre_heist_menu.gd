@@ -4,6 +4,7 @@ extends Control
 const MISSION_SCENE := "res://assets/Scenes/Missions/Test Scene.tscn"
 const LEADER_RESOURCE := "res://data/characters/Hero_2777.tres"
 const BagScript = preload("res://assets/scripts/bag.gd")
+const HoverTooltip = preload("res://assets/scripts/UI/hover_tooltip.gd")
 
 const CREW_SIZE := 4
 const MAX_TOOLS_PER_PERSON := 3
@@ -157,6 +158,12 @@ var _target_button: Button
 var _vehicle_panel: PanelContainer
 var _vehicle_preview_holder: Control
 var _vehicle_info_label: Label
+var _inventory_panel: PanelContainer
+var _inventory_panel_parent: Node
+var _inventory_panel_index := -1
+var _selection_overlay: ColorRect
+var _selection_panel: PanelContainer
+var _tooltip: CanvasLayer
 var _vehicle_preview_data: VehicleData
 var _hovered_inventory_preview: Node3D
 var _inventory_header: Label
@@ -170,7 +177,7 @@ var _modal_footer: HBoxContainer
 func _ready() -> void:
 	_leader = load(LEADER_RESOURCE) as CharacterData
 	if _leader == null:
-		push_error("Die Hauptfigur konnte nicht geladen werden: " + LEADER_RESOURCE)
+		push_error("Die Leader could not be loaded: " + LEADER_RESOURCE)
 
 	_crew_slots.resize(CREW_SIZE)
 	_crew_slots[0] = _leader
@@ -293,7 +300,7 @@ func _load_accomplices() -> void:
 					continue
 
 		if data.model == null or data.skills.size() < 3:
-			push_warning("Komplize übersprungen (Modell oder Fähigkeiten fehlen): " + data.resource_path)
+			push_warning("Skipping burglar (model or skills missing): " + data.resource_path)
 			continue
 
 		_available_accomplices.append(data)
@@ -306,6 +313,9 @@ func _load_accomplices() -> void:
 
 func _build_interface() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+
+	_tooltip = HoverTooltip.new()
+	add_child(_tooltip)
 
 	var background := ColorRect.new()
 	background.color = BG
@@ -340,19 +350,11 @@ func _build_interface() -> void:
 	layout.add_theme_constant_override("separation", 9)
 	margin.add_child(layout)
 
-	# Der Hauptinhalt kann auf kleineren Monitoren vertikal scrollen.
-	# Die Aktionsleiste bleibt dabei am unteren Rand sichtbar.
-	var content_scroll := ScrollContainer.new()
-	content_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	content_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	content_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
-	content_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
-	layout.add_child(content_scroll)
-
 	var content := VBoxContainer.new()
 	content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	content.add_theme_constant_override("separation", 9)
-	content_scroll.add_child(content)
+	content.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	content.add_theme_constant_override("separation", 7)
+	layout.add_child(content)
 
 	_build_header(content)
 	_build_target_and_vehicle_row(content)
@@ -371,7 +373,7 @@ func _build_header(parent: VBoxContainer) -> void:
 	title.custom_minimum_size.x = 0
 	header.add_child(title)
 
-	var subtitle := _label("EINBRUCHSVORBEREITUNG", 15, TEXT)
+	var subtitle := _label("HEIST PLANNING", 15, TEXT)
 	subtitle.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	subtitle.custom_minimum_size.x = 0
 	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
@@ -414,15 +416,15 @@ func _build_target_and_vehicle_row(parent: VBoxContainer) -> void:
 	vehicle_info_layout.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	vehicle_layout.add_child(vehicle_info_layout)
 
-	var vehicle_title := _label("FLUCHTFAHRZEUG", 13, GOLD)
+	var vehicle_title := _label("GETAWAY VEHICLE", 13, GOLD)
 	vehicle_info_layout.add_child(vehicle_title)
 
-	_vehicle_info_label = _label("Fahrzeug wird geladen ...", 12, TEXT)
+	_vehicle_info_label = _label("Loading vehicle ...", 12, TEXT)
 	_vehicle_info_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_vehicle_info_label.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	vehicle_info_layout.add_child(_vehicle_info_label)
 
-	var choose_vehicle_button := _make_button("FAHRZEUG WÄHLEN", 30, PANEL, GOLD_DARK)
+	var choose_vehicle_button := _make_button("SELECT VEHICLE", 30, PANEL, GOLD_DARK)
 	choose_vehicle_button.pressed.connect(_open_vehicle_inventory)
 	vehicle_info_layout.add_child(choose_vehicle_button)
 
@@ -431,12 +433,12 @@ func _build_crew_row(parent: VBoxContainer) -> void:
 	var heading := HBoxContainer.new()
 	parent.add_child(heading)
 
-	var title := _label("EINBRECHER", 16, GOLD)
+	var title := _label("BURGLARS", 16, GOLD)
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	heading.add_child(title)
 
 	var instruction := _label(
-		"Einbrecher direkt am 3D-Modell auswählen. Freie Plätze über + besetzen.",
+		"Select burglars directly on their 3D model. Use + to fill an empty slot.",
 		11,
 		MUTED
 	)
@@ -481,7 +483,7 @@ func _build_crew_row(parent: VBoxContainer) -> void:
 		content.add_child(preview_holder)
 
 		if _crew_slots[crew_index] == null and crew_index > 0:
-			var choose_button := _make_button("＋ KOMPLIZEN AUSWÄHLEN", 42, PANEL_ALT, GOLD_DARK)
+			var choose_button := _make_button("＋ SELECT BURGLAR", 42, PANEL_ALT, GOLD_DARK)
 			choose_button.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 			choose_button.pressed.connect(_open_character_inventory.bind(crew_index))
 			preview_holder.add_child(choose_button)
@@ -533,11 +535,11 @@ func _build_assignment_grid(parent: VBoxContainer) -> void:
 	var heading := HBoxContainer.new()
 	layout.add_child(heading)
 
-	var title := _label("WERKZEUGE ZUTEILEN", 16, GOLD)
+	var title := _label("ASSIGN TOOLS", 16, GOLD)
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	heading.add_child(title)
 
-	var subtitle := _label("3 Werkzeuge je Einbrecher · 12 Plätze insgesamt", 10, MUTED)
+	var subtitle := _label("3 tools per burglar · 12 slots total", 10, MUTED)
 	subtitle.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	subtitle.custom_minimum_size.x = 0
 	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
@@ -594,7 +596,7 @@ func _build_assignment_grid(parent: VBoxContainer) -> void:
 			slot_layout.add_child(preview_holder)
 			slot.preview_holder = preview_holder
 
-			var caption := _label("FREI", 10, MUTED)
+			var caption := _label("EMPTY", 10, MUTED)
 			caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 			caption.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			caption.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -621,14 +623,14 @@ func _build_assignment_grid(parent: VBoxContainer) -> void:
 
 func _build_player_inventory_row(parent: VBoxContainer) -> void:
 	var panel := _make_panel(Color(0.105, 0.092, 0.055, 1.0))
-	panel.custom_minimum_size.y = 600
+	panel.custom_minimum_size.y = 250
 	parent.add_child(panel)
 
 	var layout := VBoxContainer.new()
 	layout.add_theme_constant_override("separation", 5)
 	panel.add_child(layout)
 
-	_inventory_header = _label("SPIELERINVENTAR", 15, GOLD)
+	_inventory_header = _label("PLAYER INVENTORY", 15, GOLD)
 	layout.add_child(_inventory_header)
 
 	_inventory_hint = _label("", 11, MUTED)
@@ -643,16 +645,16 @@ func _build_footer(parent: VBoxContainer) -> void:
 	footer.add_theme_constant_override("separation", 8)
 	parent.add_child(footer)
 
-	_status = _label("Wähle die Crew und verteile die vorhandenen Werkzeuge.", 12, MUTED)
+	_status = _label("Select your crew and assign the available tools.", 12, MUTED)
 	_status.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	footer.add_child(_status)
 
-	var cancel_button := _make_button("✕  ABBRECHEN", 42, RED, GOLD_DARK)
+	var cancel_button := _make_button("✕  CANCEL", 42, RED, GOLD_DARK)
 	cancel_button.custom_minimum_size.x = 150
 	cancel_button.pressed.connect(_abort_plan)
 	footer.add_child(cancel_button)
 
-	_start_button = _make_button("✓  EINBRUCH", 42, GREEN, GOLD)
+	_start_button = _make_button("✓  START HEIST", 42, GREEN, GOLD)
 	_start_button.custom_minimum_size.x = 165
 	_start_button.pressed.connect(_start_mission)
 	footer.add_child(_start_button)
@@ -669,18 +671,18 @@ func _refresh_all() -> void:
 
 func _refresh_target_and_vehicle() -> void:
 	if is_instance_valid(_target_button):
-		_target_button.text = "EINBRUCHSZIEL\n" + TARGETS[_selected_target]["name"]
+		_target_button.text = "START HEISTSZIEL\n" + TARGETS[_selected_target]["name"]
 
 	if not is_instance_valid(_vehicle_info_label):
 		return
 
 	if _available_vehicles.is_empty():
-		_vehicle_info_label.text = "Kein Fahrzeug geladen."
+		_vehicle_info_label.text = "No vehicle loaded."
 		_refresh_selected_vehicle_preview(null)
 		return
 
 	var data: VehicleData = _available_vehicles[_selected_vehicle_index]
-	_vehicle_info_label.text = "%s\nTraglast %.0f · Tempo %.0f\nKlicke das 3D-Fahrzeug zur Auswahl." % [
+	_vehicle_info_label.text = "%s\nCargo %.0f kg · Speed %.0f\nClick the 3D vehicle to change it." % [
 		data.display_name,
 		data.max_capacity,
 		data.speed
@@ -707,7 +709,7 @@ func _refresh_selected_vehicle_preview(data: VehicleData) -> void:
 	if model_instance == null or not model_instance is Node3D:
 		if model_instance != null:
 			model_instance.free()
-		push_warning("Fahrzeugmodell konnte nicht angezeigt werden: " + data.display_name)
+		push_warning("Could not display vehicle model: " + data.display_name)
 		return
 
 	var model := model_instance as Node3D
@@ -867,7 +869,7 @@ func _refresh_crew_cards() -> void:
 					crew_index
 				)
 			elif crew_index > 0:
-				var choose_button := _make_button("＋ KOMPLIZEN AUSWÄHLEN", 42, PANEL_ALT, GOLD_DARK)
+				var choose_button := _make_button("＋ SELECT BURGLAR", 42, PANEL_ALT, GOLD_DARK)
 				choose_button.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 				choose_button.pressed.connect(_open_character_inventory.bind(crew_index))
 				preview_holder.add_child(choose_button)
@@ -884,11 +886,11 @@ func _refresh_crew_cards() -> void:
 				data.max_capacity
 			]
 		elif crew_index == 0:
-			_crew_name_labels[crew_index].text = "Matt Tucker fehlt"
-			_crew_stats_labels[crew_index].text = "Hauptfigur konnte nicht geladen werden"
+			_crew_name_labels[crew_index].text = "Matt Tucker missing"
+			_crew_stats_labels[crew_index].text = "Leader could not be loaded"
 		else:
-			_crew_name_labels[crew_index].text = "KOMPLIZE %d AUSWÄHLEN" % crew_index
-			_crew_stats_labels[crew_index].text = "Freier Crew-Platz"
+			_crew_name_labels[crew_index].text = "SELECT BURGLAR %d" % crew_index
+			_crew_stats_labels[crew_index].text = "Empty crew slot"
 
 		_crew_remove_buttons[crew_index].visible = crew_index > 0 and data != null
 
@@ -903,7 +905,7 @@ func _refresh_tool_slots() -> void:
 				GOLD if crew_index == _active_crew_index else TEXT
 			)
 		else:
-			_crew_tool_headers[crew_index].text = "KOMPLIZE %d (FREI)" % crew_index
+			_crew_tool_headers[crew_index].text = "KOMPLIZE %d (EMPTY)" % crew_index
 			_crew_tool_headers[crew_index].add_theme_color_override("font_color", MUTED)
 
 		for tool_index in range(MAX_TOOLS_PER_PERSON):
@@ -911,7 +913,7 @@ func _refresh_tool_slots() -> void:
 			var tool_id := String(_crew_tool_slots[crew_index][tool_index])
 
 			slot.caption.text = _tool_display_name(tool_id) if tool_id != "" else (
-				"Komplize wählen" if data == null else "FREI"
+				"Select burglar" if data == null else "EMPTY"
 			)
 			slot.caption.add_theme_color_override(
 				"font_color",
@@ -950,7 +952,7 @@ func _on_crew_card_pressed(crew_index: int) -> void:
 	_refresh_crew_cards()
 	_refresh_tool_slots()
 	_set_inventory_context("tools", -1, true)
-	_set_status("Werkzeuge für %s ausgewählt. Klicke ein Werkzeug im Inventar an und danach den gewünschten Crew-Platz." % (
+	_set_status("Tools for %s selected. Click a tool, then click the desired crew slot." % (
 		_crew_slots[crew_index].display_name
 	))
 
@@ -967,18 +969,24 @@ func _remove_accomplice(crew_index: int) -> void:
 
 	_set_inventory_context("tools", -1, true)
 	_refresh_all()
-	_set_status("Komplize entfernt. Die zugewiesenen Werkzeuge sind wieder verfügbar.")
+	_set_status("Burglar removed. Assigned tools are available again.")
 
 
 func _open_target_grid() -> void:
-	_show_modal("EINBRUCHSZIEL AUSWÄHLEN", Vector2(1100, 520))
+	_close_modal()
+	_show_selection_overlay("SELECT HEIST TARGET")
+
+	var layout := _selection_panel.get_child(0) as VBoxContainer
+	if layout == null:
+		return
 
 	var grid := GridContainer.new()
 	grid.columns = 3
+	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	grid.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	grid.add_theme_constant_override("h_separation", 10)
-	grid.add_theme_constant_override("v_separation", 10)
-	_modal_body.add_child(grid)
+	grid.add_theme_constant_override("h_separation", 12)
+	grid.add_theme_constant_override("v_separation", 12)
+	layout.add_child(grid)
 
 	for index in range(TARGETS.size()):
 		var entry: Dictionary = TARGETS[index]
@@ -988,32 +996,28 @@ func _open_target_grid() -> void:
 			PANEL_ALT,
 			GOLD_DARK if index != _selected_target else GOLD
 		)
-		button.custom_minimum_size.x = 300
+		button.custom_minimum_size = Vector2(0, 180)
 		button.add_theme_font_size_override("font_size", 15)
 		button.pressed.connect(_select_target.bind(index))
 		grid.add_child(button)
-
-	_add_modal_close_button()
-
 
 func _select_target(index: int) -> void:
 	if index < 0 or index >= TARGETS.size():
 		return
 
 	_selected_target = index
-	_close_modal()
+	_close_selection_overlay()
 	_refresh_target_and_vehicle()
-	_set_status("Einbruchsziel: " + TARGETS[index]["name"])
+	_set_status("Heist target: " + TARGETS[index]["name"])
 
 
 func _open_vehicle_inventory() -> void:
 	if _available_vehicles.is_empty():
-		_set_status("Es wurden keine VehicleData-Ressourcen geladen.")
+		_set_status("No vehicle data was loaded.")
 		return
 
-	_set_inventory_context("vehicles", -1, true)
-	_set_status("Wähle ein Fluchtfahrzeug im gemeinsamen Inventar aus.")
-
+	_open_inventory_selection("SELECT GETAWAY VEHICLE", "vehicles")
+	_set_status("Select a getaway vehicle.")
 
 func _select_vehicle(data: VehicleData) -> void:
 	if data == null:
@@ -1024,9 +1028,10 @@ func _select_vehicle(data: VehicleData) -> void:
 		return
 
 	_selected_vehicle_index = index
+	_close_selection_overlay()
 	_set_inventory_context("tools", -1, true)
 	_refresh_target_and_vehicle()
-	_set_status("Fluchtfahrzeug: " + data.display_name)
+	_set_status("Getaway vehicle: " + data.display_name)
 
 
 func _open_character_inventory(crew_index: int) -> void:
@@ -1034,8 +1039,8 @@ func _open_character_inventory(crew_index: int) -> void:
 		return
 
 	_editing_crew_slot = crew_index
-	_set_inventory_context("characters", crew_index, true)
-	_set_status("Wähle einen Komplizen im gemeinsamen Inventar für Platz %d." % crew_index)
+	_open_inventory_selection("SELECT BURGLAR FOR SLOT %d" % crew_index, "characters", crew_index)
+	_set_status("Select a burglar for crew slot %d." % crew_index)
 
 func _is_character_in_other_slot(data: CharacterData, ignored_slot: int) -> bool:
 	for i in range(1, CREW_SIZE):
@@ -1057,9 +1062,10 @@ func _choose_accomplice(data: CharacterData) -> void:
 	_active_crew_index = _editing_crew_slot
 	_editing_crew_slot = -1
 
+	_close_selection_overlay()
 	_set_inventory_context("tools", -1, true)
 	_refresh_all()
-	_set_status("%s wurde in die Crew aufgenommen." % data.display_name)
+	_set_status("%s joined the crew." % data.display_name)
 
 func _select_default_vehicle() -> void:
 	_selected_vehicle_index = 0
@@ -1073,7 +1079,7 @@ func _select_default_vehicle() -> void:
 func _create_shared_inventory_view(parent: VBoxContainer) -> void:
 	# Gleiche Bag-Struktur und 3D-Objekte wie im normalen Burglar-Inventar.
 	_shared_inventory_wrapper = Control.new()
-	_shared_inventory_wrapper.custom_minimum_size = Vector2(0, 512)
+	_shared_inventory_wrapper.custom_minimum_size = Vector2(0, 190)
 	_shared_inventory_wrapper.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_shared_inventory_wrapper.clip_contents = true
 	parent.add_child(_shared_inventory_wrapper)
@@ -1152,7 +1158,7 @@ func _create_shared_inventory_view(parent: VBoxContainer) -> void:
 	_inventory_previous_button.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	_inventory_previous_button.pressed.connect(_previous_inventory_page)
 	var navigation := HBoxContainer.new()
-	_inventory_back_button = _make_button("WERKZEUGE", 32, PANEL_ALT, GOLD_DARK)
+	_inventory_back_button = _make_button("TOOLS", 32, PANEL_ALT, GOLD_DARK)
 	_inventory_back_button.custom_minimum_size = Vector2(130, 32)
 	_inventory_back_button.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	_inventory_back_button.pressed.connect(_return_to_tool_inventory)
@@ -1229,7 +1235,7 @@ func _update_held_tool_cursor() -> void:
 	var cursor_size := _held_tool_cursor.size
 	var mouse_position := get_viewport().get_mouse_position()
 	var viewport_size := get_viewport_rect().size
-	var cursor_position := mouse_position + Vector2(18, 18)
+	var cursor_position := mouse_position - (cursor_size * 0.5)
 	cursor_position.x = clampf(cursor_position.x, 0.0, maxf(viewport_size.x - cursor_size.x, 0.0))
 	cursor_position.y = clampf(cursor_position.y, 0.0, maxf(viewport_size.y - cursor_size.y, 0.0))
 
@@ -1251,7 +1257,7 @@ func _show_held_tool_cursor(tool_id: String) -> void:
 
 	var preview := _create_tool_inventory_preview(tool_id, false)
 	if preview == null:
-		_set_status("Die Werkzeugvorschau konnte nicht erstellt werden.")
+		_set_status("The tool preview could not be created.")
 		return
 
 	_set_preview_visual_layers(preview, HELD_TOOL_PREVIEW_LAYER)
@@ -1277,7 +1283,7 @@ func _cancel_held_tool() -> void:
 	_held_tool_id = ""
 	_clear_held_tool_cursor()
 	_set_inventory_context("tools", -1, false)
-	_set_status("Werkzeug zurück ins Inventar gelegt.")
+	_set_status("Tool returned to inventory.")
 
 
 func _on_inventory_tool_pressed(entry: Dictionary) -> void:
@@ -1286,10 +1292,10 @@ func _on_inventory_tool_pressed(entry: Dictionary) -> void:
 
 	var tool_id := String(entry.get("tool_id", ""))
 	if _get_tool_entry(tool_id).is_empty() or not _has_available_tool(tool_id):
-		_set_status("Dieses Werkzeug ist nicht mehr verfügbar.")
+		_set_status("This tool is no longer available.")
 		return
 	if _held_tool_id != "":
-		_set_status("Es wird bereits ein Werkzeug gehalten. Lege es zuerst ab oder brich die Auswahl mit Escape ab.")
+		_set_status("A tool is already held. Place it first or press Escape to cancel.")
 		return
 
 	_held_tool_id = tool_id
@@ -1300,7 +1306,7 @@ func _on_inventory_tool_pressed(entry: Dictionary) -> void:
 		return
 
 	_set_inventory_context("tools", -1, false)
-	_set_status("%s aufgenommen. Klicke jetzt auf einen freien Werkzeugplatz." % _tool_display_name(tool_id))
+	_set_status("%s picked up. Click an empty tool slot." % _tool_display_name(tool_id))
 
 
 func _drop_held_tool(crew_index: int, tool_index: int) -> void:
@@ -1310,9 +1316,9 @@ func _drop_held_tool(crew_index: int, tool_index: int) -> void:
 	var tool_id := _held_tool_id
 	if not _can_assign_tool(crew_index, tool_index, tool_id):
 		if crew_index >= 0 and crew_index < CREW_SIZE and _crew_slots[crew_index] == null:
-			_set_status("Auf diesem Platz ist noch kein Einbrecher ausgewählt.")
+			_set_status("No burglar is assigned to this slot.")
 		else:
-			_set_status("Dieser Werkzeugplatz kann das Werkzeug nicht aufnehmen.")
+			_set_status("This tool slot cannot accept the tool.")
 		return
 
 	# Erst nach erfolgreicher Prüfung aus dem Mauszeiger lösen. _assign_tool()
@@ -1494,7 +1500,7 @@ func _create_tool_inventory_preview(
 
 	var packed := load(entry["scene"]) as PackedScene
 	if packed == null:
-		push_warning("Werkzeugvorschau konnte nicht geladen werden: " + tool_id)
+		push_warning("Could not load tool preview: " + tool_id)
 		return null
 
 	var item_root := packed.instantiate() as Node3D
@@ -1688,6 +1694,7 @@ func _on_inventory_preview_mouse_entered(preview: Node3D) -> void:
 		_on_inventory_preview_mouse_exited(_hovered_inventory_preview)
 
 	_hovered_inventory_preview = preview
+	_show_pre_heist_tooltip_for_entry(preview.get_meta("preview_entry", {}))
 	var base_scale: Vector3 = preview.get_meta("preview_base_scale", preview.scale)
 	preview.scale = base_scale * 1.2
 
@@ -1710,6 +1717,8 @@ func _on_inventory_preview_mouse_entered(preview: Node3D) -> void:
 func _on_inventory_preview_mouse_exited(preview: Node3D) -> void:
 	if not is_instance_valid(preview):
 		return
+	if is_instance_valid(_tooltip):
+		_tooltip.call("hide_tooltip")
 
 	for mesh_entry in preview.get_meta("preview_hover_materials", []):
 		for surface_entry in mesh_entry.get("surfaces", []):
@@ -1783,7 +1792,7 @@ func _on_shared_inventory_page_changed(current_page: int, page_count: int) -> vo
 
 func _return_to_tool_inventory() -> void:
 	_set_inventory_context("tools", -1, true)
-	_set_status("Werkzeuge für die Crew zuteilen.")
+	_set_status("Assign tools to the crew.")
 
 
 func _previous_inventory_page() -> void:
@@ -1806,7 +1815,7 @@ func _refresh_inventory_header() -> void:
 	match _inventory_context:
 		"tools":
 			var active_person: CharacterData = _crew_slots[_active_crew_index]
-			var active_name := active_person.display_name if active_person != null else "kein Einbrecher ausgewählt"
+			var active_name := active_person.display_name if active_person != null else "no burglar selected"
 			var owned_total := 0
 			var free_total := 0
 			var assigned_counts := _get_assigned_tool_counts()
@@ -1821,20 +1830,20 @@ func _refresh_inventory_header() -> void:
 					0
 				)
 
-			_inventory_header.text = "SPIELERINVENTAR · WERKZEUGE · %s · %d FREI / %d" % [
+			_inventory_header.text = "PLAYER INVENTORY · WERKZEUGE · %s · %d EMPTY / %d" % [
 				active_name.to_upper(),
 				free_total,
 				owned_total
 			]
-			_inventory_hint.text = "Klicke ein Werkzeug an: Es folgt dem Mauszeiger. Klicke anschließend einen der zwölf Crew-Plätze. Escape oder Rechtsklick legt es zurück."
+			_inventory_hint.text = "Click a tool to pick it up. Click a crew slot to assign it. Escape or right-click cancels."
 
 		"characters":
-			_inventory_header.text = "SPIELERINVENTAR · KOMPLIZEN FÜR PLATZ %d" % _inventory_context_crew_slot
-			_inventory_hint.text = "Klicke einen Komplizen im Inventar an. Bereits zugeteilte Komplizen werden nicht erneut angeboten."
+			_inventory_header.text = "PLAYER INVENTORY · KOMPLIZEN FÜR PLATZ %d" % _inventory_context_crew_slot
+			_inventory_hint.text = "Click a burglar. Burglars already assigned are not shown."
 
 		"vehicles":
-			_inventory_header.text = "SPIELERINVENTAR · FLUCHTFAHRZEUGE"
-			_inventory_hint.text = "Klicke ein Fahrzeug im Inventar an, um es als Fluchtfahrzeug auszuwählen."
+			_inventory_header.text = "PLAYER INVENTORY · GETAWAY VEHICLEE"
+			_inventory_hint.text = "Click a vehicle to select it as your getaway vehicle."
 
 
 func _register_preview_model(model: Node3D, base_rotation: float) -> void:
@@ -1975,7 +1984,7 @@ func _create_character_preview(
 	if model_instance == null or not model_instance is Node3D:
 		if model_instance != null:
 			model_instance.free()
-		push_warning("Charaktermodell konnte nicht angezeigt werden: " + data.display_name)
+		push_warning("Could not display burglar model: " + data.display_name)
 		return
 
 	var model := model_instance as Node3D
@@ -2114,7 +2123,7 @@ func _assign_tool(crew_index: int, tool_index: int, tool_id: String) -> void:
 		return
 
 	if not _can_assign_tool(crew_index, tool_index, tool_id):
-		_set_status("Dieses Werkzeug ist bereits vollständig verteilt oder nicht im Spielerinventar.")
+		_set_status("This tool is fully assigned or is not in the player inventory.")
 		return
 
 	_crew_tool_slots[crew_index][tool_index] = tool_id
@@ -2166,6 +2175,139 @@ func _on_player_inventory_changed() -> void:
 
 	_refresh_tool_slots()
 	_refresh_tool_inventory()
+
+
+func _show_selection_overlay(title_text: String) -> void:
+	_close_selection_overlay()
+
+	_selection_overlay = ColorRect.new()
+	_selection_overlay.color = Color(0.0, 0.0, 0.0, 0.92)
+	_selection_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_selection_overlay.mouse_filter = Control.MOUSE_FILTER_STOP
+	_selection_overlay.z_index = 500
+	add_child(_selection_overlay)
+
+	var margin := MarginContainer.new()
+	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	margin.add_theme_constant_override("margin_left", 24)
+	margin.add_theme_constant_override("margin_top", 20)
+	margin.add_theme_constant_override("margin_right", 24)
+	margin.add_theme_constant_override("margin_bottom", 20)
+	_selection_overlay.add_child(margin)
+
+	_selection_panel = _make_panel(PANEL)
+	_selection_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_selection_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	margin.add_child(_selection_panel)
+
+	var layout := VBoxContainer.new()
+	layout.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	layout.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	layout.add_theme_constant_override("separation", 8)
+	_selection_panel.add_child(layout)
+
+	var header := HBoxContainer.new()
+	layout.add_child(header)
+
+	var title := _label(title_text, 20, GOLD)
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	header.add_child(title)
+
+	var close_button := _make_button("BACK", 38, RED, GOLD_DARK)
+	close_button.custom_minimum_size.x = 130
+	close_button.pressed.connect(_close_selection_overlay)
+	header.add_child(close_button)
+
+	layout.add_child(_divider(2))
+
+
+func _move_inventory_panel_to_selection() -> void:
+	if not is_instance_valid(_inventory_panel) or not is_instance_valid(_selection_panel):
+		return
+
+	var layout := _selection_panel.get_child(0) as VBoxContainer
+	if layout == null:
+		return
+
+	if _inventory_panel.get_parent() != layout:
+		_inventory_panel_parent = _inventory_panel.get_parent()
+		_inventory_panel_index = _inventory_panel.get_index()
+		_inventory_panel.get_parent().remove_child(_inventory_panel)
+		layout.add_child(_inventory_panel)
+
+	_inventory_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_inventory_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_inventory_panel.custom_minimum_size.y = 0
+
+
+func _close_selection_overlay() -> void:
+	if not is_instance_valid(_selection_overlay):
+		return
+
+	var layout := _selection_panel.get_child(0) as VBoxContainer if is_instance_valid(_selection_panel) else null
+	if is_instance_valid(_inventory_panel) and _inventory_panel.get_parent() == layout:
+		layout.remove_child(_inventory_panel)
+		if is_instance_valid(_inventory_panel_parent):
+			_inventory_panel_parent.add_child(_inventory_panel)
+			if _inventory_panel_index >= 0 and _inventory_panel_index < _inventory_panel_parent.get_child_count():
+				_inventory_panel_parent.move_child(_inventory_panel, _inventory_panel_index)
+
+	_selection_overlay.queue_free()
+	_selection_overlay = null
+	_selection_panel = null
+	_refresh_inventory_header()
+
+
+func _open_inventory_selection(title_text: String, context: String, crew_slot: int = -1) -> void:
+	_close_modal()
+	_show_selection_overlay(title_text)
+	_move_inventory_panel_to_selection()
+	_set_inventory_context(context, crew_slot, true)
+
+
+func _show_pre_heist_tooltip_for_entry(entry: Dictionary) -> void:
+	if not is_instance_valid(_tooltip):
+		return
+
+	var kind := String(entry.get("kind", ""))
+	match kind:
+		"tool":
+			var tool_id := String(entry.get("tool_id", ""))
+			var tool_entry := _get_tool_entry(tool_id)
+			var packed := load(tool_entry.get("scene", "")) as PackedScene
+			if packed == null:
+				return
+			var tool := packed.instantiate() as Node
+			if tool == null:
+				return
+			_tooltip.call("show_node_tooltip", tool)
+			tool.free()
+		"character":
+			var data := entry.get("data") as CharacterData
+			if data != null:
+				_tooltip.call("show_tooltip", data.display_name, _character_tooltip_text(data))
+		"vehicle":
+			var data := entry.get("data") as VehicleData
+			if data != null:
+				_tooltip.call("show_tooltip", data.display_name, _vehicle_tooltip_text(data))
+
+
+func _character_tooltip_text(data: CharacterData) -> String:
+	var skills := _get_character_skills(data)
+	return "Crew member\nSpeed: %s\nCarry capacity: %s kg\nSkills — Lockpicking: %d%% · Safecracking: %d%% · Alarm systems: %d%%" % [
+		String.num(data.speed, 1),
+		String.num(data.max_capacity, 1),
+		skills[0],
+		skills[1],
+		skills[2]
+	]
+
+
+func _vehicle_tooltip_text(data: VehicleData) -> String:
+	return "Getaway vehicle\nSpeed: %s\nCargo capacity: %s kg\nVehicle weight is not defined in the vehicle data." % [
+		String.num(data.speed, 1),
+		String.num(data.max_capacity, 1)
+	]
 
 
 func _show_modal(title_text: String, minimum_size: Vector2) -> void:
@@ -2238,7 +2380,7 @@ func _show_modal(title_text: String, minimum_size: Vector2) -> void:
 
 
 func _add_modal_close_button() -> void:
-	var close_button := _make_button("ZURÜCK", 38, RED, GOLD_DARK)
+	var close_button := _make_button("BACK", 38, RED, GOLD_DARK)
 	close_button.custom_minimum_size.x = 130
 	close_button.pressed.connect(_close_modal)
 	_modal_footer.add_child(close_button)
@@ -2257,17 +2399,17 @@ func _validate_character_data(data: CharacterData) -> String:
 	if data == null:
 		return "Charakterdaten fehlen."
 	if data.model == null:
-		return "Für %s ist kein 3D-Modell hinterlegt." % data.display_name
+		return "No 3D model is assigned to %s." % data.display_name
 	if data.skills.size() < 3:
-		return "Für %s fehlen Fähigkeitswerte." % data.display_name
+		return "Skill values are missing for %s." % data.display_name
 
 	var model_instance := data.model.instantiate()
 	if model_instance == null:
-		return "Das Modell von %s konnte nicht instanziiert werden." % data.display_name
+		return "Could not instantiate the model for %s." % data.display_name
 
 	if not model_instance is Node3D:
 		model_instance.free()
-		return "Das Modell von %s ist keine 3D-Szene." % data.display_name
+		return "The model for %s is not a 3D scene." % data.display_name
 
 	model_instance.free()
 	return ""
@@ -2275,11 +2417,11 @@ func _validate_character_data(data: CharacterData) -> String:
 
 func _start_mission() -> void:
 	if _held_tool_id != "":
-		_set_status("Lege das ausgewählte Werkzeug zuerst ab oder brich die Auswahl mit Escape ab.")
+		_set_status("Place the selected tool first or press Escape to cancel.")
 		return
 
 	if _leader == null:
-		_set_status("Die Hauptfigur konnte nicht geladen werden.")
+		_set_status("Die Leader could not be loaded.")
 		return
 
 	var selected_crew: Array[CharacterData] = []
@@ -2309,7 +2451,7 @@ func _start_mission() -> void:
 		var tool_id: String = entry["id"]
 		var assigned_count := int(_get_assigned_tool_counts().get(tool_id, 0))
 		if assigned_count > PlayerInventory.get_tool_count(tool_id):
-			_set_status("Der Bestand von %s reicht für diese Zuteilung nicht mehr aus." % entry["name"])
+			_set_status("The available quantity of %s is no longer sufficient for this assignment." % entry["name"])
 			return
 
 	var packed := load(MISSION_SCENE) as PackedScene
@@ -2332,7 +2474,7 @@ func _start_mission() -> void:
 
 	if target == null or vehicle == null or vehicle_data == null:
 		mission.free()
-		_set_status("Das gewählte Ziel oder Fahrzeug ist in der Missionsszene nicht vorhanden.")
+		_set_status("The selected target or vehicle does not exist in the mission scene.")
 		return
 
 	if not _apply_vehicle_data(vehicle, vehicle_data):
@@ -2342,7 +2484,7 @@ func _start_mission() -> void:
 
 	if target.get("music_track") == null:
 		mission.free()
-		_set_status("Für das gewählte Ziel ist kein Musik-Track gesetzt.")
+		_set_status("The selected target has no music track.")
 		return
 
 	mission.set("burglary_target", NodePath(target_path))
