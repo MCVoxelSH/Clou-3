@@ -4,7 +4,13 @@ extends Node3D
 @export var floor = 0
 
 func _ready() -> void:
-	Global.control = get_node("/root/Control")
+	# Dieses Skript wird auch als Autoload geladen. Beim Spielstart ist
+	# dort noch das Planungsmenü aktiv und /root/Control existiert nicht.
+	var mission_control := get_node_or_null("/root/Control")
+	if mission_control == null:
+		return
+
+	Global.control = mission_control
 	related_objects.append(Global.control.burglary_target)
 
 func enable_floor():
