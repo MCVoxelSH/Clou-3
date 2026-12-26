@@ -170,6 +170,7 @@ var _shared_inventory_hitbox_grid: GridContainer
 var _shared_inventory_entries: Array[Dictionary] = []
 var _inventory_hint: Label
 var _inventory_page_label: Label
+var _inventory_back_button: Button
 var _inventory_previous_button: Button
 var _inventory_next_button: Button
 
@@ -889,6 +890,11 @@ func _create_shared_inventory_view(parent: VBoxContainer) -> void:
 	_inventory_previous_button.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	_inventory_previous_button.pressed.connect(_previous_inventory_page)
 	var navigation := HBoxContainer.new()
+	_inventory_back_button = _make_button("WERKZEUGE", 32, PANEL_ALT, GOLD_DARK)
+	_inventory_back_button.custom_minimum_size = Vector2(130, 32)
+	_inventory_back_button.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	_inventory_back_button.pressed.connect(_return_to_tool_inventory)
+	navigation.add_child(_inventory_back_button)
 	navigation.add_child(_inventory_previous_button)
 
 	_inventory_page_label = _label("1 / 1", 11, MUTED)
@@ -1159,6 +1165,11 @@ func _on_shared_inventory_page_changed(current_page: int, page_count: int) -> vo
 		_inventory_next_button.disabled = page_count == 0 or current_page >= page_count
 
 
+func _return_to_tool_inventory() -> void:
+	_set_inventory_context("tools", -1, true)
+	_set_status("Werkzeuge für die Crew zuteilen.")
+
+
 func _previous_inventory_page() -> void:
 	if is_instance_valid(_shared_inventory_bag):
 		_shared_inventory_bag.call("previous_page")
@@ -1172,6 +1183,9 @@ func _next_inventory_page() -> void:
 func _refresh_inventory_header() -> void:
 	if not is_instance_valid(_inventory_header):
 		return
+
+	if is_instance_valid(_inventory_back_button):
+		_inventory_back_button.visible = _inventory_context != "tools"
 
 	match _inventory_context:
 		"tools":
