@@ -960,7 +960,7 @@ func _refresh_character_grid() -> void:
 		# Charaktere mit stark unterschiedlichen Rest-/Animations-Transforms
 		# trotzdem wie Inventar-Items in einen gemeinsamen Vorschaukasten gesetzt.
 		var base_rotation := deg_to_rad(90.0)
-		model.rotation.y = base_rotation + _preview_rotation
+		_register_preview_model(model, base_rotation)
 		_register_character_animation(model)
 
 		var bounds := _get_preview_model_bounds(model)
