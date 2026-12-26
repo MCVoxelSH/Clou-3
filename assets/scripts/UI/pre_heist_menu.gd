@@ -1,14 +1,22 @@
 extends Control
-## Klassisches Planungsmenü im Stil von Der Clou! 2.
-## Ziel, Fahrzeug, Komplizen und Werkzeuge werden in getrennten Fenstern gewählt.
+## Einsatzplanung im Inventarprinzip:
+## Vier feste Crew-Plätze, ein Komplizen-Grid und eine gemeinsame Werkzeugleiste.
 
 const MISSION_SCENE := "res://assets/Scenes/Missions/Test Scene.tscn"
 const LEADER_RESOURCE := "res://data/characters/Hero_2777.tres"
 const PagedGrid = preload("res://assets/scripts/UI/paged_grid.gd")
 
-const MAX_ACCOMPLICES := 3
+const CREW_SIZE := 4
 const MAX_TOOLS_PER_PERSON := 3
-const CHARACTERS_PER_PAGE := 8
+const CHARACTERS_PER_PAGE := 12
+const CHARACTER_GRID_COLUMNS := 6
+
+# Die Charakteranimationen verwenden dieselbe Take-001-Zeitachse wie character.gd.
+const ANIMATION_FPS := 24.0
+const MOVE_START_FRAME := 6.0
+const MOVE_LOOP_START_FRAME := 4.0
+const MOVE_END_FRAME := 19.0
+const PREVIEW_ANIMATION_SPEED := 0.8
 
 const TARGETS := [
 	{
@@ -31,7 +39,6 @@ const TARGETS := [
 	}
 ]
 
-# Aktuell ist in der Test-Mission nur dieses Fahrzeug aktiv.
 const VEHICLES := [
 	{
 		"name": "Car Schlachters",
@@ -42,16 +49,40 @@ const VEHICLES := [
 ]
 
 const TOOLS := [
-	{"id": "Crowbar", "name": "Brecheisen", "description": "Für gewaltsames Öffnen und geeignete Schlösser."},
-	{"id": "SolderingIron", "name": "Lötkolben", "description": "Für elektrische Anlagen und passende Materialien."},
-	{"id": "Axe", "name": "Axt", "description": "Ein kräftiges Werkzeug für grobe Arbeiten."},
-	{"id": "Drill", "name": "Bohrmaschine", "description": "Zum Bohren und für geeignete Materialien."},
-	{"id": "Lockpick", "name": "Dietrich", "description": "Für Schlösser, bei denen Fingerspitzengefühl gefragt ist."},
-	{"id": "HandDrill", "name": "Handbohrer", "description": "Ein handlicher Bohrer für passende Arbeiten."}
+	{
+		"id": "Crowbar",
+		"name": "Brecheisen",
+		"scene": "res://assets/Scenes/Items/Tools/Inventory Item/Crowbar.tscn"
+	},
+	{
+		"id": "SolderingIron",
+		"name": "Lötkolben",
+		"scene": "res://assets/Scenes/Items/Tools/Inventory Item/soldering_iron.tscn"
+	},
+	{
+		"id": "Axe",
+		"name": "Axt",
+		"scene": "res://assets/Scenes/Items/Tools/Inventory Item/Axe.tscn"
+	},
+	{
+		"id": "Drill",
+		"name": "Bohrmaschine",
+		"scene": "res://assets/Scenes/Items/Tools/Inventory Item/drill.tscn"
+	},
+	{
+		"id": "Lockpick",
+		"name": "Dietrich",
+		"scene": "res://assets/Scenes/Items/Tools/Inventory Item/lockpick.tscn"
+	},
+	{
+		"id": "HandDrill",
+		"name": "Handbohrer",
+		"scene": "res://assets/Scenes/Items/Tools/Inventory Item/hand_drill.tscn"
+	}
 ]
 
 const BG := Color(0.018, 0.025, 0.027, 1.0)
-const PANEL := Color(0.035, 0.043, 0.037, 0.97)
+const PANEL := Color(0.035, 0.043, 0.037, 0.98)
 const PANEL_ALT := Color(0.075, 0.073, 0.052, 1.0)
 const GOLD := Color(0.91, 0.75, 0.31, 1.0)
 const GOLD_DARK := Color(0.49, 0.37, 0.14, 1.0)
@@ -61,89 +92,131 @@ const GREEN := Color(0.15, 0.39, 0.19, 1.0)
 const RED := Color(0.43, 0.13, 0.10, 1.0)
 
 
-class ToolDragButton extends Button:
+class ToolInventoryButton extends Button:
+	var controller: Node
 	var tool_id := ""
+	var count_label: Label
 
 	func _get_drag_data(_at_position: Vector2) -> Variant:
+		if not is_instance_valid(controller):
+			return null
+		if not bool(controller.call("_has_available_tool", tool_id)):
+			return null
+
 		var preview := Label.new()
-		preview.text = text
+		preview.text = String(controller.call("_tool_display_name", tool_id))
 		preview.add_theme_color_override("font_color", Color(0.91, 0.75, 0.31, 1.0))
-		preview.add_theme_font_size_override("font_size", 17)
+		preview.add_theme_font_size_override("font_size", 16)
 		set_drag_preview(preview)
-		return {"kind": "clou_tool", "id": tool_id}
+
+		return {
+			"kind": "player_inventory_tool",
+			"tool_id": tool_id
+		}
 
 
 class ToolDropSlot extends PanelContainer:
 	var controller: Node
-	var person: CharacterData
-	var tools_label: Label
+	var crew_index := 0
+	var tool_index := 0
+	var icon: TextureRect
+	var caption: Label
+	var remove_button: Button
 
 	func _can_drop_data(_at_position: Vector2, payload: Variant) -> bool:
 		if not is_instance_valid(controller):
 			return false
-		return bool(controller.call("_can_assign_tool", person, payload))
+		return bool(controller.call("_can_drop_tool", crew_index, tool_index, payload))
 
 	func _drop_data(_at_position: Vector2, payload: Variant) -> void:
-		if is_instance_valid(controller) and typeof(payload) == TYPE_DICTIONARY:
-			var drag_data: Dictionary = payload
-			controller.call("_assign_tool", person, String(drag_data.get("id", "")))
+		if not is_instance_valid(controller) or typeof(payload) != TYPE_DICTIONARY:
+			return
+
+		var drag_data: Dictionary = payload
+		controller.call(
+			"_assign_tool",
+			crew_index,
+			tool_index,
+			String(drag_data.get("tool_id", ""))
+		)
 
 
 var _leader: CharacterData
 var _available_accomplices: Array[CharacterData] = []
-var _selected_accomplices: Array[CharacterData] = []
-var _character_grid = PagedGrid.new()
-var _tool_selection: Dictionary = {}
+var _crew_slots: Array[CharacterData] = []
+var _crew_tool_slots: Array = []
 
+var _character_grid = PagedGrid.new()
+var _editing_crew_slot := -1
+var _active_crew_index := 0
 var _selected_target := 0
 var _selected_vehicle := 0
 
-var _preview_stage: Node3D
-var _preview_model: Node3D
-var _preview_name: Label
-var _preview_stats: Label
+var _animated_previews: Array[Dictionary] = []
+var _tool_preview_textures: Dictionary = {}
+var _tool_inventory_buttons: Dictionary = {}
+var _tool_count_labels: Dictionary = {}
 
-var _target_value: Label
-var _vehicle_value: Label
-var _crew_value: Label
-var _tools_value: Label
-var _main_crew_grid: GridContainer
+var _crew_card_buttons: Array[Button] = []
+var _crew_preview_holders: Array[Control] = []
+var _crew_preview_data: Array[CharacterData] = []
+var _crew_name_labels: Array[Label] = []
+var _crew_stats_labels: Array[Label] = []
+var _crew_remove_buttons: Array[Button] = []
+
+var _crew_tool_headers: Array[Label] = []
+var _tool_drop_slots: Array = []
+
+var _target_button: Button
+var _vehicle_button: Button
+var _inventory_header: Label
 var _status: Label
 var _start_button: Button
 
 var _modal_overlay: ColorRect
 var _modal_body: VBoxContainer
 var _modal_footer: HBoxContainer
-
-var _choice_entries: Array = []
-var _choice_index := 0
-var _choice_callback: Callable
-var _choice_name: Label
-var _choice_subtitle: Label
-var _choice_description: Label
-
-var _crew_modal_grid: GridContainer
-var _crew_count_label: Label
-var _crew_page_label: Label
-
-var _tool_drop_slots: Array[ToolDropSlot] = []
+var _character_grid_container: GridContainer
+var _character_page_label: Label
 
 
 func _ready() -> void:
 	_leader = load(LEADER_RESOURCE) as CharacterData
 	if _leader == null:
 		push_error("Die Hauptfigur konnte nicht geladen werden: " + LEADER_RESOURCE)
-	else:
-		_tool_selection[_leader] = ["Crowbar"]
+
+	_crew_slots.resize(CREW_SIZE)
+	_crew_slots[0] = _leader
+
+	for i in range(CREW_SIZE):
+		_crew_tool_slots.append(["", "", ""])
 
 	_load_accomplices()
 	_character_grid.items_per_page = CHARACTERS_PER_PAGE
 	_character_grid.set_items(_available_accomplices, true)
 
+	PlayerInventory.inventory_changed.connect(_on_player_inventory_changed)
+
 	_build_interface()
-	_refresh_main()
-	if _leader != null:
-		_load_character_preview(_leader)
+	_refresh_all()
+
+
+func _process(delta: float) -> void:
+	# Die Figuren laufen in den SubViewports auf derselben Take-001-Zeitachse
+	# wie die Charaktere in der Mission. Das Looping entspricht dem move-Clip.
+	for i in range(_animated_previews.size() - 1, -1, -1):
+		var preview: Dictionary = _animated_previews[i]
+		var player := preview.get("player") as AnimationPlayer
+
+		if not is_instance_valid(player):
+			_animated_previews.remove_at(i)
+			continue
+
+		player.advance(delta * PREVIEW_ANIMATION_SPEED)
+
+		var end_position := MOVE_END_FRAME / ANIMATION_FPS
+		if player.current_animation_position >= end_position:
+			player.seek(MOVE_LOOP_START_FRAME / ANIMATION_FPS, true)
 
 
 func _load_accomplices() -> void:
@@ -155,6 +228,7 @@ func _load_accomplices() -> void:
 		if data.model == null or data.skills.size() < 3:
 			push_warning("Komplize übersprungen (Modell oder Fähigkeiten fehlen): " + data.resource_path)
 			continue
+
 		_available_accomplices.append(data)
 
 	_available_accomplices.sort_custom(
@@ -172,206 +246,740 @@ func _build_interface() -> void:
 	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(background)
 
-	# Doppelte Rahmenlinie statt moderner, abgerundeter Karten.
 	var outer_frame := Panel.new()
 	outer_frame.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	outer_frame.offset_left = 10
 	outer_frame.offset_top = 10
 	outer_frame.offset_right = -10
 	outer_frame.offset_bottom = -10
-	outer_frame.add_theme_stylebox_override("panel", _panel_style(Color(0, 0, 0, 0), GOLD_DARK))
 	outer_frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	outer_frame.add_theme_stylebox_override(
+		"panel",
+		_panel_style(Color(0, 0, 0, 0), GOLD_DARK)
+	)
 	add_child(outer_frame)
 
 	var margin := MarginContainer.new()
 	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	margin.add_theme_constant_override("margin_left", 28)
-	margin.add_theme_constant_override("margin_top", 22)
-	margin.add_theme_constant_override("margin_right", 28)
-	margin.add_theme_constant_override("margin_bottom", 20)
+	margin.add_theme_constant_override("margin_left", 24)
+	margin.add_theme_constant_override("margin_top", 17)
+	margin.add_theme_constant_override("margin_right", 24)
+	margin.add_theme_constant_override("margin_bottom", 17)
 	add_child(margin)
 
 	var layout := VBoxContainer.new()
-	layout.add_theme_constant_override("separation", 12)
+	layout.add_theme_constant_override("separation", 9)
 	margin.add_child(layout)
+
+	_build_header(layout)
+	_build_target_and_vehicle_row(layout)
+	_build_crew_row(layout)
+	_build_assignment_grid(layout)
+	_build_player_inventory_row(layout)
+	_build_footer(layout)
+
+
+func _build_header(parent: VBoxContainer) -> void:
+	var header := HBoxContainer.new()
+	parent.add_child(header)
+
+	var title := _label("DER CLOU! 2.2", 25, GOLD)
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	header.add_child(title)
+
+	var subtitle := _label("EINBRUCHSVORBEREITUNG", 17, TEXT)
+	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	header.add_child(subtitle)
+
+	parent.add_child(_divider(2))
+
+
+func _build_target_and_vehicle_row(parent: VBoxContainer) -> void:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 12)
+	parent.add_child(row)
+
+	_target_button = _make_button("", 66, PANEL_ALT, GOLD_DARK)
+	_target_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_target_button.pressed.connect(_open_target_grid)
+	row.add_child(_target_button)
+
+	_vehicle_button = _make_button("", 66, PANEL_ALT, GOLD_DARK)
+	_vehicle_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_vehicle_button.pressed.connect(_open_vehicle_grid)
+	row.add_child(_vehicle_button)
+
+
+func _build_crew_row(parent: VBoxContainer) -> void:
+	var heading := HBoxContainer.new()
+	parent.add_child(heading)
+
+	var title := _label("EINBRECHER", 16, GOLD)
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	heading.add_child(title)
+
+	var instruction := _label(
+		"Freie Plätze öffnen die Komplizenauswahl. Ein Klick auf eine besetzte Karte wählt den Einbrecher.",
+		12,
+		MUTED
+	)
+	instruction.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	heading.add_child(instruction)
+
+	var row := HBoxContainer.new()
+	row.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	row.add_theme_constant_override("separation", 10)
+	parent.add_child(row)
+
+	for crew_index in range(CREW_SIZE):
+		var card := Button.new()
+		card.custom_minimum_size = Vector2(0, 205)
+		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		card.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		card.toggle_mode = true
+		card.add_theme_stylebox_override("normal", _button_style(PANEL, GOLD_DARK))
+		card.add_theme_stylebox_override("hover", _button_style(PANEL_ALT, GOLD))
+		card.add_theme_stylebox_override("pressed", _button_style(Color(0.16, 0.14, 0.075, 1.0), GOLD))
+		card.add_theme_stylebox_override("focus", _button_style(PANEL, GOLD))
+
+		var content := VBoxContainer.new()
+		content.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		content.offset_left = 7
+		content.offset_top = 5
+		content.offset_right = -7
+		content.offset_bottom = -5
+		content.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		content.add_theme_constant_override("separation", 4)
+		card.add_child(content)
+
+		var preview_holder := CenterContainer.new()
+		preview_holder.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		preview_holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		content.add_child(preview_holder)
+
+		var name_row := HBoxContainer.new()
+		name_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		content.add_child(name_row)
+
+		var name_label := _label("", 15, GOLD)
+		name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		name_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		name_row.add_child(name_label)
+
+		var remove_button := _make_button("X", 27, RED, GOLD_DARK)
+		remove_button.custom_minimum_size = Vector2(31, 27)
+		remove_button.size_flags_horizontal = Control.SIZE_SHRINK_END
+		remove_button.add_theme_font_size_override("font_size", 11)
+		remove_button.mouse_filter = Control.MOUSE_FILTER_STOP
+		remove_button.visible = false
+		remove_button.pressed.connect(_remove_accomplice.bind(crew_index))
+		name_row.add_child(remove_button)
+
+		var stats_label := _label("", 11, MUTED)
+		stats_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		stats_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		content.add_child(stats_label)
+
+		card.pressed.connect(_on_crew_card_pressed.bind(crew_index))
+		row.add_child(card)
+
+		_crew_card_buttons.append(card)
+		_crew_preview_holders.append(preview_holder)
+		_crew_preview_data.append(null)
+		_crew_name_labels.append(name_label)
+		_crew_stats_labels.append(stats_label)
+		_crew_remove_buttons.append(remove_button)
+
+
+func _build_assignment_grid(parent: VBoxContainer) -> void:
+	var panel := _make_panel(PANEL)
+	panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	parent.add_child(panel)
+
+	var layout := VBoxContainer.new()
+	layout.add_theme_constant_override("separation", 6)
+	panel.add_child(layout)
 
 	var heading := HBoxContainer.new()
 	layout.add_child(heading)
 
-	var title := _label("DER CLOU! 2.2", 28, GOLD)
+	var title := _label("WERKZEUGE ZUTEILEN", 16, GOLD)
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	heading.add_child(title)
 
-	var section_title := _label("EINBRUCH PLANEN", 20, TEXT)
-	section_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	heading.add_child(section_title)
+	var subtitle := _label("Drei Plätze pro Einbrecher · Werkzeuge können auf alle vier verteilt werden", 12, MUTED)
+	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	heading.add_child(subtitle)
 
-	layout.add_child(_divider(2))
+	var columns := GridContainer.new()
+	columns.columns = CREW_SIZE
+	columns.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	columns.add_theme_constant_override("h_separation", 10)
+	columns.add_theme_constant_override("v_separation", 4)
+	layout.add_child(columns)
 
-	var content := HBoxContainer.new()
-	content.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	content.add_theme_constant_override("separation", 18)
-	layout.add_child(content)
+	for crew_index in range(CREW_SIZE):
+		var crew_panel := _make_panel(PANEL_ALT)
+		crew_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		columns.add_child(crew_panel)
 
-	# Links bleibt die Hauptfigur als 3D-Figur sichtbar – ähnlich wie im Original.
-	var portrait_panel := _make_panel(PANEL)
-	portrait_panel.custom_minimum_size.x = 360
-	content.add_child(portrait_panel)
+		var crew_layout := VBoxContainer.new()
+		crew_layout.add_theme_constant_override("separation", 5)
+		crew_panel.add_child(crew_layout)
 
-	var portrait_layout := VBoxContainer.new()
-	portrait_layout.add_theme_constant_override("separation", 7)
-	portrait_panel.add_child(portrait_layout)
+		var crew_header := _label("", 14, GOLD)
+		crew_header.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		crew_layout.add_child(crew_header)
+		_crew_tool_headers.append(crew_header)
 
-	_preview_name = _label("MATT TUCKER", 19, GOLD)
-	_preview_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	portrait_layout.add_child(_preview_name)
+		var slot_row := HBoxContainer.new()
+		slot_row.add_theme_constant_override("separation", 5)
+		crew_layout.add_child(slot_row)
 
-	_create_preview(portrait_layout)
+		var slots_for_crew: Array[ToolDropSlot] = []
+		for tool_index in range(MAX_TOOLS_PER_PERSON):
+			var slot := ToolDropSlot.new()
+			slot.controller = self
+			slot.crew_index = crew_index
+			slot.tool_index = tool_index
+			slot.custom_minimum_size = Vector2(0, 92)
+			slot.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			slot.add_theme_stylebox_override("panel", _panel_style(PANEL, GOLD_DARK))
+			slot.mouse_filter = Control.MOUSE_FILTER_STOP
 
-	_preview_stats = _label("", 14, TEXT)
-	_preview_stats.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_preview_stats.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	portrait_layout.add_child(_preview_stats)
+			var slot_layout := VBoxContainer.new()
+			slot_layout.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			slot_layout.add_theme_constant_override("separation", 2)
+			slot.add_child(slot_layout)
 
-	portrait_layout.add_child(_divider(1))
-	var portrait_note := _label("HAUPTFIGUR", 12, MUTED)
-	portrait_note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	portrait_layout.add_child(portrait_note)
+			var icon := TextureRect.new()
+			icon.custom_minimum_size = Vector2(62, 45)
+			icon.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			slot_layout.add_child(icon)
 
-	# Rechts werden die aktuell gewählten Bestandteile knapp angezeigt.
-	var right_column := VBoxContainer.new()
-	right_column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	right_column.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	right_column.add_theme_constant_override("separation", 12)
-	content.add_child(right_column)
+			var caption := _label("FREI", 10, MUTED)
+			caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			caption.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			caption.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			slot_layout.add_child(caption)
 
-	var selection_row := HBoxContainer.new()
-	selection_row.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	selection_row.add_theme_constant_override("separation", 12)
-	right_column.add_child(selection_row)
+			var remove_button := _make_button("X", 20, RED, GOLD_DARK)
+			remove_button.custom_minimum_size = Vector2(25, 20)
+			remove_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+			remove_button.add_theme_font_size_override("font_size", 9)
+			remove_button.mouse_filter = Control.MOUSE_FILTER_STOP
+			remove_button.visible = false
+			remove_button.pressed.connect(
+				_remove_assigned_tool.bind(crew_index, tool_index)
+			)
+			slot_layout.add_child(remove_button)
 
-	var target_panel := _make_info_panel("EINBRUCHSZIEL")
-	target_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	selection_row.add_child(target_panel)
-	_target_value = target_panel.get_meta("value_label")
+			slot.icon = icon
+			slot.caption = caption
+			slot.remove_button = remove_button
 
-	var vehicle_panel := _make_info_panel("FLUCHTFAHRZEUG")
-	vehicle_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	selection_row.add_child(vehicle_panel)
-	_vehicle_value = vehicle_panel.get_meta("value_label")
+			slot_row.add_child(slot)
+			slots_for_crew.append(slot)
 
-	var crew_panel := _make_panel(PANEL)
-	crew_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	right_column.add_child(crew_panel)
-
-	var crew_layout := VBoxContainer.new()
-	crew_layout.add_theme_constant_override("separation", 8)
-	crew_panel.add_child(crew_layout)
-
-	var crew_header := HBoxContainer.new()
-	crew_layout.add_child(crew_header)
-
-	var crew_title := _label("KOMPLIZEN", 17, GOLD)
-	crew_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	crew_header.add_child(crew_title)
-
-	_crew_value = _label("", 13, MUTED)
-	crew_value.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	crew_header.add_child(_crew_value)
-
-	_main_crew_grid = GridContainer.new()
-	_main_crew_grid.columns = 2
-	_main_crew_grid.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_main_crew_grid.add_theme_constant_override("h_separation", 8)
-	_main_crew_grid.add_theme_constant_override("v_separation", 8)
-	crew_layout.add_child(_main_crew_grid)
-
-	var tools_summary := HBoxContainer.new()
-	crew_layout.add_child(tools_summary)
-
-	var tools_title := _label("AUSRÜSTUNG", 12, GOLD)
-	tools_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	tools_summary.add_child(tools_title)
-
-	_tools_value = _label("", 13, TEXT)
-	_tools_value.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	tools_summary.add_child(_tools_value)
-
-	layout.add_child(_divider(1))
-
-	# Die untere Leiste übernimmt die Funktion der alten Symbolleiste.
-	var toolbar := _make_panel(Color(0.12, 0.105, 0.065, 1.0))
-	toolbar.custom_minimum_size.y = 78
-	layout.add_child(toolbar)
-
-	var toolbar_row := HBoxContainer.new()
-	toolbar_row.add_theme_constant_override("separation", 8)
-	toolbar.add_child(toolbar_row)
-
-	toolbar_row.add_child(_toolbar_button("⌖  ZIEL", _open_target_window))
-	toolbar_row.add_child(_toolbar_button("↗  FAHRZEUG", _open_vehicle_window))
-	toolbar_row.add_child(_toolbar_button("♟  KOMPLIZEN", _open_crew_window))
-	toolbar_row.add_child(_toolbar_button("⚒  WERKZEUGE", _open_tools_window))
-
-	var spacer := Control.new()
-	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	toolbar_row.add_child(spacer)
-
-	var cash_label := _label("$ 0", 18, GOLD)
-	cash_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	cash_label.custom_minimum_size.x = 110
-	cash_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	toolbar_row.add_child(cash_label)
-
-	var cancel_button := _make_button("✕  ABBRECHEN", 54, RED, GOLD_DARK)
-	cancel_button.custom_minimum_size.x = 165
-	cancel_button.pressed.connect(_abort_plan)
-	toolbar_row.add_child(cancel_button)
-
-	_start_button = _make_button("✓  EINBRUCH", 54, GREEN, GOLD)
-	_start_button.custom_minimum_size.x = 170
-	_start_button.pressed.connect(_start_mission)
-	toolbar_row.add_child(_start_button)
-
-	_status = _label("Wähle Ziel, Fahrzeug, Crew und Ausrüstung.", 13, MUTED)
-	_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	layout.add_child(_status)
+		_tool_drop_slots.append(slots_for_crew)
 
 
-func _make_info_panel(title_text: String) -> PanelContainer:
-	var panel := _make_panel(PANEL)
+func _build_player_inventory_row(parent: VBoxContainer) -> void:
+	var panel := _make_panel(Color(0.105, 0.092, 0.055, 1.0))
+	panel.custom_minimum_size.y = 165
+	parent.add_child(panel)
+
 	var layout := VBoxContainer.new()
-	layout.add_theme_constant_override("separation", 8)
+	layout.add_theme_constant_override("separation", 5)
 	panel.add_child(layout)
 
-	layout.add_child(_label(title_text, 13, GOLD))
-	var value := _label("", 22, TEXT)
-	value.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	layout.add_child(value)
+	_inventory_header = _label("SPIELERINVENTAR", 15, GOLD)
+	layout.add_child(_inventory_header)
 
-	var hint := _label("Mit der Symbolleiste ändern", 12, MUTED)
+	var hint := _label(
+		"Ziehe ein Werkzeug auf einen der zwölf Plätze. Die Zahl zeigt den freien Bestand / Gesamtbestand.",
+		11,
+		MUTED
+	)
 	layout.add_child(hint)
 
-	panel.set_meta("value_label", value)
-	return panel
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
+	scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	layout.add_child(scroll)
+
+	var tool_row := HBoxContainer.new()
+	tool_row.add_theme_constant_override("separation", 8)
+	tool_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(tool_row)
+
+	for entry in TOOLS:
+		var button := ToolInventoryButton.new()
+		button.controller = self
+		button.tool_id = entry["id"]
+		button.custom_minimum_size = Vector2(145, 105)
+		button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		button.add_theme_stylebox_override("normal", _button_style(PANEL_ALT, GOLD_DARK))
+		button.add_theme_stylebox_override("hover", _button_style(Color(0.16, 0.14, 0.075, 1.0), GOLD))
+		button.add_theme_stylebox_override("pressed", _button_style(Color(0.19, 0.16, 0.085, 1.0), GOLD))
+		button.add_theme_stylebox_override("disabled", _button_style(Color(0.045, 0.05, 0.04, 1.0), Color(0.24, 0.22, 0.15, 1.0)))
+
+		var card_layout := VBoxContainer.new()
+		card_layout.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		card_layout.offset_left = 4
+		card_layout.offset_top = 4
+		card_layout.offset_right = -4
+		card_layout.offset_bottom = -4
+		card_layout.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		card_layout.add_theme_constant_override("separation", 1)
+		button.add_child(card_layout)
+
+		var preview_container := _create_tool_preview(
+			card_layout,
+			entry["id"],
+			Vector2(130, 67)
+		)
+
+		var tool_name := _label(entry["name"], 11, TEXT)
+		tool_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		tool_name.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		card_layout.add_child(tool_name)
+
+		var count_label := _label("", 10, GOLD)
+		count_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		count_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		card_layout.add_child(count_label)
+
+		button.count_label = count_label
+		tool_row.add_child(button)
+
+		_tool_inventory_buttons[entry["id"]] = button
+		_tool_count_labels[entry["id"]] = count_label
 
 
-func _create_preview(parent: VBoxContainer) -> void:
+func _build_footer(parent: VBoxContainer) -> void:
+	parent.add_child(_divider(1))
+
+	var footer := HBoxContainer.new()
+	footer.add_theme_constant_override("separation", 8)
+	parent.add_child(footer)
+
+	_status = _label("Wähle die Crew und verteile die vorhandenen Werkzeuge.", 12, MUTED)
+	_status.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	footer.add_child(_status)
+
+	var cancel_button := _make_button("✕  ABBRECHEN", 42, RED, GOLD_DARK)
+	cancel_button.custom_minimum_size.x = 150
+	cancel_button.pressed.connect(_abort_plan)
+	footer.add_child(cancel_button)
+
+	_start_button = _make_button("✓  EINBRUCH", 42, GREEN, GOLD)
+	_start_button.custom_minimum_size.x = 165
+	_start_button.pressed.connect(_start_mission)
+	footer.add_child(_start_button)
+
+
+func _refresh_all() -> void:
+	_refresh_target_and_vehicle()
+	_refresh_crew_cards()
+	_refresh_tool_slots()
+	_refresh_tool_inventory()
+	_refresh_start_button()
+
+
+func _refresh_target_and_vehicle() -> void:
+	if _target_button != null:
+		_target_button.text = "EINBRUCHSZIEL\n" + TARGETS[_selected_target]["name"]
+	if _vehicle_button != null:
+		_vehicle_button.text = "FLUCHTFAHRZEUG\n" + VEHICLES[_selected_vehicle]["name"]
+
+
+func _refresh_crew_cards() -> void:
+	for crew_index in range(CREW_SIZE):
+		var data: CharacterData = _crew_slots[crew_index]
+		var card: Button = _crew_card_buttons[crew_index]
+		var preview_holder: Control = _crew_preview_holders[crew_index]
+
+		card.button_pressed = crew_index == _active_crew_index
+
+		if data != _crew_preview_data[crew_index]:
+			for child in preview_holder.get_children():
+				preview_holder.remove_child(child)
+				child.queue_free()
+
+			if data != null:
+				_create_character_preview(
+					preview_holder,
+					data,
+					Vector2(150, 145)
+				)
+			else:
+				var empty_label := _label("＋", 42, MUTED)
+				preview_holder.add_child(empty_label)
+
+			_crew_preview_data[crew_index] = data
+
+		if data != null:
+			_crew_name_labels[crew_index].text = data.display_name
+			_crew_stats_labels[crew_index].text = "Tempo %.1f  ·  Traglast %.0f" % [
+				data.speed,
+				data.max_capacity
+			]
+		elif crew_index == 0:
+			_crew_name_labels[crew_index].text = "Matt Tucker fehlt"
+			_crew_stats_labels[crew_index].text = "Hauptfigur konnte nicht geladen werden"
+		else:
+			_crew_name_labels[crew_index].text = "KOMPLIZE %d AUSWÄHLEN" % crew_index
+			_crew_stats_labels[crew_index].text = "Freier Crew-Platz"
+
+		_crew_remove_buttons[crew_index].visible = crew_index > 0 and data != null
+
+
+func _refresh_tool_slots() -> void:
+	for crew_index in range(CREW_SIZE):
+		var data: CharacterData = _crew_slots[crew_index]
+		if data != null:
+			_crew_tool_headers[crew_index].text = data.display_name
+		else:
+			_crew_tool_headers[crew_index].text = "KOMPLIZE %d (FREI)" % crew_index
+
+		for tool_index in range(MAX_TOOLS_PER_PERSON):
+			var slot: ToolDropSlot = _tool_drop_slots[crew_index][tool_index]
+			var tool_id := String(_crew_tool_slots[crew_index][tool_index])
+
+			slot.icon.texture = _tool_preview_textures.get(tool_id) as Texture2D
+			slot.icon.visible = tool_id != ""
+			slot.caption.text = _tool_display_name(tool_id) if tool_id != "" else (
+				"Komplize wählen" if data == null else "FREI"
+			)
+			slot.caption.add_theme_color_override(
+				"font_color",
+				TEXT if tool_id != "" else MUTED
+			)
+			slot.remove_button.visible = tool_id != ""
+			slot.mouse_filter = (
+				Control.MOUSE_FILTER_STOP if data != null else Control.MOUSE_FILTER_IGNORE
+			)
+
+
+func _refresh_tool_inventory() -> void:
+	var assigned_counts := _get_assigned_tool_counts()
+
+	for entry in TOOLS:
+		var tool_id: String = entry["id"]
+		var button: ToolInventoryButton = _tool_inventory_buttons[tool_id]
+		var owned_count := PlayerInventory.get_tool_count(tool_id)
+		var available_count := maxi(owned_count - int(assigned_counts.get(tool_id, 0)), 0)
+
+		button.visible = owned_count > 0
+		button.disabled = available_count <= 0
+		button.count_label.text = "%d frei / %d" % [
+			available_count,
+			owned_count
+		]
+
+	if _inventory_header != null:
+		_inventory_header.text = "SPIELERINVENTAR  ·  %d verschiedene Werkzeuge" % (
+			PlayerInventory.get_owned_tool_ids().size()
+		)
+
+
+func _refresh_start_button() -> void:
+	if _start_button != null:
+		_start_button.disabled = _leader == null or _crew_slots[0] == null
+
+
+func _on_crew_card_pressed(crew_index: int) -> void:
+	if crew_index < 0 or crew_index >= CREW_SIZE:
+		return
+
+	if _crew_slots[crew_index] == null:
+		if crew_index > 0:
+			_open_character_grid(crew_index)
+		return
+
+	_active_crew_index = crew_index
+	_refresh_crew_cards()
+	_set_status("Werkzeuge für %s ausgewählt. Du kannst sie unten auf jeden Crew-Platz ziehen." % (
+		_crew_slots[crew_index].display_name
+	))
+
+
+func _remove_accomplice(crew_index: int) -> void:
+	if crew_index <= 0 or crew_index >= CREW_SIZE:
+		return
+
+	_crew_slots[crew_index] = null
+	_crew_tool_slots[crew_index] = ["", "", ""]
+
+	if _active_crew_index == crew_index:
+		_active_crew_index = 0
+
+	_refresh_all()
+	_set_status("Komplize entfernt. Die zugewiesenen Werkzeuge sind wieder verfügbar.")
+
+
+func _selected_crew() -> Array[CharacterData]:
+	var result: Array[CharacterData] = []
+	for data in _crew_slots:
+		if data != null:
+			result.append(data)
+	return result
+
+
+func _open_target_grid() -> void:
+	_show_modal("EINBRUCHSZIEL AUSWÄHLEN", Vector2(1100, 520))
+
+	var grid := GridContainer.new()
+	grid.columns = 3
+	grid.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	grid.add_theme_constant_override("h_separation", 10)
+	grid.add_theme_constant_override("v_separation", 10)
+	_modal_body.add_child(grid)
+
+	for index in range(TARGETS.size()):
+		var entry: Dictionary = TARGETS[index]
+		var button := _make_button(
+			entry["name"] + "\n" + entry["subtitle"] + "\n\n" + entry["description"],
+			180,
+			PANEL_ALT,
+			GOLD_DARK if index != _selected_target else GOLD
+		)
+		button.custom_minimum_size.x = 300
+		button.add_theme_font_size_override("font_size", 15)
+		button.pressed.connect(_select_target.bind(index))
+		grid.add_child(button)
+
+	_add_modal_close_button()
+
+
+func _select_target(index: int) -> void:
+	if index < 0 or index >= TARGETS.size():
+		return
+
+	_selected_target = index
+	_close_modal()
+	_refresh_target_and_vehicle()
+	_set_status("Einbruchsziel: " + TARGETS[index]["name"])
+
+
+func _open_vehicle_grid() -> void:
+	_show_modal("FLUCHTFAHRZEUG AUSWÄHLEN", Vector2(900, 440))
+
+	var grid := GridContainer.new()
+	grid.columns = 3
+	grid.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	grid.add_theme_constant_override("h_separation", 10)
+	_modal_body.add_child(grid)
+
+	for index in range(VEHICLES.size()):
+		var entry: Dictionary = VEHICLES[index]
+		var button := _make_button(
+			entry["name"] + "\n" + entry["subtitle"] + "\n\n" + entry["description"],
+			170,
+			PANEL_ALT,
+			GOLD_DARK if index != _selected_vehicle else GOLD
+		)
+		button.custom_minimum_size.x = 300
+		button.pressed.connect(_select_vehicle.bind(index))
+		grid.add_child(button)
+
+	_add_modal_close_button()
+
+
+func _select_vehicle(index: int) -> void:
+	if index < 0 or index >= VEHICLES.size():
+		return
+
+	_selected_vehicle = index
+	_close_modal()
+	_refresh_target_and_vehicle()
+	_set_status("Fluchtfahrzeug: " + VEHICLES[index]["name"])
+
+
+func _open_character_grid(crew_index: int) -> void:
+	if crew_index <= 0 or crew_index >= CREW_SIZE:
+		return
+
+	_editing_crew_slot = crew_index
+	_character_grid.set_items(_available_accomplices, true)
+
+	_show_modal(
+		"KOMPLIZEN AUSWÄHLEN · PLATZ %d" % crew_index,
+		Vector2(1580, 890)
+	)
+
+	_modal_body.add_child(_label(
+		"Wähle genau einen Komplizen für diesen Platz. Bereits in der Crew befindliche Personen sind nicht erneut verfügbar.",
+		13,
+		TEXT
+	))
+
+	_character_grid_container = GridContainer.new()
+	_character_grid_container.columns = CHARACTER_GRID_COLUMNS
+	_character_grid_container.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_character_grid_container.add_theme_constant_override("h_separation", 7)
+	_character_grid_container.add_theme_constant_override("v_separation", 7)
+	_modal_body.add_child(_character_grid_container)
+
+	var page_controls := HBoxContainer.new()
+	page_controls.add_theme_constant_override("separation", 8)
+	_modal_body.add_child(page_controls)
+
+	var previous := _make_button("◀  ZURÜCK", 36, PANEL_ALT, GOLD_DARK)
+	previous.custom_minimum_size.x = 145
+	previous.pressed.connect(_previous_character_page)
+	page_controls.add_child(previous)
+
+	_character_page_label = _label("", 13, MUTED)
+	_character_page_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_character_page_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	page_controls.add_child(_character_page_label)
+
+	var next := _make_button("WEITER  ▶", 36, PANEL_ALT, GOLD_DARK)
+	next.custom_minimum_size.x = 145
+	next.pressed.connect(_next_character_page)
+	page_controls.add_child(next)
+
+	_add_modal_close_button()
+	_refresh_character_grid()
+
+
+func _refresh_character_grid() -> void:
+	if not is_instance_valid(_character_grid_container):
+		return
+
+	for child in _character_grid_container.get_children():
+		_character_grid_container.remove_child(child)
+		child.queue_free()
+
+	for data in _character_grid.get_current_page_items():
+		var already_selected := _is_character_in_other_slot(data, _editing_crew_slot)
+		var card := Button.new()
+		card.custom_minimum_size = Vector2(0, 250)
+		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		card.disabled = already_selected
+		card.add_theme_stylebox_override("normal", _button_style(PANEL_ALT, GOLD_DARK))
+		card.add_theme_stylebox_override("hover", _button_style(Color(0.16, 0.14, 0.075, 1.0), GOLD))
+		card.add_theme_stylebox_override("disabled", _button_style(Color(0.045, 0.05, 0.04, 1.0), Color(0.24, 0.22, 0.15, 1.0)))
+
+		var content := VBoxContainer.new()
+		content.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		content.offset_left = 4
+		content.offset_top = 4
+		content.offset_right = -4
+		content.offset_bottom = -4
+		content.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		content.add_theme_constant_override("separation", 3)
+		card.add_child(content)
+
+		_create_character_preview(content, data, Vector2(170, 160))
+
+		var name_label := _label(data.display_name, 13, GOLD)
+		name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		name_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		content.add_child(name_label)
+
+		var skills := _get_character_skills(data)
+		var details := _label(
+			"Tempo %.1f  ·  Traglast %.0f\n%d / %d / %d" % [
+				data.speed,
+				data.max_capacity,
+				skills[0],
+				skills[1],
+				skills[2]
+			],
+			10,
+			MUTED
+		)
+		details.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		details.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		content.add_child(details)
+
+		if already_selected:
+			var selected_label := _label("BEREITS AUSGEWÄHLT", 9, MUTED)
+			selected_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			selected_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			content.add_child(selected_label)
+
+		card.pressed.connect(_choose_accomplice.bind(data))
+		_character_grid_container.add_child(card)
+
+	if _character_grid_container.get_child_count() == 0:
+		_character_grid_container.add_child(
+			_label("Keine spielbaren Komplizen gefunden.", 14, MUTED)
+		)
+
+	_character_page_label.text = "SEITE %d / %d" % [
+		_character_grid.get_current_page_number(),
+		maxi(_character_grid.get_page_count(), 1)
+	]
+
+
+func _is_character_in_other_slot(data: CharacterData, ignored_slot: int) -> bool:
+	for i in range(1, CREW_SIZE):
+		if i == ignored_slot:
+			continue
+		if _crew_slots[i] == data:
+			return true
+	return false
+
+
+func _choose_accomplice(data: CharacterData) -> void:
+	if _editing_crew_slot <= 0 or _editing_crew_slot >= CREW_SIZE:
+		return
+	if data == null or _is_character_in_other_slot(data, _editing_crew_slot):
+		return
+
+	_crew_slots[_editing_crew_slot] = data
+	_crew_tool_slots[_editing_crew_slot] = ["", "", ""]
+	_active_crew_index = _editing_crew_slot
+
+	_close_modal()
+	_refresh_all()
+	_set_status("%s wurde in die Crew aufgenommen." % data.display_name)
+
+
+func _previous_character_page() -> void:
+	if _character_grid.previous_page():
+		_refresh_character_grid()
+
+
+func _next_character_page() -> void:
+	if _character_grid.next_page():
+		_refresh_character_grid()
+
+
+func _create_character_preview(
+	parent: Control,
+	data: CharacterData,
+	preview_size: Vector2
+) -> void:
+	if data == null or data.model == null:
+		return
+
 	var container := SubViewportContainer.new()
-	container.custom_minimum_size = Vector2(320, 340)
-	container.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	container.custom_minimum_size = preview_size
+	container.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	container.stretch = true
 	container.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	parent.add_child(container)
 
 	var viewport := SubViewport.new()
-	viewport.size = Vector2i(640, 680)
+	viewport.size = Vector2i(
+		maxi(int(preview_size.x * 2.0), 64),
+		maxi(int(preview_size.y * 2.0), 64)
+	)
 	viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	viewport.transparent_bg = false
 	container.add_child(viewport)
 
-	_preview_stage = Node3D.new()
-	viewport.add_child(_preview_stage)
+	var stage := Node3D.new()
+	viewport.add_child(stage)
 
 	var environment := Environment.new()
 	environment.background_mode = Environment.BG_COLOR
@@ -382,7 +990,7 @@ func _create_preview(parent: VBoxContainer) -> void:
 
 	var world_environment := WorldEnvironment.new()
 	world_environment.environment = environment
-	_preview_stage.add_child(world_environment)
+	stage.add_child(world_environment)
 
 	var camera := Camera3D.new()
 	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
@@ -390,49 +998,182 @@ func _create_preview(parent: VBoxContainer) -> void:
 	camera.size = 4.8
 	camera.position = Vector3(0.0, 1.2, 5.2)
 	camera.look_at(Vector3(0.0, 1.0, 0.0), Vector3.UP)
-	_preview_stage.add_child(camera)
+	stage.add_child(camera)
 
 	var light := DirectionalLight3D.new()
 	light.rotation_degrees = Vector3(-32.0, -25.0, 0.0)
 	light.light_energy = 2.0
-	_preview_stage.add_child(light)
-
-
-func _load_character_preview(data: CharacterData) -> void:
-	if not is_instance_valid(_preview_stage) or data == null:
-		return
-
-	_preview_name.text = data.display_name.to_upper()
-	var skills := _get_character_skills(data)
-	_preview_stats.text = "TEMPO %.1f    TRAGLAST %.0f\nFÄHIGKEITEN  %d / %d / %d" % [
-		data.speed,
-		data.max_capacity,
-		skills[0],
-		skills[1],
-		skills[2]
-	]
-
-	if is_instance_valid(_preview_model):
-		_preview_model.queue_free()
-		_preview_model = null
-
-	if data.model == null:
-		return
+	stage.add_child(light)
 
 	var model_instance := data.model.instantiate()
-	if model_instance == null:
-		_set_status("Das Modell von %s konnte nicht instanziiert werden." % data.display_name)
-		return
-	if not model_instance is Node3D:
-		model_instance.free()
-		_set_status("Das Modell von %s ist keine 3D-Szene." % data.display_name)
+	if model_instance == null or not model_instance is Node3D:
+		if model_instance != null:
+			model_instance.free()
+		push_warning("Charaktermodell konnte nicht angezeigt werden: " + data.display_name)
 		return
 
-	_preview_model = model_instance
-	_preview_stage.add_child(_preview_model)
-	_preview_model.scale = Vector3(10.0, 10.0, 10.0)
-	_preview_model.position.y -= 0.3
-	_preview_model.rotation.y = deg_to_rad(90.0)
+	var model := model_instance as Node3D
+	stage.add_child(model)
+	model.scale = Vector3(10.0, 10.0, 10.0)
+	model.position.y -= 0.3
+	model.rotation.y = deg_to_rad(90.0)
+
+	var animation_player := _find_character_animation_player(model)
+	if animation_player != null and animation_player.has_animation("Take 001"):
+		animation_player.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
+		animation_player.play("Take 001")
+		animation_player.seek(MOVE_START_FRAME / ANIMATION_FPS, true)
+
+		_animated_previews.append({
+			"player": animation_player,
+			"loop_start": MOVE_LOOP_START_FRAME / ANIMATION_FPS,
+			"loop_end": MOVE_END_FRAME / ANIMATION_FPS
+		})
+
+
+func _find_character_animation_player(model: Node3D) -> AnimationPlayer:
+	if model.get_child_count() > 1 and model.get_child(1) is AnimationPlayer:
+		return model.get_child(1) as AnimationPlayer
+
+	return model.find_child("AnimationPlayer", true, false) as AnimationPlayer
+
+
+func _create_tool_preview(
+	parent: Control,
+	tool_id: String,
+	preview_size: Vector2
+) -> SubViewportContainer:
+	var container := SubViewportContainer.new()
+	container.custom_minimum_size = preview_size
+	container.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	container.stretch = true
+	container.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(container)
+
+	var viewport := SubViewport.new()
+	viewport.size = Vector2i(
+		maxi(int(preview_size.x * 2.0), 64),
+		maxi(int(preview_size.y * 2.0), 64)
+	)
+	viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	viewport.transparent_bg = false
+	container.add_child(viewport)
+
+	var stage := Node3D.new()
+	viewport.add_child(stage)
+
+	var environment := Environment.new()
+	environment.background_mode = Environment.BG_COLOR
+	environment.background_color = Color(0.025, 0.035, 0.03, 1.0)
+	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	environment.ambient_light_color = Color(0.85, 0.82, 0.72, 1.0)
+	environment.ambient_light_energy = 1.0
+
+	var world_environment := WorldEnvironment.new()
+	world_environment.environment = environment
+	stage.add_child(world_environment)
+
+	var camera := Camera3D.new()
+	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
+	camera.current = true
+	camera.size = 1.8
+	camera.position = Vector3(0.0, 0.0, 4.0)
+	camera.look_at(Vector3.ZERO, Vector3.UP)
+	stage.add_child(camera)
+
+	var light := DirectionalLight3D.new()
+	light.rotation_degrees = Vector3(-35.0, -25.0, 0.0)
+	light.light_energy = 2.2
+	stage.add_child(light)
+
+	var entry := _get_tool_entry(tool_id)
+	if entry.is_empty():
+		return container
+
+	var packed := load(entry["scene"]) as PackedScene
+	if packed == null:
+		push_warning("Werkzeugvorschau konnte nicht geladen werden: " + tool_id)
+		return container
+
+	# Nur das eigentliche Modell in die Vorschau übernehmen, nicht das
+	# Loot-/Tool-Skript oder die interaktive Area3D des Spielobjekts.
+	var item_root := packed.instantiate() as Node3D
+	if item_root == null:
+		return container
+
+	var visual: Node3D
+	for child in item_root.get_children():
+		if child is Node3D and not child is CollisionObject3D:
+			visual = child as Node3D
+			break
+
+	if visual == null:
+		item_root.free()
+		return container
+
+	item_root.remove_child(visual)
+	item_root.free()
+	stage.add_child(visual)
+
+	call_deferred("_frame_tool_preview", stage, visual, camera)
+	_tool_preview_textures[tool_id] = viewport.get_texture()
+	return container
+
+
+func _frame_tool_preview(stage: Node3D, visual: Node3D, camera: Camera3D) -> void:
+	if not is_instance_valid(stage) or not is_instance_valid(visual) or not is_instance_valid(camera):
+		return
+
+	var bounds := AABB()
+	var found_mesh := false
+
+	for node in stage.find_children("*", "MeshInstance3D", true, false):
+		var mesh_instance := node as MeshInstance3D
+		if mesh_instance.mesh == null:
+			continue
+
+		var relative_transform := stage.global_transform.affine_inverse() * mesh_instance.global_transform
+		var mesh_bounds := relative_transform * mesh_instance.get_aabb()
+
+		if not found_mesh:
+			bounds = mesh_bounds
+			found_mesh = true
+		else:
+			bounds = bounds.merge(mesh_bounds)
+
+	if not found_mesh:
+		return
+
+	var center := bounds.get_center()
+	visual.position -= center
+
+	var largest_dimension := maxf(
+		maxf(bounds.size.x, bounds.size.y),
+		bounds.size.z
+	)
+	largest_dimension = maxf(largest_dimension, 0.15)
+
+	camera.size = largest_dimension * 1.55
+	camera.position = Vector3(0.0, 0.0, largest_dimension * 3.0)
+	camera.look_at(Vector3.ZERO, Vector3.UP)
+
+
+func _build_tool_preview_texture(tool_id: String) -> Texture2D:
+	if _tool_preview_textures.has(tool_id):
+		return _tool_preview_textures[tool_id] as Texture2D
+	return null
+
+
+func _get_tool_entry(tool_id: String) -> Dictionary:
+	for entry in TOOLS:
+		if entry["id"] == tool_id:
+			return entry
+	return {}
+
+
+func _tool_display_name(tool_id: String) -> String:
+	var entry := _get_tool_entry(tool_id)
+	return String(entry.get("name", ""))
 
 
 func _get_character_skills(data: CharacterData) -> Array[int]:
@@ -445,82 +1186,144 @@ func _get_character_skills(data: CharacterData) -> Array[int]:
 	return result
 
 
-func _refresh_main() -> void:
-	if _target_value != null:
-		_target_value.text = TARGETS[_selected_target]["name"]
-	if _vehicle_value != null:
-		_vehicle_value.text = VEHICLES[_selected_vehicle]["name"]
+func _get_assigned_tool_counts(
+	exclude_crew_index: int = -1,
+	exclude_tool_index: int = -1
+) -> Dictionary:
+	var counts: Dictionary = {}
 
-	var crew := _selected_crew()
-	if _crew_value != null:
-		_crew_value.text = "%d / 4 Personen" % crew.size()
+	for crew_index in range(CREW_SIZE):
+		for tool_index in range(MAX_TOOLS_PER_PERSON):
+			if crew_index == exclude_crew_index and tool_index == exclude_tool_index:
+				continue
 
-	if _tools_value != null:
-		var total_tools := 0
-		for data in crew:
-			total_tools += _get_tools(data).size()
-		_tools_value.text = "%d Werkzeuge" % total_tools
+			var tool_id := String(_crew_tool_slots[crew_index][tool_index])
+			if tool_id == "":
+				continue
 
-	if _main_crew_grid != null:
-		for child in _main_crew_grid.get_children():
-			_main_crew_grid.remove_child(child)
-			child.queue_free()
+			counts[tool_id] = int(counts.get(tool_id, 0)) + 1
 
-		for slot in range(4):
-			var button_text := ""
-			if slot < crew.size():
-				var data: CharacterData = crew[slot]
-				button_text = "%d  %s\n%d Werkzeuge" % [
-					slot + 1,
-					data.display_name,
-					_get_tools(data).size()
-				]
-			else:
-				button_text = "%d  FREIER PLATZ\nKomplizen auswählen" % (slot + 1)
-
-			var slot_button := _make_button(button_text, 68, PANEL_ALT, GOLD_DARK)
-			slot_button.add_theme_font_size_override("font_size", 15)
-			slot_button.pressed.connect(_open_crew_window)
-			_main_crew_grid.add_child(slot_button)
-
-	if _start_button != null:
-		_start_button.disabled = _leader == null
+	return counts
 
 
-func _selected_crew() -> Array[CharacterData]:
-	var crew: Array[CharacterData] = []
-	if _leader != null:
-		crew.append(_leader)
-	crew.append_array(_selected_accomplices)
-	return crew
+func _get_available_tool_count(
+	tool_id: String,
+	exclude_crew_index: int = -1,
+	exclude_tool_index: int = -1
+) -> int:
+	var owned_count := PlayerInventory.get_tool_count(tool_id)
+	var assigned_counts := _get_assigned_tool_counts(
+		exclude_crew_index,
+		exclude_tool_index
+	)
+
+	return maxi(owned_count - int(assigned_counts.get(tool_id, 0)), 0)
 
 
-func _get_tools(data: CharacterData) -> Array:
-	if not _tool_selection.has(data):
-		_tool_selection[data] = []
-	return _tool_selection[data]
+func _has_available_tool(tool_id: String) -> bool:
+	return _get_available_tool_count(tool_id) > 0
 
 
-func _tool_display_name(tool_id: String) -> String:
+func _can_drop_tool(
+	crew_index: int,
+	tool_index: int,
+	payload: Variant
+) -> bool:
+	if crew_index < 0 or crew_index >= CREW_SIZE:
+		return false
+	if tool_index < 0 or tool_index >= MAX_TOOLS_PER_PERSON:
+		return false
+	if _crew_slots[crew_index] == null:
+		return false
+	if typeof(payload) != TYPE_DICTIONARY:
+		return false
+
+	var drag_data: Dictionary = payload
+	if drag_data.get("kind", "") != "player_inventory_tool":
+		return false
+
+	var tool_id := String(drag_data.get("tool_id", ""))
+	if _get_tool_entry(tool_id).is_empty():
+		return false
+
+	return _get_available_tool_count(
+		tool_id,
+		crew_index,
+		tool_index
+	) > 0
+
+
+func _assign_tool(crew_index: int, tool_index: int, tool_id: String) -> void:
+	if crew_index < 0 or crew_index >= CREW_SIZE:
+		return
+	if tool_index < 0 or tool_index >= MAX_TOOLS_PER_PERSON:
+		return
+	if _crew_slots[crew_index] == null:
+		return
+	if _get_tool_entry(tool_id).is_empty():
+		return
+
+	var payload := {
+		"kind": "player_inventory_tool",
+		"tool_id": tool_id
+	}
+	if not _can_drop_tool(crew_index, tool_index, payload):
+		_set_status("Dieses Werkzeug ist bereits vollständig verteilt oder nicht im Spielerinventar.")
+		return
+
+	_crew_tool_slots[crew_index][tool_index] = tool_id
+	_refresh_tool_slots()
+	_refresh_tool_inventory()
+
+
+func _remove_assigned_tool(crew_index: int, tool_index: int) -> void:
+	if crew_index < 0 or crew_index >= CREW_SIZE:
+		return
+	if tool_index < 0 or tool_index >= MAX_TOOLS_PER_PERSON:
+		return
+
+	_crew_tool_slots[crew_index][tool_index] = ""
+	_refresh_tool_slots()
+	_refresh_tool_inventory()
+
+
+func _on_player_inventory_changed() -> void:
+	# Wenn ein anderes System den Bestand reduziert, bleiben nie mehr
+	# Werkzeuge zugeteilt, als tatsächlich vorhanden sind.
 	for entry in TOOLS:
-		if entry["id"] == tool_id:
-			return entry["name"]
-	return ""
+		var tool_id: String = entry["id"]
+		var allowed_count := PlayerInventory.get_tool_count(tool_id)
+		var assigned_count := 0
+
+		for crew_index in range(CREW_SIZE):
+			for tool_index in range(MAX_TOOLS_PER_PERSON):
+				if _crew_tool_slots[crew_index][tool_index] == tool_id:
+					assigned_count += 1
+
+		while assigned_count > allowed_count:
+			var removed := false
+			for crew_index in range(CREW_SIZE - 1, -1, -1):
+				for tool_index in range(MAX_TOOLS_PER_PERSON - 1, -1, -1):
+					if _crew_tool_slots[crew_index][tool_index] == tool_id:
+						_crew_tool_slots[crew_index][tool_index] = ""
+						assigned_count -= 1
+						removed = true
+						break
+				if removed:
+					break
+
+			if not removed:
+				break
+
+	_refresh_tool_slots()
+	_refresh_tool_inventory()
 
 
-func _open_target_window() -> void:
-	_open_choice_window("EINBRUCHSZIEL", TARGETS, _selected_target, _on_target_chosen)
-
-
-func _open_vehicle_window() -> void:
-	_open_choice_window("FLUCHTFAHRZEUG", VEHICLES, _selected_vehicle, _on_vehicle_chosen)
-
-
-func _show_window(title_text: String) -> void:
-	_close_window()
+func _show_modal(title_text: String, minimum_size: Vector2) -> void:
+	_close_modal()
 
 	_modal_overlay = ColorRect.new()
-	_modal_overlay.color = Color(0.0, 0.0, 0.0, 0.84)
+	_modal_overlay.color = Color(0.0, 0.0, 0.0, 0.86)
 	_modal_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_modal_overlay.mouse_filter = Control.MOUSE_FILTER_STOP
 	add_child(_modal_overlay)
@@ -530,30 +1333,39 @@ func _show_window(title_text: String) -> void:
 	_modal_overlay.add_child(center)
 
 	var panel := _make_panel(PANEL)
-	panel.custom_minimum_size = Vector2(760, 500)
+	panel.custom_minimum_size = minimum_size
+	panel.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	panel.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	center.add_child(panel)
 
+	var margin := MarginContainer.new()
+	margin.add_theme_constant_override("margin_left", 14)
+	margin.add_theme_constant_override("margin_top", 12)
+	margin.add_theme_constant_override("margin_right", 14)
+	margin.add_theme_constant_override("margin_bottom", 12)
+	panel.add_child(margin)
+
 	var layout := VBoxContainer.new()
-	layout.add_theme_constant_override("separation", 10)
-	panel.add_child(layout)
+	layout.add_theme_constant_override("separation", 9)
+	margin.add_child(layout)
 
 	var header := HBoxContainer.new()
 	layout.add_child(header)
 
-	var title := _label(title_text, 21, GOLD)
+	var title := _label(title_text, 19, GOLD)
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	header.add_child(title)
 
-	var close_button := _make_button("✕", 36, RED, GOLD_DARK)
-	close_button.custom_minimum_size.x = 48
-	close_button.pressed.connect(_close_window)
+	var close_button := _make_button("X", 34, RED, GOLD_DARK)
+	close_button.custom_minimum_size.x = 42
+	close_button.pressed.connect(_close_modal)
 	header.add_child(close_button)
 
 	layout.add_child(_divider(2))
 
 	_modal_body = VBoxContainer.new()
 	_modal_body.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_modal_body.add_theme_constant_override("separation", 12)
+	_modal_body.add_theme_constant_override("separation", 8)
 	layout.add_child(_modal_body)
 
 	layout.add_child(_divider(1))
@@ -563,382 +1375,23 @@ func _show_window(title_text: String) -> void:
 	layout.add_child(_modal_footer)
 
 
-func _close_window() -> void:
+func _add_modal_close_button() -> void:
+	var close_button := _make_button("ZURÜCK", 38, RED, GOLD_DARK)
+	close_button.custom_minimum_size.x = 130
+	close_button.pressed.connect(_close_modal)
+	_modal_footer.add_child(close_button)
+
+
+func _close_modal() -> void:
 	if is_instance_valid(_modal_overlay):
 		_modal_overlay.queue_free()
 
 	_modal_overlay = null
 	_modal_body = null
 	_modal_footer = null
-	_choice_entries.clear()
-	_choice_callback = Callable()
-	_crew_modal_grid = null
-	_crew_count_label = null
-	_crew_page_label = null
-	_tool_drop_slots.clear()
-
-
-func _open_choice_window(title_text: String, entries: Array, current_index: int, callback: Callable) -> void:
-	_show_window(title_text)
-	_choice_entries = entries
-	_choice_index = clampi(current_index, 0, entries.size() - 1)
-	_choice_callback = callback
-
-	var navigation := HBoxContainer.new()
-	navigation.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	navigation.add_theme_constant_override("separation", 12)
-	_modal_body.add_child(navigation)
-
-	var previous := _make_button("◀", 64, PANEL_ALT, GOLD_DARK)
-	previous.custom_minimum_size.x = 72
-	previous.pressed.connect(_step_choice.bind(-1))
-	navigation.add_child(previous)
-
-	var details_panel := _make_panel(PANEL_ALT)
-	details_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	navigation.add_child(details_panel)
-
-	var details := VBoxContainer.new()
-	details.add_theme_constant_override("separation", 10)
-	details_panel.add_child(details)
-
-	_choice_name = _label("", 26, GOLD)
-	_choice_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	details.add_child(_choice_name)
-
-	_choice_subtitle = _label("", 16, TEXT)
-	_choice_subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	details.add_child(_choice_subtitle)
-
-	details.add_child(_divider(1))
-
-	_choice_description = _label("", 15, MUTED)
-	_choice_description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_choice_description.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_choice_description.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	details.add_child(_choice_description)
-
-	var next := _make_button("▶", 64, PANEL_ALT, GOLD_DARK)
-	next.custom_minimum_size.x = 72
-	next.pressed.connect(_step_choice.bind(1))
-	navigation.add_child(next)
-
-	_update_choice_window()
-
-	var accept := _make_button("AUSWÄHLEN", 44, GREEN, GOLD)
-	accept.custom_minimum_size.x = 180
-	accept.pressed.connect(_accept_choice)
-	_modal_footer.add_child(accept)
-
-	var cancel := _make_button("ZURÜCK", 44, RED, GOLD_DARK)
-	cancel.custom_minimum_size.x = 150
-	cancel.pressed.connect(_close_window)
-	_modal_footer.add_child(cancel)
-
-
-func _update_choice_window() -> void:
-	if _choice_entries.is_empty() or _choice_name == null:
-		return
-
-	var entry: Dictionary = _choice_entries[_choice_index]
-	_choice_name.text = entry["name"]
-	_choice_subtitle.text = entry["subtitle"]
-	_choice_description.text = entry["description"]
-
-
-func _step_choice(direction: int) -> void:
-	if _choice_entries.is_empty():
-		return
-
-	_choice_index = wrapi(_choice_index + direction, 0, _choice_entries.size())
-	_update_choice_window()
-
-
-func _accept_choice() -> void:
-	if _choice_callback.is_valid():
-		_choice_callback.call(_choice_index)
-	_close_window()
-
-
-func _on_target_chosen(index: int) -> void:
-	_selected_target = index
-	_refresh_main()
-	_set_status("Einbruchsziel: " + TARGETS[index]["name"])
-
-
-func _on_vehicle_chosen(index: int) -> void:
-	_selected_vehicle = index
-	_refresh_main()
-	_set_status("Fluchtfahrzeug: " + VEHICLES[index]["name"])
-
-
-func _open_crew_window() -> void:
-	_show_window("KOMPLIZEN")
-	_modal_body.add_child(_label("Wähle bis zu drei Komplizen. Matt Tucker ist bereits fest Teil der Crew.", 14, TEXT))
-
-	_crew_count_label = _label("", 14, GOLD)
-	_modal_body.add_child(_crew_count_label)
-
-	_crew_modal_grid = GridContainer.new()
-	_crew_modal_grid.columns = 3
-	_crew_modal_grid.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_crew_modal_grid.add_theme_constant_override("h_separation", 8)
-	_crew_modal_grid.add_theme_constant_override("v_separation", 8)
-	_modal_body.add_child(_crew_modal_grid)
-
-	var page_controls := HBoxContainer.new()
-	_modal_body.add_child(page_controls)
-
-	var previous := _make_button("◀ VORHERIGE", 38, PANEL_ALT, GOLD_DARK)
-	previous.custom_minimum_size.x = 150
-	previous.pressed.connect(_previous_character_page)
-	page_controls.add_child(previous)
-
-	_crew_page_label = _label("", 14, MUTED)
-	_crew_page_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_crew_page_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	page_controls.add_child(_crew_page_label)
-
-	var next := _make_button("NÄCHSTE ▶", 38, PANEL_ALT, GOLD_DARK)
-	next.custom_minimum_size.x = 150
-	next.pressed.connect(_next_character_page)
-	page_controls.add_child(next)
-
-	var close := _make_button("ÜBERNEHMEN", 44, GREEN, GOLD)
-	close.custom_minimum_size.x = 180
-	close.pressed.connect(_close_window)
-	_modal_footer.add_child(close)
-
-	_refresh_crew_window()
-
-
-func _refresh_crew_window() -> void:
-	if not is_instance_valid(_crew_modal_grid):
-		return
-
-	for child in _crew_modal_grid.get_children():
-		_crew_modal_grid.remove_child(child)
-		child.queue_free()
-
-	var page_items: Array = _character_grid.get_current_page_items()
-	for data in page_items:
-		var skills := _get_character_skills(data)
-		var button := _make_button(
-			"%s\nTempo %.1f  |  Traglast %.0f\n%d / %d / %d" % [
-				data.display_name,
-				data.speed,
-				data.max_capacity,
-				skills[0],
-				skills[1],
-				skills[2]
-			],
-			88,
-			PANEL_ALT,
-			GOLD_DARK
-		)
-		button.custom_minimum_size.x = 180
-		button.add_theme_font_size_override("font_size", 14)
-		button.toggle_mode = true
-		button.button_pressed = _selected_accomplices.has(data)
-		button.pressed.connect(_toggle_accomplice.bind(data))
-		_crew_modal_grid.add_child(button)
-
-	if _crew_modal_grid.get_child_count() == 0:
-		_crew_modal_grid.add_child(_label("Keine spielbaren Komplizen mit gültigem Modell gefunden.", 14, MUTED))
-
-	_crew_count_label.text = "AUSGEWÄHLT: %d / %d" % [
-		_selected_accomplices.size(),
-		MAX_ACCOMPLICES
-	]
-	_crew_page_label.text = "SEITE %d / %d" % [
-		_character_grid.get_current_page_number(),
-		maxi(_character_grid.get_page_count(), 1)
-	]
-
-
-func _toggle_accomplice(data: CharacterData) -> void:
-	if _selected_accomplices.has(data):
-		_selected_accomplices.erase(data)
-		_tool_selection.erase(data)
-		if _leader != null:
-			_load_character_preview(_leader)
-	else:
-		if _selected_accomplices.size() >= MAX_ACCOMPLICES:
-			_set_status("Du kannst höchstens drei Komplizen mitnehmen.")
-			call_deferred("_refresh_crew_window")
-			return
-
-		var validation_error := _validate_character_data(data)
-		if validation_error != "":
-			_set_status(validation_error)
-			call_deferred("_refresh_crew_window")
-			return
-
-		_selected_accomplices.append(data)
-		_tool_selection[data] = []
-		_load_character_preview(data)
-
-	_refresh_main()
-	# Nicht die gerade angeklickte Schaltfläche synchron freigeben.
-	call_deferred("_refresh_crew_window")
-
-
-func _previous_character_page() -> void:
-	if _character_grid.previous_page():
-		_refresh_crew_window()
-
-
-func _next_character_page() -> void:
-	if _character_grid.next_page():
-		_refresh_crew_window()
-
-
-func _open_tools_window() -> void:
-	_show_window("WERKZEUGE VERTEILEN")
-	_modal_body.add_child(_label("Ziehe ein Werkzeug auf die Person, die es mitnehmen soll. Pro Person sind höchstens drei Werkzeuge erlaubt.", 14, TEXT))
-
-	var columns := HBoxContainer.new()
-	columns.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	columns.add_theme_constant_override("separation", 14)
-	_modal_body.add_child(columns)
-
-	var available_panel := _make_panel(PANEL_ALT)
-	available_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	columns.add_child(available_panel)
-
-	var available_layout := VBoxContainer.new()
-	available_layout.add_theme_constant_override("separation", 8)
-	available_panel.add_child(available_layout)
-	available_layout.add_child(_label("VERFÜGBARE WERKZEUGE", 15, GOLD))
-
-	var tool_grid := GridContainer.new()
-	tool_grid.columns = 2
-	tool_grid.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	tool_grid.add_theme_constant_override("h_separation", 7)
-	tool_grid.add_theme_constant_override("v_separation", 7)
-	available_layout.add_child(tool_grid)
-
-	for entry in TOOLS:
-		var drag_button := ToolDragButton.new()
-		drag_button.tool_id = entry["id"]
-		drag_button.text = entry["name"]
-		drag_button.custom_minimum_size = Vector2(140, 62)
-		drag_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		drag_button.add_theme_font_size_override("font_size", 15)
-		drag_button.add_theme_color_override("font_color", TEXT)
-		drag_button.add_theme_stylebox_override("normal", _button_style(PANEL, GOLD_DARK))
-		drag_button.add_theme_stylebox_override("hover", _button_style(Color(0.17, 0.15, 0.09, 1.0), GOLD))
-		tool_grid.add_child(drag_button)
-
-	var crew_panel := _make_panel(PANEL_ALT)
-	crew_panel.custom_minimum_size.x = 300
-	columns.add_child(crew_panel)
-
-	var crew_layout := VBoxContainer.new()
-	crew_layout.add_theme_constant_override("separation", 8)
-	crew_panel.add_child(crew_layout)
-	crew_layout.add_child(_label("AUSRÜSTUNG DER CREW", 15, GOLD))
-
-	_tool_drop_slots.clear()
-	for data in _selected_crew():
-		var slot := ToolDropSlot.new()
-		slot.controller = self
-		slot.person = data
-		slot.custom_minimum_size = Vector2(280, 82)
-		slot.add_theme_stylebox_override("panel", _panel_style(PANEL, GOLD_DARK))
-		crew_layout.add_child(slot)
-
-		var slot_layout := VBoxContainer.new()
-		slot_layout.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		slot_layout.add_theme_constant_override("separation", 4)
-		slot.add_child(slot_layout)
-
-		var person_name := _label(data.display_name, 14, GOLD)
-		person_name.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		slot_layout.add_child(person_name)
-
-		slot.tools_label = _label("", 13, TEXT)
-		slot.tools_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		slot.tools_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		slot_layout.add_child(slot.tools_label)
-
-		var remove_button := _make_button("LETZTES WERKZEUG ENTFERNEN", 27, RED, GOLD_DARK)
-		remove_button.add_theme_font_size_override("font_size", 11)
-		remove_button.pressed.connect(_remove_last_tool.bind(data))
-		slot_layout.add_child(remove_button)
-
-		_tool_drop_slots.append(slot)
-
-	_refresh_tool_slots()
-
-	var close := _make_button("FERTIG", 44, GREEN, GOLD)
-	close.custom_minimum_size.x = 160
-	close.pressed.connect(_close_window)
-	_modal_footer.add_child(close)
-
-
-func _can_assign_tool(person: CharacterData, payload: Variant) -> bool:
-	if person == null or typeof(payload) != TYPE_DICTIONARY:
-		return false
-	var drag_data: Dictionary = payload
-	if drag_data.get("kind", "") != "clou_tool":
-		return false
-
-	var tool_id := String(drag_data.get("id", ""))
-	if _tool_display_name(tool_id) == "":
-		return false
-
-	var selected := _get_tools(person)
-	return not selected.has(tool_id) and selected.size() < MAX_TOOLS_PER_PERSON
-
-
-func _assign_tool(person: CharacterData, tool_id: String) -> void:
-	if person == null or _tool_display_name(tool_id) == "":
-		return
-
-	var selected := _get_tools(person)
-	if selected.has(tool_id):
-		return
-	if selected.size() >= MAX_TOOLS_PER_PERSON:
-		_set_status("Pro Person sind maximal drei Werkzeuge erlaubt.")
-		return
-
-	selected.append(tool_id)
-	_tool_selection[person] = selected
-	_refresh_tool_slots()
-	_refresh_main()
-
-
-func _remove_last_tool(person: CharacterData) -> void:
-	if person == null:
-		return
-
-	var selected := _get_tools(person)
-	if not selected.is_empty():
-		selected.pop_back()
-	_tool_selection[person] = selected
-	_refresh_tool_slots()
-	_refresh_main()
-
-
-func _refresh_tool_slots() -> void:
-	for slot in _tool_drop_slots:
-		if not is_instance_valid(slot) or slot.person == null or not is_instance_valid(slot.tools_label):
-			continue
-
-		var names: Array[String] = []
-		for tool_id in _get_tools(slot.person):
-			names.append(_tool_display_name(tool_id))
-
-		if names.is_empty():
-			slot.tools_label.text = "Werkzeuge hier ablegen"
-		else:
-			var joined_names := ""
-			for i in range(names.size()):
-				if i > 0:
-					joined_names += ", "
-				joined_names += names[i]
-			slot.tools_label.text = joined_names
+	_character_grid_container = null
+	_character_page_label = null
+	_editing_crew_slot = -1
 
 
 func _validate_character_data(data: CharacterData) -> String:
@@ -952,6 +1405,7 @@ func _validate_character_data(data: CharacterData) -> String:
 	var model_instance := data.model.instantiate()
 	if model_instance == null:
 		return "Das Modell von %s konnte nicht instanziiert werden." % data.display_name
+
 	if not model_instance is Node3D:
 		model_instance.free()
 		return "Das Modell von %s ist keine 3D-Szene." % data.display_name
@@ -965,10 +1419,34 @@ func _start_mission() -> void:
 		_set_status("Die Hauptfigur konnte nicht geladen werden.")
 		return
 
-	for data in _selected_crew():
+	var selected_crew: Array[CharacterData] = []
+	var selected_tools: Array = []
+
+	for crew_index in range(CREW_SIZE):
+		var data: CharacterData = _crew_slots[crew_index]
+		if data == null:
+			continue
+
 		var validation_error := _validate_character_data(data)
 		if validation_error != "":
 			_set_status(validation_error)
+			return
+
+		selected_crew.append(data)
+
+		var tools_for_person: Array[String] = []
+		for tool_index in range(MAX_TOOLS_PER_PERSON):
+			var tool_id := String(_crew_tool_slots[crew_index][tool_index])
+			if tool_id != "":
+				tools_for_person.append(tool_id)
+		selected_tools.append(tools_for_person)
+
+	# Vor dem Laden prüfen, ob der Bestand noch zur Zuteilung passt.
+	for entry in TOOLS:
+		var tool_id: String = entry["id"]
+		var assigned_count := int(_get_assigned_tool_counts().get(tool_id, 0))
+		if assigned_count > PlayerInventory.get_tool_count(tool_id):
+			_set_status("Der Bestand von %s reicht für diese Zuteilung nicht mehr aus." % entry["name"])
 			return
 
 	var packed := load(MISSION_SCENE) as PackedScene
@@ -999,20 +1477,18 @@ func _start_mission() -> void:
 		_set_status("Für das gewählte Ziel ist kein Musik-Track gesetzt.")
 		return
 
-	# Ziel, Fahrzeug und Crew setzen, bevor irgendein _ready() der Mission läuft.
 	mission.set("burglary_target", NodePath(target_path))
 	mission.set("selected_car", vehicle)
 
 	Global.crew.clear()
-	Global.crew.append_array(_selected_crew())
+	Global.crew.append_array(selected_crew)
 	Global.crew_tools.clear()
-	for data in Global.crew:
-		Global.crew_tools.append(_get_tools(data).duplicate())
+	Global.crew_tools.append_array(selected_tools)
 
 	Global.execute_plan = false
 	Global.load_replay = false
 
-	for slot in range(4):
+	for slot in range(CREW_SIZE):
 		var burglar := mission.get_node_or_null("Burglar%d" % (slot + 1))
 		if burglar == null:
 			mission.free()
@@ -1026,7 +1502,6 @@ func _start_mission() -> void:
 	var tree := get_tree()
 	var previous_scene := tree.current_scene
 
-	# Global.control muss gesetzt sein, bevor die Kind-Skripte _ready() ausführen.
 	Global.control = mission
 	tree.root.add_child(mission)
 	tree.current_scene = mission
@@ -1044,14 +1519,6 @@ func _set_status(message: String) -> void:
 		_status.text = message
 
 
-func _toolbar_button(button_text: String, callback: Callable) -> Button:
-	var button := _make_button(button_text, 54, PANEL_ALT, GOLD_DARK)
-	button.custom_minimum_size.x = 150
-	button.add_theme_font_size_override("font_size", 15)
-	button.pressed.connect(callback)
-	return button
-
-
 func _make_panel(background: Color) -> PanelContainer:
 	var panel := PanelContainer.new()
 	panel.add_theme_stylebox_override("panel", _panel_style(background, GOLD_DARK))
@@ -1066,12 +1533,17 @@ func _label(value: String, size: int, color: Color) -> Label:
 	return label
 
 
-func _make_button(value: String, min_height: float, background: Color, border: Color) -> Button:
+func _make_button(
+	value: String,
+	min_height: float,
+	background: Color,
+	border: Color
+) -> Button:
 	var button := Button.new()
 	button.text = value
 	button.custom_minimum_size = Vector2(0, min_height)
 	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	button.add_theme_font_size_override("font_size", 16)
+	button.add_theme_font_size_override("font_size", 14)
 	button.add_theme_color_override("font_color", TEXT)
 	button.add_theme_color_override("font_hover_color", GOLD)
 	button.add_theme_color_override("font_pressed_color", GOLD)
@@ -1088,10 +1560,10 @@ func _panel_style(background: Color, border: Color) -> StyleBoxFlat:
 	style.border_color = border
 	style.set_border_width_all(2)
 	style.set_corner_radius_all(0)
-	style.content_margin_left = 12
-	style.content_margin_top = 10
-	style.content_margin_right = 12
-	style.content_margin_bottom = 10
+	style.content_margin_left = 8
+	style.content_margin_top = 7
+	style.content_margin_right = 8
+	style.content_margin_bottom = 7
 	return style
 
 
@@ -1101,10 +1573,10 @@ func _button_style(background: Color, border: Color) -> StyleBoxFlat:
 	style.border_color = border
 	style.set_border_width_all(1)
 	style.set_corner_radius_all(0)
-	style.content_margin_left = 8
-	style.content_margin_top = 5
-	style.content_margin_right = 8
-	style.content_margin_bottom = 5
+	style.content_margin_left = 6
+	style.content_margin_top = 4
+	style.content_margin_right = 6
+	style.content_margin_bottom = 4
 	return style
 
 
