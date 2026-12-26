@@ -723,7 +723,7 @@ func _on_crew_card_pressed(crew_index: int) -> void:
 	_refresh_crew_cards()
 	_refresh_tool_slots()
 	_set_inventory_context("tools", -1, true)
-	_set_status("Werkzeuge für %s ausgewählt. Du kannst sie unten auf jeden Crew-Platz ziehen." % (
+	_set_status("Werkzeuge für %s ausgewählt. Klicke ein Werkzeug im Inventar an und danach den gewünschten Crew-Platz." % (
 		_crew_slots[crew_index].display_name
 	))
 
@@ -1427,9 +1427,10 @@ func _refresh_inventory_header() -> void:
 			for entry in TOOLS:
 				var tool_id: String = entry["id"]
 				var owned_count := PlayerInventory.get_tool_count(tool_id)
+				var held_count := 1 if _held_tool_id == tool_id else 0
 				owned_total += owned_count
 				free_total += maxi(
-					owned_count - int(assigned_counts.get(tool_id, 0)),
+					owned_count - int(assigned_counts.get(tool_id, 0)) - held_count,
 					0
 				)
 
@@ -1438,7 +1439,7 @@ func _refresh_inventory_header() -> void:
 				free_total,
 				owned_total
 			]
-			_inventory_hint.text = "Ziehe ein Werkzeug aus dem Inventar auf einen der zwölf Zuteilungsplätze. Rechtsklick weist es dem ausgewählten Einbrecher zu."
+			_inventory_hint.text = "Klicke ein Werkzeug an: Es folgt dem Mauszeiger. Klicke anschließend einen der zwölf Crew-Plätze. Escape oder Rechtsklick legt es zurück."
 
 		"characters":
 			_inventory_header.text = "SPIELERINVENTAR · KOMPLIZEN FÜR PLATZ %d" % _inventory_context_crew_slot
@@ -1676,24 +1677,6 @@ func _get_available_tool_count(
 
 	return maxi(owned_count - int(assigned_counts.get(tool_id, 0)), 0)
 
-
-
-func _assign_tool_to_active_burglar(tool_id: String) -> void:
-	if _active_crew_index < 0 or _active_crew_index >= CREW_SIZE:
-		return
-	if _crew_slots[_active_crew_index] == null:
-		_set_status("Wähle zuerst einen Einbrecher aus.")
-		return
-	if not _has_available_tool(tool_id):
-		_set_status("Dieses Werkzeug ist nicht mehr frei.")
-		return
-
-	for tool_index in range(MAX_TOOLS_PER_PERSON):
-		if String(_crew_tool_slots[_active_crew_index][tool_index]) == "":
-			_assign_tool(_active_crew_index, tool_index, tool_id)
-			return
-
-	_set_status("%s hat bereits drei Werkzeuge." % _crew_slots[_active_crew_index].display_name)
 
 
 func _has_available_tool(tool_id: String) -> bool:
