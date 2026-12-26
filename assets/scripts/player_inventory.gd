@@ -50,8 +50,8 @@ func load_inventory() -> void:
 		save_inventory()
 	else:
 		push_warning(
-			"Spielerinventar konnte nicht geladen werden (%s). "
-			+ "Es wird vorläufig die Startausrüstung verwendet." % error
+			"Spielerinventar konnte nicht geladen werden (%s). Es wird vorläufig die Startausrüstung verwendet."
+			% error
 		)
 		_tool_counts = STARTING_TOOL_COUNTS.duplicate(true)
 
