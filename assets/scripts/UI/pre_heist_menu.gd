@@ -149,7 +149,7 @@ func _load_accomplices() -> void:
 	_available_accomplices.clear()
 
 	for data in CharacterData.load_playable():
-		if data == null or data == _leader:
+		if data == null or data.resource_path == LEADER_RESOURCE:
 			continue
 		if data.model == null or data.skills.size() < 3:
 			push_warning("Komplize übersprungen (Modell oder Fähigkeiten fehlen): " + data.resource_path)
@@ -418,8 +418,11 @@ func _load_character_preview(data: CharacterData) -> void:
 		return
 
 	var model_instance := data.model.instantiate()
+	if model_instance == null:
+		_set_status("Das Modell von %s konnte nicht instanziiert werden." % data.display_name)
+		return
 	if not model_instance is Node3D:
-		model_instance.queue_free()
+		model_instance.free()
 		_set_status("Das Modell von %s ist keine 3D-Szene." % data.display_name)
 		return
 
@@ -760,11 +763,13 @@ func _toggle_accomplice(data: CharacterData) -> void:
 	else:
 		if _selected_accomplices.size() >= MAX_ACCOMPLICES:
 			_set_status("Du kannst höchstens drei Komplizen mitnehmen.")
+			call_deferred("_refresh_crew_window")
 			return
 
 		var validation_error := _validate_character_data(data)
 		if validation_error != "":
 			_set_status(validation_error)
+			call_deferred("_refresh_crew_window")
 			return
 
 		_selected_accomplices.append(data)
@@ -842,6 +847,7 @@ func _open_tools_window() -> void:
 		crew_layout.add_child(slot)
 
 		var slot_layout := VBoxContainer.new()
+		slot_layout.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		slot_layout.add_theme_constant_override("separation", 4)
 		slot.add_child(slot_layout)
 
@@ -924,7 +930,12 @@ func _refresh_tool_slots() -> void:
 		if names.is_empty():
 			slot.tools_label.text = "Werkzeuge hier ablegen"
 		else:
-			slot.tools_label.text = ", ".join(names)
+			var joined_names := ""
+			for i in range(names.size()):
+				if i > 0:
+					joined_names += ", "
+				joined_names += names[i]
+			slot.tools_label.text = joined_names
 
 
 func _validate_character_data(data: CharacterData) -> String:
