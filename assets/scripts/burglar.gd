@@ -87,6 +87,8 @@ func _get_tool_id_from_item_name(item_name: String) -> String:
 				return tool_id
 
 	return ""
+
+
 func _process(delta: float) -> void:
 	super(delta)
  
