@@ -183,6 +183,13 @@ func _enter_tree() -> void:
 	if not Global.mission_target_path.is_empty():
 		burglary_target = NodePath(Global.mission_target_path)
 
+	# Slot assignments are runtime values on the original mission instance.
+	# Restore them before each Burglar._ready() runs after a scene reload.
+	for slot in range(4):
+		var burglar := get_node_or_null("Burglar%d" % (slot + 1))
+		if burglar != null:
+			burglar.set("slot", slot)
+
 
 func _ready() -> void:
 	Global.control = self
