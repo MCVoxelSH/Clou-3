@@ -1315,7 +1315,8 @@ func _collect_preview_bounds(
 	if node is Node3D:
 		current_transform = parent_transform * (node as Node3D).transform
 
-	if node is MeshInstance3D and node.name != "Plane":
+	var mesh_name := String(node.name).to_lower()
+	if node is MeshInstance3D and not mesh_name.begins_with("plane"):
 		var mesh_instance := node as MeshInstance3D
 		if mesh_instance.mesh != null:
 			var mesh_bounds := current_transform * mesh_instance.mesh.get_aabb()
