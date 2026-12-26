@@ -194,9 +194,8 @@ func _ready() -> void:
 	_character_grid.items_per_page = CHARACTERS_PER_PAGE
 	_character_grid.set_items(_available_accomplices, true)
 
-	PlayerInventory.inventory_changed.connect(_on_player_inventory_changed)
-
 	_build_interface()
+	PlayerInventory.inventory_changed.connect(_on_player_inventory_changed)
 	_refresh_all()
 
 
@@ -446,7 +445,7 @@ func _build_assignment_grid(parent: VBoxContainer) -> void:
 			slot.controller = self
 			slot.crew_index = crew_index
 			slot.tool_index = tool_index
-			slot.custom_minimum_size = Vector2(0, 92)
+			slot.custom_minimum_size = Vector2(0, 106)
 			slot.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			slot.add_theme_stylebox_override("panel", _panel_style(PANEL, GOLD_DARK))
 			slot.mouse_filter = Control.MOUSE_FILTER_STOP
