@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="CharacterData" format=3 uid="uid://oyfw04i7nv8o"]
+
+[ext_resource type="PackedScene" uid="uid://ip5fii0u6lcw" path="res://Clou2/Clou2_unpack_new_textures/models/Characters/Wachmann_2_2766.glb" id="1_1ei72"]
+[ext_resource type="Script" uid="uid://vgiafgjab6pn" path="res://assets/scripts/character_data.gd" id="2_j8t0l"]
+
+[resource]
+script = ExtResource("2_j8t0l")
+display_name = "Wachmann_2"
+model = ExtResource("1_1ei72")
+playable = true

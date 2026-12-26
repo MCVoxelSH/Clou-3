@@ -25,7 +25,7 @@ res://assets/Scenes/Items/Loot/loot.tscn::85d22dcc6e73840b1ded58f987342a6a::1797
 res://assets/Scenes/Items/Loot/Wine Bottle.tscn::74562ec6611da7f31bac322e98cacc10::1786815998::res://.godot/exported/133200997/export-83896eec5f89f17d35918c8441dffde9-Wine Bottle.scn
 res://assets/Scenes/Missions/Clou 2 Custom Mission.tscn::3bd790e7a4dd039eb338c601cafb61dc::1798141676::res://.godot/exported/133200997/export-def8b28e793633dacffb0896cf282e06-Clou 2 Custom Mission.scn
 res://assets/Scenes/Missions/Construction Sight.tscn::e6d7036ba2ab4244d4521cf5f754e8f0::1783810661::res://.godot/exported/133200997/export-08348c80b5538e0445cb6208c4feae75-Construction Sight.scn
-res://assets/Scenes/Missions/Test Scene.tscn::ad7df6489763b506fade8f73373792d9::1798146390::res://.godot/exported/133200997/export-705c275c1d706d5cf97ca5e509d1a909-Test Scene.scn
+res://assets/Scenes/Missions/Test Scene.tscn::654b304dd8b5f94be44b29cd4b2e2abd::1798202596::res://.godot/exported/133200997/export-705c275c1d706d5cf97ca5e509d1a909-Test Scene.scn
 res://assets/Scenes/Missions/Warehouse.tscn::2bd5a13365bcba74d1b731c2aeb03975::1784906136::res://.godot/exported/133200997/export-6ce411f63b33cf4659ffcc51a3808e0f-Warehouse.scn
 res://assets/Scenes/burglar.tscn::2bd24b52958b7ac2bbfc26447c3d0f27::1798040921::res://.godot/exported/133200997/export-acee5b0d89c7b02192e340b230e7bf15-burglar.scn
 res://assets/Scenes/DoorClou2.tscn::aafea244639e38f7952b9108c036db36::1797893089::res://.godot/exported/133200997/export-9e0ccf372122d43fa34004826686a618-DoorClou2.scn
@@ -50,7 +50,7 @@ res://assets/Scenes/TogglingLightBarrier.tscn::e8ef7bbabe963ddaef4116bc3e1b42e7:
 res://assets/Scenes/tür_doppelt.tscn::477aa82df1045a742d49e195e004e7fa::1792157210::res://.godot/exported/133200997/export-26d5b5e6fbf08671aca714a9ef340f76-tür_doppelt.scn
 res://Clou2/Scenes/Window.tscn::1c4a45348d4781f5e62efe434d948a3b::1791649155::res://.godot/exported/133200997/export-5b9548c3a9a61b9230f1d4365a783196-Window.scn
 res://assets/Scenes/camera_old.tscn::a9abd1aea375318a97543179e13b28c4::1784837270::res://.godot/exported/133200997/export-c663be7f5810cedb50c1fc30cde315ee-camera_old.scn
-res://assets/Scenes/Missions/TheLastShow.tscn::652cb8b9824fae9dacc15a375e065871::1798142164::res://.godot/exported/133200997/export-57d37876bfa404cd039eba15a00fcba8-TheLastShow.scn
+res://assets/Scenes/Missions/TheLastShow.tscn::4978cd52fd209f491f176e4bd43c29ea::1798148015::res://.godot/exported/133200997/export-57d37876bfa404cd039eba15a00fcba8-TheLastShow.scn
 res://Clou2/Scenes/Tor [Groß].tscn::e28a9394dcb6d948317360c6c25a2563::1797780349::res://.godot/exported/133200997/export-112face12707e0068021b7af48761d47-Tor [Groß].scn
 res://Clou2/Scenes/noise_detector.tscn::c53d6fd05feef3e7a8de522677b4429c::1792094832::res://.godot/exported/133200997/export-ca415340be78256f1c62337885920f28-noise_detector.scn
 res://assets/Scenes/Items/Tools/Inventory Item/Crowbar.tscn::c4d2a7b0c6570f448f046a236b320d25::1797986074::res://.godot/exported/133200997/export-e211078358cdfb11a504fba360d65c45-Crowbar.scn
@@ -61,18 +61,17 @@ res://assets/Scenes/Items/Tools/Inventory Item/lockpick.tscn::326d0da7b5b06fa965
 res://assets/Scenes/Items/Tools/Inventory Item/tool.tscn::107ad3ca960b76e505434f96337fd9ca::1797981604::res://.godot/exported/133200997/export-82ec03cf1010adc5737ec980b84b668f-tool.scn
 res://assets/Scenes/Items/Tools/Inventory Item/hand_drill.tscn::c6feda55887ad8b1f3b540cf00a0fe56::1797981407::res://.godot/exported/133200997/export-c4b3ac5487cee600b53394ba0a03e015-hand_drill.scn
 res://Clou2/Scenes/laterne_[türkis].tscn::fe2bb67090cf02b4ba837afe29c0b593::1798141668::res://.godot/exported/133200997/export-4c0c6ac9007327a612a7bf7f3f678717-laterne_[türkis].scn
-res://Clou2/Scenes/laterne.tscn::e2214ffd1ffe4c460f3b063c88a6b0fd::1798141699::res://.godot/exported/133200997/export-fe9fca23348e9e97322c30457b4c692a-laterne.scn
+res://Clou2/Scenes/laterne.tscn::e2214ffd1ffe4c460f3b063c88a6b0fd::1798201721::res://.godot/exported/133200997/export-fe9fca23348e9e97322c30457b4c692a-laterne.scn
 res://Clou2/Scenes/laterne_[traditionell].tscn::68fe75dca5758ecac34fb255f451cfb2::1798141443::res://.godot/exported/133200997/export-8996b6347ebb3efadc79b64796bc44c8-laterne_[traditionell].scn
 res://addons/GodotWeatherSystem/nodes/world_environment.tscn::36784e7abb05a5f57d5a32a271705f1a::1798128633::res://.godot/exported/133200997/export-6a4266ebfcd6394753c2f5c735c12906-world_environment.scn
-res://addons/GodotWeatherSystem/seasons/summer.tres::46ef29b5da34c2b6dae86fa5a2be297f::1798146390::res://.godot/exported/133200997/export-5f1e1b8cd0320b2bcff8f05f417af396-summer.res
+res://addons/GodotWeatherSystem/seasons/summer.tres::46ef29b5da34c2b6dae86fa5a2be297f::1798202293::res://.godot/exported/133200997/export-5f1e1b8cd0320b2bcff8f05f417af396-summer.res
 res://addons/GodotWeatherSystem/weather/fine.tres::06b53eb2fd89c8fa979aef23e98ac441::1798128619::res://.godot/exported/133200997/export-b463a215b48d31af549138378e9fd7aa-fine.res
 res://addons/GodotWeatherSystem/weather/clouded.tres::29862c5f94ecf34ae2380424c3d5fba1::1798142512::res://.godot/exported/133200997/export-9efd05ab882ffb1cf86bd3c22d10aafd-clouded.res
-res://addons/GodotWeatherSystem/weather/rain.tres::b122392ba47fdb4f5bc9649cde1b0cda::1798128619::res://.godot/exported/133200997/export-9f2fbfe7a5d33513fa1e40a651572413-rain.res
-res://addons/GodotWeatherSystem/precipitation/rain.tres::801957888880e15a631d73c0a8575981::1798128619::res://.godot/exported/133200997/export-f9b8642dbf934754c4a8a3d06c4fcf93-rain.res
+res://addons/GodotWeatherSystem/weather/rain.tres::4f8444074ecf14c737d94564c4201357::1798197036::res://.godot/exported/133200997/export-9f2fbfe7a5d33513fa1e40a651572413-rain.res
 res://addons/GodotWeatherSystem/particles/rain_particles.tscn::a34dbd5d3195d549ec4c08eed80155ec::1798128619::res://.godot/exported/133200997/export-21ae5756e5656cde773b6c4cfd916eaf-rain_particles.scn
 res://addons/GodotWeatherSystem/weather/heavy_rain.tres::33a225743a90e637c8ac94018fc4e67f::1798128619::res://.godot/exported/133200997/export-b5387b683ff7db847f79b6b0e79c3abc-heavy_rain.res
 res://addons/GodotWeatherSystem/precipitation/heavy_rain.tres::9be184f753fa819e1173fae793a9370c::1798128619::res://.godot/exported/133200997/export-e0aea40ad15650b905ce04c31492ce98-heavy_rain.res
-res://addons/GodotWeatherSystem/seasons/winter.tres::85a2025233d018a0711077f2a86a09e5::1798146390::res://.godot/exported/133200997/export-a37c50e8388602cde6d2b3ab3564a679-winter.res
+res://addons/GodotWeatherSystem/seasons/winter.tres::85a2025233d018a0711077f2a86a09e5::1798202293::res://.godot/exported/133200997/export-a37c50e8388602cde6d2b3ab3564a679-winter.res
 res://addons/GodotWeatherSystem/weather/snow.tres::36215cd96553931f92625140fa093f02::1798128619::res://.godot/exported/133200997/export-54ae1e2d8b75945cf1a19d01b39fbf84-snow.res
 res://addons/GodotWeatherSystem/precipitation/snow.tres::4a4b0777ce7d8b75518410e5fa85839f::1798128619::res://.godot/exported/133200997/export-a676117e930f54e92257f4c518d79405-snow.res
 res://addons/GodotWeatherSystem/particles/snow_particles.tscn::bbe647457232a9cf2677c3dc55990427::1798128619::res://.godot/exported/133200997/export-661324f7925fb11ef53a7d8c7ccdbb3b-snow_particles.scn

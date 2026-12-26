@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="CharacterData" format=3 uid="uid://ctr73ajncfj6h"]
+
+[ext_resource type="PackedScene" uid="uid://rmpfs22yf4n1" path="res://Clou2/Clou2_unpack_new_textures/animfix/models/Characters/MattMagoo_2659.glb" id="1_glc7m"]
+[ext_resource type="Script" uid="uid://vgiafgjab6pn" path="res://assets/scripts/character_data.gd" id="2_t601d"]
+
+[resource]
+script = ExtResource("2_t601d")
+display_name = "MattMagoo"
+model = ExtResource("1_glc7m")
+speed = 1.2
+max_capacity = 45.0
+playable = true

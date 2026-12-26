@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="CharacterData" format=3 uid="uid://dp4rc8qhmea2p"]
+
+[ext_resource type="PackedScene" uid="uid://dw40usn3vtpy1" path="res://Clou2/Clou2_unpack_new_textures/animfix/models/Characters/AliSelfsell_2624.glb" id="1_v71jf"]
+[ext_resource type="Script" uid="uid://vgiafgjab6pn" path="res://assets/scripts/character_data.gd" id="2_ec22r"]
+
+[resource]
+script = ExtResource("2_ec22r")
+display_name = "AliSelfsell"
+model = ExtResource("1_v71jf")
+playable = true

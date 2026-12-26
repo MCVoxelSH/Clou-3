@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="CharacterData" format=3 uid="uid://h3q6dbqyah04"]
+
+[ext_resource type="PackedScene" uid="uid://fmtqk46smf1y" path="res://Clou2/Clou2_unpack_new_textures/animfix/models/Characters/Kevin Greenwood_2655.glb" id="1_3nush"]
+[ext_resource type="Script" uid="uid://vgiafgjab6pn" path="res://assets/scripts/character_data.gd" id="2_l7t53"]
+
+[resource]
+script = ExtResource("2_l7t53")
+display_name = "Kevin Greenwood"
+model = ExtResource("1_3nush")
+playable = true

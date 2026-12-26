@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="CharacterData" format=3 uid="uid://bqnsli1lpg0qa"]
+
+[ext_resource type="PackedScene" uid="uid://bg5ibbec00rmu" path="res://Clou2/Clou2_unpack_new_textures/models/Characters_NEW_D/SirDavid_D_2926.glb" id="1_j6sqr"]
+[ext_resource type="Script" uid="uid://vgiafgjab6pn" path="res://assets/scripts/character_data.gd" id="2_grko2"]
+
+[resource]
+script = ExtResource("2_grko2")
+display_name = "SirDavid_D"
+model = ExtResource("1_j6sqr")
+playable = true

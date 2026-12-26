@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="CharacterData" format=3 uid="uid://c0fgd7icayp4x"]
+
+[ext_resource type="PackedScene" uid="uid://bvwcje6gd1t46" path="res://Clou2/Clou2_unpack_new_textures/models/Characters/GeraldPiper_2645.glb" id="1_qroq2"]
+[ext_resource type="Script" uid="uid://vgiafgjab6pn" path="res://assets/scripts/character_data.gd" id="2_wfvo0"]
+
+[resource]
+script = ExtResource("2_wfvo0")
+display_name = "GeraldPiper"
+model = ExtResource("1_qroq2")
+playable = true

@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="CharacterData" format=3 uid="uid://ddd0bpnpr50jc"]
+
+[ext_resource type="PackedScene" uid="uid://kiskh32vaea2" path="res://Clou2/Clou2_unpack_new_textures/models/Characters/Timsellen_test_2667.glb" id="1_8088g"]
+[ext_resource type="Script" uid="uid://vgiafgjab6pn" path="res://assets/scripts/character_data.gd" id="2_8ofu5"]
+
+[resource]
+script = ExtResource("2_8ofu5")
+display_name = "Timsellen_test"
+model = ExtResource("1_8088g")
+playable = true

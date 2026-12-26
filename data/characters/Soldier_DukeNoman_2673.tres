@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="CharacterData" format=3 uid="uid://eheexetqv160"]
+
+[ext_resource type="PackedScene" uid="uid://drlv15al62v3v" path="res://Clou2/Clou2_unpack_new_textures/animfix/models/Characters/Soldier_DukeNoman_2673.glb" id="1_erb6r"]
+[ext_resource type="Script" uid="uid://vgiafgjab6pn" path="res://assets/scripts/character_data.gd" id="2_4d3gq"]
+
+[resource]
+script = ExtResource("2_4d3gq")
+display_name = "Soldier_DukeNoman"
+model = ExtResource("1_erb6r")
+playable = true

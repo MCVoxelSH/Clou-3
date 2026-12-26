@@ -9,6 +9,9 @@ var finalize_guard_replay = false
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
+	if(data):
+		_apply_data()
+	
 	super()
 		
 	for c in GlobalFunctions.get_all_children(self):

@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="CharacterData" format=3 uid="uid://c1mmvt5asye1e"]
+
+[ext_resource type="PackedScene" uid="uid://bs11bhvohrca2" path="res://Clou2/Clou2_unpack_new_textures/models/Characters/Cop_RickDerry_2_2637.glb" id="1_28ei4"]
+[ext_resource type="Script" uid="uid://vgiafgjab6pn" path="res://assets/scripts/character_data.gd" id="2_w2jp4"]
+
+[resource]
+script = ExtResource("2_w2jp4")
+display_name = "Cop_RickDerry_2"
+model = ExtResource("1_28ei4")
+playable = true

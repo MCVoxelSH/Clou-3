@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="CharacterData" format=3 uid="uid://dwilyg8llsmbp"]
+
+[ext_resource type="PackedScene" uid="uid://dwf4c7e0k8ag2" path="res://Clou2/Clou2_unpack_new_textures/animfix/models/Characters/cop_2635.glb" id="1_n3lpf"]
+[ext_resource type="Script" uid="uid://vgiafgjab6pn" path="res://assets/scripts/character_data.gd" id="2_fvmq5"]
+
+[resource]
+script = ExtResource("2_fvmq5")
+display_name = "cop"
+model = ExtResource("1_n3lpf")
+playable = true

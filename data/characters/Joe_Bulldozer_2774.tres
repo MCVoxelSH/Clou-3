@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="CharacterData" format=3 uid="uid://dhyp7qpr476ta"]
+
+[ext_resource type="PackedScene" uid="uid://by7dpbdt1npr3" path="res://Clou2/Clou2_unpack_new_textures/animfix/models/Characters/Joe_Bulldozer_2774.glb" id="1_d7in2"]
+[ext_resource type="Script" uid="uid://vgiafgjab6pn" path="res://assets/scripts/character_data.gd" id="2_1ul1w"]
+
+[resource]
+script = ExtResource("2_1ul1w")
+display_name = "Joe_Bulldozer"
+model = ExtResource("1_d7in2")
+playable = true

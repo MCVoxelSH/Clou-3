@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="CharacterData" format=3 uid="uid://c5ar77o7rfm6o"]
+
+[ext_resource type="PackedScene" uid="uid://dq2j4wqu7183k" path="res://Clou2/Clou2_unpack_new_textures/animfix/models/Characters_2209/NiclaByron_2943.glb" id="1_g11vw"]
+[ext_resource type="Script" uid="uid://vgiafgjab6pn" path="res://assets/scripts/character_data.gd" id="2_p62yp"]
+
+[resource]
+script = ExtResource("2_p62yp")
+display_name = "NiclaByron"
+model = ExtResource("1_g11vw")
+playable = true

@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="CharacterData" format=3 uid="uid://bgj8cemuinn6j"]
+
+[ext_resource type="PackedScene" uid="uid://1mogxmgb4hit" path="res://Clou2/Clou2_unpack_new_textures/models/Characters/Hero_2777.glb" id="1_exjsy"]
+[ext_resource type="Script" uid="uid://vgiafgjab6pn" path="res://assets/scripts/character_data.gd" id="2_f8xae"]
+
+[resource]
+script = ExtResource("2_f8xae")
+display_name = "Matt Tucker"
+model = ExtResource("1_exjsy")
+skills = Array[int]([55, 50, 50])
+playable = true

@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="CharacterData" format=3 uid="uid://drgvvj6hw0irq"]
+
+[ext_resource type="PackedScene" uid="uid://c2w8o278uobdj" path="res://Clou2/Clou2_unpack_new_textures/animfix/models/Characters_NEW_D/GregPenhead_D_2924.glb" id="1_inojj"]
+[ext_resource type="Script" uid="uid://vgiafgjab6pn" path="res://assets/scripts/character_data.gd" id="2_0cw6k"]
+
+[resource]
+script = ExtResource("2_0cw6k")
+display_name = "GregPenhead_D"
+model = ExtResource("1_inojj")
+playable = true

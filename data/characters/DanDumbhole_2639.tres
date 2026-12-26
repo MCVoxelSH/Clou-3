@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="CharacterData" format=3 uid="uid://bjspqhl3mqohs"]
+
+[ext_resource type="PackedScene" uid="uid://dafc8exdypobd" path="res://Clou2/Clou2_unpack_new_textures/animfix/models/Characters/DanDumbhole_2639.glb" id="1_ovx28"]
+[ext_resource type="Script" uid="uid://vgiafgjab6pn" path="res://assets/scripts/character_data.gd" id="2_p004f"]
+
+[resource]
+script = ExtResource("2_p004f")
+display_name = "DanDumbhole"
+model = ExtResource("1_ovx28")
+playable = true

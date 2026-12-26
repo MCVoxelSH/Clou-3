@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="CharacterData" format=3 uid="uid://2bxxbj1i4g66"]
+
+[ext_resource type="PackedScene" uid="uid://y8gk0v81m47j" path="res://Clou2/Clou2_unpack_new_textures/models/Characters/StevieSoftskin_2_2675.glb" id="1_aw3aa"]
+[ext_resource type="Script" uid="uid://vgiafgjab6pn" path="res://assets/scripts/character_data.gd" id="2_6upaa"]
+
+[resource]
+script = ExtResource("2_6upaa")
+display_name = "StevieSoftskin_2"
+model = ExtResource("1_aw3aa")
+playable = true

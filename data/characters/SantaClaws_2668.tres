@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="CharacterData" format=3 uid="uid://quwpcmw6s40d"]
+
+[ext_resource type="PackedScene" uid="uid://dgj3goayisokt" path="res://Clou2/Clou2_unpack_new_textures/animfix/models/Characters/SantaClaws_2668.glb" id="1_bpeua"]
+[ext_resource type="Script" uid="uid://vgiafgjab6pn" path="res://assets/scripts/character_data.gd" id="2_wpumc"]
+
+[resource]
+script = ExtResource("2_wpumc")
+display_name = "SantaClaws"
+model = ExtResource("1_bpeua")
+playable = true

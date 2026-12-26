@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="CharacterData" format=3 uid="uid://dp1kvltiikjed"]
+
+[ext_resource type="PackedScene" uid="uid://vwy44s23qu13" path="res://Clou2/Clou2_unpack_new_textures/models/Characters/baby_new2_2656.glb" id="1_xcuwj"]
+[ext_resource type="Script" uid="uid://vgiafgjab6pn" path="res://assets/scripts/character_data.gd" id="2_06j0l"]
+
+[resource]
+script = ExtResource("2_06j0l")
+display_name = "baby_new2"
+model = ExtResource("1_xcuwj")
+playable = true

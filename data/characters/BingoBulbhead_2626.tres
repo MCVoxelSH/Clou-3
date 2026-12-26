@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="CharacterData" format=3 uid="uid://bslilnu5ctiem"]
+
+[ext_resource type="PackedScene" uid="uid://bojj5qdbthu3d" path="res://Clou2/Clou2_unpack_new_textures/models/Characters/BingoBulbhead_2626.glb" id="1_vw8qg"]
+[ext_resource type="Script" uid="uid://vgiafgjab6pn" path="res://assets/scripts/character_data.gd" id="2_g1tk2"]
+
+[resource]
+script = ExtResource("2_g1tk2")
+display_name = "BingoBulbhead"
+model = ExtResource("1_vw8qg")
+skills = Array[int]([15, 5, 15])
+speed = 1.1
+max_capacity = 30.0
+playable = true

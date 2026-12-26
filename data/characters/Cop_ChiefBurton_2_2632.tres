@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="CharacterData" format=3 uid="uid://clkjnkqhsqrvi"]
+
+[ext_resource type="PackedScene" uid="uid://vjfkpvqja41l" path="res://Clou2/Clou2_unpack_new_textures/models/Characters/Cop_ChiefBurton_2_2632.glb" id="1_itp85"]
+[ext_resource type="Script" uid="uid://vgiafgjab6pn" path="res://assets/scripts/character_data.gd" id="2_oaric"]
+
+[resource]
+script = ExtResource("2_oaric")
+display_name = "Cop_ChiefBurton_2"
+model = ExtResource("1_itp85")
+playable = true

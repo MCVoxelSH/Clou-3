@@ -28,8 +28,8 @@ const ANIMATIONS := {
 	"break": {"start": 1374, "end": 1383, "loop": true, "loop_start": 1374, "loop_end": 1380}
 }
 
-@export var character_speed := 1.0
-@export var max_capacity = 40.0
+var character_speed := 1.0
+var max_capacity = 40.0
 var current_carrying_weight = 0.0
 @export var show_path := true
 @export var is_guard = false
@@ -49,7 +49,7 @@ var currentid = 0
 var inside = false
 
 ##Locks, safes and alarms skills
-@export var skills:Array[int] = [0,0,0]
+var skills:Array[int] = [0,0,0]
 
 @onready var _nav_agent := $NavigationAgent3D as NavigationAgent3D
 
@@ -91,7 +91,7 @@ var max_ticks = 0
 
 var objects_in_sight_of_guard:Array
 
-@export var unique_name = ""
+var unique_name = ""
 
 #how well the guard can hear
 @export var hearing = 0.0
@@ -113,6 +113,8 @@ var text_bubble_show_ticks_amount = 30
 @onready var mesh_root = $Robot
 var mesh_root_bone: Node3D
 @export var character_model:PackedScene
+## Wenn gesetzt, überschreibt die Resource die Charakterwerte dieses Knotens
+@export var data: CharacterData
 var anim_player:AnimationPlayer
 
 @onready var start_pos = mesh_root.global_position
@@ -132,7 +134,7 @@ func _ready():
 			current_carrying_weight += $Bag/SubViewport/Camera.get_child(i).weight 
 	
 	idle_anim_rng.randomize()
-
+	
 	var model:Node3D
 	if character_model:
 		model = character_model.instantiate()
@@ -190,6 +192,15 @@ func _ready():
 	
 	#for actor in get_tree().get_nodes_in_group("Actor"):
 		#ray.add_exception(actor.area)
+
+func _apply_data() -> void:
+	unique_name = data.display_name
+	character_model = data.model
+	skills = data.skills.duplicate()
+	character_speed = data.speed
+	max_capacity = data.max_capacity
+	idle_anim = data.idle_anim
+	hearing = data.hearing
 
 func _physics_process(_delta):
 	

@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="CharacterData" format=3 uid="uid://nv5pbv2nvtlv"]
+
+[ext_resource type="PackedScene" uid="uid://bwfrilg0f8wmo" path="res://Clou2/Clou2_unpack_new_textures/animfix/models/Characters/soldier_2_2762.glb" id="1_d4scd"]
+[ext_resource type="Script" uid="uid://vgiafgjab6pn" path="res://assets/scripts/character_data.gd" id="2_lde4r"]
+
+[resource]
+script = ExtResource("2_lde4r")
+display_name = "soldier_2"
+model = ExtResource("1_d4scd")
+playable = true

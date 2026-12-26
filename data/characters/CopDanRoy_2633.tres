@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="CharacterData" format=3 uid="uid://bear0ogj6smi2"]
+
+[ext_resource type="PackedScene" uid="uid://i0t3ingag4lm" path="res://Clou2/Clou2_unpack_new_textures/animfix/models/Characters/CopDanRoy_2633.glb" id="1_4716m"]
+[ext_resource type="Script" uid="uid://vgiafgjab6pn" path="res://assets/scripts/character_data.gd" id="2_nhhu6"]
+
+[resource]
+script = ExtResource("2_nhhu6")
+display_name = "CopDanRoy"
+model = ExtResource("1_4716m")
+playable = true

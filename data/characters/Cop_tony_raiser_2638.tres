@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="CharacterData" format=3 uid="uid://cw27i7bulsmys"]
+
+[ext_resource type="PackedScene" uid="uid://ci2r6vi60u5ic" path="res://Clou2/Clou2_unpack_new_textures/animfix/models/Characters/Cop_tony_raiser_2638.glb" id="1_43nv8"]
+[ext_resource type="Script" uid="uid://vgiafgjab6pn" path="res://assets/scripts/character_data.gd" id="2_x78l5"]
+
+[resource]
+script = ExtResource("2_x78l5")
+display_name = "Cop_tony_raiser"
+model = ExtResource("1_43nv8")
+playable = true

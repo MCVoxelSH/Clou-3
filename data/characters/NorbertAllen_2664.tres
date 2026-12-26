@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="CharacterData" format=3 uid="uid://bph4e6ek0h0tw"]
+
+[ext_resource type="PackedScene" uid="uid://bjhh1mnl8dyt0" path="res://Clou2/Clou2_unpack_new_textures/animfix/models/Characters/NorbertAllen_2664.glb" id="1_n6g66"]
+[ext_resource type="Script" uid="uid://vgiafgjab6pn" path="res://assets/scripts/character_data.gd" id="2_r5kn2"]
+
+[resource]
+script = ExtResource("2_r5kn2")
+display_name = "NorbertAllen"
+model = ExtResource("1_n6g66")
+playable = true

@@ -1,0 +1,780 @@
+{
+  "source": "/mnt/Samsung1/Godot/clou! 3 main/clou!-3 - latest attempt/Clou2/Clou2_unpack_new_textures",
+  "output": "/mnt/Samsung1/Godot/clou! 3 main/clou!-3 - latest attempt/Clou2/Clou2_unpack_new_textures/animfix",
+  "dry_run": false,
+  "character_models_found": 414,
+  "character_models_loaded_with_rig": 137,
+  "donor_models": 39,
+  "repaired_or_planned": 45,
+  "missing_model_files": [],
+  "models": [
+    {
+      "model_id": 2624,
+      "name": "AliSelfsell",
+      "status": "repaired",
+      "donor_id": 2628,
+      "donor_name": "BobbyBeaver_2",
+      "join_tracks_copied": 29,
+      "action_timing_match_ratio": 0.9535,
+      "action_names_shared": 43
+    },
+    {
+      "model_id": 2625,
+      "name": "Barrell Bearer",
+      "status": "skipped_no_exact_donor",
+      "join_count": 28
+    },
+    {
+      "model_id": 2627,
+      "name": "BobBoredom",
+      "status": "repaired",
+      "donor_id": 2767,
+      "donor_name": "Wachmann_3",
+      "join_tracks_copied": 29,
+      "action_timing_match_ratio": 0.9767,
+      "action_names_shared": 43
+    },
+    {
+      "model_id": 2630,
+      "name": "CarmenSanders",
+      "status": "skipped_no_exact_donor",
+      "join_count": 21
+    },
+    {
+      "model_id": 2631,
+      "name": "ClothoSpeakvoice",
+      "status": "repaired",
+      "donor_id": 2765,
+      "donor_name": "Wachmann",
+      "join_tracks_copied": 29,
+      "action_timing_match_ratio": 0.9767,
+      "action_names_shared": 43
+    },
+    {
+      "model_id": 2633,
+      "name": "CopDanRoy",
+      "status": "repaired",
+      "donor_id": 2765,
+      "donor_name": "Wachmann",
+      "join_tracks_copied": 29,
+      "action_timing_match_ratio": 0.9767,
+      "action_names_shared": 43
+    },
+    {
+      "model_id": 2634,
+      "name": "CopDavidFalk",
+      "status": "repaired",
+      "donor_id": 2643,
+      "donor_name": "EdgarPumkins",
+      "join_tracks_copied": 29,
+      "action_timing_match_ratio": 0.9535,
+      "action_names_shared": 43
+    },
+    {
+      "model_id": 2635,
+      "name": "cop",
+      "status": "repaired",
+      "donor_id": 2643,
+      "donor_name": "EdgarPumkins",
+      "join_tracks_copied": 29,
+      "action_timing_match_ratio": 0.9535,
+      "action_names_shared": 43
+    },
+    {
+      "model_id": 2636,
+      "name": "Cop_RayKinsey",
+      "status": "repaired",
+      "donor_id": 2675,
+      "donor_name": "StevieSoftskin_2",
+      "join_tracks_copied": 29,
+      "action_timing_match_ratio": 0.9767,
+      "action_names_shared": 43
+    },
+    {
+      "model_id": 2638,
+      "name": "Cop_tony_raiser",
+      "status": "repaired",
+      "donor_id": 2765,
+      "donor_name": "Wachmann",
+      "join_tracks_copied": 29,
+      "action_timing_match_ratio": 0.9767,
+      "action_names_shared": 43
+    },
+    {
+      "model_id": 2639,
+      "name": "DanDumbhole",
+      "status": "repaired",
+      "donor_id": 2626,
+      "donor_name": "BingoBulbhead",
+      "join_tracks_copied": 29,
+      "action_timing_match_ratio": 0.9535,
+      "action_names_shared": 43
+    },
+    {
+      "model_id": 2640,
+      "name": "DavidShaggy",
+      "status": "repaired",
+      "donor_id": 2767,
+      "donor_name": "Wachmann_3",
+      "join_tracks_copied": 29,
+      "action_timing_match_ratio": 0.9091,
+      "action_names_shared": 41
+    },
+    {
+      "model_id": 2642,
+      "name": "DougScott",
+      "status": "skipped_no_exact_donor",
+      "join_count": 29
+    },
+    {
+      "model_id": 2646,
+      "name": "GregPenhead",
+      "status": "repaired",
+      "donor_id": 2643,
+      "donor_name": "EdgarPumkins",
+      "join_tracks_copied": 29,
+      "action_timing_match_ratio": 0.9535,
+      "action_names_shared": 43
+    },
+    {
+      "model_id": 2648,
+      "name": "HobFatface",
+      "status": "repaired",
+      "donor_id": 2643,
+      "donor_name": "EdgarPumkins",
+      "join_tracks_copied": 29,
+      "action_timing_match_ratio": 0.9535,
+      "action_names_shared": 43
+    },
+    {
+      "model_id": 2649,
+      "name": "ersatz_4",
+      "status": "repaired",
+      "donor_id": 2767,
+      "donor_name": "Wachmann_3",
+      "join_tracks_copied": 29,
+      "action_timing_match_ratio": 0.9767,
+      "action_names_shared": 43
+    },
+    {
+      "model_id": 2650,
+      "name": "JackOneeye",
+      "status": "skipped_no_exact_donor",
+      "join_count": 28
+    },
+    {
+      "model_id": 2651,
+      "name": "JamesHelfast",
+      "status": "repaired",
+      "donor_id": 2643,
+      "donor_name": "EdgarPumkins",
+      "join_tracks_copied": 29,
+      "action_timing_match_ratio": 0.9535,
+      "action_names_shared": 43
+    },
+    {
+      "model_id": 2652,
+      "name": "Jeff Sailears",
+      "status": "skipped_no_exact_donor",
+      "join_count": 29
+    },
+    {
+      "model_id": 2653,
+      "name": "JeffTurner",
+      "status": "repaired",
+      "donor_id": 2643,
+      "donor_name": "EdgarPumkins",
+      "join_tracks_copied": 29,
+      "action_timing_match_ratio": 0.9535,
+      "action_names_shared": 43
+    },
+    {
+      "model_id": 2654,
+      "name": "JudgeMeando",
+      "status": "repaired",
+      "donor_id": 2626,
+      "donor_name": "BingoBulbhead",
+      "join_tracks_copied": 29,
+      "action_timing_match_ratio": 0.9302,
+      "action_names_shared": 43
+    },
+    {
+      "model_id": 2655,
+      "name": "Kevin Greenwood",
+      "status": "repaired",
+      "donor_id": 2643,
+      "donor_name": "EdgarPumkins",
+      "join_tracks_copied": 29,
+      "action_timing_match_ratio": 0.9535,
+      "action_names_shared": 43
+    },
+    {
+      "model_id": 2657,
+      "name": "LouisIngram",
+      "status": "repaired",
+      "donor_id": 2675,
+      "donor_name": "StevieSoftskin_2",
+      "join_tracks_copied": 29,
+      "action_timing_match_ratio": 0.9767,
+      "action_names_shared": 43
+    },
+    {
+      "model_id": 2658,
+      "name": "MartinBulldozer",
+      "status": "repaired",
+      "donor_id": 2643,
+      "donor_name": "EdgarPumkins",
+      "join_tracks_copied": 29,
+      "action_timing_match_ratio": 0.9535,
+      "action_names_shared": 43
+    },
+    {
+      "model_id": 2659,
+      "name": "MattMagoo",
+      "status": "repaired",
+      "donor_id": 2643,
+      "donor_name": "EdgarPumkins",
+      "join_tracks_copied": 29,
+      "action_timing_match_ratio": 0.9535,
+      "action_names_shared": 43
+    },
+    {
+      "model_id": 2660,
+      "name": "ersatz_3",
+      "status": "repaired",
+      "donor_id": 2643,
+      "donor_name": "EdgarPumkins",
+      "join_tracks_copied": 29,
+      "action_timing_match_ratio": 0.9535,
+      "action_names_shared": 43
+    },
+    {
+      "model_id": 2661,
+      "name": "NickDogface",
+      "status": "repaired",
+      "donor_id": 2643,
+      "donor_name": "EdgarPumkins",
+      "join_tracks_copied": 29,
+      "action_timing_match_ratio": 0.9535,
+      "action_names_shared": 43
+    },
+    {
+      "model_id": 2662,
+      "name": "frankenstein",
+      "status": "skipped_no_exact_donor",
+      "join_count": 28
+    },
+    {
+      "model_id": 2663,
+      "name": "NiclaByron",
+      "status": "repaired",
+      "donor_id": 2644,
+      "donor_name": "ElviraBun",
+      "join_tracks_copied": 21,
+      "action_timing_match_ratio": 0.9535,
+      "action_names_shared": 43
+    },
+    {
+      "model_id": 2664,
+      "name": "NorbertAllen",
+      "status": "repaired",
+      "donor_id": 2767,
+      "donor_name": "Wachmann_3",
+      "join_tracks_copied": 29,
+      "action_timing_match_ratio": 0.9767,
+      "action_names_shared": 43
+    },
+    {
+      "model_id": 2665,
+      "name": "PatrickBlackchin",
+      "status": "repaired",
+      "donor_id": 2767,
+      "donor_name": "Wachmann_3",
+      "join_tracks_copied": 29,
+      "action_timing_match_ratio": 0.9767,
+      "action_names_shared": 43
+    },
+    {
+      "model_id": 2666,
+      "name": "PaulPizzaface",
+      "status": "repaired",
+      "donor_id": 2765,
+      "donor_name": "Wachmann",
+      "join_tracks_copied": 29,
+      "action_timing_match_ratio": 0.9767,
+      "action_names_shared": 43
+    },
+    {
+      "model_id": 2668,
+      "name": "SantaClaws",
+      "status": "repaired",
+      "donor_id": 2765,
+      "donor_name": "Wachmann",
+      "join_tracks_copied": 29,
+      "action_timing_match_ratio": 0.9767,
+      "action_names_shared": 43
+    },
+    {
+      "model_id": 2672,
+      "name": "SlinkySpider",
+      "status": "repaired",
+      "donor_id": 2643,
+      "donor_name": "EdgarPumkins",
+      "join_tracks_copied": 29,
+      "action_timing_match_ratio": 0.9524,
+      "action_names_shared": 42
+    },
+    {
+      "model_id": 2673,
+      "name": "Soldier_DukeNoman",
+      "status": "repaired",
+      "donor_id": 2765,
+      "donor_name": "Wachmann",
+      "join_tracks_copied": 29,
+      "action_timing_match_ratio": 0.9767,
+      "action_names_shared": 43
+    },
+    {
+      "model_id": 2674,
+      "name": "gangster_mit_mantel",
+      "status": "repaired",
+      "donor_id": 2643,
+      "donor_name": "EdgarPumkins",
+      "join_tracks_copied": 29,
+      "action_timing_match_ratio": 0.8913,
+      "action_names_shared": 43
+    },
+    {
+      "model_id": 2676,
+      "name": "SuziNapkins",
+      "status": "repaired",
+      "donor_id": 2644,
+      "donor_name": "ElviraBun",
+      "join_tracks_copied": 21,
+      "action_timing_match_ratio": 0.9535,
+      "action_names_shared": 43
+    },
+    {
+      "model_id": 2677,
+      "name": "TimSailor",
+      "status": "repaired",
+      "donor_id": 2767,
+      "donor_name": "Wachmann_3",
+      "join_tracks_copied": 29,
+      "action_timing_match_ratio": 0.9767,
+      "action_names_shared": 43
+    },
+    {
+      "model_id": 2678,
+      "name": "UncleRay",
+      "status": "repaired",
+      "donor_id": 2767,
+      "donor_name": "Wachmann_3",
+      "join_tracks_copied": 29,
+      "action_timing_match_ratio": 0.9767,
+      "action_names_shared": 43
+    },
+    {
+      "model_id": 2679,
+      "name": "ZackNakedbush",
+      "status": "repaired",
+      "donor_id": 2765,
+      "donor_name": "Wachmann",
+      "join_tracks_copied": 29,
+      "action_timing_match_ratio": 0.9767,
+      "action_names_shared": 43
+    },
+    {
+      "model_id": 2742,
+      "name": "hero_car",
+      "status": "skipped_no_exact_donor",
+      "join_count": 16
+    },
+    {
+      "model_id": 2745,
+      "name": "LKW_CL~1_new",
+      "status": "skipped_no_exact_donor",
+      "join_count": 16
+    },
+    {
+      "model_id": 2747,
+      "name": "LKW_Kaserne_gas_1_new",
+      "status": "skipped_no_exact_donor",
+      "join_count": 16
+    },
+    {
+      "model_id": 2748,
+      "name": "LKW_gas_1_new",
+      "status": "skipped_no_exact_donor",
+      "join_count": 16
+    },
+    {
+      "model_id": 2749,
+      "name": "Sportster_mit_Dach",
+      "status": "skipped_no_exact_donor",
+      "join_count": 14
+    },
+    {
+      "model_id": 2750,
+      "name": "LKW_Planwagen",
+      "status": "skipped_no_exact_donor",
+      "join_count": 16
+    },
+    {
+      "model_id": 2751,
+      "name": "Police_new",
+      "status": "skipped_no_exact_donor",
+      "join_count": 16
+    },
+    {
+      "model_id": 2758,
+      "name": "BobBoredom_2",
+      "status": "repaired",
+      "donor_id": 2643,
+      "donor_name": "EdgarPumkins",
+      "join_tracks_copied": 29,
+      "action_timing_match_ratio": 0.9767,
+      "action_names_shared": 43
+    },
+    {
+      "model_id": 2759,
+      "name": "boxer_allanims",
+      "status": "skipped_no_exact_donor",
+      "join_count": 19
+    },
+    {
+      "model_id": 2761,
+      "name": "soldier_1",
+      "status": "repaired",
+      "donor_id": 2643,
+      "donor_name": "EdgarPumkins",
+      "join_tracks_copied": 29,
+      "action_timing_match_ratio": 0.9535,
+      "action_names_shared": 43
+    },
+    {
+      "model_id": 2762,
+      "name": "soldier_2",
+      "status": "repaired",
+      "donor_id": 2765,
+      "donor_name": "Wachmann",
+      "join_tracks_copied": 29,
+      "action_timing_match_ratio": 0.9767,
+      "action_names_shared": 43
+    },
+    {
+      "model_id": 2763,
+      "name": "Suzi_2",
+      "status": "skipped_no_exact_donor",
+      "join_count": 21
+    },
+    {
+      "model_id": 2764,
+      "name": "Technician_2",
+      "status": "skipped_no_exact_donor",
+      "join_count": 19
+    },
+    {
+      "model_id": 2768,
+      "name": "Winnie_2_test",
+      "status": "skipped_no_exact_donor",
+      "join_count": 21
+    },
+    {
+      "model_id": 2770,
+      "name": "limosine_1_new",
+      "status": "skipped_no_exact_donor",
+      "join_count": 16
+    },
+    {
+      "model_id": 2771,
+      "name": "Normauto_1_new",
+      "status": "skipped_no_exact_donor",
+      "join_count": 16
+    },
+    {
+      "model_id": 2772,
+      "name": "Oldtimer",
+      "status": "skipped_no_exact_donor",
+      "join_count": 16
+    },
+    {
+      "model_id": 2773,
+      "name": "Kapitän",
+      "status": "repaired",
+      "donor_id": 2626,
+      "donor_name": "BingoBulbhead",
+      "join_tracks_copied": 29,
+      "action_timing_match_ratio": 0.9535,
+      "action_names_shared": 43
+    },
+    {
+      "model_id": 2774,
+      "name": "Joe_Bulldozer",
+      "status": "repaired",
+      "donor_id": 2765,
+      "donor_name": "Wachmann",
+      "join_tracks_copied": 29,
+      "action_timing_match_ratio": 0.9767,
+      "action_names_shared": 43
+    },
+    {
+      "model_id": 2775,
+      "name": "John Freitag",
+      "status": "repaired",
+      "donor_id": 2643,
+      "donor_name": "EdgarPumkins",
+      "join_tracks_copied": 29,
+      "action_timing_match_ratio": 0.9535,
+      "action_names_shared": 43
+    },
+    {
+      "model_id": 2776,
+      "name": "hotrod",
+      "status": "skipped_no_exact_donor",
+      "join_count": 18
+    },
+    {
+      "model_id": 2818,
+      "name": "Sportster_mit_Dach [Copy 1]",
+      "status": "skipped_no_exact_donor",
+      "join_count": 14
+    },
+    {
+      "model_id": 2819,
+      "name": "Police_new [Copy 1]",
+      "status": "skipped_no_exact_donor",
+      "join_count": 16
+    },
+    {
+      "model_id": 2820,
+      "name": "Police_new [Copy 2]",
+      "status": "skipped_no_exact_donor",
+      "join_count": 16
+    },
+    {
+      "model_id": 2821,
+      "name": "Normauto_1_new [Copy 1]",
+      "status": "skipped_no_exact_donor",
+      "join_count": 16
+    },
+    {
+      "model_id": 2822,
+      "name": "LKW_Planwagen [Copy 1]",
+      "status": "skipped_no_exact_donor",
+      "join_count": 16
+    },
+    {
+      "model_id": 2823,
+      "name": "hero_car [Copy 1]",
+      "status": "skipped_no_exact_donor",
+      "join_count": 16
+    },
+    {
+      "model_id": 2824,
+      "name": "limo_long [Copy 1]",
+      "status": "skipped_no_exact_donor",
+      "join_count": 16
+    },
+    {
+      "model_id": 2825,
+      "name": "limosine_1_new [Copy 1]",
+      "status": "skipped_no_exact_donor",
+      "join_count": 16
+    },
+    {
+      "model_id": 2826,
+      "name": "LKW_CL~1_new [Copy 1]",
+      "status": "skipped_no_exact_donor",
+      "join_count": 16
+    },
+    {
+      "model_id": 2827,
+      "name": "LKW_gas_1_new [Copy 1]",
+      "status": "skipped_no_exact_donor",
+      "join_count": 16
+    },
+    {
+      "model_id": 2828,
+      "name": "LKW_Kaserne_gas_1_new [Copy 1]",
+      "status": "skipped_no_exact_donor",
+      "join_count": 16
+    },
+    {
+      "model_id": 2829,
+      "name": "LKW_Planwagen [Copy 2]",
+      "status": "skipped_no_exact_donor",
+      "join_count": 16
+    },
+    {
+      "model_id": 2830,
+      "name": "Normauto_1_new [Copy 2]",
+      "status": "skipped_no_exact_donor",
+      "join_count": 16
+    },
+    {
+      "model_id": 2831,
+      "name": "Normauto_1_new [Copy 3]",
+      "status": "skipped_no_exact_donor",
+      "join_count": 16
+    },
+    {
+      "model_id": 2832,
+      "name": "Oldtimer [Copy 1]",
+      "status": "skipped_no_exact_donor",
+      "join_count": 16
+    },
+    {
+      "model_id": 2833,
+      "name": "Sportster_mit_Dach [Copy 2]",
+      "status": "skipped_no_exact_donor",
+      "join_count": 14
+    },
+    {
+      "model_id": 2834,
+      "name": "taxi_new",
+      "status": "skipped_no_exact_donor",
+      "join_count": 16
+    },
+    {
+      "model_id": 2835,
+      "name": "taxi_new",
+      "status": "skipped_no_exact_donor",
+      "join_count": 16
+    },
+    {
+      "model_id": 2836,
+      "name": "taxi_new",
+      "status": "skipped_no_exact_donor",
+      "join_count": 16
+    },
+    {
+      "model_id": 2837,
+      "name": "taxi_new",
+      "status": "skipped_no_exact_donor",
+      "join_count": 16
+    },
+    {
+      "model_id": 2838,
+      "name": "taxi_new",
+      "status": "skipped_no_exact_donor",
+      "join_count": 16
+    },
+    {
+      "model_id": 2839,
+      "name": "taxi_new",
+      "status": "skipped_no_exact_donor",
+      "join_count": 16
+    },
+    {
+      "model_id": 2840,
+      "name": "taxi_new",
+      "status": "skipped_no_exact_donor",
+      "join_count": 16
+    },
+    {
+      "model_id": 2921,
+      "name": "LKW_CL~1_new [Ministry]",
+      "status": "skipped_no_exact_donor",
+      "join_count": 16
+    },
+    {
+      "model_id": 2922,
+      "name": "LKW_CL~1_new [Printhouse]",
+      "status": "skipped_no_exact_donor",
+      "join_count": 16
+    },
+    {
+      "model_id": 2923,
+      "name": "CarmenSanders_D",
+      "status": "skipped_no_exact_donor",
+      "join_count": 21
+    },
+    {
+      "model_id": 2924,
+      "name": "GregPenhead_D",
+      "status": "repaired",
+      "donor_id": 2643,
+      "donor_name": "EdgarPumkins",
+      "join_tracks_copied": 29,
+      "action_timing_match_ratio": 0.9535,
+      "action_names_shared": 43
+    },
+    {
+      "model_id": 2925,
+      "name": "Kevin Greenwood_D",
+      "status": "repaired",
+      "donor_id": 2643,
+      "donor_name": "EdgarPumkins",
+      "join_tracks_copied": 29,
+      "action_timing_match_ratio": 0.9535,
+      "action_names_shared": 43
+    },
+    {
+      "model_id": 2929,
+      "name": "boxer_allanims_D",
+      "status": "skipped_no_exact_donor",
+      "join_count": 19
+    },
+    {
+      "model_id": 2930,
+      "name": "Suzi_D",
+      "status": "skipped_no_exact_donor",
+      "join_count": 21
+    },
+    {
+      "model_id": 2933,
+      "name": "LKW_CL~1_new [Copy 4]",
+      "status": "skipped_no_exact_donor",
+      "join_count": 16
+    },
+    {
+      "model_id": 2941,
+      "name": "JamesHelfast",
+      "status": "repaired",
+      "donor_id": 2643,
+      "donor_name": "EdgarPumkins",
+      "join_tracks_copied": 29,
+      "action_timing_match_ratio": 0.9535,
+      "action_names_shared": 43
+    },
+    {
+      "model_id": 2943,
+      "name": "NiclaByron",
+      "status": "repaired",
+      "donor_id": 2644,
+      "donor_name": "ElviraBun",
+      "join_tracks_copied": 21,
+      "action_timing_match_ratio": 0.9535,
+      "action_names_shared": 43
+    },
+    {
+      "model_id": 2945,
+      "name": "Soldier_DukeNoman",
+      "status": "repaired",
+      "donor_id": 2765,
+      "donor_name": "Wachmann",
+      "join_tracks_copied": 29,
+      "action_timing_match_ratio": 0.9767,
+      "action_names_shared": 43
+    },
+    {
+      "model_id": 2952,
+      "name": "Winnie_2_test",
+      "status": "skipped_no_exact_donor",
+      "join_count": 21
+    },
+    {
+      "model_id": 2955,
+      "name": "LKW_CL~1_new [NEO_Container]",
+      "status": "skipped_no_exact_donor",
+      "join_count": 16
+    },
+    {
+      "model_id": 2963,
+      "name": "LKW_ [Trash]",
+      "status": "skipped_no_exact_donor",
+      "join_count": 16
+    }
+  ]
+}

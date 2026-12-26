@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="CharacterData" format=3 uid="uid://cpr41usbaqeg4"]
+
+[ext_resource type="PackedScene" uid="uid://dqvn825ifkcia" path="res://Clou2/Clou2_unpack_new_textures/models/Characters/JaqueMoraux_2_2684.glb" id="1_dwhik"]
+[ext_resource type="Script" uid="uid://vgiafgjab6pn" path="res://assets/scripts/character_data.gd" id="2_e2eg4"]
+
+[resource]
+script = ExtResource("2_e2eg4")
+display_name = "JaqueMoraux_2"
+model = ExtResource("1_dwhik")
+playable = true

@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="CharacterData" format=3 uid="uid://cdkvlchuxrt7n"]
+
+[ext_resource type="PackedScene" uid="uid://bgriq61p24fbk" path="res://Clou2/Clou2_unpack_new_textures/animfix/models/Characters/SlinkySpider_2672.glb" id="1_dk6rg"]
+[ext_resource type="Script" uid="uid://vgiafgjab6pn" path="res://assets/scripts/character_data.gd" id="2_nr5hc"]
+
+[resource]
+script = ExtResource("2_nr5hc")
+display_name = "SlinkySpider"
+model = ExtResource("1_dk6rg")
+playable = true

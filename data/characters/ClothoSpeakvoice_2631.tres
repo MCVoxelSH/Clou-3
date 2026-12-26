@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="CharacterData" format=3 uid="uid://dxpk8lhiv6w3f"]
+
+[ext_resource type="PackedScene" uid="uid://bqd8itdpmtnw3" path="res://Clou2/Clou2_unpack_new_textures/animfix/models/Characters/ClothoSpeakvoice_2631.glb" id="1_tqod2"]
+[ext_resource type="Script" uid="uid://vgiafgjab6pn" path="res://assets/scripts/character_data.gd" id="2_p11db"]
+
+[resource]
+script = ExtResource("2_p11db")
+display_name = "ClothoSpeakvoice"
+model = ExtResource("1_tqod2")
+playable = true

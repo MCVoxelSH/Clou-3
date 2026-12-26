@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="CharacterData" format=3 uid="uid://bpu2onoc6ftwr"]
+
+[ext_resource type="PackedScene" uid="uid://dus2534j2vkiu" path="res://Clou2/Clou2_unpack_new_textures/animfix/models/Characters/DavidShaggy_2640.glb" id="1_4bh7o"]
+[ext_resource type="Script" uid="uid://vgiafgjab6pn" path="res://assets/scripts/character_data.gd" id="2_yp4fh"]
+
+[resource]
+script = ExtResource("2_yp4fh")
+display_name = "DavidShaggy"
+model = ExtResource("1_4bh7o")
+playable = true

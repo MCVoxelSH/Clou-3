@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="CharacterData" format=3 uid="uid://sm4anc73rudc"]
+
+[ext_resource type="PackedScene" uid="uid://c6d7fwf2kibfg" path="res://Clou2/Clou2_unpack_new_textures/models/Characters/GinaLovejoy_test_2843.glb" id="1_pfknx"]
+[ext_resource type="Script" uid="uid://vgiafgjab6pn" path="res://assets/scripts/character_data.gd" id="2_mime8"]
+
+[resource]
+script = ExtResource("2_mime8")
+display_name = "GinaLovejoy_test"
+model = ExtResource("1_pfknx")
+playable = true

@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="CharacterData" format=3 uid="uid://83ujuwbt0yw"]
+
+[ext_resource type="PackedScene" uid="uid://yjmosnew4jye" path="res://Clou2/Clou2_unpack_new_textures/animfix/models/Characters/PaulPizzaface_2666.glb" id="1_n5rqy"]
+[ext_resource type="Script" uid="uid://vgiafgjab6pn" path="res://assets/scripts/character_data.gd" id="2_wuqoa"]
+
+[resource]
+script = ExtResource("2_wuqoa")
+display_name = "PaulPizzaface"
+model = ExtResource("1_n5rqy")
+playable = true

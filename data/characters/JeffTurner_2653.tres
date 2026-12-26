@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="CharacterData" format=3 uid="uid://c84ilyw0ck66a"]
+
+[ext_resource type="PackedScene" uid="uid://c3s7fg5pnqq4m" path="res://Clou2/Clou2_unpack_new_textures/animfix/models/Characters/JeffTurner_2653.glb" id="1_q3j3y"]
+[ext_resource type="Script" uid="uid://vgiafgjab6pn" path="res://assets/scripts/character_data.gd" id="2_s2no1"]
+
+[resource]
+script = ExtResource("2_s2no1")
+display_name = "JeffTurner"
+model = ExtResource("1_q3j3y")
+playable = true

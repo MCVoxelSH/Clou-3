@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="CharacterData" format=3 uid="uid://bhwxbnjw8ftg8"]
+
+[ext_resource type="PackedScene" uid="uid://bsey4ejhlo5qd" path="res://Clou2/Clou2_unpack_new_textures/models/Characters/BobbyBeaver_2_2628.glb" id="1_3fd5y"]
+[ext_resource type="Script" uid="uid://vgiafgjab6pn" path="res://assets/scripts/character_data.gd" id="2_fd5la"]
+
+[resource]
+script = ExtResource("2_fd5la")
+display_name = "BobbyBeaver_2"
+model = ExtResource("1_3fd5y")
+playable = true

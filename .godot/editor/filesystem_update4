@@ -1,7 +1,22 @@
-res://addons/GodotWeatherSystem/weather_controller.tscn
+res://assets/scripts/generate_characters.gd
+res://assets/Scenes/Missions/Test Scene.tscn
 res://addons/GodotWeatherSystem/shaders/weather_system_sky.gdshader
 res://addons/GodotWeatherSystem/seasons/summer.tres
 res://assets/Shaders/distance_fog.gdshader
 res://addons/GodotWeatherSystem/seasons/winter.tres
-res://assets/scripts/control.gd
-res://assets/Scenes/Missions/Test Scene.tscn
+res://assets/scripts/burglar.gd
+res://assets/scripts/Editor Scripts/generate_characters.gd
+res://data/characters/Hero_2777.tres
+res://data/characters/Winnie_3_anim_2769.tres
+res://assets/scripts/character.gd
+res://data/characters/SisterNancy_2670.tres
+res://data/characters/BingoBulbhead_2626.tres
+res://assets/Scenes/Missions/TheLastShow.tscn
+res://assets/scripts/character_data.gd
+res://assets/Scenes/Missions/Clothing Store.tscn
+res://data/characters/CopDavidFalk_2634.tres
+res://assets/Scenes/Missions/Clou 2 Custom Mission.tscn
+res://data/characters/Wachmann_2765.tres
+res://data/characters/Wachmann_3_2767.tres
+res://assets/scripts/guard.gd
+res://data/characters/MattMagoo_2659.tres

@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="CharacterData" format=3 uid="uid://b5h3dmdjb2bl6"]
+
+[ext_resource type="PackedScene" uid="uid://bex232fvkw44w" path="res://Clou2/Clou2_unpack_new_textures/animfix/models/Characters/JudgeMeando_2654.glb" id="1_cl55d"]
+[ext_resource type="Script" uid="uid://vgiafgjab6pn" path="res://assets/scripts/character_data.gd" id="2_yj4qq"]
+
+[resource]
+script = ExtResource("2_yj4qq")
+display_name = "JudgeMeando"
+model = ExtResource("1_cl55d")
+playable = true

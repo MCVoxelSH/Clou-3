@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="CharacterData" format=3 uid="uid://dhcoduq1mb5hj"]
+
+[ext_resource type="PackedScene" uid="uid://cxg6bkceyaoah" path="res://Clou2/Clou2_unpack_new_textures/animfix/models/Characters/BobBoredom_2_2758.glb" id="1_sfe60"]
+[ext_resource type="Script" uid="uid://vgiafgjab6pn" path="res://assets/scripts/character_data.gd" id="2_s87ag"]
+
+[resource]
+script = ExtResource("2_s87ag")
+display_name = "BobBoredom_2"
+model = ExtResource("1_sfe60")
+playable = true
