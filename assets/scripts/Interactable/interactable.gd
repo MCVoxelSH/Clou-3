@@ -350,6 +350,9 @@ func _on_area_3d_mouse_entered() -> void:
 				return
 						
 			control.highlighted_object = self
+			var tooltip = get_node_or_null("/root/Control/GUI/HoverTooltip")
+			if tooltip != null:
+				tooltip.show_node_tooltip(self)
 			if(object_type == 2 || object_type == 8):
 				control.subviewport_container.visible = true
 				is_being_hovered_over = true
@@ -373,6 +376,9 @@ func _on_area_3d_mouse_exited() -> void:
 			return				
 		if(!Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)):
 			control.highlighted_object = null
+			var tooltip = get_node_or_null("/root/Control/GUI/HoverTooltip")
+			if tooltip != null:
+				tooltip.hide_tooltip()
 			control.subviewport_container.visible = false
 			is_being_hovered_over = false
 		if(object_type == 2 || object_type == 8):
