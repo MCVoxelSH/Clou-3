@@ -34,8 +34,15 @@ func _ready() -> void:
 
 func _apply_selected_tools(selected_tools: Array) -> void:
 	# Die vorbereiteten doppelten Item-Nodes entfernen, bevor character.gd
-	# in super() die Traglast aus den verbliebenen Nodes berechnet.
-	var camera := bag.get_node("SubViewport/Camera")
+	# in super() die Traglast aus den ausgewählten Werkzeugen berechnet.
+	if bag == null or not is_instance_valid(bag):
+		push_error("Die Tasche von %s konnte nicht gefunden werden." % name)
+		return
+
+	var camera := bag.get_node_or_null("SubViewport/Camera")
+	if camera == null:
+		push_error("Die Inventarkamera von %s konnte nicht gefunden werden." % name)
+		return
 
 	for item in camera.get_children():
 		if item.is_in_group("Item") and not selected_tools.has(String(item.name)):
