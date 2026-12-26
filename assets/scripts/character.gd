@@ -159,7 +159,7 @@ func _ready():
 					anim_player.current_animation = animation_name
 					anim_player.set_auto_capture(false)
 					# Animationen werden wie bisher im Physikschritt aktualisiert.
-					anim_player.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_PHYSICS
+					anim_player.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
 					anim_player.advance(1.5)
 					anim_player.pause()
 
