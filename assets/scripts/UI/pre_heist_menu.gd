@@ -1179,18 +1179,25 @@ func _make_preview_grid_button(
 	is_disabled: bool
 ) -> Button:
 	var button := Button.new()
-	button.text = label_text
 	button.custom_minimum_size = Vector2(0, 250)
 	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	button.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	button.alignment = HORIZONTAL_ALIGNMENT_CENTER
-	button.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
-	button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	button.add_theme_font_size_override("font_size", 11)
-	button.add_theme_color_override("font_color", GOLD if is_selected else TEXT)
-	button.add_theme_color_override("font_disabled_color", MUTED)
 	button.focus_mode = Control.FOCUS_NONE
 	button.disabled = is_disabled
+
+	var caption := Label.new()
+	caption.text = label_text
+	caption.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	caption.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+	caption.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	caption.add_theme_font_size_override("font_size", 11)
+	caption.add_theme_color_override("font_color", GOLD if is_selected else TEXT)
+	caption.add_theme_color_override("font_disabled_color", MUTED)
+	caption.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	caption.add_theme_constant_override("outline_size", 3)
+	caption.add_theme_color_override("font_outline_color", Color(0.0, 0.0, 0.0, 0.9))
+	button.add_child(caption)
 
 	var normal_style := StyleBoxFlat.new()
 	normal_style.bg_color = Color(0.0, 0.0, 0.0, 0.04)
