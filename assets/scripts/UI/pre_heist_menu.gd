@@ -960,6 +960,7 @@ func _set_inventory_context(context: String, crew_slot: int = -1, reset_page: bo
 			Callable(self, "_create_inventory_preview"),
 			reset_page
 		)
+		_shared_inventory_bag.call("set_preview_rotation", _preview_rotation)
 		_refresh_shared_inventory_hitboxes()
 		_on_shared_inventory_page_changed(
 			int(_shared_inventory_bag.call("get_page_number")),
