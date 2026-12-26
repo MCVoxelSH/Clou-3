@@ -106,7 +106,7 @@ func show_node_tooltip(object: Node) -> void:
 		var tool_id := _get_tool_id(String(object.name))
 		if inventory != null and inventory.has_method("get_tool_count") and tool_id != "":
 			lines.append("Available quantity: %d" % int(inventory.call("get_tool_count", tool_id)))
-		lines.append("Per-item durability / remaining uses are not tracked.")
+		lines.append("Uses remaining: unlimited (tool uses are not consumed by the current system).")
 	elif _has_property(object, "is_guard"):
 		lines.append("Guard" if bool(object.get("is_guard")) else "Burglar")
 		if _has_property(object, "speed"):
@@ -188,7 +188,7 @@ func _append_efficiencies(
 
 	if not entries.is_empty():
 		lines.append(label + ":")
-		lines.append("  " + " · ".join(entries))
+		lines.append("  " + " · ".join(entries) + "  (0% = not applicable)")
 
 
 func _has_property(object: Object, property_name: String) -> bool:
