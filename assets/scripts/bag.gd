@@ -2,6 +2,8 @@ extends SubViewportContainer
 
 const PagedGrid = preload("res://assets/scripts/UI/paged_grid.gd")
 
+signal page_changed(current_page: int, page_count: int)
+
 var shown: bool = false
 
 ## Anzahl der Items, die gleichzeitig sichtbar sind.
@@ -21,11 +23,19 @@ var shown: bool = false
 
 var paged_grid = PagedGrid.new()
 
+# Der Planungsbildschirm verwendet genau einen Bag-Viewport für mehrere Kontexte.
+# Die normalen Burglar-Bags bleiben im normalen Item-Modus.
+var _preview_mode := false
+var _preview_factory: Callable
+var _preview_items: Array[Node3D] = []
+var _preview_rotation := 0.0
+
 
 func _ready() -> void:
 	size = Vector2(2560, 512)
 	mouse_filter = MOUSE_FILTER_IGNORE
 	paged_grid.items_per_page = items_per_page
+	paged_grid.page_changed.connect(_on_paged_grid_page_changed)
 
 	# Der Hintergrund ist im bisherigen Inventar standardmäßig ausgeblendet.
 	# Er wird beim Öffnen separat eingeblendet (siehe show_inventory()).
@@ -33,7 +43,7 @@ func _ready() -> void:
 
 
 func _process(_delta: float) -> void:
-	if !shown:
+	if !shown or _preview_mode:
 		return
 
 	# Aktualisieren, falls während des geöffneten Inventars Items hinzukommen
@@ -42,6 +52,53 @@ func _process(_delta: float) -> void:
 	if current_items != paged_grid.items:
 		paged_grid.set_items(current_items)
 		_apply_current_page()
+
+
+func set_preview_entries(entries: Array, factory: Callable, reset_page: bool = true) -> void:
+	# Ersetzt nur den Inhalt des gemeinsamen Auswahl-Bags. Die normalen Bags
+	# der Burglar bleiben davon unberührt.
+	_preview_mode = true
+	_preview_factory = factory
+	shown = true
+	_set_background_visible(true)
+
+	paged_grid.items_per_page = maxi(items_per_page, 1)
+	paged_grid.set_items(entries, reset_page)
+	_apply_current_page()
+
+
+func get_current_page_items() -> Array:
+	return paged_grid.get_current_page_items()
+
+
+func set_preview_rotation(value: float) -> void:
+	_preview_rotation = value
+
+	if not _preview_mode:
+		return
+
+	for item in _preview_items:
+		if not is_instance_valid(item):
+			continue
+
+		var base_rotation := float(item.get_meta("inventory_base_rotation", 0.0))
+		item.rotation.y = base_rotation + _preview_rotation
+
+
+func _on_paged_grid_page_changed(current_page: int, page_count: int) -> void:
+	page_changed.emit(current_page + 1 if page_count > 0 else 0, page_count)
+
+
+func _clear_preview_items() -> void:
+	for item in _preview_items:
+		if not is_instance_valid(item):
+			continue
+
+		if item.get_parent() != null:
+			item.get_parent().remove_child(item)
+		item.queue_free()
+
+	_preview_items.clear()
 
 
 func refresh(reset_page: bool = false) -> void:
@@ -87,6 +144,13 @@ func get_page_count() -> int:
 
 
 func _get_inventory_items() -> Array:
+	if _preview_mode:
+		var valid_previews: Array = []
+		for item in _preview_items:
+			if is_instance_valid(item):
+				valid_previews.append(item)
+		return valid_previews
+
 	var result: Array = []
 	var control = get_node_or_null("/root/Control")
 	var selected_item = control.selected_tool if control else null
@@ -104,30 +168,66 @@ func _apply_current_page() -> void:
 	if !shown:
 		return
 
+	if _preview_mode:
+		_clear_preview_items()
+
 	var page_items := paged_grid.get_current_page_items()
 	var safe_columns := maxi(grid_columns, 1)
 
 	for index in page_items.size():
-		var item = page_items[index]
-		if !is_instance_valid(item):
+		var item: Node3D
+
+		if _preview_mode:
+			if not _preview_factory.is_valid():
+				continue
+
+			var created_item: Variant = _preview_factory.call(page_items[index])
+			if not created_item is Node3D:
+				if created_item is Node:
+					(created_item as Node).queue_free()
+				continue
+
+			item = created_item as Node3D
+			inventory_camera.add_child(item)
+			_preview_items.append(item)
+		else:
+			item = page_items[index] as Node3D
+
+		if not is_instance_valid(item):
 			continue
 
 		var column := index % safe_columns
 		var row := int(index / safe_columns)
-
-		item.global_position = Vector3(
+		var item_position := Vector3(
 			item_start_x + column * horizontal_spacing,
 			item_start_y - row * vertical_spacing,
 			item_start_z
 		)
+
+		if _preview_mode:
+			item_position += item.get_meta("inventory_position_offset", Vector3.ZERO)
+
+		item.global_position = item_position
 		item.global_rotation = Vector3.ZERO
-		var control = get_node_or_null("/root/Control")
-		if control:
-			item.rotation.y = control.inventory_item_rotation
+
+		if _preview_mode:
+			var base_rotation := float(item.get_meta("inventory_base_rotation", 0.0))
+			item.rotation.y = base_rotation + _preview_rotation
+		else:
+			var control = get_node_or_null("/root/Control")
+			if control:
+				item.rotation.y = control.inventory_item_rotation
+
 		item.visible = true
 
 
 func _hide_inventory_items() -> void:
+	if _preview_mode:
+		for item in _preview_items:
+			if is_instance_valid(item):
+				item.visible = false
+		return
+
 	# Ein ausgewähltes Item bleibt sichtbar, weil es anschließend am Cursor hängt.
 	var control = get_node_or_null("/root/Control")
 	var selected_item = control.selected_tool if control else null
@@ -177,6 +277,11 @@ func _input(event: InputEvent) -> void:
 			next_page()
 			get_viewport().set_input_as_handled()
 			return
+
+	# Im Vorschau-Modus wählt der Planungsbildschirm über transparente
+	# Inventar-Slot-Hitboxen aus. Die normale Item-Auswahl bleibt unangetastet.
+	if _preview_mode:
+		return
 
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.is_released():
 		var control = get_node("/root/Control")
