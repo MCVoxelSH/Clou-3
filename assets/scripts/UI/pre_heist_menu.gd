@@ -1761,6 +1761,9 @@ func _on_player_inventory_changed() -> void:
 			if not removed:
 				break
 
+	if _held_tool_id != "" and _get_available_tool_count(_held_tool_id) <= 0:
+		_cancel_held_tool()
+
 	_refresh_tool_slots()
 	_refresh_tool_inventory()
 
