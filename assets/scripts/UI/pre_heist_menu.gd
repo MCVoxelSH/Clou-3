@@ -91,17 +91,14 @@ const GREEN := Color(0.15, 0.39, 0.19, 1.0)
 const RED := Color(0.43, 0.13, 0.10, 1.0)
 
 
-class SharedInventoryHitbox extends Button:
-	var controller: Node
-	var entry: Dictionary
-
-
 class ToolDropSlot extends PanelContainer:
 	var controller: Node
 	var crew_index := 0
 	var tool_index := 0
 	var caption: Label
 	var remove_button: Button
+	var preview_holder: Control
+	var preview_tool_id := ""
 
 	func _gui_input(event: InputEvent) -> void:
 		if event is InputEventMouseButton:
@@ -130,15 +127,13 @@ var _inventory_context := "tools"
 var _inventory_context_crew_slot := -1
 var _shared_inventory_bag: SubViewportContainer
 var _shared_inventory_wrapper: Control
-var _shared_inventory_hitbox_grid: GridContainer
-var _shared_inventory_hitbox_overlay: Control
 var _shared_inventory_entries: Array[Dictionary] = []
 var _inventory_hint: Label
 var _inventory_page_label: Label
 var _inventory_back_button: Button
 var _inventory_previous_button: Button
 var _inventory_next_button: Button
-var _shared_inventory_scale := 0.5
+var _shared_inventory_scale := 1.0
 
 # Das ausgewählte Werkzeug hängt wie im normalen Spiel am Mauszeiger.
 var _held_tool_id := ""
@@ -146,7 +141,7 @@ var _held_tool_cursor: SubViewportContainer
 var _held_tool_camera: Camera3D
 var _held_tool_preview_model: Node3D
 
-var _crew_card_buttons: Array[Button] = []
+var _crew_card_panels: Array[PanelContainer] = []
 var _crew_preview_holders: Array[Control] = []
 var _crew_preview_data: Array[CharacterData] = []
 var _crew_name_labels: Array[Label] = []
@@ -157,7 +152,11 @@ var _crew_tool_headers: Array[Label] = []
 var _tool_drop_slots: Array = []
 
 var _target_button: Button
-var _vehicle_button: Button
+var _vehicle_panel: PanelContainer
+var _vehicle_preview_holder: Control
+var _vehicle_info_label: Label
+var _vehicle_preview_data: VehicleData
+var _hovered_inventory_preview: Node3D
 var _inventory_header: Label
 var _status: Label
 var _start_button: Button
@@ -380,20 +379,50 @@ func _build_header(parent: VBoxContainer) -> void:
 	parent.add_child(_divider(2))
 
 
+
 func _build_target_and_vehicle_row(parent: VBoxContainer) -> void:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 12)
 	parent.add_child(row)
 
-	_target_button = _make_button("", 66, PANEL_ALT, GOLD_DARK)
+	_target_button = _make_button("", 145, PANEL_ALT, GOLD_DARK)
+	_target_button.custom_minimum_size.y = 145
 	_target_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_target_button.pressed.connect(_open_target_grid)
 	row.add_child(_target_button)
 
-	_vehicle_button = _make_button("", 66, PANEL_ALT, GOLD_DARK)
-	_vehicle_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_vehicle_button.pressed.connect(_open_vehicle_inventory)
-	row.add_child(_vehicle_button)
+	_vehicle_panel = _make_panel(PANEL_ALT)
+	_vehicle_panel.custom_minimum_size = Vector2(0, 145)
+	_vehicle_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(_vehicle_panel)
+
+	var vehicle_layout := HBoxContainer.new()
+	vehicle_layout.add_theme_constant_override("separation", 10)
+	_vehicle_panel.add_child(vehicle_layout)
+
+	_vehicle_preview_holder = Control.new()
+	_vehicle_preview_holder.custom_minimum_size = Vector2(260, 125)
+	_vehicle_preview_holder.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_vehicle_preview_holder.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_vehicle_preview_holder.mouse_filter = Control.MOUSE_FILTER_PASS
+	vehicle_layout.add_child(_vehicle_preview_holder)
+
+	var vehicle_info_layout := VBoxContainer.new()
+	vehicle_info_layout.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	vehicle_info_layout.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	vehicle_layout.add_child(vehicle_info_layout)
+
+	var vehicle_title := _label("FLUCHTFAHRZEUG", 13, GOLD)
+	vehicle_info_layout.add_child(vehicle_title)
+
+	_vehicle_info_label = _label("Fahrzeug wird geladen ...", 12, TEXT)
+	_vehicle_info_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_vehicle_info_label.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	vehicle_info_layout.add_child(_vehicle_info_label)
+
+	var choose_vehicle_button := _make_button("FAHRZEUG WÄHLEN", 30, PANEL, GOLD_DARK)
+	choose_vehicle_button.pressed.connect(_open_vehicle_inventory)
+	vehicle_info_layout.add_child(choose_vehicle_button)
 
 
 func _build_crew_row(parent: VBoxContainer) -> void:
@@ -405,7 +434,7 @@ func _build_crew_row(parent: VBoxContainer) -> void:
 	heading.add_child(title)
 
 	var instruction := _label(
-		"Freie Plätze wählen Komplizen, besetzte Karten den Einbrecher.",
+		"Einbrecher direkt am 3D-Modell auswählen. Freie Plätze über + besetzen.",
 		11,
 		MUTED
 	)
@@ -423,15 +452,15 @@ func _build_crew_row(parent: VBoxContainer) -> void:
 	parent.add_child(row)
 
 	for crew_index in range(CREW_SIZE):
-		var card := Button.new()
+		var card := PanelContainer.new()
 		card.custom_minimum_size = Vector2(0, 300)
 		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		card.size_flags_vertical = Control.SIZE_EXPAND_FILL
-		card.toggle_mode = true
-		card.add_theme_stylebox_override("normal", _button_style(PANEL, GOLD_DARK))
-		card.add_theme_stylebox_override("hover", _button_style(PANEL_ALT, GOLD))
-		card.add_theme_stylebox_override("pressed", _button_style(Color(0.16, 0.14, 0.075, 1.0), GOLD))
-		card.add_theme_stylebox_override("focus", _button_style(PANEL, GOLD))
+		card.mouse_filter = Control.MOUSE_FILTER_PASS
+		card.add_theme_stylebox_override(
+			"panel",
+			_panel_style(PANEL, GOLD_DARK)
+		)
 
 		var content := VBoxContainer.new()
 		content.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -446,13 +475,14 @@ func _build_crew_row(parent: VBoxContainer) -> void:
 		var preview_holder := Control.new()
 		preview_holder.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		preview_holder.size_flags_vertical = Control.SIZE_EXPAND_FILL
-		preview_holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		preview_holder.mouse_filter = Control.MOUSE_FILTER_PASS
 		content.add_child(preview_holder)
 
-		if _crew_slots[crew_index] == null:
-			var placeholder := _label("＋", 42, MUTED)
-			placeholder.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			preview_holder.add_child(placeholder)
+		if _crew_slots[crew_index] == null and crew_index > 0:
+			var choose_button := _make_button("＋ KOMPLIZEN AUSWÄHLEN", 42, PANEL_ALT, GOLD_DARK)
+			choose_button.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+			choose_button.pressed.connect(_open_character_inventory.bind(crew_index))
+			preview_holder.add_child(choose_button)
 
 		var name_row := HBoxContainer.new()
 		name_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -479,10 +509,9 @@ func _build_crew_row(parent: VBoxContainer) -> void:
 		stats_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		content.add_child(stats_label)
 
-		card.pressed.connect(_on_crew_card_pressed.bind(crew_index))
 		row.add_child(card)
 
-		_crew_card_buttons.append(card)
+		_crew_card_panels.append(card)
 		_crew_preview_holders.append(preview_holder)
 		_crew_preview_data.append(null)
 		_crew_name_labels.append(name_label)
@@ -545,7 +574,7 @@ func _build_assignment_grid(parent: VBoxContainer) -> void:
 			slot.controller = self
 			slot.crew_index = crew_index
 			slot.tool_index = tool_index
-			slot.custom_minimum_size = Vector2(0, 106)
+			slot.custom_minimum_size = Vector2(0, 142)
 			slot.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			slot.add_theme_stylebox_override("panel", _panel_style(PANEL, GOLD_DARK))
 			slot.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -554,6 +583,14 @@ func _build_assignment_grid(parent: VBoxContainer) -> void:
 			slot_layout.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			slot_layout.add_theme_constant_override("separation", 2)
 			slot.add_child(slot_layout)
+
+			var preview_holder := Control.new()
+			preview_holder.custom_minimum_size = Vector2(0, 76)
+			preview_holder.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			preview_holder.size_flags_vertical = Control.SIZE_EXPAND_FILL
+			preview_holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			slot_layout.add_child(preview_holder)
+			slot.preview_holder = preview_holder
 
 			var caption := _label("FREI", 10, MUTED)
 			caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -579,7 +616,6 @@ func _build_assignment_grid(parent: VBoxContainer) -> void:
 			slots_for_crew.append(slot)
 
 		_tool_drop_slots.append(slots_for_crew)
-
 
 func _build_player_inventory_row(parent: VBoxContainer) -> void:
 	var panel := _make_panel(Color(0.105, 0.092, 0.055, 1.0))
@@ -628,28 +664,41 @@ func _refresh_all() -> void:
 	_refresh_start_button()
 
 
+
 func _refresh_target_and_vehicle() -> void:
-	if _target_button != null:
+	if is_instance_valid(_target_button):
 		_target_button.text = "EINBRUCHSZIEL\n" + TARGETS[_selected_target]["name"]
-	if _vehicle_button != null:
-		if _available_vehicles.is_empty():
-			_vehicle_button.text = "FLUCHTFAHRZEUG\nKEIN FAHRZEUG GELADEN"
-		else:
-			var data: VehicleData = _available_vehicles[_selected_vehicle_index]
-			_vehicle_button.text = "FLUCHTFAHRZEUG\n%s\nTraglast %.0f · Tempo %.0f" % [
-				data.display_name,
-				data.max_capacity,
-				data.speed
-			]
+
+	if not is_instance_valid(_vehicle_info_label):
+		return
+
+	if _available_vehicles.is_empty():
+		_vehicle_info_label.text = "Kein Fahrzeug geladen."
+		_refresh_selected_vehicle_preview(null)
+		return
+
+	var data: VehicleData = _available_vehicles[_selected_vehicle_index]
+	_vehicle_info_label.text = "%s\nTraglast %.0f · Tempo %.0f\nKlicke das 3D-Fahrzeug zur Auswahl." % [
+		data.display_name,
+		data.max_capacity,
+		data.speed
+	]
+	_refresh_selected_vehicle_preview(data)
 
 
 func _refresh_crew_cards() -> void:
 	for crew_index in range(CREW_SIZE):
 		var data: CharacterData = _crew_slots[crew_index]
-		var card: Button = _crew_card_buttons[crew_index]
+		var card: PanelContainer = _crew_card_panels[crew_index]
 		var preview_holder: Control = _crew_preview_holders[crew_index]
 
-		card.button_pressed = crew_index == _active_crew_index
+		card.add_theme_stylebox_override(
+			"panel",
+			_panel_style(
+				Color(0.16, 0.14, 0.075, 1.0) if crew_index == _active_crew_index else PANEL,
+				GOLD if crew_index == _active_crew_index else GOLD_DARK
+			)
+		)
 
 		if data != _crew_preview_data[crew_index]:
 			for child in preview_holder.get_children():
@@ -663,6 +712,11 @@ func _refresh_crew_cards() -> void:
 					Vector2.ZERO,
 					crew_index
 				)
+			elif crew_index > 0:
+				var choose_button := _make_button("＋ KOMPLIZEN AUSWÄHLEN", 42, PANEL_ALT, GOLD_DARK)
+				choose_button.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+				choose_button.pressed.connect(_open_character_inventory.bind(crew_index))
+				preview_holder.add_child(choose_button)
 			else:
 				var empty_label := _label("＋", 42, MUTED)
 				preview_holder.add_child(empty_label)
@@ -713,6 +767,7 @@ func _refresh_tool_slots() -> void:
 			slot.mouse_filter = (
 				Control.MOUSE_FILTER_STOP if data != null else Control.MOUSE_FILTER_IGNORE
 			)
+			_refresh_assigned_tool_preview(slot, tool_id)
 
 func _refresh_tool_inventory() -> void:
 	# Im Werkzeugmodus zeigt der gemeinsame Bag nur noch nicht zugeteilte
@@ -860,11 +915,11 @@ func _select_default_vehicle() -> void:
 			return
 
 
+
 func _create_shared_inventory_view(parent: VBoxContainer) -> void:
-	# Sichtbereich wie beim regulären Burglar-Bag: 2560x512.
-	# Die Skalierung richtet sich nach der verfügbaren Bildschirmbreite.
+	# Gleiche Bag-Struktur und 3D-Objekte wie im normalen Burglar-Inventar.
 	_shared_inventory_wrapper = Control.new()
-	_shared_inventory_wrapper.custom_minimum_size = Vector2(0, 256)
+	_shared_inventory_wrapper.custom_minimum_size = Vector2(0, 512)
 	_shared_inventory_wrapper.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_shared_inventory_wrapper.clip_contents = true
 	parent.add_child(_shared_inventory_wrapper)
@@ -874,9 +929,9 @@ func _create_shared_inventory_view(parent: VBoxContainer) -> void:
 	bag_view.set_script(BagScript)
 	bag_view.position = Vector2.ZERO
 	bag_view.size = Vector2(2560, 512)
-	bag_view.scale = Vector2(0.5, 0.5)
+	bag_view.scale = Vector2.ONE
 	bag_view.stretch = true
-	bag_view.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bag_view.mouse_filter = Control.MOUSE_FILTER_STOP
 	bag_view.set("light_mask", 2)
 	bag_view.set("visibility_layer", 4)
 	bag_view.set("items_per_page", INVENTORY_ITEMS_PER_PAGE)
@@ -893,7 +948,7 @@ func _create_shared_inventory_view(parent: VBoxContainer) -> void:
 	viewport.transparent_bg = true
 	viewport.own_world_3d = true
 	viewport.handle_input_locally = false
-	viewport.physics_object_picking = false
+	viewport.physics_object_picking = true
 	viewport.set("canvas_item_default_texture_filter", 4)
 	viewport.set("canvas_cull_mask", 4293918724)
 	viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
@@ -904,8 +959,8 @@ func _create_shared_inventory_view(parent: VBoxContainer) -> void:
 	camera.cull_mask = INVENTORY_PREVIEW_LAYER
 	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
 	camera.current = true
-	camera.size = 3.0
-	camera.position.y = 0.1
+	camera.size = 2.6
+	camera.position.y = 0.6
 
 	var background := MeshInstance3D.new()
 	background.name = "Background"
@@ -935,21 +990,6 @@ func _create_shared_inventory_view(parent: VBoxContainer) -> void:
 	_shared_inventory_wrapper.add_child(bag_view)
 	_shared_inventory_bag = bag_view
 
-	# Die transparenten Buttons liegen exakt über den zwölf Inventarplätzen.
-	var hitbox_overlay := Control.new()
-	hitbox_overlay.set_anchors_preset(Control.PRESET_TOP_LEFT)
-	hitbox_overlay.mouse_filter = Control.MOUSE_FILTER_PASS
-	_shared_inventory_wrapper.add_child(hitbox_overlay)
-	_shared_inventory_hitbox_overlay = hitbox_overlay
-
-	_shared_inventory_hitbox_grid = GridContainer.new()
-	_shared_inventory_hitbox_grid.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_shared_inventory_hitbox_grid.columns = INVENTORY_COLUMNS
-	_shared_inventory_hitbox_grid.add_theme_constant_override("h_separation", 0)
-	_shared_inventory_hitbox_grid.add_theme_constant_override("v_separation", 0)
-	_shared_inventory_hitbox_grid.mouse_filter = Control.MOUSE_FILTER_PASS
-	hitbox_overlay.add_child(_shared_inventory_hitbox_grid)
-
 	_inventory_previous_button = _make_button("◀", 32, PANEL_ALT, GOLD_DARK)
 	_inventory_previous_button.custom_minimum_size = Vector2(58, 32)
 	_inventory_previous_button.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
@@ -975,7 +1015,6 @@ func _create_shared_inventory_view(parent: VBoxContainer) -> void:
 	parent.add_child(navigation)
 
 	bag_view.connect("page_changed", Callable(self, "_on_shared_inventory_page_changed"))
-
 
 func _create_held_tool_cursor() -> void:
 	_held_tool_cursor = SubViewportContainer.new()
@@ -1130,22 +1169,18 @@ func _drop_held_tool(crew_index: int, tool_index: int) -> void:
 	])
 
 
+
 func _update_shared_inventory_layout() -> void:
 	if not is_instance_valid(_shared_inventory_wrapper):
 		return
 	if not is_instance_valid(_shared_inventory_bag):
-		return
-	if not is_instance_valid(_shared_inventory_hitbox_grid):
-		return
-	if not is_instance_valid(_shared_inventory_hitbox_overlay):
 		return
 
 	var available_width := _shared_inventory_wrapper.size.x
 	if available_width <= 1.0:
 		return
 
-	var target_scale := minf(1.0, available_width / 2560.0)
-	target_scale = maxf(target_scale, 0.25)
+	var target_scale := clampf(available_width / 2560.0, 0.35, 1.0)
 	var visible_size := Vector2(2560.0, 512.0) * target_scale
 	var bag_position := Vector2(
 		maxf((available_width - visible_size.x) * 0.5, 0.0),
@@ -1157,14 +1192,7 @@ func _update_shared_inventory_layout() -> void:
 		_shared_inventory_bag.scale = Vector2.ONE * target_scale
 		_shared_inventory_wrapper.custom_minimum_size.y = visible_size.y
 
-		for child in _shared_inventory_hitbox_grid.get_children():
-			if child is Control:
-				(child as Control).custom_minimum_size.y = 256.0 * target_scale
-
 	_shared_inventory_bag.position = bag_position
-	_shared_inventory_hitbox_overlay.position = bag_position
-	_shared_inventory_hitbox_overlay.size = visible_size
-
 
 func _set_inventory_context(context: String, crew_slot: int = -1, reset_page: bool = true) -> void:
 	if context != "tools" and _held_tool_id != "":
@@ -1226,7 +1254,6 @@ func _set_inventory_context(context: String, crew_slot: int = -1, reset_page: bo
 			reset_page
 		)
 		_shared_inventory_bag.call("set_preview_rotation", _preview_rotation)
-		_refresh_shared_inventory_hitboxes()
 		_on_shared_inventory_page_changed(
 			int(_shared_inventory_bag.call("get_page_number")),
 			int(_shared_inventory_bag.call("get_page_count"))
