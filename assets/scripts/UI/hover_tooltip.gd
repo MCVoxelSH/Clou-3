@@ -9,6 +9,8 @@ const BODY_COLOR := Color(0.94, 0.91, 0.78, 1.0)
 var _panel: PanelContainer
 var _heading: Label
 var _body: Label
+var _follow_mouse := true
+var _pinned_node_id := 0
 
 
 func _ready() -> void:
@@ -17,7 +19,7 @@ func _ready() -> void:
 
 
 func _process(_delta: float) -> void:
-	if is_instance_valid(_panel) and _panel.visible:
+	if is_instance_valid(_panel) and _panel.visible and _follow_mouse:
 		_update_position()
 
 
@@ -58,10 +60,12 @@ func _build_panel() -> void:
 	_panel.visible = false
 
 
-func show_tooltip(title: String, description: String) -> void:
+func show_tooltip(title: String, description: String, follow_mouse: bool = true) -> void:
 	if not is_instance_valid(_panel):
 		return
 
+	_follow_mouse = follow_mouse
+	_pinned_node_id = 0
 	_heading.text = title
 	_body.text = description
 	_panel.visible = true
@@ -71,6 +75,12 @@ func show_tooltip(title: String, description: String) -> void:
 func hide_tooltip() -> void:
 	if is_instance_valid(_panel):
 		_panel.visible = false
+	_follow_mouse = true
+	_pinned_node_id = 0
+
+
+func is_node_tooltip_pinned() -> bool:
+	return is_instance_valid(_panel) and _panel.visible and not _follow_mouse and _pinned_node_id != 0
 
 
 func show_node_tooltip(object: Node) -> void:
@@ -164,7 +174,19 @@ func show_node_tooltip(object: Node) -> void:
 	if lines.is_empty():
 		lines.append("No additional information available.")
 
-	show_tooltip(title, "\n".join(lines))
+	var keep_position := (
+		is_instance_valid(_panel)
+		and _panel.visible
+		and not _follow_mouse
+		and _pinned_node_id == object.get_instance_id()
+	)
+	_heading.text = title
+	_body.text = "\n".join(lines)
+	_panel.visible = true
+	_follow_mouse = false
+	_pinned_node_id = object.get_instance_id()
+	if not keep_position:
+		_update_position()
 
 
 func _append_efficiencies(

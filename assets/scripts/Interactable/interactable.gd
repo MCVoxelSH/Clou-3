@@ -374,7 +374,7 @@ func _on_area_3d_mouse_exited() -> void:
 		if(!Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)):
 			control.highlighted_object = null
 			var tooltip = get_node_or_null("/root/Control/GUI/HoverTooltip")
-			if tooltip != null:
+			if tooltip != null and (not tooltip.has_method("is_node_tooltip_pinned") or not tooltip.is_node_tooltip_pinned()):
 				tooltip.hide_tooltip()
 			control.subviewport_container.visible = false
 			is_being_hovered_over = false

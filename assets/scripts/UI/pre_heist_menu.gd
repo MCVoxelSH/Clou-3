@@ -845,9 +845,15 @@ func _animate_tool_inventory_slide(open: bool) -> void:
 		var panel_height := _inventory_panel.size.y
 		var viewport_height := _ui_slide_viewport.size.y
 		var desired_top := maxf((viewport_height - panel_height) * 0.5, 18.0)
-		# Keep the crew name row visible while revealing the tool inventory.
+		# Keep the Tools button visible while revealing the lower inventory.
 		# The footer is outside this viewport and therefore never moves.
-		target_y = maxf(minf(desired_top - panel_top, 0.0), -220.0)
+		var button_top := (
+			_tool_inventory_open_button.global_position.y
+			- _ui_slide_viewport.global_position.y
+			- _ui_slide_layout.position.y
+		)
+		var lower_limit := maxf(-550.0, 18.0 - button_top)
+		target_y = maxf(minf(desired_top - panel_top, 0.0), lower_limit)
 
 	_tool_inventory_slide_tween = create_tween()
 	_tool_inventory_slide_tween.set_trans(Tween.TRANS_SINE)

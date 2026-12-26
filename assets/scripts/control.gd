@@ -112,6 +112,9 @@ var play_idle_anim_rng = RandomNumberGenerator.new()
 
 var replay_items := {}
 
+var _inspect_floor_window: Node3D = null
+var _inspect_disabled_floor := false
+
 func _restore_selected_vehicle_data() -> void:
 	if Global.selected_vehicle_data_path.is_empty():
 		selected_car = get_node_or_null(
@@ -1617,6 +1620,18 @@ func play_music(name: String):
 	audio_player.play(Global.musicProgress)
 
 
+func _restore_inspect_window_floor() -> void:
+	if not _inspect_disabled_floor:
+		return
+
+	if is_instance_valid(_inspect_floor_window) and _inspect_floor_window.has_method("enable_floor"):
+		_inspect_floor_window.enable_floor()
+
+	Global.floor_disabled = false
+	_inspect_floor_window = null
+	_inspect_disabled_floor = false
+
+
 func _show_actor_message(actor, message: String) -> void:
 	if actor == null or not is_instance_valid(actor):
 		return
@@ -2173,14 +2188,16 @@ func replay_forwards(actor:Node3D):
 								var inspection_tooltip = get_node_or_null("GUI/HoverTooltip")
 								if inspection_tooltip != null:
 									inspection_tooltip.show_node_tooltip(inspected_object)
-								# Looking through an open exterior door or window uses
-								# the same floor-culling behavior as entering the building.
-								if(is_open && (inspected_object.object_type == 0 || inspected_object.object_type == 1)):
+								# From outside, inspecting a window temporarily hides upper floors.
+								# This does not move or zoom the camera.
+								if(inspected_object.object_type == 1 && !actor.inside && !Global.floor_disabled):
 									var related_targets = inspected_object.related_objects
-									if(!related_targets.is_empty() && inspected_object.has_method("disable_floor") && !Global.floor_disabled):
+									if(!related_targets.is_empty() && inspected_object.has_method("disable_floor") && inspected_object.has_method("enable_floor")):
 										inspected_object.disable_floor()
 										Global.floor_disabled = true
-							if(is_open && inspected_object.object_type != 4):
+										_inspect_floor_window = inspected_object
+										_inspect_disabled_floor = true
+							if(is_open && inspected_object.object_type != 4 && inspected_object.object_type != 1):
 								if(actor == active_burglar):
 									actor.is_zoomed_onto_object = true
 									for obj in get_tree().get_nodes_in_group("Interactable"):
@@ -2234,6 +2251,8 @@ func replay_forwards(actor:Node3D):
 			
 			if(actor.id + 1< actor.replay.size()-1 and typeof(actor.replay[actor.id+2][1]) == TYPE_VECTOR3):
 				actor.is_inspecting = false
+				if(actor == active_burglar):
+					_restore_inspect_window_floor()
 							
 			if(actor.replay[actor.id][2] == "moveinsidecar" || (actor.is_zoomed_onto_object && actor == active_burglar)):
 				actor.mesh_root.visible = false
