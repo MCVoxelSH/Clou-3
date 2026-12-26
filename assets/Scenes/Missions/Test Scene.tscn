@@ -602,7 +602,7 @@ transform = Transform3D(1, 0, 0, 0, 0.3361561, 0, 0, 0, 1, 0, 0, 0)
 cull_mask = 2
 projection = 1
 current = true
-size = 1.25
+size = 1.1
 
 [node name="Background" type="MeshInstance3D" parent="GUI/BurglarSwitcher/SubViewport/Camera" unique_id=1268870882]
 transform = Transform3D(1.4374988, 0, 0, 0, 1.161369, 0, 0, 0, 2.4988832, 0, -0.15729368, 0)
