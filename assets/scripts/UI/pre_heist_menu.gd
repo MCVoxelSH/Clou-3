@@ -932,25 +932,25 @@ func _set_inventory_context(context: String, crew_slot: int = -1, reset_page: bo
 					})
 
 		"characters":
-			for data in _available_accomplices:
-				if data == null or _is_character_in_other_slot(data, crew_slot):
+			for character_data in _available_accomplices:
+				if character_data == null or _is_character_in_other_slot(character_data, crew_slot):
 					continue
 
 				_shared_inventory_entries.append({
 					"kind": "character",
-					"data": data,
-					"display_name": data.display_name
+					"data": character_data,
+					"display_name": character_data.display_name
 				})
 
 		"vehicles":
-			for data in _available_vehicles:
-				if data == null:
+			for vehicle_data in _available_vehicles:
+				if vehicle_data == null:
 					continue
 
 				_shared_inventory_entries.append({
 					"kind": "vehicle",
-					"data": data,
-					"display_name": data.display_name
+					"data": vehicle_data,
+					"display_name": vehicle_data.display_name
 				})
 
 	if is_instance_valid(_shared_inventory_bag):
