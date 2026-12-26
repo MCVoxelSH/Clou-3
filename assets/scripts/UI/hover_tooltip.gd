@@ -11,6 +11,10 @@ var _heading: Label
 var _body: Label
 var _follow_mouse := true
 var _pinned_node_id := 0
+var _anchor_node: Node3D
+
+const PLAYER_TOOLTIP_HEIGHT := 1.8
+const PLAYER_TOOLTIP_GAP := 12.0
 
 
 func _ready() -> void:
@@ -19,8 +23,13 @@ func _ready() -> void:
 
 
 func _process(_delta: float) -> void:
-	if is_instance_valid(_panel) and _panel.visible and _follow_mouse:
+	if not is_instance_valid(_panel) or not _panel.visible:
+		return
+
+	if _follow_mouse:
 		_update_position()
+	elif is_instance_valid(_anchor_node):
+		_update_anchor_position()
 
 
 func _build_panel() -> void:
@@ -60,16 +69,26 @@ func _build_panel() -> void:
 	_panel.visible = false
 
 
-func show_tooltip(title: String, description: String, follow_mouse: bool = true) -> void:
+func show_tooltip(
+	title: String,
+	description: String,
+	follow_mouse: bool = true,
+	anchor_node: Node3D = null
+) -> void:
 	if not is_instance_valid(_panel):
 		return
 
-	_follow_mouse = follow_mouse
+	_anchor_node = anchor_node
+	_follow_mouse = follow_mouse and not is_instance_valid(_anchor_node)
 	_pinned_node_id = 0
 	_heading.text = title
 	_body.text = description
 	_panel.visible = true
-	_update_position()
+
+	if is_instance_valid(_anchor_node):
+		_update_anchor_position()
+	else:
+		_update_position()
 
 
 func hide_tooltip() -> void:
@@ -77,13 +96,18 @@ func hide_tooltip() -> void:
 		_panel.visible = false
 	_follow_mouse = true
 	_pinned_node_id = 0
+	_anchor_node = null
 
 
 func is_node_tooltip_pinned() -> bool:
 	return is_instance_valid(_panel) and _panel.visible and not _follow_mouse and _pinned_node_id != 0
 
 
-func show_node_tooltip(object: Node, keep_visible_on_mouse_exit: bool = true) -> void:
+func show_node_tooltip(
+	object: Node,
+	keep_visible_on_mouse_exit: bool = true,
+	anchor_node: Node3D = null
+) -> void:
 	if not is_instance_valid(object):
 		hide_tooltip()
 		return
@@ -179,13 +203,17 @@ func show_node_tooltip(object: Node, keep_visible_on_mouse_exit: bool = true) ->
 		and _panel.visible
 		and not _follow_mouse
 		and _pinned_node_id == object.get_instance_id()
+		and _anchor_node == anchor_node
 	)
 	_heading.text = title
 	_body.text = "\n".join(lines)
 	_panel.visible = true
+	_anchor_node = anchor_node
 	_follow_mouse = false
 	_pinned_node_id = object.get_instance_id() if keep_visible_on_mouse_exit else 0
-	if not keep_position:
+	if is_instance_valid(_anchor_node):
+		_update_anchor_position()
+	elif not keep_position:
 		_update_position()
 
 
@@ -262,6 +290,38 @@ func _get_tool_id(node_name: String) -> String:
 
 func _format_number(value: float) -> String:
 	return String.num(value, 1).trim_suffix(".0")
+
+
+func _update_anchor_position() -> void:
+	if not is_instance_valid(_panel) or not is_instance_valid(_anchor_node):
+		return
+
+	var camera := get_viewport().get_camera_3d()
+	if camera == null:
+		return
+
+	var anchor_position := _anchor_node.global_position
+	if _has_property(_anchor_node, "mesh_root"):
+		var mesh_root := _anchor_node.get("mesh_root") as Node3D
+		if mesh_root != null:
+			anchor_position = mesh_root.global_position
+
+	anchor_position += Vector3.UP * PLAYER_TOOLTIP_HEIGHT
+	if camera.is_position_behind(anchor_position):
+		return
+
+	var viewport_size := get_viewport().get_visible_rect().size
+	var screen_position := camera.unproject_position(anchor_position)
+	var panel_size := _panel.get_combined_minimum_size()
+	_panel.size = panel_size
+
+	var position := Vector2(
+		screen_position.x - panel_size.x * 0.5,
+		screen_position.y - panel_size.y - PLAYER_TOOLTIP_GAP
+	)
+	position.x = clampf(position.x, 0.0, maxf(viewport_size.x - panel_size.x, 0.0))
+	position.y = clampf(position.y, 0.0, maxf(viewport_size.y - panel_size.y, 0.0))
+	_panel.position = position
 
 
 func _update_position() -> void:

@@ -1651,7 +1651,7 @@ func _show_actor_message(actor, message: String) -> void:
 	if actor == active_burglar && !actor.is_guard:
 		var tooltip = get_node_or_null("GUI/HoverTooltip")
 		if tooltip != null:
-			tooltip.show_tooltip("Information", message)
+			tooltip.show_tooltip("Information", message, false, actor)
 			return
 
 	if actor.has_method("show_text_bubble"):
@@ -2213,7 +2213,7 @@ func replay_forwards(actor:Node3D):
 							if(actor == active_burglar):
 								var inspection_tooltip = get_node_or_null("GUI/HoverTooltip")
 								if inspection_tooltip != null:
-									inspection_tooltip.show_node_tooltip(inspected_object)
+									inspection_tooltip.show_node_tooltip(inspected_object, true, actor)
 								# From outside, inspecting a window temporarily hides upper floors.
 								# This does not move or zoom the camera.
 								if(inspected_object.object_type == 1 && !actor.inside && !Global.floor_disabled):
