@@ -350,9 +350,6 @@ func _on_area_3d_mouse_entered() -> void:
 				return
 						
 			control.highlighted_object = self
-			var tooltip = get_node_or_null("/root/Control/GUI/HoverTooltip")
-			if tooltip != null:
-				tooltip.show_node_tooltip(self)
 			if(object_type == 2 || object_type == 8):
 				control.subviewport_container.visible = true
 				is_being_hovered_over = true
