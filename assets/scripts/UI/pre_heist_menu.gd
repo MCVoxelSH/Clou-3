@@ -164,7 +164,6 @@ var _preview_rotation := 0.0
 var _inventory_context := "tools"
 var _inventory_context_crew_slot := -1
 var _shared_inventory_bag: SubViewportContainer
-var _shared_inventory_camera: Camera3D
 var _shared_inventory_wrapper: Control
 var _shared_inventory_hitbox_grid: GridContainer
 var _shared_inventory_entries: Array[Dictionary] = []
@@ -222,6 +221,9 @@ func _process(delta: float) -> void:
 		TAU
 	)
 
+	if is_instance_valid(_shared_inventory_bag):
+		_shared_inventory_bag.call("set_preview_rotation", _preview_rotation)
+
 	for i in range(_rotating_preview_models.size() - 1, -1, -1):
 		var model_object: Object = _rotating_preview_models[i].get_ref()
 		if model_object == null or not is_instance_valid(model_object):
@@ -265,8 +267,22 @@ func _load_accomplices() -> void:
 	_available_accomplices.clear()
 
 	for data in CharacterData.load_playable():
-		if data == null or data.resource_path == LEADER_RESOURCE:
+		if data == null:
 			continue
+
+		# Matt ist der feste Anführer und darf auch dann nicht als Komplize
+		# auftauchen, wenn eine zweite CharacterData-Datei dasselbe Modell nutzt.
+		if data.resource_path == LEADER_RESOURCE:
+			continue
+		if _leader != null:
+			if data.display_name == _leader.display_name:
+				continue
+			if data.model == _leader.model:
+				continue
+			if data.model != null and _leader.model != null:
+				if data.model.resource_path == _leader.model.resource_path:
+					continue
+
 		if data.model == null or data.skills.size() < 3:
 			push_warning("Komplize übersprungen (Modell oder Fähigkeiten fehlen): " + data.resource_path)
 			continue
@@ -696,7 +712,7 @@ func _on_crew_card_pressed(crew_index: int) -> void:
 	_active_crew_index = crew_index
 	_refresh_crew_cards()
 	_refresh_tool_slots()
-	_refresh_tool_inventory()
+	_set_inventory_context("tools", -1, true)
 	_set_status("Werkzeuge für %s ausgewählt. Du kannst sie unten auf jeden Crew-Platz ziehen." % (
 		_crew_slots[crew_index].display_name
 	))
@@ -712,6 +728,7 @@ func _remove_accomplice(crew_index: int) -> void:
 	if _active_crew_index == crew_index:
 		_active_crew_index = 0
 
+	_set_inventory_context("tools", -1, true)
 	_refresh_all()
 	_set_status("Komplize entfernt. Die zugewiesenen Werkzeuge sind wieder verfügbar.")
 
@@ -869,7 +886,6 @@ func _create_shared_inventory_view(parent: VBoxContainer) -> void:
 
 	_shared_inventory_wrapper.add_child(bag_view)
 	_shared_inventory_bag = bag_view
-	_shared_inventory_camera = camera
 
 	# Die transparenten Buttons liegen exakt über den zwölf Inventarplätzen.
 	var hitbox_overlay := Control.new()
@@ -998,7 +1014,7 @@ func _create_inventory_preview(entry: Dictionary) -> Node3D:
 			var wrapper := Node3D.new()
 			wrapper.add_child(model)
 			_set_preview_visual_layers(wrapper)
-			_fit_shared_preview_model(wrapper, deg_to_rad(90.0), 0.72, 0.48)
+			_fit_shared_preview_model(wrapper, deg_to_rad(90.0), 0.88, 0.60)
 			_register_preview_model(wrapper, deg_to_rad(90.0))
 			call_deferred("_register_character_animation_when_ready", model)
 			return wrapper
@@ -1039,28 +1055,21 @@ func _create_tool_inventory_preview(tool_id: String) -> Node3D:
 	if item_root == null:
 		return null
 
-	var visual: Node3D
+	# Die Original-Szene enthält bereits die korrekte Modellskalierung und
+	# Ausrichtung für das Burglar-Bag. Nur das Gameplay-Skript und die
+	# Kollisionsobjekte werden entfernt; alle visuellen Child-Transforms bleiben.
+	item_root.set_script(null)
+
 	for child in item_root.get_children():
-		if child is Node3D and not child is CollisionObject3D:
-			visual = child as Node3D
-			break
+		if child is CollisionObject3D:
+			item_root.remove_child(child)
+			child.free()
 
-	if visual == null:
-		item_root.free()
-		push_warning("Werkzeugmodell fehlt: " + tool_id)
-		return null
-
-	item_root.remove_child(visual)
-	item_root.free()
-
-	var wrapper := Node3D.new()
-	wrapper.add_child(visual)
-	wrapper.set_meta("inventory_base_rotation", 0.0)
-	wrapper.set_meta("inventory_position_offset", Vector3.ZERO)
-	_set_preview_visual_layers(wrapper)
-	_register_preview_model(wrapper, 0.0)
-	return wrapper
-
+	item_root.set_meta("inventory_base_rotation", 0.0)
+	item_root.set_meta("inventory_position_offset", Vector3.ZERO)
+	_set_preview_visual_layers(item_root)
+	_register_preview_model(item_root, 0.0)
+	return item_root
 
 func _fit_shared_preview_model(
 	model: Node3D,
@@ -1301,7 +1310,7 @@ func _create_character_preview(
 		maxi(int(preview_size.y * 2.0), 64)
 	)
 	viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
-	viewport.transparent_bg = false
+	viewport.transparent_bg = true
 	container.add_child(viewport)
 
 	var stage := Node3D.new()
@@ -1321,10 +1330,10 @@ func _create_character_preview(
 	var camera := Camera3D.new()
 	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
 	camera.current = true
-	camera.size = 4.8
-	camera.position = Vector3(0.0, 1.2, 5.2)
+	camera.size = 2.2
+	camera.position = Vector3(0.0, 0.0, 5.2)
 	stage.add_child(camera)
-	camera.look_at_from_position(camera.position, Vector3(0.0, 1.0, 0.0), Vector3.UP)
+	camera.look_at_from_position(camera.position, Vector3.ZERO, Vector3.UP)
 
 	var light := DirectionalLight3D.new()
 	light.rotation_degrees = Vector3(-32.0, -25.0, 0.0)
@@ -1339,13 +1348,29 @@ func _create_character_preview(
 		return
 
 	var model := model_instance as Node3D
-	stage.add_child(model)
-	model.scale = Vector3(10.0, 10.0, 10.0)
-	model.position.y -= 0.3
-	model.rotation.y = deg_to_rad(90.0)
-	_register_preview_model(model, deg_to_rad(90.0))
-	_register_character_animation(model)
+	var preview_root := Node3D.new()
+	stage.add_child(preview_root)
+	preview_root.add_child(model)
 
+	var base_rotation := deg_to_rad(90.0)
+	var bounds := _get_preview_model_bounds(preview_root)
+
+	if bounds.size.length_squared() > 0.000001:
+		var rotation_basis := Basis(Vector3.UP, base_rotation)
+		var rotated_bounds := Transform3D(rotation_basis, Vector3.ZERO) * bounds
+		var model_height := maxf(rotated_bounds.size.y, 0.05)
+		var model_width := maxf(rotated_bounds.size.x, rotated_bounds.size.z)
+		var fit_scale := minf(
+			1.45 / model_height,
+			0.95 / maxf(model_width, 0.05)
+		)
+		fit_scale = clampf(fit_scale, 0.001, 100.0)
+		preview_root.scale = Vector3.ONE * fit_scale
+		preview_root.position = -(rotation_basis * bounds.get_center()) * fit_scale
+
+	_set_preview_visual_layers(preview_root)
+	_register_preview_model(preview_root, base_rotation)
+	_register_character_animation(model)
 
 func _find_character_animation_player(model: Node3D) -> AnimationPlayer:
 	if model.get_child_count() > 1 and model.get_child(1) is AnimationPlayer:
