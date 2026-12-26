@@ -31,13 +31,6 @@ var previous_animation_position := 0.0
 var previous_animation_dir := 1
 var animation_name := ""
 
-# Some original Clou! 2 models contain separate forward-only OPENING/CLOSING clips.
-var uses_original_wld_animation_ranges := false
-var _wld_door_is_open := false
-var _wld_clip_is_closing := false
-var _wld_open_animation_name := ""
-var _wld_close_animation_name := ""
-
 @export var related_objects: Array[Node3D] = []
 var related_objects_string_array = []
 
@@ -136,53 +129,26 @@ func setup() -> void:
 				if anim_list.size() > 0:
 					anim_player.current_animation = anim_list[0]
 					animation_name = anim_player.current_animation
-
-				for animation_id in anim_list:
-					var animation_name_parts := String(animation_id).split("/")
-					var short_animation_name := String(animation_name_parts[animation_name_parts.size() - 1])
-					if short_animation_name == "OPENING":
-						_wld_open_animation_name = animation_id
-					elif short_animation_name == "CLOSING":
-						_wld_close_animation_name = animation_id
-
+					
 				current_animation_clip = "open"
-				uses_original_wld_animation_ranges = (
-					_wld_open_animation_name != ""
-					and _wld_close_animation_name != ""
-				)
-
-				if uses_original_wld_animation_ranges:
-					# The WLD defines two forward-only time ranges. Closing is not
-					# the reverse of the complete exported GLB animation.
-					animation_name = _wld_open_animation_name
-					current_animation_clip_length = anim_player.get_animation(_wld_open_animation_name).length
-					opening_time = ceil(current_animation_clip_length * Engine.physics_ticks_per_second)
-					anim_player.play(_wld_open_animation_name)
-					anim_player.seek(0.0, true)
-					anim_player.pause()
-					current_animation_clip = ""
-					_wld_door_is_open = false
-					_wld_clip_is_closing = false
-					previous_animation_position = 0.0
-				else:
-					if current_animation_clip == "":
-						return
-
-					var clip = ANIMATIONS[current_animation_clip]
-					current_animation_clip_length = clip.end / get_node("/root/Control/").FPS 
-					#do I need to make this longer like before (add a factor like 1.1 to it?)
-					#FIXME for less physics ticks this results in less opening_time which makes no sense, I kinda fixed this with the constant 60.0
-					opening_time = ceil(current_animation_clip_length * Engine.physics_ticks_per_second)
-					anim_player.pause()
-
-					var sum = 0.0
-					var delta = 0.0
-					var counter = 0
-					while(sum < current_animation_clip_length):
-						counter += 1
-						delta = current_animation_clip_length - sum
-						sum = move_toward(sum, current_animation_clip_length, 1.0/60.0)
-					animation_rest_time = delta
+				if current_animation_clip == "":
+					return
+			
+				var clip = ANIMATIONS[current_animation_clip]
+				current_animation_clip_length = clip.end / get_node("/root/Control/").FPS 
+				#do I need to make this longer like before (add a factor like 1.1 to it?)
+				#FIXME for less physics ticks this results in less opening_time which makes no sense, I kinda fixed this with the constant 60.0
+				opening_time = ceil(current_animation_clip_length * Engine.physics_ticks_per_second)
+				anim_player.pause()
+				
+				var sum = 0.0
+				var delta = 0.0
+				var counter = 0
+				while(sum < current_animation_clip_length):
+					counter += 1
+					delta = current_animation_clip_length - sum
+					sum = move_toward(sum, current_animation_clip_length, 1.0/60.0)
+				animation_rest_time = delta
 
 		
 	
@@ -194,14 +160,8 @@ func _physics_process(delta: float) -> void:
 		return
 
 	#REMINDER this was a quick fix, maybe I should make it more efficient, since right now it double checks this
-	if anim_player:
-		var animation_is_open_or_opening := anim_player.current_animation_position != 0.0
-		if uses_original_wld_animation_ranges:
-			animation_is_open_or_opening = (
-				_wld_door_is_open
-				or (current_animation_clip == "open" and not _wld_clip_is_closing)
-			)
-		if animation_is_open_or_opening and was_opened_by_burglar:
+	if(anim_player):
+		if anim_player.current_animation_position != 0.0 && was_opened_by_burglar:
 			if related_objects && (object_type == 0 || object_type == 1):
 				if !Global.floor_disabled:
 					disable_floor()
@@ -268,58 +228,78 @@ func _physics_process(delta: float) -> void:
 		was_being_hovered_over = false
 						
 func update_interactable(_delta):
-	if uses_original_wld_animation_ranges:
-		_update_original_wld_door()
-		return
-
+	
 	var anim_position := 0.0
+	
 	if anim_player:
 		anim_position = anim_player.current_animation_position
-
+	#if(damage == 0):
+		#damaged = false
+	
+			#print(str(get_node("/root/Control").ticks) + ", " + str(anim_position) + ", " + str(control.backwards)+ ", " + str(anim_player.get_playing_speed()))
+			
+	
+	
 	if(anim_player):
+		
 		if anim_position != 0.0 && was_opened_by_burglar:
 			if related_objects && (object_type == 0 || object_type == 1):
 				if(GlobalFunctions.find_currently_enabled_floor() > control.active_burglar.current_floor):
 					disable_floor()
 					Global.floor_disabled = true
-
+		
 		if anim_position == 0.0 && previous_animation_position != 0.0:
 			if !control.active_burglar.inside:
 				if related_objects && (object_type == 0 || object_type == 1):
 					if(GlobalFunctions.find_currently_enabled_floor() < control.active_burglar.current_floor):
 						enable_floor()
-						Global.floor_disabled = false
+						Global.floor_disabled = false	
+					
 			close_door = false
-
 		if(close_door && !control.pause):
 			play_animation(animation_name, true, true)
 			close_door = false
-
-	if(anim_player && (object_type == 0 || object_type == 1) && is_breakable):
+			
+		#anim_player.speed_scale = Engine.time_scale
+		#if(!control.pause):
+	
+	
+	
+	if(anim_player && (object_type == 0 ||  object_type == 1) && is_breakable):
 		if(is_breakable && is_equal_approx(anim_position,current_animation_clip_length) && !control.pause):
 			var min_distance= INF
 			for actor in get_tree().get_nodes_in_group("Actor"):
 				if((actor.is_guard && !was_opened_by_burglar) || (!actor.is_guard && was_opened_by_burglar)):
 					if (global_position.distance_squared_to(actor.global_position) < min_distance):
 						min_distance = global_position.distance_squared_to(actor.global_position)
-
+			
+			
 			if(min_distance > 10 && is_breakable && (control.burglar_moved || control.play || Global.load_replay || control.forwards|| control.active_burglar.is_opening) && !control.backwards && !control.was_backwards && !control.pause):
 				close_door = true
 				append = true
-
-	if(anim_player && (object_type == 0 || object_type == 1)):
-		if(previous_animation_position != 0.0 && anim_position == 0.0 && !control.pause && !control.backwards):
+	
+	
+				
+	if(anim_player && (object_type == 0 ||  object_type == 1)):	
+		if(previous_animation_position != 0.0 && anim_position == 0.0  && !control.pause && !control.backwards): #&& append): #REMINDER: append
 			append_door_opening("backwards")
 			append = false
-
-	if(anim_player && (object_type == 0 || object_type == 1)):
-		if(!is_equal_approx(previous_animation_position,current_animation_clip_length) && is_equal_approx(anim_position,current_animation_clip_length) && !control.pause && !control.backwards):
+	
+	
+			
+	if(anim_player && (object_type == 0 ||  object_type == 1)):	
+		if(!is_equal_approx(previous_animation_position,current_animation_clip_length)  && is_equal_approx(anim_position,current_animation_clip_length)  && !control.pause && !control.backwards):
 			append_door_opening("forwards")
-
+			
+	
+	
+	
 	if current_animation_clip == "":
 		return
-
+	
 	var clip = ANIMATIONS[current_animation_clip]
+	#if(name == "Tür [Schwarzes Glas]"):
+		#print(anim_position * get_node("/root/Control/").FPS)
 	if (is_equal_approx(anim_position, current_animation_clip_length) && previous_animation_dir == 1) || (previous_animation_dir == -1 && is_equal_approx(anim_position, clip.end)):
 		if clip.loop:
 			if(!control.backwards):
@@ -328,72 +308,14 @@ func update_interactable(_delta):
 				anim_player.seek(current_animation_clip_length, true)
 		else:
 			anim_player.pause()
-			current_animation_clip = ""
+			current_animation_clip = ""			
 
-	if(anim_player && !control.pause):
-		previous_animation_position = anim_position
-
-
-func _update_original_wld_door() -> void:
-	if anim_player == null:
-		return
-
-	var anim_position := anim_player.current_animation_position
-	var clip_finished := (
-		current_animation_clip == "open"
-		and anim_position >= current_animation_clip_length - 0.0001
-	)
-	if clip_finished:
-		anim_player.seek(current_animation_clip_length, true)
-		anim_player.pause()
-		_wld_door_is_open = not _wld_clip_is_closing
-		if !control.pause && !control.backwards:
-			append_door_opening("backwards" if _wld_clip_is_closing else "forwards")
-		current_animation_clip = ""
-		close_door = false
-
-	var door_is_opening := current_animation_clip == "open" and not _wld_clip_is_closing
-	if (_wld_door_is_open or door_is_opening) and was_opened_by_burglar:
-		if related_objects && (object_type == 0 || object_type == 1):
-			if GlobalFunctions.find_currently_enabled_floor() > control.active_burglar.current_floor and !Global.floor_disabled:
-				disable_floor()
-				Global.floor_disabled = true
-	elif not _wld_door_is_open and current_animation_clip == "" and !control.active_burglar.inside:
-		if related_objects && (object_type == 0 || object_type == 1):
-			if GlobalFunctions.find_currently_enabled_floor() < control.active_burglar.current_floor and Global.floor_disabled:
-				enable_floor()
-				Global.floor_disabled = false
-
-	if _wld_door_is_open and is_breakable and current_animation_clip == "" and !control.pause:
-		var min_distance := INF
-		for actor in get_tree().get_nodes_in_group("Actor"):
-			if (actor.is_guard and !was_opened_by_burglar) or (!actor.is_guard and was_opened_by_burglar):
-				min_distance = minf(min_distance, global_position.distance_squared_to(actor.global_position))
-
-		if min_distance > 10 and (control.burglar_moved or control.play or Global.load_replay or control.forwards or control.active_burglar.is_opening) and !control.backwards and !control.was_backwards:
-			close_door = true
-			append = true
-
-	if close_door and !control.pause:
-		play_animation("open", true, true)
-		close_door = false
-
-	if !control.pause:
-		previous_animation_position = anim_position
-
-
-func is_fully_open() -> bool:
-	if uses_original_wld_animation_ranges:
-		return _wld_door_is_open and current_animation_clip == ""
-	return anim_player != null and is_equal_approx(anim_player.current_animation_position, current_animation_clip_length)
-
-
-func is_fully_closed() -> bool:
-	if uses_original_wld_animation_ranges:
-		return not _wld_door_is_open and current_animation_clip == ""
-	return anim_player != null and is_zero_approx(anim_player.current_animation_position)
-
-
+	
+			
+	if(anim_player):	
+		if(!control.pause):
+			previous_animation_position = anim_position	
+	
 func _on_area_3d_mouse_entered() -> void:
 	if !control.active_burglar.bag.shown:
 		if self != control.selected_tool:
@@ -602,45 +524,28 @@ func get_all_children(node):
 	return nodes
 	
 func play_animation(name:String, backwards:bool, save_anim_direction:bool):
+	
 	current_animation_clip = "open"
-
-	if uses_original_wld_animation_ranges:
-		var target_animation := _wld_close_animation_name if backwards else _wld_open_animation_name
-		var target_time := 0.0
-		if anim_player.current_animation == target_animation and _wld_clip_is_closing == backwards:
-			if anim_player.current_animation_position < anim_player.get_animation(target_animation).length - 0.0001:
-				target_time = anim_player.current_animation_position
-
-		_wld_clip_is_closing = backwards
-		animation_name = _wld_open_animation_name
-		current_animation_clip_length = anim_player.get_animation(target_animation).length
-		anim_player.play(target_animation)
-		anim_player.seek(target_time, true)
-		previous_animation_position = target_time
-		if save_anim_direction:
-			previous_animation_dir = -1 if backwards else 1
-		return
-
+	
 	var clip = ANIMATIONS[current_animation_clip]
 	current_animation_clip_length = clip.end / control.FPS
-
+	
 	if(!backwards):
 		anim_player.play(animation_name)
-		if(save_anim_direction):
+		if(save_anim_direction):	
 			previous_animation_dir = 1
 	else:
 		anim_player.play_backwards(animation_name)
 		if(save_anim_direction):
 			previous_animation_dir = -1
-
-
+			#
+	#var line = "Line:" + str(frame[0]["line"])
+	#var source = "Source:" + frame[0]["source"]
+	#var function = "Function:" + frame[0]["function"]
+	#print("%s - %s - %s" % [source,function,line])
+	
 func toggle_open_state():
-	if uses_original_wld_animation_ranges:
-		var should_close := _wld_door_is_open or (current_animation_clip == "open" and not _wld_clip_is_closing)
-		play_animation("open", should_close, true)
-		return
-
 	if(!is_equal_approx(anim_player.current_animation_position,0.0)):
 		play_animation("open", true, true)
-	else:
+	else:	
 		play_animation("open", false, true)
