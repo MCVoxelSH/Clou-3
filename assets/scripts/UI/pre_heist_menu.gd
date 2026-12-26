@@ -842,7 +842,7 @@ func _open_vehicle_grid() -> void:
 		TEXT
 	))
 
-	var preview := _create_shared_grid_preview(_modal_body, Vector2(1180, 600))
+	var preview := _create_shared_grid_preview(_modal_body, Vector2(1180, 664))
 	_vehicle_preview_stage = preview["stage"]
 	_vehicle_preview_models_root = preview["models_root"]
 	_vehicle_grid_container = preview["grid"]
@@ -964,7 +964,7 @@ func _open_character_grid(crew_index: int) -> void:
 		TEXT
 	))
 
-	var preview := _create_shared_grid_preview(_modal_body, Vector2(1180, 600))
+	var preview := _create_shared_grid_preview(_modal_body, Vector2(1180, 664))
 	_character_preview_stage = preview["stage"]
 	_character_preview_models_root = preview["models_root"]
 	_character_grid_container = preview["grid"]
@@ -1024,14 +1024,25 @@ func _refresh_character_grid() -> void:
 		# Dieselben Startkoordinaten, Abstände und Skalierung wie Bag._apply_current_page().
 		var column := index % CHARACTER_GRID_COLUMNS
 		var row := int(index / CHARACTER_GRID_COLUMNS)
-		model.scale = Vector3(10.0, 10.0, 10.0)
-		model.position = Vector3(
+		var bounds := _get_preview_model_bounds(model)
+		var model_height := maxf(bounds.size.y, 0.05)
+		var model_width := maxf(bounds.size.x, bounds.size.z)
+		# Die Modelle werden pro Rasterzelle eingepasst. Damit bleiben auch
+		# größere Figuren innerhalb ihres Feldes und überlappen nicht die Nachbarreihe.
+		var preview_scale := minf(
+			10.0,
+			minf(0.82 / model_height, 0.60 / maxf(model_width, 0.05))
+		)
+		model.scale = Vector3.ONE * preview_scale
+		var base_rotation := deg_to_rad(90.0)
+		var cell_position := Vector3(
 			-2.0 + float(column) * 0.8,
-			1.1 - float(row) * 1.0 - 0.3,
+			1.1 - float(row) * 1.0,
 			-2.5
 		)
-		model.rotation.y = deg_to_rad(90.0) + _preview_rotation
-		_register_preview_model(model, deg_to_rad(90.0))
+		model.position = cell_position - (Basis(Vector3.UP, base_rotation) * bounds.get_center()) * preview_scale
+		model.rotation.y = base_rotation + _preview_rotation
+		_register_preview_model(model, base_rotation)
 		_register_character_animation(model)
 
 		var already_selected := _is_character_in_other_slot(data, _editing_crew_slot)
