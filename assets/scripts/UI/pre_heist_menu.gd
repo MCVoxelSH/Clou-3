@@ -161,6 +161,12 @@ var _vehicle_info_label: Label
 var _inventory_panel: PanelContainer
 var _inventory_panel_parent: Node
 var _inventory_panel_index := -1
+var _inventory_navigation: HBoxContainer
+var _ui_slide_viewport: Control
+var _ui_slide_layout: VBoxContainer
+var _tool_inventory_open_button: Button
+var _tool_inventory_slide_tween: Tween
+var _tool_inventory_slide_open := false
 var _selection_overlay: ColorRect
 var _selection_panel: PanelContainer
 var _tooltip: CanvasLayer
@@ -246,6 +252,7 @@ func _process(delta: float) -> void:
 		_shared_inventory_bag.call("set_preview_rotation", _preview_rotation)
 
 	_update_shared_inventory_layout()
+	_update_ui_slide_layout_size()
 	_update_held_tool_cursor()
 
 	for i in range(_rotating_preview_models.size() - 1, -1, -1):
@@ -303,16 +310,18 @@ func _process(delta: float) -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if _held_tool_id == "":
-		return
-
 	if event is InputEventKey and event.pressed and not event.echo:
 		if event.keycode == KEY_ESCAPE:
-			_cancel_held_tool()
+			if _held_tool_id != "":
+				_cancel_held_tool()
+			elif _tool_inventory_slide_open:
+				_close_tool_inventory_slide()
+			else:
+				return
 			get_viewport().set_input_as_handled()
 			return
 
-	if event is InputEventMouseButton and event.pressed:
+	if _held_tool_id != "" and event is InputEventMouseButton and event.pressed:
 		if event.button_index == MOUSE_BUTTON_RIGHT:
 			_cancel_held_tool()
 			get_viewport().set_input_as_handled()
@@ -383,11 +392,23 @@ func _build_interface() -> void:
 	margin.add_theme_constant_override("margin_bottom", 17)
 	add_child(margin)
 
+	_ui_slide_viewport = Control.new()
+	_ui_slide_viewport.name = "SlideViewport"
+	_ui_slide_viewport.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_ui_slide_viewport.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_ui_slide_viewport.clip_contents = true
+	margin.add_child(_ui_slide_viewport)
+
 	var layout := VBoxContainer.new()
-	layout.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	layout.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	layout.name = "SlidingInterface"
+	layout.set_anchors_preset(Control.PRESET_TOP_WIDE)
+	layout.offset_left = 0.0
+	layout.offset_top = 0.0
+	layout.offset_right = 0.0
+	layout.offset_bottom = 0.0
 	layout.add_theme_constant_override("separation", 9)
-	margin.add_child(layout)
+	_ui_slide_viewport.add_child(layout)
+	_ui_slide_layout = layout
 
 	var content := VBoxContainer.new()
 	content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -401,6 +422,7 @@ func _build_interface() -> void:
 	_build_assignment_grid(content)
 	_build_player_inventory_row(content)
 	_build_footer(layout)
+	_update_ui_slide_layout_size()
 
 
 func _build_header(parent: VBoxContainer) -> void:
@@ -580,6 +602,11 @@ func _build_assignment_grid(parent: VBoxContainer) -> void:
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	heading.add_child(title)
 
+	_tool_inventory_open_button = _make_button("TOOLS ▼", 28, PANEL_ALT, GOLD_DARK)
+	_tool_inventory_open_button.custom_minimum_size.x = 112
+	_tool_inventory_open_button.pressed.connect(_open_tool_inventory_slide)
+	heading.add_child(_tool_inventory_open_button)
+
 	var subtitle := _label("3 tools per burglar · 12 slots total", 10, MUTED)
 	subtitle.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	subtitle.custom_minimum_size.x = 0
@@ -704,6 +731,106 @@ func _build_footer(parent: VBoxContainer) -> void:
 	_start_button.custom_minimum_size.x = 165
 	_start_button.pressed.connect(_start_mission)
 	footer.add_child(_start_button)
+
+
+func _update_ui_slide_layout_size() -> void:
+	if not is_instance_valid(_ui_slide_viewport) or not is_instance_valid(_ui_slide_layout):
+		return
+
+	var viewport_size := _ui_slide_viewport.size
+	if viewport_size.x <= 1.0 or viewport_size.y <= 1.0:
+		return
+
+	var required_height := _ui_slide_layout.get_combined_minimum_size().y
+	var target_height := maxf(viewport_size.y, required_height)
+	if not is_equal_approx(_ui_slide_layout.size.x, viewport_size.x) or not is_equal_approx(_ui_slide_layout.size.y, target_height):
+		_ui_slide_layout.size = Vector2(viewport_size.x, target_height)
+
+
+func _open_tool_inventory_slide() -> void:
+	if _tool_inventory_slide_open:
+		return
+
+	if is_instance_valid(_selection_overlay):
+		_close_selection_overlay()
+
+	_set_inventory_context("tools", -1, true)
+	_tool_inventory_slide_open = true
+	_refresh_inventory_header()
+	_update_ui_slide_layout_size()
+	call_deferred("_animate_tool_inventory_slide", true)
+
+
+func _close_tool_inventory_slide(animate: bool = true) -> void:
+	if not _tool_inventory_slide_open:
+		return
+
+	_tool_inventory_slide_open = false
+	_refresh_inventory_header()
+
+	if is_instance_valid(_tool_inventory_slide_tween):
+		_tool_inventory_slide_tween.kill()
+
+	if not is_instance_valid(_ui_slide_layout):
+		return
+
+	if not animate:
+		_ui_slide_layout.position.y = 0.0
+		return
+
+	_tool_inventory_slide_tween = create_tween()
+	_tool_inventory_slide_tween.set_trans(Tween.TRANS_SINE)
+	_tool_inventory_slide_tween.set_ease(Tween.EASE_IN_OUT)
+	_tool_inventory_slide_tween.tween_property(
+		_ui_slide_layout,
+		"position:y",
+		0.0,
+		0.42
+	)
+
+
+func _animate_tool_inventory_slide(open: bool) -> void:
+	if not is_instance_valid(_ui_slide_layout) or not is_instance_valid(_ui_slide_viewport):
+		return
+
+	_update_ui_slide_layout_size()
+	if is_instance_valid(_tool_inventory_slide_tween):
+		_tool_inventory_slide_tween.kill()
+
+	var target_y := 0.0
+	if open and is_instance_valid(_inventory_panel):
+		var panel_top := _inventory_panel.global_position.y - _ui_slide_viewport.global_position.y
+		var panel_height := _inventory_panel.size.y
+		if is_instance_valid(_inventory_navigation):
+			panel_height += _inventory_navigation.size.y
+		var viewport_height := _ui_slide_viewport.size.y
+		var desired_top := maxf((viewport_height - panel_height) * 0.5, 18.0)
+		target_y = minf(desired_top - panel_top, 0.0)
+
+	_tool_inventory_slide_tween = create_tween()
+	_tool_inventory_slide_tween.set_trans(Tween.TRANS_SINE)
+	_tool_inventory_slide_tween.set_ease(Tween.EASE_IN_OUT)
+	_tool_inventory_slide_tween.tween_property(
+		_ui_slide_layout,
+		"position:y",
+		target_y,
+		0.48
+	)
+
+
+func _on_inventory_back_button_pressed() -> void:
+	if is_instance_valid(_selection_overlay):
+		_close_selection_overlay()
+		_set_inventory_context("tools", -1, true)
+		_set_status("Select tools for your crew.")
+		return
+
+	if _inventory_context != "tools":
+		_set_inventory_context("tools", -1, true)
+		_set_status("Select tools for your crew.")
+		return
+
+	_close_tool_inventory_slide()
 
 
 func _refresh_all() -> void:
@@ -1216,10 +1343,11 @@ func _create_shared_inventory_view(parent: VBoxContainer) -> void:
 	_inventory_previous_button.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	_inventory_previous_button.pressed.connect(_previous_inventory_page)
 	var navigation := HBoxContainer.new()
-	_inventory_back_button = _make_button("TOOLS", 32, PANEL_ALT, GOLD_DARK)
+	_inventory_navigation = navigation
+	_inventory_back_button = _make_button("BACK", 32, PANEL_ALT, GOLD_DARK)
 	_inventory_back_button.custom_minimum_size = Vector2(130, 32)
 	_inventory_back_button.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	_inventory_back_button.pressed.connect(_return_to_tool_inventory)
+	_inventory_back_button.pressed.connect(_on_inventory_back_button_pressed)
 	navigation.add_child(_inventory_back_button)
 	navigation.add_child(_inventory_previous_button)
 
@@ -1886,8 +2014,7 @@ func _on_shared_inventory_page_changed(current_page: int, page_count: int) -> vo
 		_inventory_next_button.disabled = page_count == 0 or current_page >= page_count
 
 func _return_to_tool_inventory() -> void:
-	_set_inventory_context("tools", -1, true)
-	_set_status("Assign tools to the crew.")
+	_on_inventory_back_button_pressed()
 
 
 func _previous_inventory_page() -> void:
@@ -1905,7 +2032,8 @@ func _refresh_inventory_header() -> void:
 		return
 
 	if is_instance_valid(_inventory_back_button):
-		_inventory_back_button.visible = _inventory_context != "tools"
+		_inventory_back_button.visible = _inventory_context != "tools" or _tool_inventory_slide_open
+		_inventory_back_button.text = "BACK"
 
 	match _inventory_context:
 		"tools":
@@ -1925,7 +2053,7 @@ func _refresh_inventory_header() -> void:
 					0
 				)
 
-			_inventory_header.text = "PLAYER INVENTORY · WERKZEUGE · %s · %d EMPTY / %d" % [
+			_inventory_header.text = "PLAYER INVENTORY · TOOLS · %s · %d FREE / %d" % [
 				active_name.to_upper(),
 				free_total,
 				owned_total
@@ -1933,11 +2061,11 @@ func _refresh_inventory_header() -> void:
 			_inventory_hint.text = "Click a tool to pick it up. Click a crew slot to assign it. Escape or right-click cancels."
 
 		"characters":
-			_inventory_header.text = "PLAYER INVENTORY · KOMPLIZEN FÜR PLATZ %d" % _inventory_context_crew_slot
+			_inventory_header.text = "PLAYER INVENTORY · BURGLARS FOR SLOT %d" % _inventory_context_crew_slot
 			_inventory_hint.text = "Click a burglar. Burglars already assigned are not shown."
 
 		"vehicles":
-			_inventory_header.text = "PLAYER INVENTORY · GETAWAY VEHICLEE"
+			_inventory_header.text = "PLAYER INVENTORY · GETAWAY VEHICLES"
 			_inventory_hint.text = "Click a vehicle to select it as your getaway vehicle."
 
 
@@ -2356,6 +2484,7 @@ func _close_selection_overlay() -> void:
 
 
 func _open_inventory_selection(title_text: String, context: String, crew_slot: int = -1) -> void:
+	_close_tool_inventory_slide(false)
 	_close_modal()
 	_show_selection_overlay(title_text)
 	_move_inventory_panel_to_selection()
