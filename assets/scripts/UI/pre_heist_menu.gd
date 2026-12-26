@@ -1142,6 +1142,9 @@ func _create_shared_inventory_view(parent: VBoxContainer) -> void:
 	viewport.add_child(light)
 
 	_shared_inventory_wrapper.add_child(bag_view)
+	# BagScript._ready() setzt mouse_filter auf IGNORE. Für Area3D-Picking
+	# muss der Container nach seinem _ready() wieder Ereignisse weiterleiten.
+	bag_view.mouse_filter = Control.MOUSE_FILTER_STOP
 	_shared_inventory_bag = bag_view
 
 	_inventory_previous_button = _make_button("◀", 32, PANEL_ALT, GOLD_DARK)
