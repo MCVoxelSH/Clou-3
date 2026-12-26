@@ -121,6 +121,9 @@ func _apply_current_page() -> void:
 			item_start_z
 		)
 		item.global_rotation = Vector3.ZERO
+		var control = get_node_or_null("/root/Control")
+		if control:
+			item.rotation.y = control.inventory_item_rotation
 		item.visible = true
 
 
