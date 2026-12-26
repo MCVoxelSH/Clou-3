@@ -30,6 +30,7 @@ config/icon="uid://drx4ber2f6hft"
 
 floor_visibility_check="*uid://dco4d5u57b37y"
 Global="*uid://13be7ph1pe8n"
+PlayerInventory="*res://assets/scripts/player_inventory.gd"
 GlobalFunctions="*uid://byhjf7td1ch75"
 DebugMenu="*res://addons/debug_menu/debug_menu.tscn"
 
