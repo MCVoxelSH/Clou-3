@@ -1475,6 +1475,7 @@ func _on_restart_mission_button_up() -> void:
 	Global.execute_plan = false
 	Global.musicProgress = 0.0
 	Global.return_to_pre_heist = true
+	Global.control = null
 	get_tree().change_scene_to_file("res://assets/Scenes/UI/pre_heist_menu.tscn")
 
 func _on_quit_mission_button_up() -> void:
