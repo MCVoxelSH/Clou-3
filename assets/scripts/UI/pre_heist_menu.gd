@@ -175,11 +175,15 @@ var _modal_body: VBoxContainer
 var _modal_footer: HBoxContainer
 
 func _ready() -> void:
+	var restore_previous_setup := Global.return_to_pre_heist
+	Global.return_to_pre_heist = false
+
 	_leader = load(LEADER_RESOURCE) as CharacterData
 	if _leader == null:
-		push_error("Die Leader could not be loaded: " + LEADER_RESOURCE)
+		push_error("The leader could not be loaded: " + LEADER_RESOURCE)
 
 	_crew_slots.resize(CREW_SIZE)
+	_crew_slots.fill(null)
 	_crew_slots[0] = _leader
 
 	for i in range(CREW_SIZE):
@@ -189,11 +193,46 @@ func _ready() -> void:
 	_available_vehicles = VehicleData.load_all()
 	_select_default_vehicle()
 
+	if restore_previous_setup:
+		_restore_previous_setup()
+
 	_build_interface()
 	_create_held_tool_cursor()
 	_set_inventory_context("tools", -1, true)
 	PlayerInventory.inventory_changed.connect(_on_player_inventory_changed)
 	_refresh_all()
+
+func _restore_previous_setup() -> void:
+	# Restart returns to this menu without discarding the exact crew slots.
+	for crew_index in range(1, CREW_SIZE):
+		if crew_index < Global.pre_heist_crew_slots.size():
+			_crew_slots[crew_index] = Global.pre_heist_crew_slots[crew_index]
+
+	for crew_index in range(CREW_SIZE):
+		var restored_tools: Array[String] = ["", "", ""]
+		if crew_index < Global.pre_heist_crew_tool_slots.size():
+			var saved_tools: Array = Global.pre_heist_crew_tool_slots[crew_index]
+			for tool_index in range(mini(MAX_TOOLS_PER_PERSON, saved_tools.size())):
+				restored_tools[tool_index] = String(saved_tools[tool_index])
+		_crew_tool_slots[crew_index] = restored_tools
+
+	for target_index in range(TARGETS.size()):
+		if String(TARGETS[target_index]["path"]) == Global.mission_target_path:
+			_selected_target = target_index
+			break
+
+	if not Global.selected_vehicle_data_path.is_empty():
+		for vehicle_index in range(_available_vehicles.size()):
+			if _available_vehicles[vehicle_index].resource_path == Global.selected_vehicle_data_path:
+				_selected_vehicle_index = vehicle_index
+				break
+
+	_active_crew_index = 0
+	for crew_index in range(CREW_SIZE):
+		if _crew_slots[crew_index] != null:
+			_active_crew_index = crew_index
+			break
+
 
 func _process(delta: float) -> void:
 	# Alle Figuren und Fahrzeugmodelle teilen sich einen Rotationswinkel.
@@ -2529,6 +2568,12 @@ func _start_mission() -> void:
 	var target := mission.get_node_or_null(target_path)
 	var vehicle := mission.get_node_or_null(VEHICLE_NODE_PATH) as Node3D
 	var vehicle_data: VehicleData = _available_vehicles[_selected_vehicle_index] if not _available_vehicles.is_empty() else null
+
+	# Keep the entire planning configuration for Restart and scene reload actions.
+	Global.mission_target_path = target_path
+	Global.selected_vehicle_data_path = vehicle_data.resource_path if vehicle_data != null else ""
+	Global.pre_heist_crew_slots = _crew_slots.duplicate()
+	Global.pre_heist_crew_tool_slots = _crew_tool_slots.duplicate(true)
 
 	if target == null or vehicle == null or vehicle_data == null:
 		mission.free()
