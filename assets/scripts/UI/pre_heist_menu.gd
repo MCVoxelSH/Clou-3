@@ -39,14 +39,7 @@ const TARGETS := [
 	}
 ]
 
-const VEHICLES := [
-	{
-		"name": "Car Schlachters",
-		"subtitle": "Verfügbares Fluchtfahrzeug",
-		"path": "NavigationRegion3D/Clou2CustomMission/Outside/Car Schlachters",
-		"description": "Das derzeit einzige aktive Fluchtfahrzeug in der Test-Mission."
-	}
-]
+const VEHICLE_NODE_PATH := "NavigationRegion3D/Clou2CustomMission/Outside/Car Schlachters"
 
 const TOOLS := [
 	{
@@ -147,12 +140,16 @@ var _crew_slots: Array[CharacterData] = []
 var _crew_tool_slots: Array = []
 
 var _character_grid = PagedGrid.new()
+var _vehicle_grid = PagedGrid.new()
 var _editing_crew_slot := -1
 var _active_crew_index := 0
 var _selected_target := 0
-var _selected_vehicle := 0
+var _selected_vehicle_index := 0
 
+var _available_vehicles: Array[VehicleData] = []
 var _animated_previews: Array[Dictionary] = []
+var _rotating_preview_models: Array[WeakRef] = []
+var _preview_rotation := 0.0
 var _tool_preview_textures: Dictionary = {}
 var _tool_inventory_buttons: Dictionary = {}
 
@@ -177,6 +174,12 @@ var _modal_body: VBoxContainer
 var _modal_footer: HBoxContainer
 var _character_grid_container: GridContainer
 var _character_page_label: Label
+var _character_preview_stage: Node3D
+var _character_preview_models_root: Node3D
+var _vehicle_preview_stage: Node3D
+var _vehicle_preview_models_root: Node3D
+var _vehicle_grid_container: GridContainer
+var _vehicle_page_label: Label
 
 
 func _ready() -> void:
@@ -194,19 +197,53 @@ func _ready() -> void:
 	_character_grid.items_per_page = CHARACTERS_PER_PAGE
 	_character_grid.set_items(_available_accomplices, true)
 
+	_available_vehicles = VehicleData.load_all()
+	_vehicle_grid.items_per_page = CHARACTERS_PER_PAGE
+	_vehicle_grid.set_items(_available_vehicles, true)
+	_select_default_vehicle()
+
 	_build_interface()
 	PlayerInventory.inventory_changed.connect(_on_player_inventory_changed)
 	_refresh_all()
 
 
 func _process(delta: float) -> void:
-	# Die Figuren laufen in den SubViewports auf derselben Take-001-Zeitachse
-	# wie die Charaktere in der Mission. Das Looping entspricht dem move-Clip.
+	# Alle Figuren und Fahrzeugmodelle teilen sich einen Rotationswinkel.
+	# Dadurch springt die Drehung beim Seitenwechsel nicht auf Anfang zurück.
+	_preview_rotation = fposmod(
+		_preview_rotation - delta * 1.25,
+		TAU
+	)
+
+	for i in range(_rotating_preview_models.size() - 1, -1, -1):
+		var model_object: Object = _rotating_preview_models[i].get_ref()
+		if model_object == null or not is_instance_valid(model_object):
+			_rotating_preview_models.remove_at(i)
+			continue
+
+		var model := model_object as Node3D
+		if model == null:
+			_rotating_preview_models.remove_at(i)
+			continue
+
+		model.rotation.y = float(model.get_meta("preview_base_rotation", 0.0)) + _preview_rotation
+
+	# WeakRef verhindert, dass ein bereits freigegebener AnimationPlayer vor dem
+	# Gültigkeitstest gecastet wird (Fehler: Trying to cast a freed object).
 	for i in range(_animated_previews.size() - 1, -1, -1):
 		var preview: Dictionary = _animated_previews[i]
-		var player := preview.get("player") as AnimationPlayer
+		var player_ref := preview.get("player_ref") as WeakRef
+		if player_ref == null:
+			_animated_previews.remove_at(i)
+			continue
 
-		if not is_instance_valid(player):
+		var player_object: Object = player_ref.get_ref()
+		if player_object == null or not is_instance_valid(player_object):
+			_animated_previews.remove_at(i)
+			continue
+
+		var player := player_object as AnimationPlayer
+		if player == null:
 			_animated_previews.remove_at(i)
 			continue
 
@@ -269,11 +306,24 @@ func _build_interface() -> void:
 	layout.add_theme_constant_override("separation", 9)
 	margin.add_child(layout)
 
-	_build_header(layout)
-	_build_target_and_vehicle_row(layout)
-	_build_crew_row(layout)
-	_build_assignment_grid(layout)
-	_build_player_inventory_row(layout)
+	# Der Hauptinhalt kann auf kleineren Monitoren vertikal scrollen.
+	# Die Aktionsleiste bleibt dabei am unteren Rand sichtbar.
+	var content_scroll := ScrollContainer.new()
+	content_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	content_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	content_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
+	layout.add_child(content_scroll)
+
+	var content := VBoxContainer.new()
+	content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	content.add_theme_constant_override("separation", 9)
+	content_scroll.add_child(content)
+
+	_build_header(content)
+	_build_target_and_vehicle_row(content)
+	_build_crew_row(content)
+	_build_assignment_grid(content)
+	_build_player_inventory_row(content)
 	_build_footer(layout)
 
 
@@ -597,7 +647,15 @@ func _refresh_target_and_vehicle() -> void:
 	if _target_button != null:
 		_target_button.text = "EINBRUCHSZIEL\n" + TARGETS[_selected_target]["name"]
 	if _vehicle_button != null:
-		_vehicle_button.text = "FLUCHTFAHRZEUG\n" + VEHICLES[_selected_vehicle]["name"]
+		if _available_vehicles.is_empty():
+			_vehicle_button.text = "FLUCHTFAHRZEUG\nKEIN FAHRZEUG GELADEN"
+		else:
+			var data: VehicleData = _available_vehicles[_selected_vehicle_index]
+			_vehicle_button.text = "FLUCHTFAHRZEUG\n%s\nTraglast %.0f · Tempo %.0f" % [
+				data.display_name,
+				data.max_capacity,
+				data.speed
+			]
 
 
 func _refresh_crew_cards() -> void:
@@ -772,37 +830,120 @@ func _select_target(index: int) -> void:
 
 
 func _open_vehicle_grid() -> void:
-	_show_modal("FLUCHTFAHRZEUG AUSWÄHLEN", Vector2(900, 440))
-
-	var grid := GridContainer.new()
-	grid.columns = 3
-	grid.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	grid.add_theme_constant_override("h_separation", 10)
-	_modal_body.add_child(grid)
-
-	for index in range(VEHICLES.size()):
-		var entry: Dictionary = VEHICLES[index]
-		var button := _make_button(
-			entry["name"] + "\n" + entry["subtitle"] + "\n\n" + entry["description"],
-			170,
-			PANEL_ALT,
-			GOLD_DARK if index != _selected_vehicle else GOLD
-		)
-		button.custom_minimum_size.x = 300
-		button.pressed.connect(_select_vehicle.bind(index))
-		grid.add_child(button)
-
-	_add_modal_close_button()
-
-
-func _select_vehicle(index: int) -> void:
-	if index < 0 or index >= VEHICLES.size():
+	if _available_vehicles.is_empty():
+		_set_status("Es wurden keine VehicleData-Ressourcen geladen.")
 		return
 
-	_selected_vehicle = index
+	_vehicle_grid.set_items(_available_vehicles, true)
+	_show_modal("FLUCHTFAHRZEUG AUSWÄHLEN", Vector2(1580, 890))
+	_modal_body.add_child(_label(
+		"Wähle ein Fahrzeug aus der Clou!-2-Modellbibliothek. Die Darstellung verwendet dasselbe 6×2-3D-Raster und dieselbe Drehung wie das Inventar.",
+		13,
+		TEXT
+	))
+
+	var preview := _create_shared_grid_preview(_modal_body, Vector2(1180, 600))
+	_vehicle_preview_stage = preview["stage"]
+	_vehicle_preview_models_root = preview["models_root"]
+	_vehicle_grid_container = preview["grid"]
+
+	var page_controls := HBoxContainer.new()
+	page_controls.add_theme_constant_override("separation", 8)
+	_modal_body.add_child(page_controls)
+
+	var previous := _make_button("◀  ZURÜCK", 36, PANEL_ALT, GOLD_DARK)
+	previous.custom_minimum_size.x = 145
+	previous.pressed.connect(_previous_vehicle_page)
+	page_controls.add_child(previous)
+
+	_vehicle_page_label = _label("", 13, MUTED)
+	_vehicle_page_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_vehicle_page_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	page_controls.add_child(_vehicle_page_label)
+
+	var next := _make_button("WEITER  ▶", 36, PANEL_ALT, GOLD_DARK)
+	next.custom_minimum_size.x = 145
+	next.pressed.connect(_next_vehicle_page)
+	page_controls.add_child(next)
+
+	_add_modal_close_button()
+	_refresh_vehicle_grid()
+
+
+func _refresh_vehicle_grid() -> void:
+	if not is_instance_valid(_vehicle_grid_container) or not is_instance_valid(_vehicle_preview_models_root):
+		return
+
+	for child in _vehicle_preview_models_root.get_children():
+		_vehicle_preview_models_root.remove_child(child)
+		child.queue_free()
+
+	for child in _vehicle_grid_container.get_children():
+		_vehicle_grid_container.remove_child(child)
+		child.queue_free()
+
+	var page_items: Array = _vehicle_grid.get_current_page_items()
+	for index in range(page_items.size()):
+		var data := page_items[index] as VehicleData
+		if data == null or data.model == null:
+			continue
+
+		var model_instance := data.model.instantiate()
+		if model_instance == null or not model_instance is Node3D:
+			if model_instance != null:
+				model_instance.free()
+			continue
+
+		var model := model_instance as Node3D
+		_vehicle_preview_models_root.add_child(model)
+		_fit_vehicle_preview_model(model, index)
+		_register_preview_model(model, deg_to_rad(35.0))
+
+		var already_selected := _available_vehicles.find(data) == _selected_vehicle_index
+		var card := _make_preview_grid_button(
+			data.display_name + "\nTraglast %.0f · Tempo %.0f" % [
+				data.max_capacity,
+				data.speed
+			],
+			already_selected,
+			false
+		)
+		card.pressed.connect(_select_vehicle.bind(data))
+		_vehicle_grid_container.add_child(card)
+
+	if _vehicle_grid_container.get_child_count() == 0:
+		_vehicle_grid_container.add_child(_label("Keine Fahrzeugmodelle auf dieser Seite.", 14, MUTED))
+
+	if is_instance_valid(_vehicle_page_label):
+		_vehicle_page_label.text = "SEITE %d / %d · %d FAHRZEUGE" % [
+			_vehicle_grid.get_current_page_number(),
+			maxi(_vehicle_grid.get_page_count(), 1),
+			_available_vehicles.size()
+		]
+
+
+func _previous_vehicle_page() -> void:
+	if _vehicle_grid.previous_page():
+		_refresh_vehicle_grid()
+
+
+func _next_vehicle_page() -> void:
+	if _vehicle_grid.next_page():
+		_refresh_vehicle_grid()
+
+
+func _select_vehicle(data: VehicleData) -> void:
+	if data == null:
+		return
+
+	var index := _available_vehicles.find(data)
+	if index < 0:
+		return
+
+	_selected_vehicle_index = index
 	_close_modal()
 	_refresh_target_and_vehicle()
-	_set_status("Fluchtfahrzeug: " + VEHICLES[index]["name"])
+	_set_status("Fluchtfahrzeug: " + data.display_name)
 
 
 func _open_character_grid(crew_index: int) -> void:
@@ -810,26 +951,23 @@ func _open_character_grid(crew_index: int) -> void:
 		return
 
 	_character_grid.set_items(_available_accomplices, true)
-
 	_show_modal(
 		"KOMPLIZEN AUSWÄHLEN · PLATZ %d" % crew_index,
 		Vector2(1580, 890)
 	)
-	# _show_modal() schließt ein eventuell offenes Fenster und setzt dessen Zustand zurück.
+	# _show_modal() setzt den Bearbeitungszustand zurück.
 	_editing_crew_slot = crew_index
 
 	_modal_body.add_child(_label(
-		"Wähle genau einen Komplizen für diesen Platz. Bereits in der Crew befindliche Personen sind nicht erneut verfügbar.",
+		"Wähle genau einen Komplizen für diesen Platz. Die Figuren stehen – wie die Items im normalen Inventar – in einem gemeinsamen 6×2-3D-Grid.",
 		13,
 		TEXT
 	))
 
-	_character_grid_container = GridContainer.new()
-	_character_grid_container.columns = CHARACTER_GRID_COLUMNS
-	_character_grid_container.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_character_grid_container.add_theme_constant_override("h_separation", 7)
-	_character_grid_container.add_theme_constant_override("v_separation", 7)
-	_modal_body.add_child(_character_grid_container)
+	var preview := _create_shared_grid_preview(_modal_body, Vector2(1180, 600))
+	_character_preview_stage = preview["stage"]
+	_character_preview_models_root = preview["models_root"]
+	_character_grid_container = preview["grid"]
 
 	var page_controls := HBoxContainer.new()
 	page_controls.add_theme_constant_override("separation", 8)
@@ -855,74 +993,73 @@ func _open_character_grid(crew_index: int) -> void:
 
 
 func _refresh_character_grid() -> void:
-	if not is_instance_valid(_character_grid_container):
+	if not is_instance_valid(_character_grid_container) or not is_instance_valid(_character_preview_models_root):
 		return
+
+	# Die 3D-Modelle der vorherigen Seite werden aus dem gemeinsamen Viewport
+	# entfernt; keine Charaktere bleiben an derselben Position stehen.
+	for child in _character_preview_models_root.get_children():
+		_character_preview_models_root.remove_child(child)
+		child.queue_free()
 
 	for child in _character_grid_container.get_children():
 		_character_grid_container.remove_child(child)
 		child.queue_free()
 
-	for data in _character_grid.get_current_page_items():
+	var page_items: Array = _character_grid.get_current_page_items()
+	for index in range(page_items.size()):
+		var data := page_items[index] as CharacterData
+		if data == null or data.model == null:
+			continue
+
+		var model_instance := data.model.instantiate()
+		if model_instance == null or not model_instance is Node3D:
+			if model_instance != null:
+				model_instance.free()
+			continue
+
+		var model := model_instance as Node3D
+		_character_preview_models_root.add_child(model)
+
+		# Dieselben Startkoordinaten, Abstände und Skalierung wie Bag._apply_current_page().
+		var column := index % CHARACTER_GRID_COLUMNS
+		var row := int(index / CHARACTER_GRID_COLUMNS)
+		model.scale = Vector3(10.0, 10.0, 10.0)
+		model.position = Vector3(
+			-2.0 + float(column) * 0.8,
+			1.1 - float(row) * 1.0 - 0.3,
+			-2.5
+		)
+		model.rotation.y = deg_to_rad(90.0) + _preview_rotation
+		_register_preview_model(model, deg_to_rad(90.0))
+		_register_character_animation(model)
+
 		var already_selected := _is_character_in_other_slot(data, _editing_crew_slot)
-		var card := Button.new()
-		card.custom_minimum_size = Vector2(0, 250)
-		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		card.disabled = already_selected
-		card.add_theme_stylebox_override("normal", _button_style(PANEL_ALT, GOLD_DARK))
-		card.add_theme_stylebox_override("hover", _button_style(Color(0.16, 0.14, 0.075, 1.0), GOLD))
-		card.add_theme_stylebox_override("disabled", _button_style(Color(0.045, 0.05, 0.04, 1.0), Color(0.24, 0.22, 0.15, 1.0)))
-
-		var content := VBoxContainer.new()
-		content.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		content.offset_left = 4
-		content.offset_top = 4
-		content.offset_right = -4
-		content.offset_bottom = -4
-		content.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		content.add_theme_constant_override("separation", 3)
-		card.add_child(content)
-
-		_create_character_preview(content, data, Vector2(170, 160))
-
-		var name_label := _label(data.display_name, 13, GOLD)
-		name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		name_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		content.add_child(name_label)
-
 		var skills := _get_character_skills(data)
-		var details := _label(
-			"Tempo %.1f  ·  Traglast %.0f\n%d / %d / %d" % [
+		var card := _make_preview_grid_button(
+			"%s\nTempo %.1f · Traglast %.0f\n%d / %d / %d%s" % [
+				data.display_name,
 				data.speed,
 				data.max_capacity,
 				skills[0],
 				skills[1],
-				skills[2]
+				skills[2],
+				"\nBEREITS AUSGEWÄHLT" if already_selected else ""
 			],
-			10,
-			MUTED
+			false,
+			already_selected
 		)
-		details.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		details.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		content.add_child(details)
-
-		if already_selected:
-			var selected_label := _label("BEREITS AUSGEWÄHLT", 9, MUTED)
-			selected_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-			selected_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			content.add_child(selected_label)
-
 		card.pressed.connect(_choose_accomplice.bind(data))
 		_character_grid_container.add_child(card)
 
 	if _character_grid_container.get_child_count() == 0:
-		_character_grid_container.add_child(
-			_label("Keine spielbaren Komplizen gefunden.", 14, MUTED)
-		)
+		_character_grid_container.add_child(_label("Keine spielbaren Komplizen auf dieser Seite gefunden.", 14, MUTED))
 
-	_character_page_label.text = "SEITE %d / %d" % [
-		_character_grid.get_current_page_number(),
-		maxi(_character_grid.get_page_count(), 1)
-	]
+	if is_instance_valid(_character_page_label):
+		_character_page_label.text = "SEITE %d / %d" % [
+			_character_grid.get_current_page_number(),
+			maxi(_character_grid.get_page_count(), 1)
+		]
 
 
 func _is_character_in_other_slot(data: CharacterData, ignored_slot: int) -> bool:
@@ -957,6 +1094,199 @@ func _previous_character_page() -> void:
 func _next_character_page() -> void:
 	if _character_grid.next_page():
 		_refresh_character_grid()
+
+
+func _select_default_vehicle() -> void:
+	_selected_vehicle_index = 0
+	for index in range(_available_vehicles.size()):
+		if _available_vehicles[index].source_path.ends_with("LKW_CL~1_new [Copy 1]_2826.glb"):
+			_selected_vehicle_index = index
+			return
+
+
+func _create_shared_grid_preview(parent: Control, preview_size: Vector2) -> Dictionary:
+	var wrapper := Control.new()
+	wrapper.custom_minimum_size = preview_size
+	wrapper.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	wrapper.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	parent.add_child(wrapper)
+
+	var viewport_container := SubViewportContainer.new()
+	viewport_container.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	viewport_container.stretch = true
+	viewport_container.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	wrapper.add_child(viewport_container)
+
+	var viewport := SubViewport.new()
+	viewport.size = Vector2i(2560, 1440)
+	viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	viewport.transparent_bg = false
+	viewport_container.add_child(viewport)
+
+	var stage := Node3D.new()
+	viewport.add_child(stage)
+
+	var environment := Environment.new()
+	environment.background_mode = Environment.BG_COLOR
+	environment.background_color = Color(0.025, 0.035, 0.03, 1.0)
+	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	environment.ambient_light_color = Color(0.78, 0.74, 0.60, 1.0)
+	environment.ambient_light_energy = 0.9
+
+	var world_environment := WorldEnvironment.new()
+	world_environment.environment = environment
+	stage.add_child(world_environment)
+
+	var camera := Camera3D.new()
+	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
+	camera.current = true
+	camera.size = 3.0
+	camera.position = Vector3(0.0, 1.2, 0.0)
+	stage.add_child(camera)
+	camera.look_at_from_position(
+		camera.position,
+		Vector3(0.0, 1.2, -2.5),
+		Vector3.UP
+	)
+
+	var light := DirectionalLight3D.new()
+	light.rotation_degrees = Vector3(-32.0, -25.0, 0.0)
+	light.light_energy = 2.0
+	stage.add_child(light)
+
+	var models_root := Node3D.new()
+	models_root.name = "PreviewModels"
+	stage.add_child(models_root)
+
+	var grid := GridContainer.new()
+	grid.columns = CHARACTER_GRID_COLUMNS
+	grid.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	grid.add_theme_constant_override("h_separation", 0)
+	grid.add_theme_constant_override("v_separation", 0)
+	wrapper.add_child(grid)
+
+	return {
+		"wrapper": wrapper,
+		"stage": stage,
+		"models_root": models_root,
+		"grid": grid
+	}
+
+
+func _make_preview_grid_button(
+	label_text: String,
+	is_selected: bool,
+	is_disabled: bool
+) -> Button:
+	var button := Button.new()
+	button.text = label_text
+	button.custom_minimum_size = Vector2(0, 250)
+	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	button.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	button.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	button.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+	button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	button.add_theme_font_size_override("font_size", 11)
+	button.add_theme_color_override("font_color", GOLD if is_selected else TEXT)
+	button.add_theme_color_override("font_disabled_color", MUTED)
+	button.focus_mode = Control.FOCUS_NONE
+	button.disabled = is_disabled
+
+	var normal_style := StyleBoxFlat.new()
+	normal_style.bg_color = Color(0.0, 0.0, 0.0, 0.04)
+	normal_style.border_color = Color(0.49, 0.37, 0.14, 0.25)
+	normal_style.set_border_width_all(1)
+	normal_style.set_corner_radius_all(0)
+	normal_style.content_margin_left = 4
+	normal_style.content_margin_top = 4
+	normal_style.content_margin_right = 4
+	normal_style.content_margin_bottom = 5
+	button.add_theme_stylebox_override("normal", normal_style)
+
+	var hover_style := StyleBoxFlat.new()
+	hover_style.bg_color = Color(0.91, 0.75, 0.31, 0.13)
+	hover_style.border_color = GOLD
+	hover_style.set_border_width_all(2)
+	hover_style.set_corner_radius_all(0)
+	button.add_theme_stylebox_override("hover", hover_style)
+
+	var pressed_style := StyleBoxFlat.new()
+	pressed_style.bg_color = Color(0.91, 0.75, 0.31, 0.19)
+	pressed_style.border_color = GOLD
+	pressed_style.set_border_width_all(2)
+	pressed_style.set_corner_radius_all(0)
+	button.add_theme_stylebox_override("pressed", pressed_style)
+
+	var disabled_style := StyleBoxFlat.new()
+	disabled_style.bg_color = Color(0.02, 0.025, 0.02, 0.58)
+	disabled_style.border_color = Color(0.24, 0.22, 0.15, 0.9)
+	disabled_style.set_border_width_all(1)
+	disabled_style.set_corner_radius_all(0)
+	button.add_theme_stylebox_override("disabled", disabled_style)
+
+	if is_selected:
+		button.add_theme_stylebox_override("normal", pressed_style)
+
+	return button
+
+
+func _register_preview_model(model: Node3D, base_rotation: float) -> void:
+	model.set_meta("preview_base_rotation", base_rotation)
+	model.rotation.y = base_rotation + _preview_rotation
+	_rotating_preview_models.append(weakref(model))
+
+
+func _register_character_animation(model: Node3D) -> void:
+	var animation_player := _find_character_animation_player(model)
+	if animation_player == null or not animation_player.has_animation("Take 001"):
+		return
+
+	animation_player.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
+	animation_player.play("Take 001")
+	animation_player.seek(MOVE_START_FRAME / ANIMATION_FPS, true)
+	_animated_previews.append({
+		"player_ref": weakref(animation_player)
+	})
+
+
+func _get_preview_model_bounds(model: Node3D) -> AABB:
+	var bounds := AABB()
+	var found_mesh := false
+
+	for node in model.find_children("*", "MeshInstance3D", true, false):
+		var mesh_instance := node as MeshInstance3D
+		if mesh_instance.mesh == null:
+			continue
+
+		var relative_transform := model.global_transform.affine_inverse() * mesh_instance.global_transform
+		var mesh_bounds := relative_transform * mesh_instance.get_aabb()
+		if not found_mesh:
+			bounds = mesh_bounds
+			found_mesh = true
+		else:
+			bounds = bounds.merge(mesh_bounds)
+
+	return bounds if found_mesh else AABB()
+
+
+func _fit_vehicle_preview_model(model: Node3D, page_index: int) -> void:
+	var bounds := _get_preview_model_bounds(model)
+	if bounds.size.length_squared() <= 0.0001:
+		return
+
+	var column := page_index % CHARACTER_GRID_COLUMNS
+	var row := int(page_index / CHARACTER_GRID_COLUMNS)
+	var horizontal_extent := maxf(bounds.size.x, bounds.size.z)
+	var vertical_extent := maxf(bounds.size.y, 0.1)
+	var fit_scale := minf(0.68 / maxf(horizontal_extent, 0.1), 0.58 / vertical_extent)
+
+	model.scale = Vector3.ONE * fit_scale
+	var cell_position := Vector3(
+		-2.0 + float(column) * 0.8,
+		1.1 - float(row) * 1.0,
+		-2.5
+	)
+	model.position = cell_position - (Basis(Vector3.UP, deg_to_rad(35.0)) * bounds.get_center()) * fit_scale
 
 
 func _create_character_preview(
@@ -1003,8 +1333,8 @@ func _create_character_preview(
 	camera.current = true
 	camera.size = 4.8
 	camera.position = Vector3(0.0, 1.2, 5.2)
-	camera.look_at(Vector3(0.0, 1.0, 0.0), Vector3.UP)
 	stage.add_child(camera)
+	camera.look_at_from_position(camera.position, Vector3(0.0, 1.0, 0.0), Vector3.UP)
 
 	var light := DirectionalLight3D.new()
 	light.rotation_degrees = Vector3(-32.0, -25.0, 0.0)
@@ -1023,18 +1353,8 @@ func _create_character_preview(
 	model.scale = Vector3(10.0, 10.0, 10.0)
 	model.position.y -= 0.3
 	model.rotation.y = deg_to_rad(90.0)
-
-	var animation_player := _find_character_animation_player(model)
-	if animation_player != null and animation_player.has_animation("Take 001"):
-		animation_player.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
-		animation_player.play("Take 001")
-		animation_player.seek(MOVE_START_FRAME / ANIMATION_FPS, true)
-
-		_animated_previews.append({
-			"player": animation_player,
-			"loop_start": MOVE_LOOP_START_FRAME / ANIMATION_FPS,
-			"loop_end": MOVE_END_FRAME / ANIMATION_FPS
-		})
+	_register_preview_model(model, deg_to_rad(90.0))
+	_register_character_animation(model)
 
 
 func _find_character_animation_player(model: Node3D) -> AnimationPlayer:
@@ -1084,8 +1404,8 @@ func _create_tool_preview(
 	camera.current = true
 	camera.size = 1.8
 	camera.position = Vector3(0.0, 0.0, 4.0)
-	camera.look_at(Vector3.ZERO, Vector3.UP)
 	stage.add_child(camera)
+	camera.look_at_from_position(camera.position, Vector3.ZERO, Vector3.UP)
 
 	var light := DirectionalLight3D.new()
 	light.rotation_degrees = Vector3(-35.0, -25.0, 0.0)
@@ -1161,7 +1481,7 @@ func _frame_tool_preview(stage: Node3D, visual: Node3D, camera: Camera3D) -> voi
 
 	camera.size = largest_dimension * 1.55
 	camera.position = Vector3(0.0, 0.0, largest_dimension * 3.0)
-	camera.look_at(Vector3.ZERO, Vector3.UP)
+	camera.look_at_from_position(camera.position, Vector3.ZERO, Vector3.UP)
 
 
 func _get_tool_entry(tool_id: String) -> Dictionary:
@@ -1333,7 +1653,11 @@ func _show_modal(title_text: String, minimum_size: Vector2) -> void:
 	_modal_overlay.add_child(center)
 
 	var panel := _make_panel(PANEL)
-	panel.custom_minimum_size = minimum_size
+	var available_size := get_viewport_rect().size - Vector2(48.0, 48.0)
+	panel.custom_minimum_size = Vector2(
+		minf(minimum_size.x, maxf(available_size.x, 320.0)),
+		minf(minimum_size.y, maxf(available_size.y, 240.0))
+	)
 	panel.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	panel.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	center.add_child(panel)
@@ -1346,6 +1670,8 @@ func _show_modal(title_text: String, minimum_size: Vector2) -> void:
 	panel.add_child(margin)
 
 	var layout := VBoxContainer.new()
+	layout.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	layout.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	layout.add_theme_constant_override("separation", 9)
 	margin.add_child(layout)
 
@@ -1363,10 +1689,17 @@ func _show_modal(title_text: String, minimum_size: Vector2) -> void:
 
 	layout.add_child(_divider(2))
 
+	var body_scroll := ScrollContainer.new()
+	body_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	body_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	body_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
+	layout.add_child(body_scroll)
+
 	_modal_body = VBoxContainer.new()
+	_modal_body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_modal_body.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_modal_body.add_theme_constant_override("separation", 8)
-	layout.add_child(_modal_body)
+	body_scroll.add_child(_modal_body)
 
 	layout.add_child(_divider(1))
 
@@ -1391,6 +1724,12 @@ func _close_modal() -> void:
 	_modal_footer = null
 	_character_grid_container = null
 	_character_page_label = null
+	_character_preview_stage = null
+	_character_preview_models_root = null
+	_vehicle_preview_stage = null
+	_vehicle_preview_models_root = null
+	_vehicle_grid_container = null
+	_vehicle_page_label = null
 	_editing_crew_slot = -1
 
 
@@ -1463,13 +1802,18 @@ func _start_mission() -> void:
 	mission.name = "Control"
 
 	var target_path: String = TARGETS[_selected_target]["path"]
-	var vehicle_path: String = VEHICLES[_selected_vehicle]["path"]
 	var target := mission.get_node_or_null(target_path)
-	var vehicle := mission.get_node_or_null(vehicle_path) as Node3D
+	var vehicle := mission.get_node_or_null(VEHICLE_NODE_PATH) as Node3D
+	var vehicle_data: VehicleData = _available_vehicles[_selected_vehicle_index] if not _available_vehicles.is_empty() else null
 
-	if target == null or vehicle == null:
+	if target == null or vehicle == null or vehicle_data == null:
 		mission.free()
 		_set_status("Das gewählte Ziel oder Fahrzeug ist in der Missionsszene nicht vorhanden.")
+		return
+
+	if not _apply_vehicle_data(vehicle, vehicle_data):
+		mission.free()
+		_set_status("Das Modell von %s konnte nicht in das Fluchtfahrzeug eingesetzt werden." % vehicle_data.display_name)
 		return
 
 	if target.get("music_track") == null:
@@ -1508,6 +1852,42 @@ func _start_mission() -> void:
 
 	if previous_scene != null and previous_scene != mission:
 		previous_scene.queue_free()
+
+
+func _apply_vehicle_data(vehicle: Node3D, data: VehicleData) -> bool:
+	if vehicle == null or data == null or data.model == null:
+		return false
+
+	var old_visual := vehicle.get_node_or_null("LootVisual")
+	if old_visual == null:
+		push_warning("Das Fluchtfahrzeug besitzt keinen LootVisual-Knoten.")
+		return false
+
+	var replacement_instance := data.model.instantiate()
+	if replacement_instance == null or not replacement_instance is Node3D:
+		if replacement_instance != null:
+			replacement_instance.free()
+		return false
+
+	var replacement := replacement_instance as Node3D
+	var visual_parent := old_visual.get_parent()
+	var visual_index := old_visual.get_index()
+	var visual_transform := old_visual.transform
+
+	visual_parent.remove_child(old_visual)
+	old_visual.free()
+
+	replacement.name = "LootVisual"
+	replacement.transform = visual_transform
+	visual_parent.add_child(replacement)
+	visual_parent.move_child(replacement, mini(visual_index, visual_parent.get_child_count() - 1))
+
+	# Vehicle.gd definiert diese Werte; vorhandene Interaktions- und Kollisionsknoten
+	# bleiben unverändert am Fahrzeug-Root erhalten.
+	vehicle.set("max_capacity", data.max_capacity)
+	vehicle.set("speed", data.speed)
+	vehicle.set("current_load", 0.0)
+	return true
 
 
 func _abort_plan() -> void:
