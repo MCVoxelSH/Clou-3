@@ -2665,9 +2665,6 @@ func _start_mission() -> void:
 		_set_status("Die Leader could not be loaded.")
 		return
 
-	var selected_crew: Array[CharacterData] = []
-	var selected_tools: Array = []
-
 	for crew_index in range(CREW_SIZE):
 		var data: CharacterData = _crew_slots[crew_index]
 		if data == null:
@@ -2677,15 +2674,6 @@ func _start_mission() -> void:
 		if validation_error != "":
 			_set_status(validation_error)
 			return
-
-		selected_crew.append(data)
-
-		var tools_for_person: Array[String] = []
-		for tool_index in range(MAX_TOOLS_PER_PERSON):
-			var tool_id := String(_crew_tool_slots[crew_index][tool_index])
-			if tool_id != "":
-				tools_for_person.append(tool_id)
-		selected_tools.append(tools_for_person)
 
 	# Vor dem Laden prüfen, ob der Bestand noch zur Zuteilung passt.
 	for entry in TOOLS:
