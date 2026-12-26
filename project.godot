@@ -22,7 +22,7 @@ compatibility/default_parent_skeleton_in_mesh_instance_3d=true
 
 config/name="Clou! 2.2"
 config/tags=PackedStringArray("3d")
-run/main_scene="uid://dj06sfv7vgcjg"
+run/main_scene="res://assets/Scenes/UI/pre_heist_menu.tscn"
 config/features=PackedStringArray("4.8", "C#")
 config/icon="uid://drx4ber2f6hft"
 
