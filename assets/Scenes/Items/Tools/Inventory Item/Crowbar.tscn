@@ -10,14 +10,17 @@ height = 0.482
 [node name="Crowbar" type="Node3D" unique_id=1883026963 groups=["Item"]]
 process_mode = 1
 script = ExtResource("1_ug8i4")
-tool_efficencies = Array[float]([50.0, 0.0, 0.0])
-material_efficencies = Array[float]([50.0, 25.0, 50.0])
-loudness = Array[float]([50.0, 50.0, 75.0])
+tool_efficencies = Array[float]([15, 0, 0])
+material_efficencies = Array[float]([75, 1, 50])
+loudness = Array[float]([25, 15, 35])
 damaging = true
-weight = 12.0
+weight = 12
 item_type = 0
 object_type = 10
 
+value = 10
+wld_source_model_id = 2796
+wld_strength = 0
 [node name="brecheisen_23_aug_2804" parent="." unique_id=1014910677 instance=ExtResource("2_x8mjy")]
 transform = Transform3D(5, 0, 0, 0, 5, 0, 0, 0, 5, 0, -0.066328, -2.899289e-09)
 

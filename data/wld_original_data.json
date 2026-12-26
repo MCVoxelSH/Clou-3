@@ -1,0 +1,2085 @@
+{
+	"schema_version": 1,
+	"characters": {
+		"2624": [
+			{
+				"source_name": "AliSelfsell",
+				"source_id": "AliSelfsell",
+				"character_type": 5,
+				"speed": 0.8999999761581421,
+				"occupation": "",
+				"custom_values": []
+			}
+		],
+		"2625": [
+			{
+				"source_name": "BarrelBearer",
+				"source_id": "BarrelBearer",
+				"character_type": 5,
+				"speed": 0.699999988079071,
+				"occupation": "",
+				"custom_values": []
+			}
+		],
+		"2626": [
+			{
+				"source_name": "BingoBulbhead",
+				"source_id": "BingoBulbhead",
+				"character_type": 4,
+				"speed": 1.100000023841858,
+				"occupation": "",
+				"custom_values": [
+					0.05000000074505806,
+					75,
+					0.11999999731779099,
+					0,
+					0,
+					25,
+					0.07000000029802322,
+					0
+				]
+			}
+		],
+		"2627": [
+			{
+				"source_name": "BobBoredom",
+				"source_id": "BobBoredom",
+				"character_type": 4,
+				"speed": 0.800000011920929,
+				"occupation": "",
+				"custom_values": [
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0
+				]
+			}
+		],
+		"2628": [
+			{
+				"source_name": "BobbyBeaver",
+				"source_id": "BobbyBeaver",
+				"character_type": 4,
+				"speed": 0.800000011920929,
+				"occupation": "",
+				"custom_values": [
+					0.25999999046325684,
+					70,
+					0.15000000596046448,
+					0.6800000071525574,
+					0,
+					25,
+					0.17000000178813934,
+					0
+				]
+			}
+		],
+		"2629": [
+			{
+				"source_name": "BrunoNiftil",
+				"source_id": "BrunoNiftil",
+				"character_type": 4,
+				"speed": 0.6000000238418579,
+				"occupation": "",
+				"custom_values": [
+					0.14000000059604645,
+					95,
+					0,
+					0.03999999910593033,
+					0,
+					20,
+					0.3199999928474426,
+					0
+				]
+			}
+		],
+		"2630": [
+			{
+				"source_name": "CarmenSanders",
+				"source_id": "CarmenSanders",
+				"character_type": 4,
+				"speed": 1.2000000476837158,
+				"occupation": "",
+				"custom_values": [
+					0.6299999952316284,
+					45,
+					0.27000001072883606,
+					0.25,
+					0,
+					15,
+					0.25999999046325684,
+					0
+				]
+			}
+		],
+		"2631": [
+			{
+				"source_name": "ClothoSqueakvoice",
+				"source_id": "CothoSqueakvoice",
+				"character_type": 5,
+				"speed": 1.100000023841858,
+				"occupation": "",
+				"custom_values": []
+			}
+		],
+		"2632": [
+			{
+				"source_name": "ChiefBurton",
+				"source_id": "Cop_ChiefBurton",
+				"character_type": 6,
+				"speed": 1,
+				"occupation": "",
+				"custom_values": []
+			}
+		],
+		"2633": [
+			{
+				"source_name": "DanRoy",
+				"source_id": "Cop_DanRoy",
+				"character_type": 5,
+				"speed": 1.100000023841858,
+				"occupation": "",
+				"custom_values": []
+			}
+		],
+		"2634": [
+			{
+				"source_name": "DavidFalk",
+				"source_id": "Cop_DavidFalk",
+				"character_type": 5,
+				"speed": 1.2000000476837158,
+				"occupation": "",
+				"custom_values": []
+			}
+		],
+		"2635": [
+			{
+				"source_name": "LarryHeartbreak",
+				"source_id": "cop",
+				"character_type": 5,
+				"speed": 0.8999999761581421,
+				"occupation": "",
+				"custom_values": []
+			}
+		],
+		"2636": [
+			{
+				"source_name": "RayKinsey",
+				"source_id": "Cop_RayKinsey",
+				"character_type": 5,
+				"speed": 1.100000023841858,
+				"occupation": "",
+				"custom_values": []
+			}
+		],
+		"2637": [
+			{
+				"source_name": "RickDerry",
+				"source_id": "Cop_RickDerry",
+				"character_type": 5,
+				"speed": 0.800000011920929,
+				"occupation": "",
+				"custom_values": []
+			}
+		],
+		"2638": [
+			{
+				"source_name": "TonyRaiser",
+				"source_id": "Cop_TonyRaiser",
+				"character_type": 5,
+				"speed": 0.699999988079071,
+				"occupation": "",
+				"custom_values": []
+			}
+		],
+		"2639": [
+			{
+				"source_name": "DanDumbhole",
+				"source_id": "DanDumbhole",
+				"character_type": 4,
+				"speed": 0.6000000238418579,
+				"occupation": "",
+				"custom_values": [
+					0.33000001311302185,
+					65,
+					0.3499999940395355,
+					0.5,
+					0,
+					20,
+					0.11999999731779099,
+					0
+				]
+			}
+		],
+		"2640": [
+			{
+				"source_name": "DavidShaggy",
+				"source_id": "DavidShaggy",
+				"character_type": 4,
+				"speed": 1.100000023841858,
+				"occupation": "",
+				"custom_values": [
+					0.18000000715255737,
+					68,
+					0.15000000596046448,
+					0.14000000059604645,
+					0,
+					30,
+					0.3199999928474426,
+					0
+				]
+			}
+		],
+		"2641": [
+			{
+				"source_name": "DonnaLion",
+				"source_id": "DonnaLion",
+				"character_type": 5,
+				"speed": 1,
+				"occupation": "",
+				"custom_values": []
+			}
+		],
+		"2642": [
+			{
+				"source_name": "DougScott",
+				"source_id": "DougScott",
+				"character_type": 5,
+				"speed": 1,
+				"occupation": "",
+				"custom_values": []
+			}
+		],
+		"2643": [
+			{
+				"source_name": "EdgarPumkins",
+				"source_id": "EdgarPumkins",
+				"character_type": 6,
+				"speed": 0.699999988079071,
+				"occupation": "",
+				"custom_values": []
+			}
+		],
+		"2644": [
+			{
+				"source_name": "ElviraBun",
+				"source_id": "ElviraBun",
+				"character_type": 4,
+				"speed": 1.0499999523162842,
+				"occupation": "",
+				"custom_values": [
+					0,
+					65,
+					0.029999999329447746,
+					0.12999999523162842,
+					0,
+					20,
+					0.05999999865889549,
+					0
+				]
+			}
+		],
+		"2645": [
+			{
+				"source_name": "GeraldPiper",
+				"source_id": "GeraldPiper",
+				"character_type": 4,
+				"speed": 0.8999999761581421,
+				"occupation": "",
+				"custom_values": [
+					0.6299999952316284,
+					95,
+					0.25,
+					0.44999998807907104,
+					0,
+					35,
+					0.5400000214576721,
+					0
+				]
+			}
+		],
+		"2646": [
+			{
+				"source_name": "GregPenhead",
+				"source_id": "Greg_Penhead",
+				"character_type": 4,
+				"speed": 1.100000023841858,
+				"occupation": "",
+				"custom_values": [
+					0.20000000298023224,
+					85,
+					0.25,
+					0.8500000238418579,
+					0,
+					35,
+					0.4000000059604645,
+					0
+				]
+			}
+		],
+		"2647": [
+			{
+				"source_name": "HandsomePete",
+				"source_id": "HandsomePete",
+				"character_type": 5,
+				"speed": 1,
+				"occupation": "",
+				"custom_values": []
+			}
+		],
+		"2648": [
+			{
+				"source_name": "HobFatface",
+				"source_id": "HobFatface",
+				"character_type": 4,
+				"speed": 0.949999988079071,
+				"occupation": "",
+				"custom_values": [
+					0.20000000298023224,
+					85,
+					0.6299999952316284,
+					0.9599999785423279,
+					0,
+					40,
+					0.8600000143051147,
+					0
+				]
+			}
+		],
+		"2649": [
+			{
+				"source_name": "HarryHalfbaken",
+				"source_id": "HarryHalfbaken",
+				"character_type": 4,
+				"speed": 0.949999988079071,
+				"occupation": "",
+				"custom_values": [
+					0.12999999523162842,
+					80,
+					0.15000000596046448,
+					0.15000000596046448,
+					0,
+					30,
+					0.12999999523162842,
+					0
+				]
+			},
+			{
+				"source_name": "PhilLake",
+				"source_id": "ersatz_4",
+				"character_type": 4,
+				"speed": 0.949999988079071,
+				"occupation": "",
+				"custom_values": [
+					0.019999999552965164,
+					80,
+					0.05000000074505806,
+					0.3499999940395355,
+					0,
+					35,
+					0.17000000178813934,
+					0
+				]
+			}
+		],
+		"2650": [
+			{
+				"source_name": "JackOneeye",
+				"source_id": "JackOneeye",
+				"character_type": 4,
+				"speed": 0.8500000238418579,
+				"occupation": "",
+				"custom_values": [
+					0.6499999761581421,
+					95,
+					0.25999999046325684,
+					0.30000001192092896,
+					0,
+					40,
+					0.28999999165534973,
+					0
+				]
+			}
+		],
+		"2651": [
+			{
+				"source_name": "JamesHelfast",
+				"source_id": "JamesHelfast_D1",
+				"character_type": 5,
+				"speed": 0.699999988079071,
+				"occupation": "",
+				"custom_values": []
+			}
+		],
+		"2652": [
+			{
+				"source_name": "JeffSailears",
+				"source_id": "Jeff_Sailears",
+				"character_type": 5,
+				"speed": 0,
+				"occupation": "",
+				"custom_values": []
+			}
+		],
+		"2653": [
+			{
+				"source_name": "JeffTurner",
+				"source_id": "JeffTurner_DIALOG",
+				"character_type": 5,
+				"speed": 0.800000011920929,
+				"occupation": "",
+				"custom_values": []
+			}
+		],
+		"2654": [
+			{
+				"source_name": "JudgeMeando",
+				"source_id": "JudgeMeando",
+				"character_type": 4,
+				"speed": 0.6000000238418579,
+				"occupation": "",
+				"custom_values": [
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0
+				]
+			}
+		],
+		"2655": [
+			{
+				"source_name": "KevinGreenwood",
+				"source_id": "KevinGreenwood",
+				"character_type": 5,
+				"speed": 0.6000000238418579,
+				"occupation": "",
+				"custom_values": []
+			}
+		],
+		"2656": [
+			{
+				"source_name": "LisaMoore",
+				"source_id": "LisaMoore",
+				"character_type": 5,
+				"speed": 1,
+				"occupation": "",
+				"custom_values": []
+			}
+		],
+		"2657": [
+			{
+				"source_name": "LouisIngram",
+				"source_id": "LouisIngram",
+				"character_type": 5,
+				"speed": 1.2000000476837158,
+				"occupation": "",
+				"custom_values": []
+			}
+		],
+		"2658": [
+			{
+				"source_name": "MartinBulldozer",
+				"source_id": "MartinBulldozer",
+				"character_type": 4,
+				"speed": 0.8999999761581421,
+				"occupation": "",
+				"custom_values": [
+					0.4300000071525574,
+					110,
+					0.25,
+					0.2800000011920929,
+					0,
+					40,
+					0.36000001430511475,
+					0
+				]
+			}
+		],
+		"2659": [
+			{
+				"source_name": "MattMagoo",
+				"source_id": "MattMagoo",
+				"character_type": 4,
+				"speed": 1.2000000476837158,
+				"occupation": "",
+				"custom_values": [
+					0.09000000357627869,
+					63,
+					0.28999999165534973,
+					0.029999999329447746,
+					0,
+					45,
+					0.25,
+					0
+				]
+			}
+		],
+		"2660": [
+			{
+				"source_name": "JohnGoth",
+				"source_id": "John_Goth",
+				"character_type": 4,
+				"speed": 1.2000000476837158,
+				"occupation": "",
+				"custom_values": [
+					0.7099999785423279,
+					65,
+					0.25999999046325684,
+					0.3199999928474426,
+					0,
+					45,
+					0.75,
+					0
+				]
+			}
+		],
+		"2661": [
+			{
+				"source_name": "NickDogface",
+				"source_id": "NickDogface",
+				"character_type": 4,
+				"speed": 1,
+				"occupation": "",
+				"custom_values": [
+					0.20999999344348907,
+					73,
+					0.12999999523162842,
+					0.25999999046325684,
+					0,
+					35,
+					0.6800000071525574,
+					0
+				]
+			}
+		],
+		"2662": [
+			{
+				"source_name": "FrankStein",
+				"source_id": "frankenstein",
+				"character_type": 4,
+				"speed": 0.4000000059604645,
+				"occupation": "",
+				"custom_values": [
+					0.019999999552965164,
+					110,
+					0.75,
+					0.029999999329447746,
+					0,
+					85,
+					0.11999999731779099,
+					0
+				]
+			}
+		],
+		"2663": [
+			{
+				"source_name": "NiclaByron",
+				"source_id": "NiclaByron",
+				"character_type": 4,
+				"speed": 1.149999976158142,
+				"occupation": "",
+				"custom_values": [
+					0.20000000298023224,
+					55,
+					0.6299999952316284,
+					0.20000000298023224,
+					0,
+					20,
+					0.20999999344348907,
+					0
+				]
+			}
+		],
+		"2664": [
+			{
+				"source_name": "NorbertAllen",
+				"source_id": "NorbertAllen",
+				"character_type": 5,
+				"speed": 0.699999988079071,
+				"occupation": "",
+				"custom_values": []
+			}
+		],
+		"2665": [
+			{
+				"source_name": "PatrickBlackchin",
+				"source_id": "PatrickBlackchin",
+				"character_type": 5,
+				"speed": 1.100000023841858,
+				"occupation": "",
+				"custom_values": []
+			}
+		],
+		"2666": [
+			{
+				"source_name": "PaulPizzaface",
+				"source_id": "PaulPizzaface",
+				"character_type": 4,
+				"speed": 0.8500000238418579,
+				"occupation": "",
+				"custom_values": [
+					0.8899999856948853,
+					90,
+					0.30000001192092896,
+					0.3799999952316284,
+					0,
+					40,
+					0.4000000059604645,
+					0
+				]
+			}
+		],
+		"2667": [
+			{
+				"source_name": "TimSellen",
+				"source_id": "TimSellen",
+				"character_type": 4,
+				"speed": 1,
+				"occupation": "",
+				"custom_values": [
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0
+				]
+			}
+		],
+		"2668": [
+			{
+				"source_name": "SantaClaws",
+				"source_id": "SantaClaws",
+				"character_type": 4,
+				"speed": 0.8999999761581421,
+				"occupation": "",
+				"custom_values": [
+					0,
+					105,
+					0.30000001192092896,
+					0,
+					0,
+					40,
+					0.1599999964237213,
+					0
+				]
+			}
+		],
+		"2669": [
+			{
+				"source_name": "SirDavid",
+				"source_id": "SirDavid",
+				"character_type": 6,
+				"speed": 0.800000011920929,
+				"occupation": "",
+				"custom_values": []
+			}
+		],
+		"2670": [
+			{
+				"source_name": "SisterNancy",
+				"source_id": "SisterNancy",
+				"character_type": 4,
+				"speed": 0.800000011920929,
+				"occupation": "",
+				"custom_values": [
+					0.23000000417232513,
+					55,
+					0.1899999976158142,
+					0.20999999344348907,
+					0,
+					20,
+					0.10999999940395355,
+					0
+				]
+			}
+		],
+		"2671": [
+			{
+				"source_name": "SlimySam",
+				"source_id": "SlimySam",
+				"character_type": 5,
+				"speed": 0.800000011920929,
+				"occupation": "",
+				"custom_values": []
+			}
+		],
+		"2672": [
+			{
+				"source_name": "SlinkySpider",
+				"source_id": "SlinkySpider",
+				"character_type": 4,
+				"speed": 1.100000023841858,
+				"occupation": "",
+				"custom_values": [
+					1,
+					75,
+					1,
+					1,
+					0,
+					45,
+					0,
+					0
+				]
+			}
+		],
+		"2673": [
+			{
+				"source_name": "DukeNoman",
+				"source_id": "Soldier_DukeNoman",
+				"character_type": 5,
+				"speed": 1.100000023841858,
+				"occupation": "",
+				"custom_values": []
+			}
+		],
+		"2674": [
+			{
+				"source_name": "NormanFillup",
+				"source_id": "Tankwart",
+				"character_type": 4,
+				"speed": 1.100000023841858,
+				"occupation": "",
+				"custom_values": [
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0,
+					0
+				]
+			},
+			{
+				"source_name": "SimonTrench",
+				"source_id": "gangster_mit_mantel",
+				"character_type": 4,
+				"speed": 0.699999988079071,
+				"occupation": "",
+				"custom_values": [
+					0.3799999952316284,
+					75,
+					0,
+					0.07999999821186066,
+					0,
+					40,
+					0.10999999940395355,
+					0
+				]
+			}
+		],
+		"2675": [
+			{
+				"source_name": "LuigiCorleone",
+				"source_id": "LuigiCorleone",
+				"character_type": 4,
+				"speed": 1.0499999523162842,
+				"occupation": "",
+				"custom_values": [
+					0.20000000298023224,
+					85,
+					0.6499999761581421,
+					0.7099999785423279,
+					0,
+					30,
+					0.6499999761581421,
+					0
+				]
+			}
+		],
+		"2676": [
+			{
+				"source_name": "SuziNapkins",
+				"source_id": "SuziNapkins",
+				"character_type": 4,
+				"speed": 1,
+				"occupation": "",
+				"custom_values": [
+					0.05000000074505806,
+					60,
+					0.05000000074505806,
+					0.3799999952316284,
+					0,
+					48,
+					0.23999999463558197,
+					0
+				]
+			}
+		],
+		"2677": [
+			{
+				"source_name": "TimSailor",
+				"source_id": "TimSailor",
+				"character_type": 5,
+				"speed": 0.699999988079071,
+				"occupation": "",
+				"custom_values": []
+			}
+		],
+		"2678": [
+			{
+				"source_name": "UncleRay",
+				"source_id": "UncleRay",
+				"character_type": 4,
+				"speed": 1.149999976158142,
+				"occupation": "",
+				"custom_values": [
+					0.9900000095367432,
+					85,
+					0.949999988079071,
+					0.9300000071525574,
+					0,
+					30,
+					0.8899999856948853,
+					0
+				]
+			}
+		],
+		"2679": [
+			{
+				"source_name": "ZackNakedbush",
+				"source_id": "ZackNakedbush",
+				"character_type": 4,
+				"speed": 1.2000000476837158,
+				"occupation": "",
+				"custom_values": [
+					0.20000000298023224,
+					65,
+					0.20999999344348907,
+					0.23000000417232513,
+					0,
+					15,
+					0.10999999940395355,
+					0
+				]
+			}
+		],
+		"2680": [
+			{
+				"source_name": "Dog",
+				"source_id": "Dog",
+				"character_type": 6,
+				"speed": 1.399999976158142,
+				"occupation": "",
+				"custom_values": []
+			}
+		],
+		"2681": [
+			{
+				"source_name": "GrannyCorleone",
+				"source_id": "Granny",
+				"character_type": 5,
+				"speed": 0.5,
+				"occupation": "",
+				"custom_values": []
+			}
+		],
+		"2682": [
+			{
+				"source_name": "Mummy",
+				"source_id": "Mummy",
+				"character_type": 5,
+				"speed": 0.6000000238418579,
+				"occupation": "",
+				"custom_values": []
+			}
+		],
+		"2684": [
+			{
+				"source_name": "JaqueMoraux",
+				"source_id": "JaqueMoraux",
+				"character_type": 6,
+				"speed": 0.699999988079071,
+				"occupation": "",
+				"custom_values": []
+			}
+		],
+		"2685": [
+			{
+				"source_name": "Veteran",
+				"source_id": "Veteran",
+				"character_type": 5,
+				"speed": 0.5,
+				"occupation": "",
+				"custom_values": []
+			}
+		],
+		"2758": [
+			{
+				"source_name": "EricBoredom",
+				"source_id": "BobBoredom_2",
+				"character_type": 4,
+				"speed": 1,
+				"occupation": "",
+				"custom_values": [
+					0.11999999731779099,
+					58,
+					0.6399999856948853,
+					0.23000000417232513,
+					0,
+					20,
+					0.36000001430511475,
+					0
+				]
+			}
+		],
+		"2759": [
+			{
+				"source_name": "MikeKong",
+				"source_id": "boxer_allanims",
+				"character_type": 5,
+				"speed": 1,
+				"occupation": "",
+				"custom_values": []
+			}
+		],
+		"2760": [
+			{
+				"source_name": "DaddyShortlegs",
+				"source_id": "Oldman_2",
+				"character_type": 5,
+				"speed": 0.5,
+				"occupation": "",
+				"custom_values": []
+			}
+		],
+		"2761": [
+			{
+				"source_name": "HobShotright",
+				"source_id": "soldier_1a",
+				"character_type": 5,
+				"speed": 0.699999988079071,
+				"occupation": "",
+				"custom_values": []
+			}
+		],
+		"2762": [
+			{
+				"source_name": "TimSankry",
+				"source_id": "soldier_2a",
+				"character_type": 5,
+				"speed": 1.100000023841858,
+				"occupation": "",
+				"custom_values": []
+			}
+		],
+		"2763": [
+			{
+				"source_name": "SuziNeverend",
+				"source_id": "Suzi_2",
+				"character_type": 6,
+				"speed": 1,
+				"occupation": "",
+				"custom_values": []
+			}
+		],
+		"2764": [
+			{
+				"source_name": "ThomasMott",
+				"source_id": "Technician_2a",
+				"character_type": 5,
+				"speed": 0.6000000238418579,
+				"occupation": "",
+				"custom_values": []
+			}
+		],
+		"2765": [
+			{
+				"source_name": "RonNerksore",
+				"source_id": "Wachmanna",
+				"character_type": 5,
+				"speed": 1.100000023841858,
+				"occupation": "",
+				"custom_values": []
+			}
+		],
+		"2766": [
+			{
+				"source_name": "MarcusZajic",
+				"source_id": "Wachmann_2a",
+				"character_type": 5,
+				"speed": 1,
+				"occupation": "",
+				"custom_values": []
+			}
+		],
+		"2767": [
+			{
+				"source_name": "NickKokke",
+				"source_id": "Wachmann_3a",
+				"character_type": 5,
+				"speed": 0.699999988079071,
+				"occupation": "",
+				"custom_values": []
+			}
+		],
+		"2768": [
+			{
+				"source_name": "WinnieCorleone",
+				"source_id": "Winnie_2",
+				"character_type": 5,
+				"speed": 1,
+				"occupation": "",
+				"custom_values": []
+			}
+		],
+		"2769": [
+			{
+				"source_name": "WinnieSanders",
+				"source_id": "Winnie_3",
+				"character_type": 4,
+				"speed": 1.149999976158142,
+				"occupation": "",
+				"custom_values": [
+					0.44999998807907104,
+					50,
+					0.25,
+					0.20000000298023224,
+					0,
+					25,
+					0.3499999940395355,
+					0
+				]
+			}
+		],
+		"2773": [
+			{
+				"source_name": "CaptainHopesend",
+				"source_id": "Kapitän",
+				"character_type": 5,
+				"speed": 1,
+				"occupation": "",
+				"custom_values": []
+			}
+		],
+		"2774": [
+			{
+				"source_name": "JoeBulldozer",
+				"source_id": "Joe_Bulldozer",
+				"character_type": 5,
+				"speed": 0.699999988079071,
+				"occupation": "",
+				"custom_values": []
+			}
+		],
+		"2775": [
+			{
+				"source_name": "JohnFreitag",
+				"source_id": "John_Freitag",
+				"character_type": 4,
+				"speed": 0.949999988079071,
+				"occupation": "",
+				"custom_values": [
+					0.44999998807907104,
+					105,
+					0.9200000166893005,
+					0.20000000298023224,
+					0,
+					30,
+					0.3499999940395355,
+					0
+				]
+			}
+		],
+		"2777": [
+			{
+				"source_name": "MattTucker",
+				"source_id": "Hero",
+				"character_type": 4,
+				"speed": 1,
+				"occupation": "",
+				"custom_values": [
+					0.019999999552965164,
+					75,
+					0.05000000074505806,
+					0.029999999329447746,
+					0,
+					40,
+					0,
+					0
+				]
+			}
+		],
+		"2843": [
+			{
+				"source_name": "GinaLovejoy",
+				"source_id": "GinaLovejoy",
+				"character_type": 5,
+				"speed": 0.800000011920929,
+				"occupation": "",
+				"custom_values": []
+			}
+		],
+		"2920": [
+			{
+				"source_name": "EdgarPumkins_streets",
+				"source_id": "EdgarPumkins",
+				"character_type": 6,
+				"speed": 0.699999988079071,
+				"occupation": "",
+				"custom_values": []
+			}
+		],
+		"2923": [
+			{
+				"source_name": "CarmenSanders_D",
+				"source_id": "CarmenSanders",
+				"character_type": 4,
+				"speed": 1.2000000476837158,
+				"occupation": "",
+				"custom_values": [
+					0.6299999952316284,
+					45,
+					0.27000001072883606,
+					0.25,
+					0,
+					15,
+					0.25999999046325684,
+					0
+				]
+			}
+		],
+		"2924": [
+			{
+				"source_name": "GregPenhead_D",
+				"source_id": "Greg_Penhead",
+				"character_type": 4,
+				"speed": 1.100000023841858,
+				"occupation": "",
+				"custom_values": [
+					0.20000000298023224,
+					85,
+					0.25,
+					0.8500000238418579,
+					0,
+					35,
+					0.4000000059604645,
+					0
+				]
+			}
+		],
+		"2925": [
+			{
+				"source_name": "KevinGreenwood_D",
+				"source_id": "KevinGreenwood",
+				"character_type": 5,
+				"speed": 0.6000000238418579,
+				"occupation": "",
+				"custom_values": []
+			}
+		],
+		"2926": [
+			{
+				"source_name": "SirDavid_D",
+				"source_id": "SirDavid",
+				"character_type": 6,
+				"speed": 0.800000011920929,
+				"occupation": "",
+				"custom_values": []
+			}
+		],
+		"2927": [
+			{
+				"source_name": "Dog_D",
+				"source_id": "Dog",
+				"character_type": 6,
+				"speed": 1.399999976158142,
+				"occupation": "",
+				"custom_values": []
+			}
+		],
+		"2928": [
+			{
+				"source_name": "GrannyCorleone_D",
+				"source_id": "Granny",
+				"character_type": 5,
+				"speed": 0.5,
+				"occupation": "",
+				"custom_values": []
+			}
+		],
+		"2929": [
+			{
+				"source_name": "MikeKong_D",
+				"source_id": "MikeKong_G1",
+				"character_type": 5,
+				"speed": 1,
+				"occupation": "",
+				"custom_values": []
+			}
+		],
+		"2930": [
+			{
+				"source_name": "SuziNeverend_D",
+				"source_id": "Suzi_2",
+				"character_type": 6,
+				"speed": 1,
+				"occupation": "",
+				"custom_values": []
+			}
+		],
+		"2941": [
+			{
+				"source_name": "JamesHelfast",
+				"source_id": "Afro_Barmen",
+				"character_type": 5,
+				"speed": 1,
+				"occupation": "",
+				"custom_values": []
+			}
+		],
+		"2942": [
+			{
+				"source_name": "LisaMoore",
+				"source_id": "Thekla_Nailtip",
+				"character_type": 5,
+				"speed": 1,
+				"occupation": "",
+				"custom_values": []
+			}
+		],
+		"2943": [
+			{
+				"source_name": "NiclaByron",
+				"source_id": "Sekretarsha_NB",
+				"character_type": 5,
+				"speed": 0.800000011920929,
+				"occupation": "",
+				"custom_values": []
+			}
+		],
+		"2944": [
+			{
+				"source_name": "TimSellen",
+				"source_id": "barkeepere_big",
+				"character_type": 5,
+				"speed": 1.100000023841858,
+				"occupation": "",
+				"custom_values": []
+			}
+		],
+		"2945": [
+			{
+				"source_name": "DukeNoman",
+				"source_id": "Robot",
+				"character_type": 5,
+				"speed": 0.6000000238418579,
+				"occupation": "",
+				"custom_values": []
+			}
+		],
+		"2946": [
+			{
+				"source_name": "GrannyCorleone",
+				"source_id": "Granny_Tante_Emma",
+				"character_type": 5,
+				"speed": 0.5,
+				"occupation": "",
+				"custom_values": []
+			}
+		],
+		"2952": [
+			{
+				"source_name": "WinnieCorleone",
+				"source_id": "Lola_HalfHair",
+				"character_type": 5,
+				"speed": 1,
+				"occupation": "",
+				"custom_values": []
+			}
+		]
+	},
+	"vehicles": {
+		"2742": [
+			{
+				"source_name": "HeroCar",
+				"source_id": "HeroCar",
+				"transport_space": 1.0499999523162842,
+				"max_speed": 0.30000001192092896,
+				"acceleration": 1,
+				"value": 0,
+				"driving": 0
+			},
+			{
+				"source_name": "hero_car2",
+				"source_id": "hero_car",
+				"transport_space": 0,
+				"max_speed": 0,
+				"acceleration": 0,
+				"value": 0,
+				"driving": 0
+			}
+		],
+		"2745": [
+			{
+				"source_name": "Lkw_clou_new",
+				"source_id": "Lkw_clou_new",
+				"transport_space": 1,
+				"max_speed": 0.30000001192092896,
+				"acceleration": 1,
+				"value": 0,
+				"driving": 0
+			}
+		],
+		"2747": [
+			{
+				"source_name": "Lkw_kaserne_tanker",
+				"source_id": "Lkw_kaserne_tanker",
+				"transport_space": 1,
+				"max_speed": 0.30000001192092896,
+				"acceleration": 1,
+				"value": 0,
+				"driving": 0
+			}
+		],
+		"2748": [
+			{
+				"source_name": "Lkw_petrol",
+				"source_id": "Lkw_petrol",
+				"transport_space": 0,
+				"max_speed": 0,
+				"acceleration": 0,
+				"value": 0,
+				"driving": 0
+			}
+		],
+		"2749": [
+			{
+				"source_name": "Sportster_mit_Dach",
+				"source_id": "Sportster_mit_Dach",
+				"transport_space": 0,
+				"max_speed": 0,
+				"acceleration": 0,
+				"value": 0,
+				"driving": 0
+			}
+		],
+		"2750": [
+			{
+				"source_name": "LKW_Planwagen",
+				"source_id": "LKW_Planwagen",
+				"transport_space": 0,
+				"max_speed": 0,
+				"acceleration": 0,
+				"value": 0,
+				"driving": 0
+			}
+		],
+		"2751": [
+			{
+				"source_name": "Police_new",
+				"source_id": "Police_new",
+				"transport_space": 0,
+				"max_speed": 0,
+				"acceleration": 0,
+				"value": 0,
+				"driving": 0
+			}
+		],
+		"2770": [
+			{
+				"source_name": "limosine_1_new",
+				"source_id": "limosine_1_new",
+				"transport_space": 0,
+				"max_speed": 0,
+				"acceleration": 0,
+				"value": 0,
+				"driving": 0
+			}
+		],
+		"2771": [
+			{
+				"source_name": "Normauto_1_new",
+				"source_id": "Normauto_1_new",
+				"transport_space": 0,
+				"max_speed": 0,
+				"acceleration": 0,
+				"value": 0,
+				"driving": 0
+			}
+		],
+		"2772": [
+			{
+				"source_name": "Oldtimer",
+				"source_id": "Oldtimer",
+				"transport_space": 0,
+				"max_speed": 0,
+				"acceleration": 0,
+				"value": 0,
+				"driving": 0
+			}
+		],
+		"2776": [
+			{
+				"source_name": "hotrod",
+				"source_id": "*hotrod",
+				"transport_space": 1.399999976158142,
+				"max_speed": 150,
+				"acceleration": 12.5,
+				"value": 1200,
+				"driving": 0
+			}
+		],
+		"2818": [
+			{
+				"source_name": "Sportster_mit_Dach [Copy 1]",
+				"source_id": "Sportster_mit_Dach [Copy 1]",
+				"transport_space": 0,
+				"max_speed": 0,
+				"acceleration": 0,
+				"value": 0,
+				"driving": 0
+			}
+		],
+		"2819": [
+			{
+				"source_name": "Police_new [Copy 1]",
+				"source_id": "Police_new [Copy 1]",
+				"transport_space": 0,
+				"max_speed": 0,
+				"acceleration": 0,
+				"value": 0,
+				"driving": 0
+			}
+		],
+		"2820": [
+			{
+				"source_name": "Police_new [Copy 2]",
+				"source_id": "Police_new [Copy 2]",
+				"transport_space": 0,
+				"max_speed": 0,
+				"acceleration": 0,
+				"value": 0,
+				"driving": 0
+			}
+		],
+		"2821": [
+			{
+				"source_name": "Normauto_1_new [Copy 1]",
+				"source_id": "Normauto_1_new [Copy 1]",
+				"transport_space": 0,
+				"max_speed": 0,
+				"acceleration": 0,
+				"value": 0,
+				"driving": 0
+			}
+		],
+		"2822": [
+			{
+				"source_name": "LKW_Planwagen [Copy 1]",
+				"source_id": "LKW_Planwagen [Copy 1]",
+				"transport_space": 0,
+				"max_speed": 0,
+				"acceleration": 0,
+				"value": 0,
+				"driving": 0
+			}
+		],
+		"2823": [
+			{
+				"source_name": "hero_car [Copy 1]",
+				"source_id": "*hero_car_[Copy_1]",
+				"transport_space": 1.1200000047683716,
+				"max_speed": 90,
+				"acceleration": 20,
+				"value": 0,
+				"driving": 0
+			}
+		],
+		"2824": [
+			{
+				"source_name": "limo_long",
+				"source_id": "limo_long",
+				"transport_space": 0,
+				"max_speed": 0,
+				"acceleration": 0,
+				"value": 0,
+				"driving": 0
+			},
+			{
+				"source_name": "limo_long [Copy 1]",
+				"source_id": "*limo_long_[Copy_1]",
+				"transport_space": 2,
+				"max_speed": 170,
+				"acceleration": 16.5,
+				"value": 6500,
+				"driving": 0
+			}
+		],
+		"2825": [
+			{
+				"source_name": "limosine_1_new [Copy 1]",
+				"source_id": "*limosine_1_new_[Copy_1]",
+				"transport_space": 2.5,
+				"max_speed": 190,
+				"acceleration": 9,
+				"value": 9200,
+				"driving": 0
+			}
+		],
+		"2826": [
+			{
+				"source_name": "LKW_CL~1_new [Copy 1]",
+				"source_id": "*LKW_CL~1_new_[Copy_1]",
+				"transport_space": 3.25,
+				"max_speed": 100,
+				"acceleration": 30,
+				"value": 3800,
+				"driving": 0
+			}
+		],
+		"2827": [
+			{
+				"source_name": "LKW_gas_1_new [Copy 1]",
+				"source_id": "*LKW_gas_1_new_[Copy_1]",
+				"transport_space": 4.5,
+				"max_speed": 110,
+				"acceleration": 24,
+				"value": 8500,
+				"driving": 0
+			}
+		],
+		"2828": [
+			{
+				"source_name": "LKW_Kaserne_gas_1_new [Copy 1]",
+				"source_id": "*LKW_Kaserne_gas_1_new [Copy_1]",
+				"transport_space": 3.5,
+				"max_speed": 110,
+				"acceleration": 36,
+				"value": 7000,
+				"driving": 0
+			}
+		],
+		"2829": [
+			{
+				"source_name": "LKW_Planwagen [Copy 2]",
+				"source_id": "*LKW_Planwagen_[Copy_2]",
+				"transport_space": 3.0999999046325684,
+				"max_speed": 100,
+				"acceleration": 32,
+				"value": 1400,
+				"driving": 0
+			}
+		],
+		"2830": [
+			{
+				"source_name": "Normauto_1_new [Copy 2]",
+				"source_id": "*Normauto_1_new_[Copy_2]",
+				"transport_space": 2.0999999046325684,
+				"max_speed": 140,
+				"acceleration": 16,
+				"value": 500,
+				"driving": 0
+			}
+		],
+		"2831": [
+			{
+				"source_name": "Normauto_1_new [Copy 3]",
+				"source_id": "*Normauto_1_new_[Copy_3]",
+				"transport_space": 2.5,
+				"max_speed": 160,
+				"acceleration": 13,
+				"value": 750,
+				"driving": 0
+			}
+		],
+		"2832": [
+			{
+				"source_name": "Oldtimer [Copy 1]",
+				"source_id": "*Oldtimer_[Copy_1]",
+				"transport_space": 1,
+				"max_speed": 100,
+				"acceleration": 60,
+				"value": 3800,
+				"driving": 0
+			}
+		],
+		"2833": [
+			{
+				"source_name": "Sportster_mit_Dach [Copy 2]",
+				"source_id": "*Sportster_mit_Dach_[Copy_2]",
+				"transport_space": 1,
+				"max_speed": 200,
+				"acceleration": 6.5,
+				"value": 2500,
+				"driving": 0
+			}
+		],
+		"2834": [
+			{
+				"source_name": "taxi_new",
+				"source_id": "taxi_new",
+				"transport_space": 0,
+				"max_speed": 1.5,
+				"acceleration": 1,
+				"value": 0,
+				"driving": 0
+			}
+		],
+		"2835": [
+			{
+				"source_name": "taxi_new [Copy 1]",
+				"source_id": "taxi_new [Copy 1]",
+				"transport_space": 0,
+				"max_speed": 1,
+				"acceleration": 1,
+				"value": 0,
+				"driving": 0
+			}
+		],
+		"2836": [
+			{
+				"source_name": "taxi_new [Copy 2]",
+				"source_id": "taxi_new [Copy 2]",
+				"transport_space": 0,
+				"max_speed": 1.2000000476837158,
+				"acceleration": 1,
+				"value": 0,
+				"driving": 0
+			}
+		],
+		"2837": [
+			{
+				"source_name": "taxi_new [Copy 3]",
+				"source_id": "taxi_new [Copy 3]",
+				"transport_space": 0,
+				"max_speed": 1.2999999523162842,
+				"acceleration": 1,
+				"value": 0,
+				"driving": 0
+			}
+		],
+		"2838": [
+			{
+				"source_name": "taxi_new [Copy 4]",
+				"source_id": "taxi_new [Copy 4]",
+				"transport_space": 0,
+				"max_speed": 1.399999976158142,
+				"acceleration": 1,
+				"value": 0,
+				"driving": 0
+			}
+		],
+		"2839": [
+			{
+				"source_name": "taxi_new [Copy 5]",
+				"source_id": "taxi_new [Copy 5]",
+				"transport_space": 0,
+				"max_speed": 0.8999999761581421,
+				"acceleration": 1,
+				"value": 0,
+				"driving": 0
+			}
+		],
+		"2840": [
+			{
+				"source_name": "taxi_new [Copy 6]",
+				"source_id": "taxi_new [Copy 6]",
+				"transport_space": 0,
+				"max_speed": 0.800000011920929,
+				"acceleration": 1,
+				"value": 0,
+				"driving": 0
+			}
+		],
+		"2955": [
+			{
+				"source_name": "LKW_CL~1_new [NEO_Container]",
+				"source_id": "Container_Car_1",
+				"transport_space": 350,
+				"max_speed": 0.800000011920929,
+				"acceleration": 1,
+				"value": 5000,
+				"driving": 0
+			}
+		],
+		"2963": [
+			{
+				"source_name": "LKW_ [Trash]",
+				"source_id": "Musor_Avto3",
+				"transport_space": 350,
+				"max_speed": 0.6000000238418579,
+				"acceleration": 1,
+				"value": 3000,
+				"driving": 0
+			}
+		]
+	},
+	"tools": {
+		"2017": [
+			{
+				"source_name": "Schneidbrenner",
+				"source_id": "Schneidbrenner",
+				"weight": 0.20000000298023224,
+				"value": 1900,
+				"strength": 0,
+				"pick_locks": 1,
+				"pick_safes": 0.75,
+				"alarm_systems": 0,
+				"volume": 0,
+				"damaging": true,
+				"applicability": {
+					"glass": 1,
+					"wood": 0,
+					"steel": 1,
+					"high_tech": 0
+				},
+				"noise": {
+					"glass": 0.25,
+					"wood": 0,
+					"steel": 0.25,
+					"high_tech": 0
+				}
+			}
+		],
+		"2018": [
+			{
+				"source_name": "Kernbohrer",
+				"source_id": "Kernbohrer",
+				"weight": 0.25,
+				"value": 2200,
+				"strength": 0,
+				"pick_locks": 1,
+				"pick_safes": 1,
+				"alarm_systems": 0,
+				"volume": 0,
+				"damaging": true,
+				"applicability": {
+					"glass": 1,
+					"wood": 1,
+					"steel": 1,
+					"high_tech": 0
+				},
+				"noise": {
+					"glass": 1,
+					"wood": 1,
+					"steel": 1,
+					"high_tech": 0
+				}
+			}
+		],
+		"2019": [
+			{
+				"source_name": "Handbohrer",
+				"source_id": "Handbohrer",
+				"weight": 0.004000000189989805,
+				"value": 70,
+				"strength": 0,
+				"pick_locks": 0.019999999552965164,
+				"pick_safes": 0.20000000298023224,
+				"alarm_systems": 0,
+				"volume": 0,
+				"damaging": true,
+				"applicability": {
+					"glass": 0,
+					"wood": 0.5,
+					"steel": 0.019999999552965164,
+					"high_tech": 0
+				},
+				"noise": {
+					"glass": 0,
+					"wood": 0.05000000074505806,
+					"steel": 0.07999999821186066,
+					"high_tech": 0
+				}
+			}
+		],
+		"2020": [
+			{
+				"source_name": "Hammer",
+				"source_id": "Hammer",
+				"weight": 0.18000000715255737,
+				"value": 55,
+				"strength": 0,
+				"pick_locks": 0.699999988079071,
+				"pick_safes": 0.009999999776482582,
+				"alarm_systems": 0,
+				"volume": 0,
+				"damaging": true,
+				"applicability": {
+					"glass": 1,
+					"wood": 0.5,
+					"steel": 0.009999999776482582,
+					"high_tech": 0
+				},
+				"noise": {
+					"glass": 1,
+					"wood": 1,
+					"steel": 1,
+					"high_tech": 0
+				}
+			}
+		],
+		"2021": [
+			{
+				"source_name": "Axt",
+				"source_id": "Axt",
+				"weight": 0.05000000074505806,
+				"value": 15,
+				"strength": 0,
+				"pick_locks": 0.20000000298023224,
+				"pick_safes": 0,
+				"alarm_systems": 0,
+				"volume": 0,
+				"damaging": true,
+				"applicability": {
+					"glass": 0.800000011920929,
+					"wood": 1,
+					"steel": 0.029999999329447746,
+					"high_tech": 0
+				},
+				"noise": {
+					"glass": 1,
+					"wood": 0.800000011920929,
+					"steel": 0.8999999761581421,
+					"high_tech": 0
+				}
+			}
+		],
+		"2035": [
+			{
+				"source_name": "Spitzhacke",
+				"source_id": "Spitzhacke",
+				"weight": 0.07999999821186066,
+				"value": 75,
+				"strength": 0,
+				"pick_locks": 0.5,
+				"pick_safes": 0.009999999776482582,
+				"alarm_systems": 0,
+				"volume": 0,
+				"damaging": true,
+				"applicability": {
+					"glass": 1,
+					"wood": 0.3499999940395355,
+					"steel": 0.029999999329447746,
+					"high_tech": 0
+				},
+				"noise": {
+					"glass": 1,
+					"wood": 0.5,
+					"steel": 1,
+					"high_tech": 0
+				}
+			}
+		],
+		"2694": [
+			{
+				"source_name": "Key_cc_card",
+				"source_id": "Key_cc_card",
+				"weight": 0.0005000000237487257,
+				"value": 0,
+				"strength": 0,
+				"pick_locks": 0,
+				"pick_safes": 0,
+				"alarm_systems": 0,
+				"volume": 0,
+				"damaging": false,
+				"applicability": {
+					"glass": 0,
+					"wood": 0,
+					"steel": 0,
+					"high_tech": 0
+				},
+				"noise": {
+					"glass": 0,
+					"wood": 0,
+					"steel": 0,
+					"high_tech": 0
+				}
+			}
+		],
+		"2700": [
+			{
+				"source_name": "Dietrich",
+				"source_id": "Dietrich",
+				"weight": 0.0005000000237487257,
+				"value": 40,
+				"strength": 0,
+				"pick_locks": 0.5,
+				"pick_safes": 0,
+				"alarm_systems": 0,
+				"volume": 0,
+				"damaging": false,
+				"applicability": {
+					"glass": 0,
+					"wood": 0.25,
+					"steel": 0.5,
+					"high_tech": 0
+				},
+				"noise": {
+					"glass": 0,
+					"wood": 0,
+					"steel": 0,
+					"high_tech": 0
+				}
+			}
+		],
+		"2701": [
+			{
+				"source_name": "Drill",
+				"source_id": "Drill",
+				"weight": 0.02500000037252903,
+				"value": 350,
+				"strength": 0,
+				"pick_locks": 0.05000000074505806,
+				"pick_safes": 0.3499999940395355,
+				"alarm_systems": 0,
+				"volume": 0,
+				"damaging": true,
+				"applicability": {
+					"glass": 0.009999999776482582,
+					"wood": 0.8999999761581421,
+					"steel": 0.05000000074505806,
+					"high_tech": 0
+				},
+				"noise": {
+					"glass": 1,
+					"wood": 0.3499999940395355,
+					"steel": 0.550000011920929,
+					"high_tech": 0
+				}
+			}
+		],
+		"2702": [
+			{
+				"source_name": "Electric_Kit",
+				"source_id": "Electric_Kit",
+				"weight": 0.004999999888241291,
+				"value": 900,
+				"strength": 1,
+				"pick_locks": 0,
+				"pick_safes": 0,
+				"alarm_systems": 0,
+				"volume": 0,
+				"damaging": true,
+				"applicability": {
+					"glass": 0,
+					"wood": 0,
+					"steel": 0,
+					"high_tech": 1
+				},
+				"noise": {
+					"glass": 0,
+					"wood": 0,
+					"steel": 0,
+					"high_tech": 0
+				}
+			}
+		],
+		"2705": [
+			{
+				"source_name": "Prisma_blau",
+				"source_id": "Prisma_blau",
+				"weight": 0.11999999731779099,
+				"value": 0,
+				"strength": 0,
+				"pick_locks": 0,
+				"pick_safes": 0,
+				"alarm_systems": 0,
+				"volume": 0,
+				"damaging": false,
+				"applicability": {
+					"glass": 0,
+					"wood": 0,
+					"steel": 0,
+					"high_tech": 0
+				},
+				"noise": {
+					"glass": 0,
+					"wood": 0,
+					"steel": 0,
+					"high_tech": 0
+				}
+			}
+		],
+		"2796": [
+			{
+				"source_name": "Brecheisen",
+				"source_id": "Brecheisen",
+				"weight": 0.11999999731779099,
+				"value": 10,
+				"strength": 0,
+				"pick_locks": 0.15000000596046448,
+				"pick_safes": 0,
+				"alarm_systems": 0,
+				"volume": 0,
+				"damaging": true,
+				"applicability": {
+					"glass": 0.5,
+					"wood": 0.75,
+					"steel": 0.009999999776482582,
+					"high_tech": 0
+				},
+				"noise": {
+					"glass": 0.3499999940395355,
+					"wood": 0.25,
+					"steel": 0.15000000596046448,
+					"high_tech": 0
+				}
+			}
+		],
+		"2798": [
+			{
+				"source_name": "Key_Schluessel_2",
+				"source_id": "Key_Schluessel_2",
+				"weight": 0.0010000000474974513,
+				"value": 0,
+				"strength": 0,
+				"pick_locks": 0,
+				"pick_safes": 0,
+				"alarm_systems": 0,
+				"volume": 0,
+				"damaging": false,
+				"applicability": {
+					"glass": 0,
+					"wood": 0,
+					"steel": 0,
+					"high_tech": 0
+				},
+				"noise": {
+					"glass": 0,
+					"wood": 0,
+					"steel": 0,
+					"high_tech": 0
+				}
+			}
+		],
+		"2809": [
+			{
+				"source_name": "Prisma__rot",
+				"source_id": "Prisma__rot",
+				"weight": 0.11999999731779099,
+				"value": 0,
+				"strength": 0,
+				"pick_locks": 0,
+				"pick_safes": 0,
+				"alarm_systems": 0,
+				"volume": 0,
+				"damaging": false,
+				"applicability": {
+					"glass": 0,
+					"wood": 0,
+					"steel": 0,
+					"high_tech": 0
+				},
+				"noise": {
+					"glass": 0,
+					"wood": 0,
+					"steel": 0,
+					"high_tech": 0
+				}
+			}
+		]
+	}
+}

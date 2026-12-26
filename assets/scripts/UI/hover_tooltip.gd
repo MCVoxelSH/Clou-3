@@ -134,6 +134,12 @@ func show_node_tooltip(
 		])
 		if _has_property(object, "weight"):
 			lines.append("Weight: %s kg" % _format_number(float(object.get("weight"))))
+		if _has_property(object, "value") and float(object.get("value")) > 0.0:
+			lines.append("Value: $%s" % _format_number(float(object.get("value"))))
+		if _has_property(object, "wld_strength") and float(object.get("wld_strength")) != 0.0:
+			lines.append("Original strength: %s" % _format_number(float(object.get("wld_strength"))))
+		if _has_property(object, "wld_source_model_id") and int(object.get("wld_source_model_id")) >= 0:
+			lines.append("Original WLD model ID: %d" % int(object.get("wld_source_model_id")))
 		var inventory := get_node_or_null("/root/PlayerInventory")
 		var tool_id := _get_tool_id(String(object.name))
 		if inventory != null and inventory.has_method("get_tool_count") and tool_id != "":

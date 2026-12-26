@@ -195,6 +195,8 @@ func _ready() -> void:
 	Global.return_to_pre_heist = false
 
 	_leader = load(LEADER_RESOURCE) as CharacterData
+	if _leader != null:
+		_leader.apply_original_wld_data()
 	if _leader == null:
 		push_error("The leader could not be loaded: " + LEADER_RESOURCE)
 
@@ -903,11 +905,19 @@ func _refresh_target_and_vehicle() -> void:
 		return
 
 	var data: VehicleData = _available_vehicles[_selected_vehicle_index]
-	_vehicle_info_label.text = "%s\nCargo %.0f kg · Speed %.0f\nClick the 3D vehicle to change it." % [
-		data.display_name,
-		data.max_capacity,
-		data.speed
-	]
+	if data.has_original_wld_data:
+		_vehicle_info_label.text = "%s\nWLD capacity %.2f · Max speed %.2f · Accel %.2f\nClick the 3D vehicle to change it." % [
+			data.display_name,
+			data.original_transport_space,
+			data.original_max_speed,
+			data.original_acceleration
+		]
+	else:
+		_vehicle_info_label.text = "%s\nCargo %.0f kg · Speed %.0f\nClick the 3D vehicle to change it." % [
+			data.display_name,
+			data.max_capacity,
+			data.speed
+		]
 	_refresh_selected_vehicle_preview(data)
 
 
@@ -1104,9 +1114,10 @@ func _refresh_crew_cards() -> void:
 
 		if data != null:
 			_crew_name_labels[crew_index].text = data.display_name
-			_crew_stats_labels[crew_index].text = "Tempo %.1f  ·  Traglast %.0f" % [
+			_crew_stats_labels[crew_index].text = "Tempo %.1f  ·  Traglast %.0f%s" % [
 				data.speed,
-				data.max_capacity
+				data.max_capacity,
+				("  ·  Gewicht %.0f kg" % data.body_weight) if data.body_weight > 0.0 else ""
 			]
 		elif crew_index == 0:
 			_crew_name_labels[crew_index].text = "Matt Tucker missing"
@@ -2648,17 +2659,34 @@ func _show_pre_heist_tooltip_for_entry(entry: Dictionary) -> void:
 
 func _character_tooltip_text(data: CharacterData) -> String:
 	var skills := _get_character_skills(data)
-	return "Crew member\nSpeed: %s\nCarry capacity: %s kg\nSkills — Lockpicking: %d%% · Safecracking: %d%% · Alarm systems: %d%%" % [
-		String.num(data.speed, 1),
-		String.num(data.max_capacity, 1),
+	var lines := PackedStringArray([
+		"Crew member",
+		"Speed: %s" % String.num(data.speed, 1)
+	])
+	if not data.original_wld_occupation.is_empty():
+		lines.append("Occupation: " + data.original_wld_occupation)
+	if data.body_weight > 0.0:
+		lines.append("Body weight: %s kg" % String.num(data.body_weight, 1))
+	lines.append("Carry capacity: %s kg" % String.num(data.max_capacity, 1))
+	lines.append("Skills — Lockpicking: %d%% · Safecracking: %d%% · Alarm systems: %d%%" % [
 		skills[0],
 		skills[1],
 		skills[2]
-	]
+	])
+	return "\n".join(lines)
 
 
 func _vehicle_tooltip_text(data: VehicleData) -> String:
-	return "Getaway vehicle\nSpeed: %s\nCargo capacity: %s kg\nVehicle weight is not defined in the vehicle data." % [
+	if data.has_original_wld_data:
+		return "Getaway vehicle\nOriginal transport capacity: %s\nMaximum speed: %s\nAcceleration: %s\nValue: $%s\nHandling: %s" % [
+			String.num(data.original_transport_space, 2),
+			String.num(data.original_max_speed, 2),
+			String.num(data.original_acceleration, 2),
+			String.num(data.original_value, 0),
+			String.num(data.original_handling, 2)
+		]
+
+	return "Getaway vehicle\nSpeed: %s\nCargo capacity: %s kg" % [
 		String.num(data.speed, 1),
 		String.num(data.max_capacity, 1)
 	]

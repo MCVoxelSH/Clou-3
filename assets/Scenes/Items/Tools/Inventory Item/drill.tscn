@@ -10,13 +10,16 @@ height = 0.3701172
 [node name="Drill" type="Node3D" unique_id=1009371699 groups=["Item"]]
 process_mode = 3
 script = ExtResource("2_xx24x")
-tool_efficencies = Array[float]([30.0, 20.0, 0.0])
-material_efficencies = Array[float]([30.0, 50.0, 0.0])
-loudness = Array[float]([50.0, 85.0, 50.0])
+tool_efficencies = Array[float]([5, 35, 0])
+material_efficencies = Array[float]([90, 5, 1])
+loudness = Array[float]([35, 55, 100])
 damaging = true
-weight = 5.0
+weight = 2.5
 item_type = 0
 
+value = 350
+wld_source_model_id = 2701
+wld_strength = 0
 [node name="drill_2701" parent="." unique_id=1222276039 instance=ExtResource("2_kuh5o")]
 transform = Transform3D(5, 0, 0, 0, 5, 0, 0, 0, 5, 0.015757263, 0.020209253, 0)
 

@@ -11,6 +11,10 @@ extends "res://assets/Scenes/Items/Loot/loot.gd"
 
 @export var damaging = false
 
+## Referenz auf den eindeutigen Clou! 2-WLD-Werkzeugdatensatz.
+@export var wld_source_model_id := -1
+@export var wld_strength := 0.0
+
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
 	

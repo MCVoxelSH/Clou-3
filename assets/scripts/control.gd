@@ -1251,7 +1251,29 @@ func enable_spring_arm():
 func disable_spring_arm():
 	spring_arm.collision_mask = 32
 
-func update_interactables(delta):	
+func _is_interactable_open(object: Node) -> bool:
+	if object == null or not is_instance_valid(object):
+		return false
+	if object.has_method("is_fully_open"):
+		return object.is_fully_open()
+	if "anim_player" in object:
+		var object_animation_player: AnimationPlayer = object.get("anim_player")
+		return object_animation_player != null and is_equal_approx(object_animation_player.current_animation_position, object.get("current_animation_clip_length"))
+	return false
+
+
+func _is_interactable_closed(object: Node) -> bool:
+	if object == null or not is_instance_valid(object):
+		return false
+	if object.has_method("is_fully_closed"):
+		return object.is_fully_closed()
+	if "anim_player" in object:
+		var object_animation_player: AnimationPlayer = object.get("anim_player")
+		return object_animation_player != null and is_zero_approx(object_animation_player.current_animation_position)
+	return false
+
+
+func update_interactables(delta):
 	
 	var nodes = (
 	get_tree().get_nodes_in_group("Interactable")
@@ -1259,8 +1281,14 @@ func update_interactables(delta):
 	)	
 	for node in nodes:
 		if(node.anim_player):
-			if(node.anim_player.is_playing()):	
-				if(backwards):
+			if(node.anim_player.is_playing()):
+				if node.is_in_group("Interactable") and ("uses_original_wld_animation_ranges" in node) and node.uses_original_wld_animation_ranges:
+					var remaining_time := maxf(node.current_animation_clip_length - node.anim_player.current_animation_position, 0.0)
+					node.anim_player.advance(minf(delta, remaining_time))
+					if node.anim_player.current_animation_position >= node.current_animation_clip_length - 0.0001:
+						node.anim_player.seek(node.current_animation_clip_length, true)
+						node.anim_player.pause()
+				elif(backwards):
 					#REMINDER this and line 1421 is work in progress, maybe the logic is not correct
 					#if(node.previous_animation_dir > 0):
 						#if(node.anim_player.current_animation_position == node.current_animation_clip_length):
@@ -1700,9 +1728,9 @@ func replay_backwards(actor:Node3D):
 			else:
 				actor.object_that_is_being_interacted_with = get_node(str(actor.replay[actor.id][1]))
 				#get_node(str(actor.replay[actor.id][1])).anim_player.current_animation = "Action"
-				if(actor.replay[actor.id][3]== "last" && is_equal_approx(get_node(str(actor.replay[actor.id][1])).anim_player.current_animation_position,get_node(str(actor.replay[actor.id][1])).current_animation_clip_length)):
+				if(actor.replay[actor.id][3]== "last" && _is_interactable_open(get_node(str(actor.replay[actor.id][1])))):
 					get_node(str(actor.replay[actor.id][1])).play_animation(get_node(str(actor.replay[actor.id][1])).animation_name, true, true)
-				elif(actor.replay[actor.id][3]== "last" && get_node(str(actor.replay[actor.id][1])).anim_player.current_animation_position == 0.0):
+				elif(actor.replay[actor.id][3]== "last" && _is_interactable_closed(get_node(str(actor.replay[actor.id][1])))):
 					get_node(str(actor.replay[actor.id][1])).play_animation(get_node(str(actor.replay[actor.id][1])).animation_name, false, true)
 				if(actor.replay[actor.id][3] == "last"):
 					if(actor.replay[actor.id][0] == ticks + 1 or actor.replay[actor.id][0] == -1):
@@ -1794,7 +1822,7 @@ func replay_backwards(actor:Node3D):
 						_show_actor_message(actor, "That won't work")
 				elif(actor.replay[actor.id][2] == "open"):
 					#TODO I disabled most of this, is this a good idea?
-					if(!actor.replay[actor.id][4]): #&& (object.anim_player.current_animation_position != 0.0 && !is_equal_approx(object.anim_player.current_animation_position,object.current_animation_clip_length))):
+					if(!actor.replay[actor.id][4]): #&& (object.anim_player.current_animation_position != 0.0 && !_is_interactable_open(object))):
 						actor.object_that_is_being_interacted_with = null
 						_show_actor_message(actor, "someone is already working here!")
 					else:
@@ -1802,7 +1830,7 @@ func replay_backwards(actor:Node3D):
 					#get_node(str(actor.replay[actor.id][1])).anim_player.current_animation = "Action"
 					#TODO ??? why does it check for object type 1 and 2, I added to allow it when going through windows from the inside, does it work?
 						if(get_node(str(actor.replay[actor.id][1])).damage == object_durability || actor.is_guard): #&& get_node(str(actor.replay[actor.id][1])).object_type != 0 &&get_node(str(actor.replay[actor.id][1])).object_type != 1):
-							if(actor.replay[actor.id][3]== "last" && get_node(str(actor.replay[actor.id][1])).anim_player.current_animation_position == 0.0):#if(get_node(str(actor.replay[actor.id][1])).anim_player.is_playing()): 
+							if(actor.replay[actor.id][3]== "last" && _is_interactable_closed(get_node(str(actor.replay[actor.id][1])))):#if(get_node(str(actor.replay[actor.id][1])).anim_player.is_playing()): 
 								pass#REMINDER I removed this, since the doors should record this themselves#get_node(str(actor.replay[actor.id][1])).play_animation(get_node(str(actor.replay[actor.id][1])).animation_name, false, true)
 							elif(actor.replay[actor.id][3]== "last"):
 								if(get_node(str(actor.replay[actor.id][1])).object_type != 0):
@@ -1864,7 +1892,7 @@ func replay_backwards(actor:Node3D):
 			actor.finished_working = false
 			#actor.is_opening = false
 			
-			if(!found_object or is_equal_approx(found_object.anim_player.current_animation_position,found_object.current_animation_clip_length)):
+			if(!found_object or _is_interactable_open(found_object)):
 				for i in range(actor.id, 0, -1):
 					if(typeof(actor.replay[i][1]) == TYPE_VECTOR3):
 						if(!(actor.global_position.is_equal_approx(actor.replay[i][1]))):
@@ -1962,7 +1990,7 @@ func replay_backwards(actor:Node3D):
 					actor.previous_animation_position = actor.anim_player.current_animation_position
 					var play_open_anim := false
 					if(found_door_or_window):
-						if(found_window and !is_equal_approx(get_node(actor.replay[actor.id][3]).anim_player.current_animation_position,get_node(actor.replay[actor.id][3]).current_animation_clip_length)):
+						if(found_window and !_is_interactable_open(get_node(actor.replay[actor.id][3]))):
 							play_open_anim = true
 						elif(!found_window and (found_door_or_window or !is_equal_approx(get_node(actor.replay[actor.id][1].anim_player).current_animation_position,get_node(actor.replay[actor.id][1]).current_animation_clip_length))):
 							play_open_anim = true
@@ -1974,7 +2002,7 @@ func replay_backwards(actor:Node3D):
 							actor.play_animation("idle", true, true)
 						elif(actor.replay[actor.id][2] == "open"):
 							var found_object = get_node(str(actor.replay[actor.id][3])) if found_window else get_node(str(actor.replay[actor.id][1]))
-							if(found_object.anim_player.current_animation_position == 0.0 || is_equal_approx(found_object.anim_player.current_animation_position,found_object.current_animation_clip_length)):
+							if(_is_interactable_closed(found_object) || _is_interactable_open(found_object)):
 								actor.play_animation("open", true, true)	
 							else:
 								if(actor.current_animation_clip == ""):
@@ -2016,10 +2044,10 @@ func replay_forwards(actor:Node3D):
 			else:
 				set_replay_not_occupied(actor, "use", true)
 				actor.object_that_is_being_interacted_with = object
-				if(actor.replay[actor.id][3]== "first" && object.anim_player.current_animation_position == 0.0):
+				if(actor.replay[actor.id][3]== "first" && _is_interactable_closed(object)):
 					object.play_animation(object.animation_name, false, true)
 					#get_node(str(actor.replay[actor.id][1])).append_door_opening("forwards")
-				if(actor.replay[actor.id][3]== "first" && is_equal_approx(object.anim_player.current_animation_position,object.current_animation_clip_length)):
+				if(actor.replay[actor.id][3]== "first" && _is_interactable_open(object)):
 						object.play_animation(object.animation_name, true, true)
 				if(actor.replay[actor.id][3]== "last"):
 					if(actor.replay[actor.id][0] == ticks or actor.replay[actor.id][0] == -1):
@@ -2164,7 +2192,7 @@ func replay_forwards(actor:Node3D):
 				elif(actor.replay[actor.id][2] == "open"):
 					if(get_node(str(actor.replay[actor.id][1])).damage == object_durability || actor.is_guard || (get_node(str(actor.replay[actor.id][1])).object_type == 1 && actor.inside)):
 						#get_node(str(actor.replay[actor.id][1])).anim_player.current_animation = "Action"
-						if(object_occupied(actor,object)): #&& (object.anim_player.current_animation_position != 0.0 && !is_equal_approx(object.anim_player.current_animation_position,object.current_animation_clip_length))):
+						if(object_occupied(actor,object)): #&& (object.anim_player.current_animation_position != 0.0 && !_is_interactable_open(object))):
 							actor.object_that_is_being_interacted_with = null
 							_show_actor_message(actor, "someone is already working here!")
 							set_replay_not_occupied(actor, "open", false)
@@ -2172,7 +2200,7 @@ func replay_forwards(actor:Node3D):
 							if(actor.replay[actor.id][3]== "first"):
 								set_replay_not_occupied(actor, "open", true)				
 								actor.object_that_is_being_interacted_with = object 
-								if(get_node(str(actor.replay[actor.id][1])).anim_player.current_animation_position == 0.0):
+								if(_is_interactable_closed(get_node(str(actor.replay[actor.id][1])))):
 									object.play_animation(object.animation_name, false, true)
 									if(!actor.is_guard):
 										get_node(str(actor.replay[actor.id][1])).was_opened_by_burglar = true
@@ -2180,7 +2208,7 @@ func replay_forwards(actor:Node3D):
 										get_node(str(actor.replay[actor.id][1])).was_opened_by_burglar = false
 									#get_node(str(actor.replay[actor.id][1])).append_door_opening("forwards")
 								#TODO add object closing when open
-								elif(is_equal_approx(get_node(str(actor.replay[actor.id][1])).anim_player.current_animation_position, get_node(str(actor.replay[actor.id][1])).current_animation_clip_length) && (get_node(str(actor.replay[actor.id][1])).object_type == 0 || get_node(str(actor.replay[actor.id][1])).object_type == 3)):
+								elif(_is_interactable_open(get_node(str(actor.replay[actor.id][1]))) && (get_node(str(actor.replay[actor.id][1])).object_type == 0 || get_node(str(actor.replay[actor.id][1])).object_type == 3)):
 										get_node(str(actor.replay[actor.id][1])).play_animation(get_node(str(actor.replay[actor.id][1])).animation_name, true, true)
 										#get_node(str(actor.replay[actor.id][1])).append_door_opening("backwards")		
 								#elif(get_node(str(actor.replay[actor.id][1])).anim_player.current_animation_position == get_node(str(actor.replay[actor.id][1])).current_animation_clip_length):
@@ -2205,7 +2233,7 @@ func replay_forwards(actor:Node3D):
 					if(is_item_in_world(inspected_object) and inspected_object.object_type != 11):
 						var is_open := false
 						if(inspected_object.object_type != 4 && inspected_object.anim_player != null):
-							is_open = is_equal_approx(inspected_object.anim_player.current_animation_position, inspected_object.current_animation_clip_length)
+							is_open = _is_interactable_open(inspected_object)
 						if(is_open):
 							actor.is_inspecting = true
 							actor.object_that_is_being_interacted_with = inspected_object
@@ -2223,7 +2251,7 @@ func replay_forwards(actor:Node3D):
 										Global.floor_disabled = true
 										_inspect_floor_window = inspected_object
 										_inspect_disabled_floor = true
-							if(is_open && inspected_object.object_type != 4 && inspected_object.object_type != 1):
+							if(is_open && inspected_object.object_type == 3):
 								if(actor == active_burglar):
 									actor.is_zoomed_onto_object = true
 									for obj in get_tree().get_nodes_in_group("Interactable"):
@@ -2335,7 +2363,7 @@ func replay_forwards(actor:Node3D):
 				found_window = true
 				found_object = get_node(str(actor.replay[actor.id][3]))
 				
-				if(found_object.is_ground_floor_window && (found_object.damage == object_durability || actor.inside || is_equal_approx(get_node(actor.replay[actor.id][3]).anim_player.current_animation_position,get_node(actor.replay[actor.id][3]).current_animation_clip_length)) && (actor.id == actor.replay.size()-1 or actor.replay[actor.id+1][2] != "movethroughwindow")):
+				if(found_object.is_ground_floor_window && (found_object.damage == object_durability || actor.inside || _is_interactable_open(get_node(actor.replay[actor.id][3]))) && (actor.id == actor.replay.size()-1 or actor.replay[actor.id+1][2] != "movethroughwindow")):
 					actor.inside = !actor.replay[actor.id][5]
 					if(actor.inside):
 						disable_spring_arm()
@@ -2343,7 +2371,7 @@ func replay_forwards(actor:Node3D):
 						enable_spring_arm()
 				
 				window_is_occupied = object_occupied(actor, found_object)
-				if(!is_equal_approx(get_node(actor.replay[actor.id][3]).anim_player.current_animation_position,get_node(actor.replay[actor.id][3]).current_animation_clip_length) || window_is_occupied):
+				if(!_is_interactable_open(get_node(actor.replay[actor.id][3])) || window_is_occupied):
 					found_door_or_window = true
 
 				if(actor.id == actor.replay.size()-1):
@@ -2366,14 +2394,14 @@ func replay_forwards(actor:Node3D):
 				var object_is_passable = false
 				if(actor.is_guard):
 					object_is_passable = true
-				if(found_object.damage == object_durability or is_equal_approx(found_object.anim_player.current_animation_position,found_object.current_animation_clip_length)):
+				if(found_object.damage == object_durability or _is_interactable_open(found_object)):
 					object_is_passable = true
 				elif(found_object.object_type == 1):
 					if(actor.replay[actor.id][5] == true):
 						object_is_passable = true
 					
 				if(object_is_passable && !skip_anim):							
-					if((!found_object.anim_player.is_playing() && !is_equal_approx(found_object.anim_player.current_animation_position,found_object.current_animation_clip_length)) || found_waiting_position):
+					if((!found_object.anim_player.is_playing() && !_is_interactable_open(found_object)) || found_waiting_position):
 						#print("playing animation at ticks " + str(ticks) + " and id " + str(active_burglar.id))
 						found_object.play_animation(found_object.animation_name, false, true)
 						if(found_waiting_position):
@@ -2419,7 +2447,7 @@ func replay_forwards(actor:Node3D):
 						#debug_file.store_line(str(ticks) + " ," + str(backwards))
 						
 							
-					elif(!is_equal_approx(found_object.anim_player.current_animation_position,found_object.current_animation_clip_length) || window_is_occupied):
+					elif(!_is_interactable_open(found_object) || window_is_occupied):
 						#actor.is_opening = true
 						#debug_file.store_line(str(ticks) + " ," + str(backwards))
 						if(found_waiting_position):
@@ -2462,7 +2490,7 @@ func replay_forwards(actor:Node3D):
 								#actor.change_ticks = true
 								#actor.replay[actor.id+i][0] += 1
 						#actor.replay.size() +=1
-					elif(is_equal_approx(found_object.anim_player.current_animation_position,found_object.current_animation_clip_length)):
+					elif(_is_interactable_open(found_object)):
 						#if(actor.change_ticks):
 						pass
 				else:
@@ -2504,7 +2532,7 @@ func replay_forwards(actor:Node3D):
 						#pause_animations()
 						
 			
-			if(!found_object or is_equal_approx(found_object.anim_player.current_animation_position,found_object.current_animation_clip_length)):
+			if(!found_object or _is_interactable_open(found_object)):
 				offset = actor.mesh_root.global_position - actor.replay[actor.id][1]
 			else:
 				offset = actor.mesh_root.global_position - found_object.global_position
@@ -2554,7 +2582,7 @@ func replay_forwards(actor:Node3D):
 						actor.previous_animation_position = actor.anim_player.current_animation_position
 						var play_open_anim := false
 						if(found_door_or_window):
-							if(found_window and !is_equal_approx(get_node(actor.replay[actor.id][3]).anim_player.current_animation_position,get_node(actor.replay[actor.id][3]).current_animation_clip_length)):
+							if(found_window and !_is_interactable_open(get_node(actor.replay[actor.id][3]))):
 								play_open_anim = true
 							elif(!found_window  and (typeof(actor.replay[actor.id][1]) == TYPE_VECTOR3 or !is_equal_approx(get_node(actor.replay[actor.id][1].anim_player).current_animation_position,get_node(actor.replay[actor.id][1]).current_animation_clip_length))):
 								play_open_anim = true
@@ -2566,7 +2594,7 @@ func replay_forwards(actor:Node3D):
 								actor.play_animation("idle", false, true)
 							elif(actor.replay[actor.id][2] == "open"):
 								var found_object = get_node(str(actor.replay[actor.id][3])) if found_window else get_node(str(actor.replay[actor.id][1]))
-								if(found_object.anim_player.current_animation_position == 0.0 || is_equal_approx(found_object.anim_player.current_animation_position,found_object.current_animation_clip_length)):
+								if(_is_interactable_closed(found_object) || _is_interactable_open(found_object)):
 									actor.play_animation("open", false, true)	
 								else:
 									if(actor.current_animation_clip == ""):
