@@ -155,7 +155,6 @@ var _selected_vehicle := 0
 var _animated_previews: Array[Dictionary] = []
 var _tool_preview_textures: Dictionary = {}
 var _tool_inventory_buttons: Dictionary = {}
-var _tool_count_labels: Dictionary = {}
 
 var _crew_card_buttons: Array[Button] = []
 var _crew_preview_holders: Array[Control] = []
@@ -538,7 +537,7 @@ func _build_player_inventory_row(parent: VBoxContainer) -> void:
 		card_layout.add_theme_constant_override("separation", 1)
 		button.add_child(card_layout)
 
-		var preview_container := _create_tool_preview(
+		_create_tool_preview(
 			card_layout,
 			entry["id"],
 			Vector2(130, 67)
@@ -558,7 +557,6 @@ func _build_player_inventory_row(parent: VBoxContainer) -> void:
 		tool_row.add_child(button)
 
 		_tool_inventory_buttons[entry["id"]] = button
-		_tool_count_labels[entry["id"]] = count_label
 
 
 func _build_footer(parent: VBoxContainer) -> void:
@@ -644,8 +642,13 @@ func _refresh_tool_slots() -> void:
 		var data: CharacterData = _crew_slots[crew_index]
 		if data != null:
 			_crew_tool_headers[crew_index].text = data.display_name
+			_crew_tool_headers[crew_index].add_theme_color_override(
+				"font_color",
+				GOLD if crew_index == _active_crew_index else TEXT
+			)
 		else:
 			_crew_tool_headers[crew_index].text = "KOMPLIZE %d (FREI)" % crew_index
+			_crew_tool_headers[crew_index].add_theme_color_override("font_color", MUTED)
 
 		for tool_index in range(MAX_TOOLS_PER_PERSON):
 			var slot: ToolDropSlot = _tool_drop_slots[crew_index][tool_index]
@@ -683,9 +686,12 @@ func _refresh_tool_inventory() -> void:
 		]
 
 	if _inventory_header != null:
-		_inventory_header.text = "SPIELERINVENTAR  ·  %d verschiedene Werkzeuge" % (
+		var active_person: CharacterData = _crew_slots[_active_crew_index]
+		var active_name := active_person.display_name if active_person != null else "kein Einbrecher ausgewählt"
+		_inventory_header.text = "SPIELERINVENTAR  ·  ZUTEILUNG FÜR %s  ·  %d WERKZEUGE" % [
+			active_name.to_upper(),
 			PlayerInventory.get_owned_tool_ids().size()
-		)
+		]
 
 
 func _refresh_start_button() -> void:
@@ -704,6 +710,8 @@ func _on_crew_card_pressed(crew_index: int) -> void:
 
 	_active_crew_index = crew_index
 	_refresh_crew_cards()
+	_refresh_tool_slots()
+	_refresh_tool_inventory()
 	_set_status("Werkzeuge für %s ausgewählt. Du kannst sie unten auf jeden Crew-Platz ziehen." % (
 		_crew_slots[crew_index].display_name
 	))
@@ -721,14 +729,6 @@ func _remove_accomplice(crew_index: int) -> void:
 
 	_refresh_all()
 	_set_status("Komplize entfernt. Die zugewiesenen Werkzeuge sind wieder verfügbar.")
-
-
-func _selected_crew() -> Array[CharacterData]:
-	var result: Array[CharacterData] = []
-	for data in _crew_slots:
-		if data != null:
-			result.append(data)
-	return result
 
 
 func _open_target_grid() -> void:
@@ -805,13 +805,14 @@ func _open_character_grid(crew_index: int) -> void:
 	if crew_index <= 0 or crew_index >= CREW_SIZE:
 		return
 
-	_editing_crew_slot = crew_index
 	_character_grid.set_items(_available_accomplices, true)
 
 	_show_modal(
 		"KOMPLIZEN AUSWÄHLEN · PLATZ %d" % crew_index,
 		Vector2(1580, 890)
 	)
+	# _show_modal() schließt ein eventuell offenes Fenster und setzt dessen Zustand zurück.
+	_editing_crew_slot = crew_index
 
 	_modal_body.add_child(_label(
 		"Wähle genau einen Komplizen für diesen Platz. Bereits in der Crew befindliche Personen sind nicht erneut verfügbar.",
@@ -964,7 +965,8 @@ func _create_character_preview(
 
 	var container := SubViewportContainer.new()
 	container.custom_minimum_size = preview_size
-	container.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	container.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	container.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	container.stretch = true
 	container.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	parent.add_child(container)
@@ -1156,12 +1158,6 @@ func _frame_tool_preview(stage: Node3D, visual: Node3D, camera: Camera3D) -> voi
 	camera.size = largest_dimension * 1.55
 	camera.position = Vector3(0.0, 0.0, largest_dimension * 3.0)
 	camera.look_at(Vector3.ZERO, Vector3.UP)
-
-
-func _build_tool_preview_texture(tool_id: String) -> Texture2D:
-	if _tool_preview_textures.has(tool_id):
-		return _tool_preview_textures[tool_id] as Texture2D
-	return null
 
 
 func _get_tool_entry(tool_id: String) -> Dictionary:
