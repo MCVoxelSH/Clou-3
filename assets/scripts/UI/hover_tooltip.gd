@@ -83,7 +83,7 @@ func is_node_tooltip_pinned() -> bool:
 	return is_instance_valid(_panel) and _panel.visible and not _follow_mouse and _pinned_node_id != 0
 
 
-func show_node_tooltip(object: Node) -> void:
+func show_node_tooltip(object: Node, keep_visible_on_mouse_exit: bool = true) -> void:
 	if not is_instance_valid(object):
 		hide_tooltip()
 		return
@@ -184,7 +184,7 @@ func show_node_tooltip(object: Node) -> void:
 	_body.text = "\n".join(lines)
 	_panel.visible = true
 	_follow_mouse = false
-	_pinned_node_id = object.get_instance_id()
+	_pinned_node_id = object.get_instance_id() if keep_visible_on_mouse_exit else 0
 	if not keep_position:
 		_update_position()
 

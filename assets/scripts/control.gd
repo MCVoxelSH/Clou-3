@@ -1631,6 +1631,16 @@ func _restore_inspect_window_floor() -> void:
 	_inspect_floor_window = null
 	_inspect_disabled_floor = false
 
+func _end_active_burglar_inspection(actor: Node3D) -> void:
+	if actor != active_burglar:
+		return
+
+	var tooltip = get_node_or_null("GUI/HoverTooltip")
+	if tooltip != null and tooltip.has_method("is_node_tooltip_pinned") and tooltip.is_node_tooltip_pinned():
+		tooltip.hide_tooltip()
+
+	_restore_inspect_window_floor()
+
 
 func _show_actor_message(actor, message: String) -> void:
 	if actor == null or not is_instance_valid(actor):
@@ -1656,6 +1666,22 @@ func object_occupied(actor:Node3D, object):
 	return false
 
 func replay_backwards(actor:Node3D):
+
+	# Rewinding can leave the Inspect entries without passing through the
+	# forward-only cleanup below. End the inspection as soon as the replay
+	# cursor has moved back to an earlier, non-Inspect action.
+	if actor == active_burglar and actor.id >= 0 and actor.id < actor.replay.size():
+		var current_action := String(actor.replay[actor.id][2])
+		if current_action != "inspect":
+			var tooltip = get_node_or_null("GUI/HoverTooltip")
+			var has_pinned_inspect_tooltip := (
+				tooltip != null
+				and tooltip.has_method("is_node_tooltip_pinned")
+				and tooltip.is_node_tooltip_pinned()
+			)
+			if actor.is_inspecting or _inspect_disabled_floor or has_pinned_inspect_tooltip:
+				actor.is_inspecting = false
+				_end_active_burglar_inspection(actor)
 
 	if(!actor.wait_from_to_ticks.is_empty()):
 		if(actor.wait_from_to_ticks[actor.wait_from_to_ticks.size()-1][0] > ticks):
@@ -2252,7 +2278,7 @@ func replay_forwards(actor:Node3D):
 			if(actor.id + 1< actor.replay.size()-1 and typeof(actor.replay[actor.id+2][1]) == TYPE_VECTOR3):
 				actor.is_inspecting = false
 				if(actor == active_burglar):
-					_restore_inspect_window_floor()
+					_end_active_burglar_inspection(actor)
 							
 			if(actor.replay[actor.id][2] == "moveinsidecar" || (actor.is_zoomed_onto_object && actor == active_burglar)):
 				actor.mesh_root.visible = false

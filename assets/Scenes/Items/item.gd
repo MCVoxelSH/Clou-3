@@ -84,7 +84,7 @@ func _on_area_3d_mouse_entered() -> void:
 		if is_in_group("Item"):
 			var tooltip = get_node_or_null("/root/Control/GUI/HoverTooltip")
 			if tooltip != null:
-				tooltip.show_node_tooltip(self)
+				tooltip.show_node_tooltip(self, false)
 		scale = base_scale * 1.2
 				
 		if(get_node("/root/Control/GUI/InteractionButtons").visible):
