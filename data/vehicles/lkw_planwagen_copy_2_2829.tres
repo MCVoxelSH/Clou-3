@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="VehicleData" load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://Clou2/Clou2_unpack_new_textures/models/cars/LKW_Planwagen [Copy 2]_2829.glb" id="1_model"]
+[ext_resource type="Script" path="res://assets/scripts/vehicle_data.gd" id="2_data"]
+
+[resource]
+script = ExtResource("2_data")
+display_name = "LKW Planwagen (Copy 2)"
+model = ExtResource("1_model")
+max_capacity = 100.0
+speed = 90.0
+source_path = "res://Clou2/Clou2_unpack_new_textures/models/cars/LKW_Planwagen [Copy 2]_2829.glb"
+source_folder = "cars"
