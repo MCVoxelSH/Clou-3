@@ -9,3 +9,10 @@ var control:Node3D
 var crew: Array[CharacterData] = []
 ## Werkzeug-IDs pro Crew-Slot; Reihenfolge entspricht Global.crew.
 var crew_tools: Array = []
+
+## Persisted Pre-Heist setup used when reloading or restarting a mission.
+var mission_target_path := ""
+var selected_vehicle_data_path := ""
+var return_to_pre_heist := false
+var pre_heist_crew_slots: Array[CharacterData] = []
+var pre_heist_crew_tool_slots: Array = []
