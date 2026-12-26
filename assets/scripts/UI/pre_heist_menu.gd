@@ -138,7 +138,7 @@ var _inventory_page_label: Label
 var _inventory_back_button: Button
 var _inventory_previous_button: Button
 var _inventory_next_button: Button
-var _shared_inventory_scale := 1.0
+var _shared_inventory_scale := 0.5
 
 # Das ausgewählte Werkzeug hängt wie im normalen Spiel am Mauszeiger.
 var _held_tool_id := ""
