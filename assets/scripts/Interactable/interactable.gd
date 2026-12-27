@@ -186,7 +186,7 @@ func _physics_process(delta: float) -> void:
 		if(previous_index != index):
 			var i := 0
 			for c in get_all_children(related_objects[previous_index]):
-				if(c is MeshInstance3D and not _is_inside_spotlight(c)):
+				if(c is MeshInstance3D and c.owner != null and not _is_inside_spotlight(c)):
 					if(c is MeshInstance3D):
 						var count = c.get_surface_override_material_count()
 						for j in range(count):
@@ -198,7 +198,7 @@ func _physics_process(delta: float) -> void:
 		previous_index = index
 		var i := 0
 		for c in get_all_children(related_objects[index]):
-			if(c is MeshInstance3D and not _is_inside_spotlight(c)):
+			if(c is MeshInstance3D and c.owner != null and not _is_inside_spotlight(c)):
 				if(c is MeshInstance3D):
 					var count = c.get_surface_override_material_count()
 					for j in range(count):
@@ -226,7 +226,7 @@ func _physics_process(delta: float) -> void:
 			var i := 0	
 			for c in get_all_children(obj):
 				
-				if(c is MeshInstance3D and not _is_inside_spotlight(c)):
+				if(c is MeshInstance3D and c.owner != null and not _is_inside_spotlight(c)):
 					if(c is MeshInstance3D):
 						var count = c.get_surface_override_material_count()
 						for j in range(count):

@@ -118,6 +118,9 @@ var replay_items := {}
 var _replay_actor_nodes: Array = []
 var _replay_interactable_nodes: Array = []
 var _replay_alarm_nodes: Array = []
+var _replay_animation_nodes: Array = []
+var _replay_noise_listener_nodes: Array = []
+var _replay_node_cache_valid := false
 
 var _inspect_floor_window: Node3D = null
 var _inspect_disabled_floor := false
@@ -847,6 +850,32 @@ func _refresh_replay_node_cache() -> void:
 	_replay_actor_nodes = get_tree().get_nodes_in_group("Actor")
 	_replay_interactable_nodes = get_tree().get_nodes_in_group("Interactable")
 	_replay_alarm_nodes = get_tree().get_nodes_in_group("Alarm")
+	_replay_animation_nodes = (
+		_replay_interactable_nodes
+		+ _replay_actor_nodes
+		+ get_tree().get_nodes_in_group("moving")
+	)
+
+	_replay_noise_listener_nodes.clear()
+	for actor in _replay_actor_nodes:
+		if actor.is_guard:
+			_replay_noise_listener_nodes.append(actor)
+	for obj in _replay_interactable_nodes:
+		if obj.object_type == 9:
+			_replay_noise_listener_nodes.append(obj)
+
+	_replay_node_cache_valid = true
+
+
+func _get_replay_animation_nodes() -> Array:
+	if _replay_node_cache_valid:
+		return _replay_animation_nodes
+
+	return (
+		get_tree().get_nodes_in_group("Interactable")
+		+ get_tree().get_nodes_in_group("Actor")
+		+ get_tree().get_nodes_in_group("moving")
+	)
 
 
 func do_replay():
@@ -1314,65 +1343,37 @@ func pause_recording():
 			if(recording):
 				$GUI/PlayButton.set_button_icon(load("res://assets/Textures/GUI/Play_Button_Red.png"))
 				
-func rotate_actor(actor,offset):	
+func rotate_actor(actor,offset):
 	offset.y = 0
+	var mesh_root: Node3D = actor.mesh_root
 
-	if(not get_node(actor.name + "/Robot").global_position.is_equal_approx(get_node(actor.name + "/Robot").global_position - offset)):
-		actor.mesh_root.look_at(actor.mesh_root.global_position + offset, Vector3.UP)
+	if not mesh_root.global_position.is_equal_approx(mesh_root.global_position - offset):
+		mesh_root.look_at(mesh_root.global_position + offset, Vector3.UP)
 			
 func check_if_door_is_being_walked_through_backwards():
 	pass
 
 func pause_animations():
-	
-	var nodes = (
-	get_tree().get_nodes_in_group("Interactable")
-	+ get_tree().get_nodes_in_group("Actor")
-	+ get_tree().get_nodes_in_group("moving")
-	)
+	for node in _get_replay_animation_nodes():
+		if node.anim_player and node.anim_player.get_playing_speed() != 0.0:
+			node.previous_animation_speed = node.anim_player.get_playing_speed()
+			node.anim_player.pause()
 
-	for node in nodes:
-		if(node.anim_player):
-			if(node.anim_player.get_playing_speed() != 0.0):
-				node.previous_animation_speed = node.anim_player.get_playing_speed()
-				node.anim_player.pause()
-			
 func resume_animations():
-	
-	var nodes = (
-	get_tree().get_nodes_in_group("Interactable")
-	+ get_tree().get_nodes_in_group("Actor")
-	+ get_tree().get_nodes_in_group("moving")
-	)
-	
-	for node in nodes:
-		if(node.anim_player):
-			if(is_equal_approx(node.previous_animation_position,node.anim_player.current_animation_position) && node.anim_player.is_animation_active() && node.anim_player.current_animation_position != 0.0 && node.anim_player.current_animation_position != node.current_animation_clip_length && node.current_animation_clip != ""):#&& !node.anim_player.is_playing()
-				if(!backwards):
-					#var play_backwards = false if node.previous_animation_dir > 0 else true
-					if (node.previous_animation_dir > 0):
-						node.play_animation(node.current_animation_clip, false, true)
-					elif(node.previous_animation_dir < 0):
-						node.play_animation(node.current_animation_clip, true, true) #node.anim_player.play("Action",-1,1,backwards)
-				#FIXME this is not working currently when alternatign between forwards and backwards play the animation doesn't always play in the correct direction, this is why the door also doesn't play the animation when opening backwards
-				#if(node.previous_animation_position < node.anim_player.current_animation_position):
-				#print("sign = " + str(sign(node.previous_animation_speed)))
-				else:
-					#var play_backwards = false if node.previous_animation_dir > 0 else true
-					if (node.previous_animation_dir > 0):
-						node.play_animation(node.current_animation_clip, false, true)
-					elif(node.previous_animation_dir < 0):
-						node.play_animation(node.current_animation_clip, true, true) #node.anim_player.play("Action",-1,1,backwards)	
-					#else:
-						#node.play_animation("Action", true)
-				#else:
-					#if(node.previous_animation_position < node.anim_player.current_animation_position):
-						#node.play_animation("Action", false)
-					#else:
-						#node.play_animation("Action", true)
-				#else:
-					#node.play_animation("Action", true)
-					
+	for node in _get_replay_animation_nodes():
+		if (
+			node.anim_player
+			and is_equal_approx(node.previous_animation_position, node.anim_player.current_animation_position)
+			and node.anim_player.is_animation_active()
+			and node.anim_player.current_animation_position != 0.0
+			and node.anim_player.current_animation_position != node.current_animation_clip_length
+			and node.current_animation_clip != ""
+		):
+			if node.previous_animation_dir > 0:
+				node.play_animation(node.current_animation_clip, false, true)
+			elif node.previous_animation_dir < 0:
+				node.play_animation(node.current_animation_clip, true, true)
+
 func push_ticks_forward_while_waiting(actor):
 	for i in range(actor.replay.size()-1-actor.id):
 			##actor.change_ticks = true
@@ -1395,7 +1396,7 @@ func caught(message:String):
 		previous_caught_message = caught_message
 
 func check_success():
-	if not Global.execute_plan:
+	if not Global.execute_plan or was_success:
 		return
 
 	var all_burglars_are_in_car = true
@@ -1419,64 +1420,43 @@ func enable_spring_arm():
 func disable_spring_arm():
 	spring_arm.collision_mask = 32
 
-func update_interactables(delta):	
-	
-	var nodes = (
-	get_tree().get_nodes_in_group("Interactable")
-	+ get_tree().get_nodes_in_group("Actor")
-	)	
-	for node in nodes:
-		if(node.anim_player):
-			if(node.anim_player.is_playing()):	
-				if(backwards):
-					#REMINDER this and line 1421 is work in progress, maybe the logic is not correct
-					#if(node.previous_animation_dir > 0):
-						#if(node.anim_player.current_animation_position == node.current_animation_clip_length):
-							#node.anim_player.advance(node.animation_rest_time)
-						#else:
-							#node.anim_player.advance(1.0/node.opening_time)
-					#elif(node.previous_animation_dir < 0):
-					if(node.is_in_group("Actor")):
-						if(node.current_animation_clip == "move"):
-							node.anim_player.advance(delta)
-						else:
-							node.anim_player.advance(delta)
-					else:
-						if(node.previous_animation_dir == 1 && delta > (node.current_animation_clip_length - node.anim_player.current_animation_position)):
-							node.anim_player.advance(node.current_animation_clip_length - node.anim_player.current_animation_position)
-						else:
-							node.anim_player.advance(delta)
-					#REMINDER this fixes an issue, but maybe it causes others
-					if(is_equal_approx(node.anim_player.current_animation_position,node.current_animation_clip_length)):
-						node.anim_player.pause()
-				else:
-					#if(node.previous_animation_dir < 0):
-						#if(node.anim_player.current_animation_position == node.current_animation_clip_length):
-							#node.anim_player.advance(node.animation_rest_time)
-						#else:
-							#node.anim_player.advance(1.0/node.opening_time)
-					#elif(node.previous_animation_dir > 0):
-					if(node.is_in_group("Actor")):
-						#if(node.current_animation_clip == "move"):
-							#node.anim_player.advance(delta)
-						#else:
-						node.anim_player.advance(delta)
-					else:
-						if(node.previous_animation_dir == 1 && delta > (node.current_animation_clip_length - node.anim_player.current_animation_position)):
-							node.anim_player.advance(node.current_animation_clip_length - node.anim_player.current_animation_position)
-						else:
-							node.anim_player.advance(delta)					
-	
-		#if(node.was_opened_by_burglar):
-			#print(active_burglar.name + " waiting at position " + str(active_burglar.global_position) + ", id: " + str(active_burglar.id))
-			#print(node.name + ", ticks: " + str(ticks) + ", anim position: " + str(node.anim_player.current_animation_position) + " with slider value: " + str(previous_slider_value))
-	
-		if(node.is_in_group("Interactable")):
-			node.update_interactable(delta)
-				
-		
-				#REMINDER think about the addition of *actual_timescale here
-				#node.previous_animation_dir = (node.anim_player.current_animation_position - node.previous_animation_position)*actual_timescale #get_node("/root/Control").actual_timescale  * anim_player.get_playing_speed()
+func _advance_replay_animation(node: Node, delta: float, is_actor: bool) -> void:
+	if not node.anim_player or not node.anim_player.is_playing():
+		return
+
+	if (
+		not is_actor
+		and node.previous_animation_dir == 1
+		and delta > (node.current_animation_clip_length - node.anim_player.current_animation_position)
+	):
+		node.anim_player.advance(
+			node.current_animation_clip_length - node.anim_player.current_animation_position
+		)
+	else:
+		node.anim_player.advance(delta)
+
+	if is_equal_approx(node.anim_player.current_animation_position, node.current_animation_clip_length):
+		node.anim_player.pause()
+
+
+func update_interactables(delta):
+	var interactables: Array = (
+		_replay_interactable_nodes
+		if _replay_node_cache_valid
+		else get_tree().get_nodes_in_group("Interactable")
+	)
+	var actors: Array = (
+		_replay_actor_nodes
+		if _replay_node_cache_valid
+		else get_tree().get_nodes_in_group("Actor")
+	)
+
+	for node in interactables:
+		_advance_replay_animation(node, delta, false)
+		node.update_interactable(delta)
+
+	for node in actors:
+		_advance_replay_animation(node, delta, true)
 
 func print_caught_message(message):
 	if(typeof(message) == TYPE_BOOL):
@@ -1928,14 +1908,9 @@ func replay_backwards(actor:Node3D):
 								
 								actor.progress_bar.visible = true
 								var guard_that_hears_the_most:Node3D
-								var listeners = []
-								for guard in _replay_actor_nodes:
-									if (guard.is_guard):
-										listeners.append(guard)
-								for obj in _replay_interactable_nodes:
-									if(obj.object_type == 9 and (obj.damage != object_durability && !obj.is_off)):
-										listeners.append(obj)
-								for listener in listeners :
+								for listener in _replay_noise_listener_nodes:
+									if not listener.is_in_group("Actor") and (listener.damage == object_durability or listener.is_off):
+										continue
 									var loudness = (10000.0/((listener.global_position.distance_to(object.global_position))* (1.0/listener.hearing)))* (tool.loudness[object.object_material]/100.0)
 									if(loudness > max_loudness):
 										max_loudness = loudness
@@ -2276,14 +2251,9 @@ func replay_forwards(actor:Node3D):
 								#TODO this has to probably be adjusted for multiple burglars, so that the actual loudest value is shown
 								actor.progress_bar.visible = true
 								var guard_that_hears_the_most:Node3D
-								var listeners = []
-								for guard in _replay_actor_nodes:
-									if (guard.is_guard):
-										listeners.append(guard)
-								for obj in _replay_interactable_nodes:
-									if(obj.object_type == 9 and (obj.damage != object_durability && !obj.is_off)):
-										listeners.append(obj)
-								for listener in listeners :
+								for listener in _replay_noise_listener_nodes:
+									if not listener.is_in_group("Actor") and (listener.damage == object_durability or listener.is_off):
+										continue
 									var loudness = (10000.0/((listener.global_position.distance_to(object.global_position))* (1.0/listener.hearing)))* (tool.loudness[object.object_material]/100.0)
 									if(loudness > max_loudness):
 										max_loudness = loudness

@@ -20,6 +20,15 @@ var objects_in_sight_of_camera:Array
 
 var _nav_path_line : Line3D
 
+func _is_inside_spotlight(node: Node) -> bool:
+	var current: Node = node
+	while current != null and current != self:
+		if current.name == "Spotlight":
+			return true
+		current = current.get_parent()
+	return false
+
+
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
 	
@@ -40,7 +49,7 @@ func _ready() -> void:
 			break
 	
 	for c in GlobalFunctions.get_all_children(self):
-		if(c is MeshInstance3D && c.name != "Spotlight" && c.owner != null):
+		if(c is MeshInstance3D and c.owner != null and not _is_inside_spotlight(c)):
 			var array = []
 			var count = c.get_surface_override_material_count()
 			for i in range(count):
