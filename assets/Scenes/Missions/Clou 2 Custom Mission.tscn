@@ -50,6 +50,8 @@
 [ext_resource type="Resource" uid="uid://6lmfplfjb12k" path="res://data/characters/Wachmann_3_2767.tres" id="42_yapou"]
 [ext_resource type="Resource" uid="uid://dpu4y347qbowy" path="res://data/characters/Wachmann_2765.tres" id="43_op2cs"]
 
+[ext_resource type="Script" path="res://assets/scripts/mission_spawn_marker_visual.gd" id="spawn_marker_visual"]
+
 [sub_resource type="BoxShape3D" id="BoxShape3D_s6j21"]
 size = Vector3(0.25, 0.25, 0.001)
 
@@ -1158,6 +1160,26 @@ _surfaces = [{
 }]
 blend_shape_mode = 0
 shadow_mesh = SubResource("ArrayMesh_o3j6d")
+
+[sub_resource type="SphereMesh" id="SphereMesh_GetawaySpawn"]
+radius = 0.06
+height = 0.12
+radial_segments = 16
+rings = 8
+
+[sub_resource type="SphereMesh" id="SphereMesh_BurglarSpawn"]
+radius = 0.025
+height = 0.05
+radial_segments = 12
+rings = 6
+
+[sub_resource type="StandardMaterial3D" id="Material_GetawaySpawn"]
+shading_mode = 2
+albedo_color = Color(0.05, 0.65, 1, 1)
+
+[sub_resource type="StandardMaterial3D" id="Material_BurglarSpawn"]
+shading_mode = 2
+albedo_color = Color(1, 0.55, 0.1, 1)
 
 [node name="Clou2CustomMission" type="Node3D" unique_id=1573584204]
 transform = Transform3D(10, 0, 0, 0, 10, 0, 0, 0, 10, 0, 0, 0)
@@ -7127,8 +7149,38 @@ transform = Transform3D(-1, 0, -8.7422784e-08, 0, 1, 0, 8.7422784e-08, 0, -1, -1
 
 [node name="MissionStart" type="Node3D" parent="." unique_id=1571450586]
 
-[node name="GetawayVehicleSpawn" type="Marker3D" parent="MissionStart" unique_id=1431674318]
+[node name="GetawayVehicleSpawn" type="MeshInstance3D" parent="MissionStart" unique_id=1431674318]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -0.39392048, 0.6069931, -4.990247)
+mesh = SubResource("SphereMesh_GetawaySpawn")
+surface_material_override/0 = SubResource("Material_GetawaySpawn")
+script = ExtResource("spawn_marker_visual")
+
+[node name="BurglarSpawns" type="Node3D" parent="MissionStart"]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -0.39392048, 0.6069931, -5.170247)
+
+[node name="Burglar1Spawn" type="MeshInstance3D" parent="MissionStart/BurglarSpawns"]
+position = Vector3(0, 0, -0.0975)
+mesh = SubResource("SphereMesh_BurglarSpawn")
+surface_material_override/0 = SubResource("Material_BurglarSpawn")
+script = ExtResource("spawn_marker_visual")
+
+[node name="Burglar2Spawn" type="MeshInstance3D" parent="MissionStart/BurglarSpawns"]
+position = Vector3(0, 0, -0.0325)
+mesh = SubResource("SphereMesh_BurglarSpawn")
+surface_material_override/0 = SubResource("Material_BurglarSpawn")
+script = ExtResource("spawn_marker_visual")
+
+[node name="Burglar3Spawn" type="MeshInstance3D" parent="MissionStart/BurglarSpawns"]
+position = Vector3(0, 0, 0.0325)
+mesh = SubResource("SphereMesh_BurglarSpawn")
+surface_material_override/0 = SubResource("Material_BurglarSpawn")
+script = ExtResource("spawn_marker_visual")
+
+[node name="Burglar4Spawn" type="MeshInstance3D" parent="MissionStart/BurglarSpawns"]
+position = Vector3(0, 0, 0.0975)
+mesh = SubResource("SphereMesh_BurglarSpawn")
+surface_material_override/0 = SubResource("Material_BurglarSpawn")
+script = ExtResource("spawn_marker_visual")
 
 [node name="Inside" type="Node3D" parent="." unique_id=1753696501]
 

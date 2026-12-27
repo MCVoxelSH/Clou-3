@@ -3,59 +3,29 @@ extends RefCounted
 const VehicleScript = preload("res://assets/scripts/Interactable/Vehicle.gd")
 
 
-static func get_model_bounds(data: VehicleData) -> AABB:
-	if data == null or data.model == null:
-		return AABB(Vector3(-0.12, -0.05, -0.22), Vector3(0.24, 0.15, 0.44))
-
-	var model_instance := data.model.instantiate() as Node3D
-	if model_instance == null:
-		return AABB(Vector3(-0.12, -0.05, -0.22), Vector3(0.24, 0.15, 0.44))
-
-	# Include the imported scene root transform exactly as create_for_mission() does.
-	var bounds_root := Node3D.new()
-	bounds_root.add_child(model_instance)
-	var bounds_result := _get_combined_bounds(bounds_root)
-	bounds_root.free()
-	if bool(bounds_result.get("found", false)):
-		var model_bounds: AABB = bounds_result["bounds"]
-		return model_bounds
-
-	return AABB(Vector3(-0.12, -0.05, -0.22), Vector3(0.24, 0.15, 0.44))
-
-
-static func get_crew_spawn_transforms(
+static func get_burglar_spawn_transforms(
 	target: Node3D,
-	data: VehicleData,
 	mission_root: Node3D
-) -> Array[Transform3D]:
-	var result: Array[Transform3D] = []
+) -> Dictionary:
+	var result: Dictionary = {}
 	if target == null or mission_root == null:
 		return result
 
-	var spawn_marker := target.get_node_or_null("MissionStart/GetawayVehicleSpawn") as Node3D
-	if spawn_marker == null:
+	var spawn_parent := target.get_node_or_null("MissionStart/BurglarSpawns") as Node3D
+	if spawn_parent == null:
 		return result
 
-	var marker_transform := _get_transform_relative_to(spawn_marker, mission_root)
-	var normalized_basis := marker_transform.basis.orthonormalized()
-	var vehicle_bounds := get_model_bounds(data)
-
-	# Place the whole crew along one side of the car. Distances are measured
-	# in the vehicle's local axes, then transformed with the mission scale.
-	var side_extent := maxf(absf(vehicle_bounds.position.x), absf(vehicle_bounds.end.x))
-	var side_offset := side_extent + 0.08
-	var longitudinal_spacing := maxf(vehicle_bounds.size.z * 0.22, 0.05)
-	var longitudinal_center := vehicle_bounds.get_center().z
-
 	for slot in range(4):
-		var longitudinal_offset := (float(slot) - 1.5) * longitudinal_spacing
-		var local_offset := Vector3(
-			side_offset,
-			0.0,
-			longitudinal_center + longitudinal_offset
-		)
-		var spawn_position := marker_transform.origin + marker_transform.basis * local_offset
-		result.append(Transform3D(normalized_basis, spawn_position))
+		var spawn_marker := spawn_parent.get_node_or_null(
+			"Burglar%dSpawn" % (slot + 1)
+		) as Node3D
+		if spawn_marker == null:
+			continue
+
+		result[slot] = _get_transform_relative_to(
+			spawn_marker,
+			mission_root
+		).orthonormalized()
 
 	return result
 
