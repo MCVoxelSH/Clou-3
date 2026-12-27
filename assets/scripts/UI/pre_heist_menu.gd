@@ -2962,11 +2962,6 @@ func _start_mission() -> void:
 			_set_status("The mission scene is missing Burglar%d." % (slot + 1))
 			return
 
-		if target.get_node_or_null("MissionStart/CrewSpawn%d" % (slot + 1)) == null:
-			mission.free()
-			_set_status("The selected mission is missing crew spawn point %d." % (slot + 1))
-			return
-
 		burglar.set("slot", slot)
 
 	_start_button.disabled = true

@@ -7130,18 +7130,6 @@ transform = Transform3D(-1, 0, -8.7422784e-08, 0, 1, 0, 8.7422784e-08, 0, -1, -1
 position = Vector3(-0.39392048, 0.6069931, -4.990247)
 rotation = Vector3(0, 1.5707964, 0)
 
-[node name="CrewSpawn1" type="Marker3D" parent="MissionStart"]
-position = Vector3(0.15, 0.6069931, -4.45)
-
-[node name="CrewSpawn2" type="Marker3D" parent="MissionStart"]
-position = Vector3(0.3, 0.6069931, -5.4)
-
-[node name="CrewSpawn3" type="Marker3D" parent="MissionStart"]
-position = Vector3(0.8, 0.6069931, -4.95)
-
-[node name="CrewSpawn4" type="Marker3D" parent="MissionStart"]
-position = Vector3(0.8, 0.6069931, -4.25)
-
 [node name="Inside" type="Node3D" parent="." unique_id=1753696501]
 
 [node name="Floor0" type="Node3D" parent="Inside" unique_id=461990903]
