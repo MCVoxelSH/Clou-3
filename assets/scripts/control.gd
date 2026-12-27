@@ -81,6 +81,11 @@ var closest_point_on_navmesh_for_query = Vector3.ZERO
 var timescale = 1.0
 var actual_timescale = 1.0
 
+# Keep global physics callbacks bounded while replay can process multiple logical ticks.
+const MAX_REPLAY_PHYSICS_MULTIPLIER := 2.0
+var _replay_steps_per_physics_frame := 1.0
+var _replay_step_accumulator := 0.0
+
 var object_parent_node:String = ""
 
 var object_durability = 10000
@@ -574,54 +579,55 @@ func _physics_process(delta: float) -> void:
 								
 	
 	if(!pause):
-		while(true && (caught_message == "" || !Global.execute_plan)):
-		#print("ticks before doing replay: " + str(ticks))
-			do_replay()	
-			#REMINDER I changed this from !pause to true, does this cause issues
+		var replay_steps_remaining := _get_replay_steps_for_physics_frame()
+		var replay_tick_delta := 1.0 / maxf(engine_speed, 1.0)
+
+		while(replay_steps_remaining > 0 && (caught_message == "" || !Global.execute_plan)):
+			var was_skipping_to_target := skip_to_start_or_end
+			do_replay()
+
 			if(!pause):
-				update_interactables(delta)
-				resume_animations()	
-				#if(active_burglar.is_waiting):
-					#
-					#var found_index = 0
-					#for i in range(0,ticks):
-						#if(i == active_burglar.waiting_positions.size()):
-							#break
-						##REMINDER changed from ticks + 2
-						#if(active_burglar.waiting_positions[i][0] == ticks):
-							#found_index = i
-					#var object_being_waited_for = get_node(active_burglar.waiting_positions[found_index][1])
-					#print(active_burglar.name + " waiting at id " + str(active_burglar.id) + ", backwards: " + str(backwards) + ", ticks: " + str(ticks) + ", waiting for object: " + object_being_waited_for.name +", anim position: " + str(object_being_waited_for.anim_player.current_animation_position) + " with slider value: " + str(previous_slider_value) + ", playing: "+ str(object_being_waited_for.anim_player.is_playing()))
-					#if (ticks ==  1138 && object_being_waited_for.anim_player.current_animation_position * 2.0 == 1.0):
-						#breakpoint
-						##debug_previous_animation_position = object_being_waited_for.anim_player.current_animation_position
-				#else:
-					#print(active_burglar.name + " waiting at id " + str(active_burglar.id) + ", backwards: " + str(backwards)+ ", ticks: " + str(ticks))		
-				 
+				update_interactables(replay_tick_delta)
+				resume_animations()
 			else:
 				pause_animations()
-			
+
 			if(skip_to_start_or_end && ticks == play_until_ticks):
 				skip_to_start_or_end = false
-				
+
+			var replay_save_completed := false
 			if(schedule_replay_save):
 				var all_burglars_are_at_final_replay_position = true
 				for actor in get_tree().get_nodes_in_group("Actor"):
 					if(!actor.is_guard && !actor.replay.is_empty()):
 						if(actor.id != actor.replay.size()-1):
 							all_burglars_are_at_final_replay_position = false
-				
-				if(all_burglars_are_at_final_replay_position):		
+
+				if(all_burglars_are_at_final_replay_position):
+					replay_save_completed = true
 					schedule_replay_save = false
-					_save_replay()	
+					_save_replay()
 					RenderingServer.render_loop_enabled = true
 					_on_h_slider_value_changed(0.0)
 					_on_play_button_button_up()
-					_on_pause_button_button_up()	
-				
-			if(!skip_to_start_or_end):
+					_on_pause_button_button_up()
+
+			if(play_until_ticks != -1 && ticks == play_until_ticks):
+				play_until_ticks = -1
+				_on_h_slider_value_changed(0.0)
+				pause_recording()
+				RenderingServer.render_loop_enabled = true
 				break
-		
+
+			if(replay_save_completed || pause || (caught_message != "" && Global.execute_plan)):
+				break
+
+			# Skip-to-target operations intentionally run until their target is reached.
+			if(was_skipping_to_target && !skip_to_start_or_end):
+				break
+
+			if(!skip_to_start_or_end):
+				replay_steps_remaining -= 1
 	else:
 		pause_animations()
 	
@@ -1471,22 +1477,28 @@ func print_caught_message(message):
 				play_music("res://assets/Clou original files/Audio/SFX/Sfx_Alarm_Siren.wav")
 				
 
-func change_game_speed(value: float):	
-	if(value != 0):
-		#for i in range (0,abs(previous_slider_value),+1):	
-		#TODO think about "<0", is this correct or should it be "<=" maybe?
-		if(Global.execute_plan && floor(value) <=0):
-			actual_timescale = 1.0
-			Engine.time_scale = 1.0
-		else:
-			actual_timescale = floor(value)
-			Engine.time_scale = max(1.0,abs(floor(value)))
-			timescale = Engine.time_scale
-		Engine.physics_ticks_per_second = engine_speed * Engine.time_scale
+func change_game_speed(value: float):
+	var requested_speed := 1.0
+	if(value != 0.0 && !(Global.execute_plan && floor(value) <= 0.0)):
+		actual_timescale = floor(value)
+		requested_speed = maxf(1.0, absf(actual_timescale))
 	else:
 		actual_timescale = 1.0
-		Engine.time_scale = 1.0
-		Engine.physics_ticks_per_second = engine_speed * Engine.time_scale
+
+	timescale = requested_speed
+	var physics_multiplier := minf(requested_speed, MAX_REPLAY_PHYSICS_MULTIPLIER)
+	_replay_steps_per_physics_frame = requested_speed / physics_multiplier
+
+	# Engine time stays at 1x; only replay ticks are accelerated.
+	Engine.time_scale = 1.0
+	Engine.physics_ticks_per_second = int(round(engine_speed * physics_multiplier))
+
+
+func _get_replay_steps_for_physics_frame() -> int:
+	_replay_step_accumulator += _replay_steps_per_physics_frame
+	var replay_steps := int(floor(_replay_step_accumulator))
+	_replay_step_accumulator -= replay_steps
+	return replay_steps
 		
 func is_waiting(actor:Node3D):
 	var actual_ticks = ticks
