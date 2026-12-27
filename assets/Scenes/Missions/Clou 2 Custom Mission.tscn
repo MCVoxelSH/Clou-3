@@ -9,7 +9,6 @@
 [ext_resource type="PackedScene" uid="uid://bmcadfyd18cge" path="res://Clou2/Clou2_unpack_new_textures/models/Böden/Boden1x1 [GroberSchotter]_1014.glb" id="6_33yen"]
 [ext_resource type="PackedScene" uid="uid://4b1rvt4rh7s3" path="res://Clou2/Clou2_unpack_new_textures/models/Wände/Außen_InnenWände/W_AI1_xx [HelleSteine]_1225.glb" id="6_qv1rm"]
 [ext_resource type="Texture2D" uid="uid://caaepjnmarbms" path="res://Clou2/Clou2_unpack_new_textures/models/Wände/Außen_InnenWände/W_AI1_xx [HelleSteine]_1225_0.png" id="7_nqrqp"]
-[ext_resource type="PackedScene" uid="uid://5jpke8bpqaqd" path="res://Clou2/Clou2_unpack_new_textures/models/cars/LKW_CL~1_new [Copy 1]_2826.glb" id="8_vgnp8"]
 [ext_resource type="PackedScene" uid="uid://c07bs1bxaad7n" path="res://Clou2/Clou2_unpack_new_textures/models/Statuen/Statue_LöweKlein [Golden_Jewellery]_2983.glb" id="9_efmtr"]
 [ext_resource type="PackedScene" uid="uid://tr0neghma1ss" path="res://Clou2/Clou2_unpack/models/Container/Container_Groß [neo]_1313.glb" id="9_sw3p7"]
 [ext_resource type="PackedScene" uid="uid://bpv842dikioil" path="res://Clou2/Clou2_unpack/models/Container/Container_Groß [Rostig]_1022.glb" id="10_7ewfm"]
@@ -223,12 +222,6 @@ points = PackedVector3Array(9.554549, 0.99999994, 0.38910678, 9.554647, -4.42220
 
 [sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_moaju"]
 points = PackedVector3Array(5, 0, -4.477799e-06, 5, -0.25009787, -0.04666426, 4, 0, -4.477799e-06, 5, -1, 8.940697e-08, 5, -0.7500979, -0.04666426, 4, -0.25009787, -0.04666426, 4, -1, 8.940697e-08, 4, -0.7500979, -0.04666426)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_7adlu"]
-size = Vector3(3.296297, 5.21228, 8.296295)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_tuiio"]
-size = Vector3(3.296297, 5.21228, 8.296295)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_1oh4j"]
 size = Vector3(3.7185745, 2.1452966, 1.2654133)
@@ -1817,36 +1810,6 @@ metadata/_edit_group_ = true
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Outside/street_Straße_Gerade1_28/Z_up_to_Y_up/street_gerade/fenster_tuer_2x_pPlane100/pPlaneShape168/StaticBody3D" unique_id=1722801085]
 shape = SubResource("ConvexPolygonShape3D_moaju")
-debug_color = Color(0.78686124, 0.42805904, 0.16226679, 0.41960785)
-
-[node name="Car Schlachters" type="Node3D" parent="Outside" unique_id=480131230]
-transform = Transform3D(-4.3711392e-08, 0, 1, 0, 1, 0, -1, 0, -4.3711392e-08, -0.39392048, 0.8909367, -4.990247)
-script = ExtResource("17_ru06g")
-max_capacity = 300.0
-speed = 50.0
-object_type = 6
-metadata/_edit_group_ = true
-
-[node name="Z_up_to_Y_up" type="Node3D" parent="Outside/Car Schlachters" unique_id=533807644]
-transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0, 0)
-
-[node name="LootVisual" parent="Outside/Car Schlachters" unique_id=1983582742 instance=ExtResource("8_vgnp8")]
-
-[node name="Area3D" type="Area3D" parent="Outside/Car Schlachters" unique_id=1190264373]
-transform = Transform3D(0.1, 0, 0, 0, 0.1, 0, 0, 0, 0.1, 0, 0, 0)
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Outside/Car Schlachters/Area3D" unique_id=75000478]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 0, 0, 0)
-shape = SubResource("BoxShape3D_7adlu")
-debug_color = Color(0.78686124, 0.42805904, 0.16226679, 0.41960785)
-
-[node name="StaticBody3D" type="StaticBody3D" parent="Outside/Car Schlachters" unique_id=1807072901]
-transform = Transform3D(0.1, 0, 0, 0, 0.1, 0, 0, 0, 0.1, 0, 0, 0)
-input_ray_pickable = false
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Outside/Car Schlachters/StaticBody3D" unique_id=1583184926]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 0, 0, 0)
-shape = SubResource("BoxShape3D_tuiio")
 debug_color = Color(0.78686124, 0.42805904, 0.16226679, 0.41960785)
 
 [node name="Golden Lion Figure" parent="Outside" unique_id=1834645063 instance=ExtResource("24_focqe")]
@@ -7126,9 +7089,10 @@ transform = Transform3D(-1, 0, -8.7422784e-08, 0, 1, 0, 8.7422784e-08, 0, -1, -1
 transform = Transform3D(-1, 0, -8.7422784e-08, 0, 1, 0, 8.7422784e-08, 0, -1, -1.276433, 0.9776487, -2.4648094)
 
 [node name="MissionStart" type="Node3D" parent="." unique_id=1571450586]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.8336876, 0.43622437, -2.0792243)
 
 [node name="GetawayVehicleSpawn" type="Marker3D" parent="MissionStart" unique_id=1431674318]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -0.39392048, 0.6069931, -4.990247)
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 0, 0, 0)
 
 [node name="Inside" type="Node3D" parent="." unique_id=1753696501]
 
@@ -13166,8 +13130,6 @@ related_objects = [NodePath("../../Floor0/Camera3")]
 [node name="MissionCenter" type="Node3D" parent="." unique_id=56314791]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.633474, 0.7666109, 1.0681695)
 
-[connection signal="mouse_entered" from="Outside/Car Schlachters/Area3D" to="Outside/Car Schlachters" method="_on_area_3d_mouse_entered"]
-[connection signal="mouse_exited" from="Outside/Car Schlachters/Area3D" to="Outside/Car Schlachters" method="_on_area_3d_mouse_exited"]
 [connection signal="mouse_entered" from="Outside/Golden Lion Figure/Area3D" to="Outside/Golden Lion Figure" method="_on_area_3d_mouse_entered"]
 [connection signal="mouse_exited" from="Outside/Golden Lion Figure/Area3D" to="Outside/Golden Lion Figure" method="_on_area_3d_mouse_exited"]
 [connection signal="mouse_entered" from="Outside/Emerald Necklace/Area3D" to="Outside/Emerald Necklace" method="_on_area_3d_mouse_entered"]
