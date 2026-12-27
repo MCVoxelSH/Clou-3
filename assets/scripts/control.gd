@@ -352,7 +352,7 @@ func _get_world_visual_bottom_y(root: Node3D) -> float:
 	var pending: Array[Node] = [root]
 
 	while not pending.is_empty():
-		var current := pending.pop_back()
+		var current = pending.pop_back()
 		if current is VisualInstance3D:
 			var visual := current as VisualInstance3D
 			var world_bounds := visual.global_transform * visual.get_aabb()

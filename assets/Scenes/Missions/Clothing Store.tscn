@@ -8382,10 +8382,10 @@ transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, -2.5
 transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, -2.5284247, 0.34732336, -0.12142587)
 
 [node name="MissionStart" type="Node3D" parent="." unique_id=532028066]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 0.6490604, 0.43889946, 0)
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 0.96703535, 0.43889946, 2.765876)
 
 [node name="BurglarSpawns" type="Node3D" parent="MissionStart" unique_id=873377365]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -9.616506e-09, 0, -0.22)
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 4.727534e-10, 0, 0.010815352)
 
 [node name="Burglar1Spawn" type="MeshInstance3D" parent="MissionStart/BurglarSpawns" unique_id=1459301732]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.12845159, 0, -0.12)
@@ -8412,7 +8412,7 @@ surface_material_override/0 = SubResource("Material_BurglarSpawn")
 script = ExtResource("spawn_marker_visual")
 
 [node name="GetawayVehicleSpawn" type="MeshInstance3D" parent="MissionStart" unique_id=542208337]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 0, 0, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.1831094)
 mesh = SubResource("SphereMesh_GetawaySpawn")
 surface_material_override/0 = SubResource("Material_GetawaySpawn")
 script = ExtResource("spawn_marker_visual")
