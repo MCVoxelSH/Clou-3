@@ -122,22 +122,37 @@ func _restore_selected_vehicle_data() -> void:
 			var target_without_selection := get_node_or_null(burglary_target) as Node3D
 			if target_without_selection != null:
 				selected_car = target_without_selection.get_node_or_null("Outside/Car Schlachters") as Node3D
+		if not is_instance_valid(selected_car):
+			push_error("No getaway vehicle was selected. Global.selected_vehicle_data_path is empty.")
+		return
+
+	if not ResourceLoader.exists(Global.selected_vehicle_data_path):
+		push_error("Selected vehicle resource does not exist: " + Global.selected_vehicle_data_path)
 		return
 
 	var vehicle_data := load(Global.selected_vehicle_data_path) as VehicleData
-	if vehicle_data == null or vehicle_data.model == null:
-		push_warning("Could not restore selected vehicle data: " + Global.selected_vehicle_data_path)
+	if vehicle_data == null:
+		push_error("Could not load selected VehicleData: " + Global.selected_vehicle_data_path)
+		return
+	if vehicle_data.model == null:
+		push_error("Selected VehicleData has no model: " + Global.selected_vehicle_data_path)
 		return
 
 	var target := get_node_or_null(burglary_target) as Node3D
 	if target == null:
-		push_warning("Could not find the selected mission for the getaway vehicle.")
+		push_error("Could not find the selected mission for the getaway vehicle: " + str(burglary_target))
 		return
 
-	selected_car = null
 	selected_car = VehicleFactory.create_for_mission(target, vehicle_data)
-	if selected_car == null:
-		push_warning("Could not create the getaway vehicle at the selected mission's spawn point.")
+	if not is_instance_valid(selected_car):
+		push_error(
+			"VehicleFactory failed to create '%s' at '%s'." % [
+				vehicle_data.display_name,
+				str(target.get_path())
+			]
+		)
+	else:
+		print("Selected getaway vehicle ready: " + vehicle_data.display_name)
 
 
 func register_initial_replay_items() -> void:
@@ -155,16 +170,12 @@ func _enter_tree() -> void:
 		debug_mode = Global.debug_mode
 
 	var selected_mission := get_node_or_null(burglary_target) as Node3D
-	var selected_vehicle_data: VehicleData = null
-	if not Global.selected_vehicle_data_path.is_empty():
-		selected_vehicle_data = load(Global.selected_vehicle_data_path) as VehicleData
 
-	# All burglars are lined up beside the selected getaway vehicle. Calculate
-	# their transforms before each Burglar._ready() so start_pos is initialized
-	# at the final position, without four independent mission spawn markers.
-	var crew_spawn_transforms := VehicleFactory.get_crew_spawn_transforms(
+	# Each burglar uses the matching spawn sphere from the selected mission.
+	# Set transforms before Burglar._ready() so start_pos is initialized
+	# at the final, mission-authored position.
+	var burglar_spawn_transforms: Dictionary = VehicleFactory.get_burglar_spawn_transforms(
 		selected_mission,
-		selected_vehicle_data,
 		self
 	)
 
@@ -174,8 +185,9 @@ func _enter_tree() -> void:
 			continue
 
 		burglar.set("slot", slot)
-		if slot < crew_spawn_transforms.size():
-			burglar.transform = crew_spawn_transforms[slot]
+		if burglar_spawn_transforms.has(slot):
+			var spawn_transform: Transform3D = burglar_spawn_transforms[slot]
+			burglar.transform = spawn_transform
 
 
 func _ready() -> void:

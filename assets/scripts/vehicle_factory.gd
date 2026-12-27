@@ -3,71 +3,53 @@ extends RefCounted
 const VehicleScript = preload("res://assets/scripts/Interactable/Vehicle.gd")
 
 
-static func get_model_bounds(data: VehicleData) -> AABB:
-	if data == null or data.model == null:
-		return AABB(Vector3(-0.12, -0.05, -0.22), Vector3(0.24, 0.15, 0.44))
-
-	var model_instance := data.model.instantiate() as Node3D
-	if model_instance == null:
-		return AABB(Vector3(-0.12, -0.05, -0.22), Vector3(0.24, 0.15, 0.44))
-
-	# Include the imported scene root transform exactly as create_for_mission() does.
-	var bounds_root := Node3D.new()
-	bounds_root.add_child(model_instance)
-	var bounds_result := _get_combined_bounds(bounds_root)
-	bounds_root.free()
-	if bool(bounds_result.get("found", false)):
-		var model_bounds: AABB = bounds_result["bounds"]
-		return model_bounds
-
-	return AABB(Vector3(-0.12, -0.05, -0.22), Vector3(0.24, 0.15, 0.44))
-
-
-static func get_crew_spawn_transforms(
+static func get_burglar_spawn_transforms(
 	target: Node3D,
-	data: VehicleData,
 	mission_root: Node3D
-) -> Array[Transform3D]:
-	var result: Array[Transform3D] = []
+) -> Dictionary:
+	var result: Dictionary = {}
 	if target == null or mission_root == null:
 		return result
 
-	var spawn_marker := target.get_node_or_null("MissionStart/GetawayVehicleSpawn") as Node3D
-	if spawn_marker == null:
+	var spawn_parent := target.get_node_or_null("MissionStart/BurglarSpawns") as Node3D
+	if spawn_parent == null:
+		push_warning("The selected mission has no MissionStart/BurglarSpawns node.")
 		return result
 
-	var marker_transform := _get_transform_relative_to(spawn_marker, mission_root)
-	var normalized_basis := marker_transform.basis.orthonormalized()
-	var vehicle_bounds := get_model_bounds(data)
-
-	# Place the whole crew along one side of the car. Distances are measured
-	# in the vehicle's local axes, then transformed with the mission scale.
-	var side_extent := maxf(absf(vehicle_bounds.position.x), absf(vehicle_bounds.end.x))
-	var side_offset := side_extent + 0.08
-	var longitudinal_spacing := maxf(vehicle_bounds.size.z * 0.22, 0.05)
-	var longitudinal_center := vehicle_bounds.get_center().z
-
 	for slot in range(4):
-		var longitudinal_offset := (float(slot) - 1.5) * longitudinal_spacing
-		var local_offset := Vector3(
-			side_offset,
-			0.0,
-			longitudinal_center + longitudinal_offset
-		)
-		var spawn_position := marker_transform.origin + marker_transform.basis * local_offset
-		result.append(Transform3D(normalized_basis, spawn_position))
+		var spawn_marker := spawn_parent.get_node_or_null(
+			"Burglar%dSpawn" % (slot + 1)
+		) as Node3D
+		if spawn_marker == null:
+			push_warning("The selected mission is missing Burglar%dSpawn." % (slot + 1))
+			continue
+
+		result[slot] = _get_transform_relative_to(
+			spawn_marker,
+			mission_root
+		).orthonormalized()
 
 	return result
 
 
 static func create_for_mission(target: Node3D, data: VehicleData) -> Node3D:
-	if target == null or data == null or data.model == null:
+	if target == null:
+		push_error("Cannot create getaway vehicle: selected mission target is null.")
+		return null
+	if data == null:
+		push_error("Cannot create getaway vehicle: selected VehicleData is null.")
+		return null
+	if data.model == null:
+		push_error("Cannot create getaway vehicle: model is missing for " + data.display_name)
 		return null
 
 	var outside := target.get_node_or_null("Outside") as Node3D
 	var spawn_marker := target.get_node_or_null("MissionStart/GetawayVehicleSpawn") as Node3D
-	if outside == null or spawn_marker == null:
-		push_warning("The selected mission is missing Outside or MissionStart/GetawayVehicleSpawn.")
+	if outside == null:
+		push_error("Cannot create getaway vehicle: mission has no Outside node.")
+		return null
+	if spawn_marker == null:
+		push_error("Cannot create getaway vehicle: MissionStart/GetawayVehicleSpawn is missing.")
 		return null
 
 	_remove_existing_vehicle(target)
@@ -88,7 +70,7 @@ static func create_for_mission(target: Node3D, data: VehicleData) -> Node3D:
 		if model_instance != null:
 			model_instance.free()
 		vehicle.free()
-		push_warning("Could not instantiate vehicle model: " + data.display_name)
+		push_error("Could not instantiate vehicle model for " + data.display_name)
 		return null
 
 	var visual := model_instance as Node3D
@@ -96,14 +78,22 @@ static func create_for_mission(target: Node3D, data: VehicleData) -> Node3D:
 	vehicle.add_child(visual)
 
 	var bounds_result := _get_combined_bounds(vehicle)
-	if not bool(bounds_result.get("found", false)):
-		vehicle.free()
-		push_warning("The selected vehicle has no measurable mesh bounds: " + data.display_name)
-		return null
+	var vehicle_bounds: AABB
+	if bool(bounds_result.get("found", false)):
+		vehicle_bounds = bounds_result["bounds"]
+	else:
+		# Do not suppress a valid visual vehicle just because an imported model
+		# does not expose a useful AABB. This fallback is only for collision and
+		# ground alignment; the imported model remains untouched and visible.
+		push_warning(
+			"Could not measure mesh bounds for %s; using fallback vehicle bounds." % data.display_name
+		)
+		vehicle_bounds = AABB(
+			Vector3(-0.2, -0.1, -0.4),
+			Vector3(0.4, 0.2, 0.8)
+		)
 
-	var vehicle_bounds: AABB = bounds_result["bounds"]
 	var spawn_transform := outside.global_transform.affine_inverse() * spawn_marker.global_transform
-	var ground_position := _get_ground_position(outside, spawn_marker)
 	vehicle.transform = spawn_transform
 
 	var box := BoxShape3D.new()
@@ -145,41 +135,22 @@ static func create_for_mission(target: Node3D, data: VehicleData) -> Node3D:
 
 	outside.add_child(vehicle)
 
-	# The mission's spawn marker can be slightly below the actual terrain.
-	# Align the model's real world-space AABB bottom to the physics ground hit.
+	# The visible spawn sphere is the authoritative ground reference. A broad
+	# physics ray could hit nearby scenery, roofs or unrelated collision shapes
+	# and move the vehicle away from the actual spawn point.
 	var bounds_in_world: AABB = vehicle_bounds * vehicle.global_transform
 	vehicle.global_position += Vector3.UP * (
-		ground_position.y - bounds_in_world.position.y + 0.02
+		spawn_marker.global_position.y - bounds_in_world.position.y + 0.02
+	)
+
+	print(
+		"Spawned getaway vehicle '%s' at %s (mission: %s)." % [
+			data.display_name,
+			str(vehicle.global_position),
+			str(target.get_path())
+		]
 	)
 	return vehicle
-
-
-static func _get_ground_position(outside: Node3D, marker: Node3D) -> Vector3:
-	var marker_position := marker.global_position
-	var world := outside.get_world_3d()
-	if world == null:
-		return marker_position
-
-	var query := PhysicsRayQueryParameters3D.create(
-		marker_position + Vector3.UP * 100.0,
-		marker_position - Vector3.UP * 100.0
-	)
-	query.collision_mask = 0xFFFFFFFF
-	query.collide_with_bodies = true
-	query.collide_with_areas = false
-
-	var hit := world.direct_space_state.intersect_ray(query)
-	if hit.is_empty():
-		push_warning("No ground surface found below the getaway-vehicle spawn marker; using its height.")
-		return marker_position
-
-	var hit_normal: Vector3 = hit.get("normal", Vector3.UP)
-	if hit_normal.dot(Vector3.UP) < 0.5:
-		push_warning("The getaway-vehicle spawn ray did not hit an upward-facing ground surface; using the marker height.")
-		return marker_position
-
-	var ground_position: Vector3 = hit["position"]
-	return ground_position
 
 
 static func _remove_existing_vehicle(target: Node3D) -> void:
