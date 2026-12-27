@@ -8398,9 +8398,6 @@ transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, -2.5
 [node name="MissionStart" type="Node3D" parent="." unique_id=532028066]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6490604, 0, 0)
 
-[node name="GetawayVehicleSpawn" type="Marker3D" parent="MissionStart" unique_id=542208337]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 0, 0, 0)
-
 [node name="MissionCenter" type="Node3D" parent="." unique_id=1854165990]
 transform = Transform3D(-4.3711385e-08, 0, -1.0000001, 0, 0.99999994, 0, 1, 0, -4.3711395e-08, -1.6500005, 0.59999996, 1.05)
 visible = false

@@ -2936,6 +2936,18 @@ func _start_mission() -> void:
 		_set_status("The selected mission has no getaway-vehicle spawn point.")
 		return
 
+	var burglar_spawns := target.get_node_or_null("MissionStart/BurglarSpawns") as Node3D
+	if burglar_spawns == null:
+		mission.free()
+		_set_status("The selected mission has no BurglarSpawns node.")
+		return
+
+	for slot in range(CREW_SIZE):
+		if burglar_spawns.get_node_or_null("Burglar%dSpawn" % (slot + 1)) == null:
+			mission.free()
+			_set_status("The selected mission is missing burglar spawn point %d." % (slot + 1))
+			return
+
 	if target.get("music_track") == null:
 		mission.free()
 		_set_status("The selected target has no music track.")
