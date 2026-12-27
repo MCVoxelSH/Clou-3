@@ -82,7 +82,7 @@ var actual_timescale = 1.0
 
 var object_parent_node:String = ""
 
-var object_durability = 40000
+var object_durability = 10000
 
 var noise_threshold = 500.0
 #current loudest sound made by burglar

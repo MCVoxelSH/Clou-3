@@ -1,12 +1,3 @@
-res://assets/Scenes/burglar.tscn
-res://addons/GodotWeatherSystem/shaders/weather_system_sky.gdshader
-res://addons/GodotWeatherSystem/seasons/summer.tres
-res://assets/Shaders/distance_fog.gdshader
-res://addons/GodotWeatherSystem/seasons/winter.tres
-res://assets/scripts/control.gd
-res://assets/Scenes/Missions/Test Scene.tscn
-res://assets/scripts/bag.gd
-res://assets/scripts/UI/paged_grid.gd
 res://addons/GodotWeatherSystem/scripts/PrecipitationResource.cs
 res://addons/GodotWeatherSystem/scripts/WeatherResource.cs
 res://addons/GodotWeatherSystem/scripts/WeatherOccurrenceResource.cs
@@ -14,24 +5,10 @@ res://addons/GodotWeatherSystem/scripts/SkyColourResource.cs
 res://addons/GodotWeatherSystem/scripts/SeasonResource.cs
 res://addons/GodotWeatherSystem/scripts/WeatherController.cs
 res://sample_scene/scripts/TerrainWeatherHandler.cs
-res://assets/scripts/global.gd
-res://assets/Scenes/Items/item.gd
-res://assets/Scenes/Missions/bag.gd
-res://assets/scripts/burglar.gd
-res://assets/scripts/UI/pre_heist_menu.gd
-res://assets/scripts/Interactable/floor_visibility_check.gd
-res://assets/scripts/character.gd
-res://assets/Scenes/UI/pre_heist_menu.tscn
-res://assets/scripts/Interactable/interactable.gd
-res://assets/scripts/UI/hover_tooltip.gd
-res://assets/scripts/player_inventory.gd
 res://assets/Scenes/Missions/TheLastShow.tscn
-res://assets/Scenes/Items/Tools/Inventory Item/Axe.tscn
-res://assets/Scenes/Items/Tools/Inventory Item/Crowbar.tscn
-res://assets/Scenes/Items/Tools/Inventory Item/drill.tscn
-res://assets/Scenes/Items/Tools/Inventory Item/hand_drill.tscn
-res://assets/Scenes/Items/Tools/Inventory Item/lockpick.tscn
-res://assets/Scenes/Items/Tools/Inventory Item/soldering_iron.tscn
-res://assets/scripts/character_data.gd
-res://assets/scripts/Tool.gd
-res://assets/scripts/vehicle_data.gd
+res://assets/Scenes/burglar.tscn
+res://addons/GodotWeatherSystem/shaders/weather_system_sky.gdshader
+res://addons/GodotWeatherSystem/seasons/summer.tres
+res://assets/Shaders/distance_fog.gdshader
+res://addons/GodotWeatherSystem/seasons/winter.tres
+res://assets/scripts/control.gd

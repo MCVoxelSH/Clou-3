@@ -52,7 +52,7 @@ offset_bottom = 605.00006
 scale = Vector2(1.5888196, 1.5888196)
 mouse_filter = 2
 theme_override_styles/fill = SubResource("StyleBoxFlat_wo13b")
-max_value = 40000.0
+max_value = 10000.0
 show_percentage = false
 
 [node name="TextBubble" type="Label" parent="." unique_id=1432405381]
@@ -124,16 +124,20 @@ visible = false
 
 [node name="Axe" parent="Bag/SubViewport/Camera" unique_id=830975763 instance=ExtResource("4_7v5qx")]
 visible = false
+wld_strength = 0.0
 
 [node name="Drill" parent="Bag/SubViewport/Camera" unique_id=1009371699 instance=ExtResource("7_i1uo5")]
 visible = false
+wld_strength = 0.0
 object_type = 10
 
 [node name="Lockpick" parent="Bag/SubViewport/Camera" unique_id=430073392 instance=ExtResource("7_ky44y")]
 visible = false
+wld_strength = 0.0
 
 [node name="HandDrill" parent="Bag/SubViewport/Camera" unique_id=1015524779 instance=ExtResource("8_ky44y")]
 visible = false
+wld_strength = 0.0
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="Bag/SubViewport" unique_id=1023737730]
 layers = 4
