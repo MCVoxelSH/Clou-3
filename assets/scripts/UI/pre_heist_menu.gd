@@ -2962,6 +2962,21 @@ func _start_mission() -> void:
 		previous_scene.queue_free()
 
 
+
+func _abort_plan() -> void:
+	get_tree().quit()
+
+
+func _set_status(message: String) -> void:
+	if is_instance_valid(_status):
+		_status.text = message
+
+
+func _make_panel(background: Color) -> PanelContainer:
+	var panel := PanelContainer.new()
+	panel.add_theme_stylebox_override("panel", _panel_style(background, GOLD_DARK))
+	return panel
+
 func _label(value: String, size: int, color: Color) -> Label:
 	var label := Label.new()
 	label.text = value
