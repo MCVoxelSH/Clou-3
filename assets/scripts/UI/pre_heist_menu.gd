@@ -1484,10 +1484,13 @@ func _choose_accomplice(data: CharacterData) -> void:
 
 	var projected_load := _get_load_after_character_change(_editing_crew_slot, data)
 	if not _has_selected_vehicle_capacity(projected_load):
-		_set_status(
+		var capacity_message := (
 			"%s would exceed the vehicle capacity (%.1f / %.1f kg)."
 			% [data.display_name, projected_load, _get_selected_vehicle_capacity()]
 		)
+		_set_status(capacity_message)
+		if is_instance_valid(_inventory_hint):
+			_inventory_hint.text = capacity_message
 		return
 
 	_crew_slots[_editing_crew_slot] = data
@@ -1770,6 +1773,21 @@ func _on_inventory_tool_pressed(entry: Dictionary) -> void:
 		_set_status("A tool is already held. Place it first or press Escape to cancel.")
 		return
 
+	var can_fit_in_any_slot := false
+	for crew_index in range(CREW_SIZE):
+		if _crew_slots[crew_index] == null:
+			continue
+		for tool_index in range(MAX_TOOLS_PER_PERSON):
+			if _get_tool_assignment_error(crew_index, tool_index, tool_id) == "":
+				can_fit_in_any_slot = true
+				break
+		if can_fit_in_any_slot:
+			break
+
+	if not can_fit_in_any_slot:
+		_set_status("No crew tool slot can accept this tool with the current vehicle load.")
+		return
+
 	_held_tool_id = tool_id
 	_show_held_tool_cursor(tool_id)
 	if not is_instance_valid(_held_tool_preview_model):
@@ -1778,8 +1796,7 @@ func _on_inventory_tool_pressed(entry: Dictionary) -> void:
 		return
 
 	_set_inventory_context("tools", -1, false)
-	_set_status("%s picked up. Click an empty tool slot." % _tool_display_name(tool_id))
-
+	_set_status("%s picked up. Click the desired crew slot." % _tool_display_name(tool_id))
 
 func _drop_held_tool(crew_index: int, tool_index: int) -> void:
 	if _held_tool_id == "":
@@ -2674,12 +2691,13 @@ func _get_load_after_tool_change(
 	tool_index: int,
 	new_tool_id: String
 ) -> float:
+	var projected_load := _get_current_vehicle_load()
 	var current_tool_id := String(_crew_tool_slots[crew_index][tool_index])
-	return (
-		_get_current_vehicle_load()
-		- _get_tool_weight(current_tool_id) if current_tool_id != "" else _get_current_vehicle_load()
-	) + _get_tool_weight(new_tool_id)
+	if current_tool_id != "":
+		projected_load -= _get_tool_weight(current_tool_id)
 
+	projected_load += _get_tool_weight(new_tool_id)
+	return projected_load
 
 func _get_selected_vehicle_capacity() -> float:
 	if _available_vehicles.is_empty():
