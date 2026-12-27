@@ -69,6 +69,15 @@ func _ready() -> void:
 	
 	setup()
 	
+func _is_inside_spotlight(node: Node) -> bool:
+	var current: Node = node
+	while current != null and current != self:
+		if current.name == "Spotlight":
+			return true
+		current = current.get_parent()
+	return false
+
+
 func setup() -> void:
 	
 	if(object_type == 1):
@@ -88,7 +97,7 @@ func setup() -> void:
 	}
 	
 	for c in get_all_children(self):
-		if(c is MeshInstance3D):
+		if(c is MeshInstance3D and not _is_inside_spotlight(c)):
 			var array = []
 			var count = c.get_surface_override_material_count()
 			for i in range(count):

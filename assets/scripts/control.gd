@@ -113,6 +113,12 @@ var play_idle_anim_rng = RandomNumberGenerator.new()
 
 var replay_items := {}
 
+# Node groups are snapshotted once per replay tick instead of repeatedly queried
+# while every actor processes the same tick.
+var _replay_actor_nodes: Array = []
+var _replay_interactable_nodes: Array = []
+var _replay_alarm_nodes: Array = []
+
 var _inspect_floor_window: Node3D = null
 var _inspect_disabled_floor := false
 
@@ -837,20 +843,27 @@ func _unhandled_input(event: InputEvent):
 
 	
 
+func _refresh_replay_node_cache() -> void:
+	_replay_actor_nodes = get_tree().get_nodes_in_group("Actor")
+	_replay_interactable_nodes = get_tree().get_nodes_in_group("Interactable")
+	_replay_alarm_nodes = get_tree().get_nodes_in_group("Alarm")
+
+
 func do_replay():
 	
+	_refresh_replay_node_cache()
 	check_success()
 	
-	#for interactable in get_tree().get_nodes_in_group("Interactable"):
+	#for interactable in _replay_interactable_nodes:
 		#interactable.process_interactable()
 		
 		
 	#if(pause):
-		#for object in get_tree().get_nodes_in_group("Interactable"):
+		#for object in _replay_interactable_nodes:
 			#if(object.anim_player):
 				#object.anim_player.pause()
 	#else:
-		#for object in get_tree().get_nodes_in_group("Interactable"):
+		#for object in _replay_interactable_nodes:
 			#if(object.anim_player):
 				#object.play_animation("Action", false)
 		
@@ -860,7 +873,7 @@ func do_replay():
 	#check_and_fix_id()
 	
 	if(!backwards && !was_backwards):
-		for actor in get_tree().get_nodes_in_group("Actor"):
+		for actor in _replay_actor_nodes:
 			#actor.replay.size() > 0 &&
 			if(actor.id < actor.replay.size()):
 				if(actor.id < actor.replay.size()-1):
@@ -878,7 +891,7 @@ func do_replay():
 									#actor.last_ticks_index += 1	
 					
 	if(backwards):
-		for obj in get_tree().get_nodes_in_group("Interactable"):
+		for obj in _replay_interactable_nodes:
 			obj.replay_door_animation()
 			
 	#REMINDER I split this and unsplit it again, hopefully it doesn't cause issues, then I can merge it again		
@@ -913,7 +926,7 @@ func do_replay():
 	max_loudness = 0.0
 	
 	#main part, this is where according to the current actor id (index in replay array) actions are performed
-	for actor in get_tree().get_nodes_in_group("Actor"):		
+	for actor in _replay_actor_nodes:		
 		actor.progress_bar.visible = false
 		
 		if(((actor.id < actor.replay.size()) || (backwards && actor.id < actor.replay.size()))  && actor.id != -1):
@@ -971,7 +984,7 @@ func do_replay():
 	#if((backwards && ticks > 0) || active_burglar.id != active_burglar.currentid && active_burglar.id != -1):		
 		#counter += 1
 		#if(!backwards):
-			##for actor in get_tree().get_nodes_in_group("Actor"):
+			##for actor in _replay_actor_nodes:
 				##if(actor != active_burglar):
 					##actor.currentid +=1
 			#ticks +=1
@@ -995,7 +1008,7 @@ func do_replay():
 				actor.play_animation("idle", false, true)					
 	
 	if(backwards):						
-		for actor in get_tree().get_nodes_in_group("Actor"):
+		for actor in _replay_actor_nodes:
 			if(actor.replay.size()>0):
 				if(actor.id != -1): #&&  actor.global_position.is_equal_approx(actor.replay[actor.id][1])):
 					#backwards = false
@@ -1035,7 +1048,7 @@ func do_replay():
 		
 	$GUI/NoiseLevelProgessBar.visible = false		
 			
-	for actor in get_tree().get_nodes_in_group("Actor"):
+	for actor in _replay_actor_nodes:
 		if (actor.progress_bar.visible):
 			$GUI/NoiseLevelProgessBar.visible = true
 			
@@ -1047,7 +1060,7 @@ func do_replay():
 		pause = true
 		pause_animations()
 	
-	for actor in get_tree().get_nodes_in_group("Actor"):
+	for actor in _replay_actor_nodes:
 		if(!backwards):
 			if(!actor.replay.is_empty()):
 				if(typeof(actor.replay[actor.id][1]) == TYPE_VECTOR3 || actor.id == actor.replay.size() - 1 ):
@@ -1382,8 +1395,11 @@ func caught(message:String):
 		previous_caught_message = caught_message
 
 func check_success():
+	if not Global.execute_plan:
+		return
+
 	var all_burglars_are_in_car = true
-	for actor in get_tree().get_nodes_in_group("Actor"):
+	for actor in _replay_actor_nodes:
 		if(!actor.is_guard && actor.process_mode != PROCESS_MODE_DISABLED):
 			if(!actor.replay.is_empty()):
 				if(!actor.replay[actor.id][2] == "moveinsidecar"):
@@ -1617,11 +1633,7 @@ func _on_skip_to_next_action_button_button_up() -> void:
 		#skip_to_start_or_end = true
 
 func find_changed_ticks_at_current_id(actor:Node3D):
-	if(!actor.replay.is_empty()):
-		for id in actor.changed_replay_ids:
-			if(id == actor.id && actor.replay):
-				return true
-		return false
+	return not actor.replay.is_empty() and actor.changed_replay_ids.has(actor.id)
 
 
 func _on_load_plan_button_up() -> void:
@@ -1812,7 +1824,7 @@ func _show_actor_message(actor, message: String) -> void:
 
 func object_occupied(actor:Node3D, object):
 	if(object):
-		for other in get_tree().get_nodes_in_group("Actor"):
+		for other in _replay_actor_nodes:
 			if(other != actor):
 				if(other.object_that_is_being_interacted_with == object):
 					return true
@@ -1917,10 +1929,10 @@ func replay_backwards(actor:Node3D):
 								actor.progress_bar.visible = true
 								var guard_that_hears_the_most:Node3D
 								var listeners = []
-								for guard in get_tree().get_nodes_in_group("Actor"):
+								for guard in _replay_actor_nodes:
 									if (guard.is_guard):
 										listeners.append(guard)
-								for obj in get_tree().get_nodes_in_group("Interactable"):
+								for obj in _replay_interactable_nodes:
 									if(obj.object_type == 9 and (obj.damage != object_durability && !obj.is_off)):
 										listeners.append(obj)
 								for listener in listeners :
@@ -2050,7 +2062,7 @@ func replay_backwards(actor:Node3D):
 					if(found_waiting_position):
 						#query = PhysicsRayQueryParameters3D.create(actor.global_position,actor.replay[actor.id+1][1])
 						#query.collide_with_areas = true
-						#for a in get_tree().get_nodes_in_group("Actor"):
+						#for a in _replay_actor_nodes:
 							#query.exclude = [a]
 						#query.set_collide_with_bodies(false)
 						found_door_or_window = true								
@@ -2251,7 +2263,7 @@ func replay_forwards(actor:Node3D):
 					var tool = replay_items.get(str(actor.replay[actor.id][5]))
 					#if tool efficiency is not 0 for this object
 					if(tool.tool_efficencies[object.lock_type] && tool.material_efficencies[object.object_material] && object.is_breakable):
-						for alarm in get_tree().get_nodes_in_group("Alarm"):
+						for alarm in _replay_alarm_nodes:
 							if(alarm.damage != object_durability && !alarm.is_off):
 								for obj in alarm.related_objects:
 									if(obj == get_node(str(actor.replay[actor.id][1]))):
@@ -2265,10 +2277,10 @@ func replay_forwards(actor:Node3D):
 								actor.progress_bar.visible = true
 								var guard_that_hears_the_most:Node3D
 								var listeners = []
-								for guard in get_tree().get_nodes_in_group("Actor"):
+								for guard in _replay_actor_nodes:
 									if (guard.is_guard):
 										listeners.append(guard)
-								for obj in get_tree().get_nodes_in_group("Interactable"):
+								for obj in _replay_interactable_nodes:
 									if(obj.object_type == 9 and (obj.damage != object_durability && !obj.is_off)):
 										listeners.append(obj)
 								for listener in listeners :
@@ -2379,7 +2391,7 @@ func replay_forwards(actor:Node3D):
 							if(is_open && inspected_object.object_type == 3):
 								if(actor == active_burglar):
 									actor.is_zoomed_onto_object = true
-									for obj in get_tree().get_nodes_in_group("Interactable"):
+									for obj in _replay_interactable_nodes:
 										if(obj.owner and obj.owner.name == burglary_target_name):
 											if(obj.object_type != 4):
 												obj.area.process_mode = Node.PROCESS_MODE_DISABLED
@@ -2448,7 +2460,7 @@ func replay_forwards(actor:Node3D):
 				
 			var query = PhysicsRayQueryParameters3D.create(actor.global_position,to)
 			query.collide_with_areas = true
-			for a in get_tree().get_nodes_in_group("Actor"):
+			for a in _replay_actor_nodes:
 				query.exclude = [a]
 			#query.set_collide_with_bodies(false)
 			
