@@ -9,8 +9,8 @@ height = 0.40429688
 
 [node name="HandDrill" unique_id=430073392 instance=ExtResource("1_350fg")]
 tool_efficencies = Array[float]([2, 20, 0])
-material_efficencies = Array[float]([50, 2, 0])
-loudness = Array[float]([5, 8, 0])
+material_efficencies = Array[float]([50, 2, 0, 0])
+loudness = Array[float]([5, 8, 0, 0])
 damaging = true
 
 weight = 0.4
