@@ -26,6 +26,7 @@ var newpoint:bool
 	
 var ticks = 0
 const Character = preload("res://assets/scripts/character.gd")
+const VehicleFactory = preload("res://assets/scripts/vehicle_factory.gd")
 
 @onready var active_burglar = $Burglar1
 @onready var camera_base = $CameraBase
@@ -117,9 +118,10 @@ var _inspect_disabled_floor := false
 
 func _restore_selected_vehicle_data() -> void:
 	if Global.selected_vehicle_data_path.is_empty():
-		selected_car = get_node_or_null(
-			"NavigationRegion3D/Clou2CustomMission/Outside/Car Schlachters"
-		) as Node3D
+		if not is_instance_valid(selected_car):
+			var target_without_selection := get_node_or_null(burglary_target) as Node3D
+			if target_without_selection != null:
+				selected_car = target_without_selection.get_node_or_null("Outside/Car Schlachters") as Node3D
 		return
 
 	var vehicle_data := load(Global.selected_vehicle_data_path) as VehicleData
@@ -127,50 +129,15 @@ func _restore_selected_vehicle_data() -> void:
 		push_warning("Could not restore selected vehicle data: " + Global.selected_vehicle_data_path)
 		return
 
-	var vehicle := get_node_or_null(
-		"NavigationRegion3D/Clou2CustomMission/Outside/Car Schlachters"
-	) as Node3D
-	if vehicle == null:
-		push_warning("Could not find the selected getaway vehicle in the mission scene.")
+	var target := get_node_or_null(burglary_target) as Node3D
+	if target == null:
+		push_warning("Could not find the selected mission for the getaway vehicle.")
 		return
 
-	if String(vehicle.get_meta("selected_vehicle_data_path", "")) == Global.selected_vehicle_data_path:
-		vehicle.set("max_capacity", vehicle_data.max_capacity)
-		vehicle.set("speed", vehicle_data.speed)
-		vehicle.set("current_load", 0.0)
-		selected_car = vehicle
-		return
-
-	var old_visual := vehicle.get_node_or_null("LootVisual") as Node3D
-	if old_visual == null:
-		push_warning("The getaway vehicle has no LootVisual node.")
-		return
-
-	var replacement_instance := vehicle_data.model.instantiate()
-	if replacement_instance == null or not replacement_instance is Node3D:
-		if replacement_instance != null:
-			replacement_instance.free()
-		push_warning("Could not instantiate vehicle model: " + vehicle_data.display_name)
-		return
-
-	var replacement := replacement_instance as Node3D
-	var visual_parent := old_visual.get_parent()
-	var visual_index := old_visual.get_index()
-	var visual_transform := old_visual.transform
-
-	visual_parent.remove_child(old_visual)
-	old_visual.free()
-
-	replacement.name = "LootVisual"
-	replacement.transform = visual_transform
-	visual_parent.add_child(replacement)
-	visual_parent.move_child(replacement, mini(visual_index, visual_parent.get_child_count() - 1))
-
-	vehicle.set("max_capacity", vehicle_data.max_capacity)
-	vehicle.set("speed", vehicle_data.speed)
-	vehicle.set("current_load", 0.0)
-	vehicle.set_meta("selected_vehicle_data_path", Global.selected_vehicle_data_path)
-	selected_car = vehicle
+	selected_car = null
+	selected_car = VehicleFactory.create_for_mission(target, vehicle_data)
+	if selected_car == null:
+		push_warning("Could not create the getaway vehicle at the selected mission's spawn point.")
 
 
 func register_initial_replay_items() -> void:
@@ -185,13 +152,34 @@ func _enter_tree() -> void:
 	# selected in the Pre-Heist menu. Apply it before @onready references resolve.
 	if not Global.mission_target_path.is_empty():
 		burglary_target = NodePath(Global.mission_target_path)
+		debug_mode = Global.debug_mode
 
-	# Slot assignments are runtime values on the original mission instance.
-	# Restore them before each Burglar._ready() runs after a scene reload.
+	var selected_mission := get_node_or_null(burglary_target) as Node3D
+
+	# Slot assignments and spawn transforms must be set before each Burglar._ready().
 	for slot in range(4):
-		var burglar := get_node_or_null("Burglar%d" % (slot + 1))
-		if burglar != null:
-			burglar.set("slot", slot)
+		var burglar := get_node_or_null("Burglar%d" % (slot + 1)) as Node3D
+		if burglar == null:
+			continue
+
+		burglar.set("slot", slot)
+		if selected_mission == null:
+			continue
+
+		var spawn_marker := selected_mission.get_node_or_null("MissionStart/CrewSpawn%d" % (slot + 1)) as Node3D
+		if spawn_marker == null:
+			continue
+
+		# Convert the marker's transform into Control-root coordinates without
+		# relying on global_transform while the scene is still entering the tree.
+		var spawn_transform := spawn_marker.transform
+		var parent_node := spawn_marker.get_parent()
+		while parent_node != null and parent_node != self:
+			if parent_node is Node3D:
+				spawn_transform = (parent_node as Node3D).transform * spawn_transform
+			parent_node = parent_node.get_parent()
+
+		burglar.transform = spawn_transform.orthonormalized()
 
 
 func _ready() -> void:
@@ -217,8 +205,11 @@ func _ready() -> void:
 
 
 	
-	if(!OS.has_feature("editor")):
+	if Global.debug_mode:
+		debug_mode = true
+	elif not OS.has_feature("editor"):
 		debug_mode = false
+	Global.debug_mode = debug_mode
 	
 	#if(debug_mode):
 		#$DebugSphere.visible = true
@@ -309,6 +300,7 @@ func _process(delta: float) -> void:
 			#	engine_speed = 60.0
 			#change_game_speed(previous_slider_value)
 			debug_mode = !debug_mode
+			Global.debug_mode = debug_mode
 	
 	if(debug_mode):
 		
@@ -1493,6 +1485,7 @@ func _on_restart_mission_button_up() -> void:
 	Global.execute_plan = false
 	Global.musicProgress = 0.0
 	Global.return_to_pre_heist = true
+	Global.debug_mode = debug_mode
 	Global.control = null
 	get_tree().change_scene_to_file("res://assets/Scenes/UI/pre_heist_menu.tscn")
 

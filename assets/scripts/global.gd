@@ -5,6 +5,8 @@ var execute_plan = false
 var load_replay = false
 var floor_disabled = false
 var control:Node3D
+## Debug-Modus aus der laufenden Mission; steuert auch die Anzeige ungültiger Auswahl-Einträge.
+var debug_mode := false
 ## Vor der Mission gewählte Burglars
 var crew: Array[CharacterData] = []
 ## Werkzeug-IDs pro Crew-Slot; Reihenfolge entspricht Global.crew.
