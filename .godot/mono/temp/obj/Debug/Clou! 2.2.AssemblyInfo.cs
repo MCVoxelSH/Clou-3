@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("Clou! 2.2")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+af9eee465e1ec3f4bd94125c9106d7606ffc6207")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+fbff6292b2f51693d9899c67d3fabb911bd7abe1")]
 [assembly: System.Reflection.AssemblyProductAttribute("Clou! 2.2")]
 [assembly: System.Reflection.AssemblyTitleAttribute("Clou! 2.2")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
