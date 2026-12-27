@@ -7116,25 +7116,25 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.8336876, 0.9056481, -2.079
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.616506e-09, 0, -0.22061226)
 
 [node name="Burglar1Spawn" type="MeshInstance3D" parent="MissionStart/BurglarSpawns" unique_id=611264130]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.12)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.24)
 mesh = SubResource("SphereMesh_BurglarSpawn")
 surface_material_override/0 = SubResource("Material_BurglarSpawn")
 script = ExtResource("21_1bkrq")
 
 [node name="Burglar2Spawn" type="MeshInstance3D" parent="MissionStart/BurglarSpawns" unique_id=755366425]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.04)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.08)
 mesh = SubResource("SphereMesh_BurglarSpawn")
 surface_material_override/0 = SubResource("Material_BurglarSpawn")
 script = ExtResource("21_1bkrq")
 
 [node name="Burglar3Spawn" type="MeshInstance3D" parent="MissionStart/BurglarSpawns" unique_id=453737529]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.04)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.08)
 mesh = SubResource("SphereMesh_BurglarSpawn")
 surface_material_override/0 = SubResource("Material_BurglarSpawn")
 script = ExtResource("21_1bkrq")
 
 [node name="Burglar4Spawn" type="MeshInstance3D" parent="MissionStart/BurglarSpawns" unique_id=696858583]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.12)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.24)
 mesh = SubResource("SphereMesh_BurglarSpawn")
 surface_material_override/0 = SubResource("Material_BurglarSpawn")
 script = ExtResource("21_1bkrq")
