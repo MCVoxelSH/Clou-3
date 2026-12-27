@@ -91,7 +91,7 @@ func apply_original_wld_data() -> void:
 	has_original_wld_data = true
 	source_model_id = int(model_id)
 	original_wld_source_name = String(selected_entry.get("source_name", ""))
-	original_transport_space = float(selected_entry.get("transport_space", 0.0))
+	original_transport_space = float(selected_entry.get("transport_space", 0.0)) * 100.0
 	original_max_speed = float(selected_entry.get("max_speed", 0.0))
 	original_acceleration = float(selected_entry.get("acceleration", 0.0))
 	original_value = float(selected_entry.get("value", 0.0))

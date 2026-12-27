@@ -49,7 +49,6 @@ const TARGETS := [
 	}
 ]
 
-const VEHICLE_NODE_PATH := "NavigationRegion3D/Clou2CustomMission/Outside/Car Schlachters"
 
 const TOOLS := [
 	{
@@ -209,6 +208,12 @@ func _ready() -> void:
 
 	_load_accomplices()
 	_available_vehicles = VehicleData.load_all()
+	if not Global.debug_mode:
+		var valid_vehicles: Array[VehicleData] = []
+		for vehicle_data in _available_vehicles:
+			if vehicle_data.has_original_wld_data:
+				valid_vehicles.append(vehicle_data)
+		_available_vehicles = valid_vehicles
 	_select_default_vehicle()
 
 	if restore_previous_setup:
@@ -225,9 +230,15 @@ func _restore_previous_setup() -> void:
 	# Restart returns to this menu without discarding the exact crew slots.
 	for crew_index in range(1, CREW_SIZE):
 		if crew_index < Global.pre_heist_crew_slots.size():
-			_crew_slots[crew_index] = Global.pre_heist_crew_slots[crew_index]
+			var restored_character := Global.pre_heist_crew_slots[crew_index] as CharacterData
+			if restored_character != null and (Global.debug_mode or restored_character.max_capacity > 0.0):
+				_crew_slots[crew_index] = restored_character
 
 	for crew_index in range(CREW_SIZE):
+		if _crew_slots[crew_index] == null:
+			_crew_tool_slots[crew_index] = ["", "", ""]
+			continue
+
 		var restored_tools: Array[String] = ["", "", ""]
 		if crew_index < Global.pre_heist_crew_tool_slots.size():
 			var saved_tools: Array = Global.pre_heist_crew_tool_slots[crew_index]
@@ -354,11 +365,52 @@ func _input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 
 
+func _unhandled_input(event: InputEvent) -> void:
+	if not (event is InputEventMouseButton) or not event.pressed:
+		return
+	if event.button_index != MOUSE_BUTTON_WHEEL_UP and event.button_index != MOUSE_BUTTON_WHEEL_DOWN:
+		return
+	if _is_mouse_over_inventory():
+		return
+
+	if event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+		_toggle_tool_inventory_slide()
+	else:
+		_on_inventory_back_button_pressed()
+
+	get_viewport().set_input_as_handled()
+
+
+func _is_mouse_over_inventory() -> bool:
+	var mouse_position := get_global_mouse_position()
+	if is_instance_valid(_ui_slide_viewport) and not _ui_slide_viewport.get_global_rect().has_point(mouse_position):
+		return false
+
+	if is_instance_valid(_inventory_panel) and _inventory_panel.is_visible_in_tree():
+		if _inventory_panel.get_global_rect().has_point(mouse_position):
+			return true
+
+	var hovered_control := get_viewport().gui_get_hovered_control()
+	if hovered_control != null:
+		if is_instance_valid(_inventory_panel) and (
+			hovered_control == _inventory_panel or _inventory_panel.is_ancestor_of(hovered_control)
+		):
+			return true
+		if is_instance_valid(_shared_inventory_wrapper) and (
+			hovered_control == _shared_inventory_wrapper or _shared_inventory_wrapper.is_ancestor_of(hovered_control)
+		):
+			return true
+
+	return false
+
+
 func _load_accomplices() -> void:
 	_available_accomplices.clear()
 
 	for data in CharacterData.load_playable():
 		if data == null:
+			continue
+		if not Global.debug_mode and data.max_capacity <= 0.0:
 			continue
 
 		# Matt ist der feste Anführer und darf auch dann nicht als Komplize
@@ -637,9 +689,9 @@ func _build_assignment_grid(parent: VBoxContainer) -> void:
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	heading.add_child(title)
 
-	_tool_inventory_open_button = _make_button("TOOLS ▼", 28, PANEL_ALT, GOLD_DARK)
+	_tool_inventory_open_button = _make_button("TOOLS v", 28, PANEL_ALT, GOLD_DARK)
 	_tool_inventory_open_button.custom_minimum_size.x = 112
-	_tool_inventory_open_button.pressed.connect(_open_tool_inventory_slide)
+	_tool_inventory_open_button.pressed.connect(_toggle_tool_inventory_slide)
 	heading.add_child(_tool_inventory_open_button)
 
 	var subtitle := _label("3 tools per burglar · 12 slots total", 10, MUTED)
@@ -785,6 +837,13 @@ func _update_ui_slide_layout_size() -> void:
 		_ui_slide_layout.size = Vector2(viewport_size.x, target_height)
 
 
+func _toggle_tool_inventory_slide() -> void:
+	if _tool_inventory_slide_open:
+		_close_tool_inventory_slide()
+	else:
+		_open_tool_inventory_slide()
+
+
 func _open_tool_inventory_slide() -> void:
 	if _tool_inventory_slide_open:
 		return
@@ -794,6 +853,8 @@ func _open_tool_inventory_slide() -> void:
 
 	_set_inventory_context("tools", -1, true)
 	_tool_inventory_slide_open = true
+	if is_instance_valid(_tool_inventory_open_button):
+		_tool_inventory_open_button.text = "TOOLS ^"
 	_refresh_inventory_header()
 	_update_ui_slide_layout_size()
 	call_deferred("_animate_tool_inventory_slide", true)
@@ -804,6 +865,8 @@ func _close_tool_inventory_slide(animate: bool = true) -> void:
 		return
 
 	_tool_inventory_slide_open = false
+	if is_instance_valid(_tool_inventory_open_button):
+		_tool_inventory_open_button.text = "TOOLS v"
 	_refresh_inventory_header()
 
 	if is_instance_valid(_tool_inventory_slide_tween):
@@ -1426,7 +1489,7 @@ func _create_shared_inventory_view(parent: VBoxContainer) -> void:
 	bag_view.mouse_filter = Control.MOUSE_FILTER_STOP
 	_shared_inventory_bag = bag_view
 
-	_inventory_previous_button = _make_button("◀", 32, PANEL_ALT, GOLD_DARK)
+	_inventory_previous_button = _make_button("<", 32, PANEL_ALT, GOLD_DARK)
 	_inventory_previous_button.custom_minimum_size = Vector2(58, 32)
 	_inventory_previous_button.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	_inventory_previous_button.pressed.connect(_previous_inventory_page)
@@ -1444,7 +1507,7 @@ func _create_shared_inventory_view(parent: VBoxContainer) -> void:
 	_inventory_page_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	navigation.add_child(_inventory_page_label)
 
-	_inventory_next_button = _make_button("▶", 32, PANEL_ALT, GOLD_DARK)
+	_inventory_next_button = _make_button(">", 32, PANEL_ALT, GOLD_DARK)
 	_inventory_next_button.custom_minimum_size = Vector2(58, 32)
 	_inventory_next_button.size_flags_horizontal = Control.SIZE_SHRINK_END
 	_inventory_next_button.pressed.connect(_next_inventory_page)
@@ -2838,8 +2901,7 @@ func _start_mission() -> void:
 	mission.name = "Control"
 
 	var target_path: String = TARGETS[_selected_target]["path"]
-	var target := mission.get_node_or_null(target_path)
-	var vehicle := mission.get_node_or_null(VEHICLE_NODE_PATH) as Node3D
+	var target := mission.get_node_or_null(target_path) as Node3D
 	var vehicle_data: VehicleData = _available_vehicles[_selected_vehicle_index] if not _available_vehicles.is_empty() else null
 
 	# Keep the entire planning configuration for Restart and scene reload actions.
@@ -2848,14 +2910,9 @@ func _start_mission() -> void:
 	Global.pre_heist_crew_slots = _crew_slots.duplicate()
 	Global.pre_heist_crew_tool_slots = _crew_tool_slots.duplicate(true)
 
-	if target == null or vehicle == null or vehicle_data == null:
+	if target == null or target.get_node_or_null("MissionStart/GetawayVehicleSpawn") == null or vehicle_data == null:
 		mission.free()
-		_set_status("The selected target or vehicle does not exist in the mission scene.")
-		return
-
-	if not _apply_vehicle_data(vehicle, vehicle_data):
-		mission.free()
-		_set_status("Could not place the model for %s into the getaway vehicle." % vehicle_data.display_name)
+		_set_status("The selected mission has no getaway-vehicle spawn point or the vehicle is invalid.")
 		return
 
 	if target.get("music_track") == null:
@@ -2864,7 +2921,9 @@ func _start_mission() -> void:
 		return
 
 	mission.set("burglary_target", NodePath(target_path))
-	mission.set("selected_car", vehicle)
+	# Control.gd creates the selected vehicle at the mission's spawn marker.
+	mission.set("selected_car", null)
+	mission.set("debug_mode", Global.debug_mode)
 
 	# Keep the original four crew slots, including empty positions, so reloads
 	# cannot shift a burglar (or their tools) into a different slot.
@@ -2881,6 +2940,12 @@ func _start_mission() -> void:
 			mission.free()
 			_set_status("The mission scene is missing Burglar%d." % (slot + 1))
 			return
+
+		if target.get_node_or_null("MissionStart/CrewSpawn%d" % (slot + 1)) == null:
+			mission.free()
+			_set_status("The selected mission is missing crew spawn point %d." % (slot + 1))
+			return
+
 		burglar.set("slot", slot)
 
 	_start_button.disabled = true
@@ -2895,58 +2960,6 @@ func _start_mission() -> void:
 
 	if previous_scene != null and previous_scene != mission:
 		previous_scene.queue_free()
-
-
-func _apply_vehicle_data(vehicle: Node3D, data: VehicleData) -> bool:
-	if vehicle == null or data == null or data.model == null:
-		return false
-
-	var old_visual := vehicle.get_node_or_null("LootVisual") as Node3D
-	if old_visual == null:
-		push_warning("Das Fluchtfahrzeug besitzt keinen LootVisual-Knoten.")
-		return false
-
-	var replacement_instance := data.model.instantiate()
-	if replacement_instance == null or not replacement_instance is Node3D:
-		if replacement_instance != null:
-			replacement_instance.free()
-		return false
-
-	var replacement := replacement_instance as Node3D
-	var visual_parent := old_visual.get_parent()
-	var visual_index := old_visual.get_index()
-	var visual_transform := old_visual.transform
-
-	visual_parent.remove_child(old_visual)
-	old_visual.free()
-
-	replacement.name = "LootVisual"
-	replacement.transform = visual_transform
-	visual_parent.add_child(replacement)
-	visual_parent.move_child(replacement, mini(visual_index, visual_parent.get_child_count() - 1))
-
-	# Vehicle.gd definiert diese Werte; vorhandene Interaktions- und Kollisionsknoten
-	# bleiben unverändert am Fahrzeug-Root erhalten.
-	vehicle.set("max_capacity", data.max_capacity)
-	vehicle.set("speed", data.speed)
-	vehicle.set("current_load", 0.0)
-	vehicle.set_meta("selected_vehicle_data_path", data.resource_path)
-	return true
-
-
-func _abort_plan() -> void:
-	get_tree().quit()
-
-
-func _set_status(message: String) -> void:
-	if is_instance_valid(_status):
-		_status.text = message
-
-
-func _make_panel(background: Color) -> PanelContainer:
-	var panel := PanelContainer.new()
-	panel.add_theme_stylebox_override("panel", _panel_style(background, GOLD_DARK))
-	return panel
 
 
 func _label(value: String, size: int, color: Color) -> Label:
