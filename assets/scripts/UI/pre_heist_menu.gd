@@ -1008,7 +1008,7 @@ func _refresh_target_and_vehicle() -> void:
 		_vehicle_info_label.text = "%s\nCargo capacity %.0f kg · WLD space %.2f\nMax speed %.2f · Accel %.2f" % [
 			data.display_name,
 			data.max_capacity,
-			data.original_transport_space,
+			data.original_transport_space_raw,
 			data.original_max_speed,
 			data.original_acceleration
 		]
@@ -1035,8 +1035,23 @@ func _refresh_vehicle_load_display(data: VehicleData) -> void:
 
 	var crew_weight := _get_selected_crew_weight()
 	var tools_weight := _get_assigned_tools_weight()
-	var total_weight := crew_weight + tools_weight
 	var capacity := maxf(data.max_capacity, 0.0)
+	var weights_are_known := is_finite(crew_weight) and is_finite(tools_weight)
+
+	if not weights_are_known:
+		_vehicle_load_label.text = "LOAD unknown · original WLD weight missing"
+		_vehicle_load_label.tooltip_text = "At least one selected character or tool has no original WLD weight."
+		_vehicle_load_label.add_theme_color_override("font_color", RED)
+		_vehicle_load_bar.visible = capacity > 0.0
+		_vehicle_load_bar.max_value = maxf(capacity, 1.0)
+		_vehicle_load_bar.value = capacity
+		_vehicle_load_bar.tooltip_text = _vehicle_load_label.tooltip_text
+		var unknown_fill := StyleBoxFlat.new()
+		unknown_fill.bg_color = RED
+		_vehicle_load_bar.add_theme_stylebox_override("fill", unknown_fill)
+		return
+
+	var total_weight := crew_weight + tools_weight
 	var percentage := total_weight / capacity * 100.0 if capacity > 0.0 else 0.0
 	var over_capacity := total_weight > capacity + 0.001
 
@@ -1254,11 +1269,16 @@ func _refresh_crew_cards() -> void:
 			_crew_preview_data[crew_index] = data
 
 		if data != null:
+			var body_weight_text := (
+				"%.0f kg" % data.body_weight
+				if data.has_original_body_weight
+				else "unknown WLD weight"
+			)
 			_crew_name_labels[crew_index].text = data.display_name
-			_crew_stats_labels[crew_index].text = "Tempo %.1f  ·  Traglast %.0f%s" % [
+			_crew_stats_labels[crew_index].text = "Tempo %.1f  ·  Traglast %.0f  ·  Gewicht %s" % [
 				data.speed,
 				data.max_capacity,
-				("  ·  Gewicht %.0f kg" % data.body_weight) if data.body_weight > 0.0 else ""
+				body_weight_text
 			]
 		elif crew_index == 0:
 			_crew_name_labels[crew_index].text = "Matt Tucker missing"
@@ -1268,7 +1288,6 @@ func _refresh_crew_cards() -> void:
 			_crew_stats_labels[crew_index].text = "Empty crew slot"
 
 		_crew_remove_buttons[crew_index].visible = crew_index > 0 and data != null
-
 
 func _refresh_tool_slots() -> void:
 	for crew_index in range(CREW_SIZE):
@@ -1483,6 +1502,13 @@ func _choose_accomplice(data: CharacterData) -> void:
 		return
 
 	var projected_load := _get_load_after_character_change(_editing_crew_slot, data)
+	if not is_finite(projected_load):
+		var missing_weight_message := "Cannot calculate the load: an assigned character or tool has no original WLD weight."
+		_set_status(missing_weight_message)
+		if is_instance_valid(_inventory_hint):
+			_inventory_hint.text = missing_weight_message
+		return
+
 	if not _has_selected_vehicle_capacity(projected_load):
 		var capacity_message := (
 			"%s would exceed the vehicle capacity (%.1f / %.1f kg)."
@@ -2619,20 +2645,29 @@ func _get_tool_weight(tool_id: String) -> float:
 
 	var packed := load(String(entry.get("scene", ""))) as PackedScene
 	if packed == null:
-		push_warning("Could not load tool scene to read its weight: " + tool_id)
+		push_warning("Could not load tool scene to read its original WLD weight: " + tool_id)
 		_tool_weight_cache[tool_id] = INF
 		return INF
 
-	var instance := packed.instantiate()
+	var instance := packed.instantiate() as Node
 	if instance == null:
-		push_warning("Could not instantiate tool scene to read its weight: " + tool_id)
+		push_warning("Could not instantiate tool scene to read its original WLD weight: " + tool_id)
 		_tool_weight_cache[tool_id] = INF
 		return INF
 
+	if not instance.has_method("apply_original_wld_data"):
+		instance.free()
+		push_warning("Tool has no original-WLD loader: " + tool_id)
+		_tool_weight_cache[tool_id] = INF
+		return INF
+
+	instance.call("apply_original_wld_data")
+	var has_original: Variant = instance.get("has_original_wld_data")
 	var weight_value: Variant = instance.get("weight")
 	instance.free()
-	if weight_value == null:
-		push_warning("Tool has no weight property: " + tool_id)
+
+	if has_original == null or not bool(has_original) or weight_value == null:
+		push_warning("No original WLD weight found for tool: " + tool_id)
 		_tool_weight_cache[tool_id] = INF
 		return INF
 
@@ -2640,14 +2675,20 @@ func _get_tool_weight(tool_id: String) -> float:
 	_tool_weight_cache[tool_id] = weight
 	return weight
 
-
-func _get_selected_crew_weight() -> float:
+func _get_selected_crew_weight(exclude_crew_index: int = -1) -> float:
 	var total := 0.0
-	for data in _crew_slots:
-		if data != null:
-			total += maxf(data.body_weight, 0.0)
-	return total
+	for crew_index in range(CREW_SIZE):
+		if crew_index == exclude_crew_index:
+			continue
 
+		var data: CharacterData = _crew_slots[crew_index]
+		if data == null:
+			continue
+		if not data.has_original_body_weight:
+			return INF
+
+		total += maxf(data.body_weight, 0.0)
+	return total
 
 func _get_assigned_tools_weight(
 	exclude_crew_index: int = -1,
@@ -2675,16 +2716,20 @@ func _get_load_after_character_change(
 	crew_index: int,
 	new_character: CharacterData
 ) -> float:
-	var projected_load := _get_current_vehicle_load()
-	var current_character: CharacterData = _crew_slots[crew_index]
-	if current_character != null:
-		projected_load -= maxf(current_character.body_weight, 0.0)
+	if new_character == null or not new_character.has_original_body_weight:
+		return INF
 
-	# Choosing another burglar clears all tools in this crew slot.
-	projected_load -= _get_assigned_tools_weight(crew_index)
-	projected_load += maxf(new_character.body_weight, 0.0)
-	return projected_load
+	var remaining_crew_weight := _get_selected_crew_weight(crew_index)
+	var remaining_tools_weight := _get_assigned_tools_weight(crew_index)
+	if not is_finite(remaining_crew_weight) or not is_finite(remaining_tools_weight):
+		return INF
 
+	# Selecting another burglar clears all tools in this crew slot.
+	return (
+		remaining_crew_weight
+		+ remaining_tools_weight
+		+ maxf(new_character.body_weight, 0.0)
+	)
 
 func _get_load_after_tool_change(
 	crew_index: int,
@@ -2692,12 +2737,21 @@ func _get_load_after_tool_change(
 	new_tool_id: String
 ) -> float:
 	var projected_load := _get_current_vehicle_load()
+	if not is_finite(projected_load):
+		return INF
+
 	var current_tool_id := String(_crew_tool_slots[crew_index][tool_index])
 	if current_tool_id != "":
-		projected_load -= _get_tool_weight(current_tool_id)
+		var current_tool_weight := _get_tool_weight(current_tool_id)
+		if not is_finite(current_tool_weight):
+			return INF
+		projected_load -= current_tool_weight
 
-	projected_load += _get_tool_weight(new_tool_id)
-	return projected_load
+	var new_tool_weight := _get_tool_weight(new_tool_id)
+	if not is_finite(new_tool_weight):
+		return INF
+
+	return projected_load + new_tool_weight
 
 func _get_selected_vehicle_capacity() -> float:
 	if _available_vehicles.is_empty():
@@ -2707,10 +2761,9 @@ func _get_selected_vehicle_capacity() -> float:
 
 
 func _has_selected_vehicle_capacity(projected_load: float) -> bool:
-	if _available_vehicles.is_empty():
-		return true
+	if _available_vehicles.is_empty() or not is_finite(projected_load):
+		return false
 	return projected_load <= _get_selected_vehicle_capacity() + 0.001
-
 
 func _get_tool_assignment_error(
 	crew_index: int,
@@ -2962,8 +3015,10 @@ func _character_tooltip_text(data: CharacterData) -> String:
 	])
 	if not data.original_wld_occupation.is_empty():
 		lines.append("Occupation: " + data.original_wld_occupation)
-	if data.body_weight > 0.0:
+	if data.has_original_body_weight:
 		lines.append("Body weight: %s kg" % String.num(data.body_weight, 1))
+	else:
+		lines.append("Body weight: no original WLD value")
 	lines.append("Carry capacity: %s kg" % String.num(data.max_capacity, 1))
 	lines.append("Skills — Lockpicking: %d%% · Safecracking: %d%% · Alarm systems: %d%%" % [
 		skills[0],
@@ -2971,7 +3026,6 @@ func _character_tooltip_text(data: CharacterData) -> String:
 		skills[2]
 	])
 	return "\n".join(lines)
-
 
 func _vehicle_tooltip_text(data: VehicleData) -> String:
 	if data.has_original_wld_data:
@@ -3110,6 +3164,9 @@ func _start_mission() -> void:
 
 	var selected_capacity := _get_selected_vehicle_capacity()
 	var planned_load := _get_current_vehicle_load()
+	if not is_finite(planned_load):
+		_set_status("Mission cannot start: a selected character or tool has no original WLD weight.")
+		return
 	if planned_load > selected_capacity + 0.001:
 		_set_status(
 			"The selected crew and tools exceed vehicle capacity (%.1f / %.1f kg)."
@@ -3163,7 +3220,7 @@ func _start_mission() -> void:
 		_set_status("The selected mission has no valid getaway vehicle.")
 		return
 
-	if not Global.debug_mode and not vehicle_data.is_valid_for_getaway():
+	if not vehicle_data.has_original_wld_data or not vehicle_data.is_valid_for_getaway():
 		mission.free()
 		_set_status("The selected vehicle has no valid original WLD transport capacity.")
 		return
@@ -3176,7 +3233,7 @@ func _start_mission() -> void:
 	var burglar_spawns := target.get_node_or_null("MissionStart/BurglarSpawns") as Node3D
 	if burglar_spawns == null:
 		mission.free()
-		_set_status("The selected mission has no BurglarSpawns node.")
+		_set_status("The selected mission has no MissionStart/BurglarSpawns node.")
 		return
 
 	for slot in range(CREW_SIZE):
@@ -3225,8 +3282,6 @@ func _start_mission() -> void:
 
 	if previous_scene != null and previous_scene != mission:
 		previous_scene.queue_free()
-
-
 
 func _abort_plan() -> void:
 	get_tree().quit()

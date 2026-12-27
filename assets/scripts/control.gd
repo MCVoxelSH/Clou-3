@@ -174,24 +174,31 @@ func _initialize_selected_vehicle_load() -> void:
 		return
 
 	var initial_load := 0.0
+	var original_weights_known := true
 	for actor in get_tree().get_nodes_in_group("Actor"):
 		if actor.get_parent() != self or actor.is_guard:
 			continue
 
 		var character_data := actor.get("data") as CharacterData
 		if character_data != null:
+			if not character_data.has_original_body_weight:
+				original_weights_known = false
+				break
 			initial_load += maxf(character_data.body_weight, 0.0)
 
 		var carried_weight: Variant = actor.get("current_carrying_weight")
 		if carried_weight != null:
 			initial_load += maxf(float(carried_weight), 0.0)
 
+	if not original_weights_known:
+		push_error("Cannot initialize getaway vehicle load: a burglar has no original WLD body weight.")
+		initial_load = INF
+
 	selected_car.set("current_load", initial_load)
 	print(
-		"Initial getaway vehicle load: %.1f / %.1f kg (crew and tools)."
+		"Initial getaway vehicle load: %.1f / %.1f kg (original crew and tool weights)."
 		% [initial_load, float(selected_car.get("max_capacity"))]
 	)
-
 
 func register_initial_replay_items() -> void:
 	replay_items.clear()
