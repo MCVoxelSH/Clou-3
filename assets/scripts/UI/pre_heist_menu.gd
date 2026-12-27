@@ -190,12 +190,6 @@ var _modal_body: VBoxContainer
 var _modal_footer: HBoxContainer
 
 func _ready() -> void:
-	# The pre-heist menu must always receive GUI input, even when it was
-	# opened from a paused mission scene.
-	process_mode = Node.PROCESS_MODE_ALWAYS
-	get_tree().paused = false
-	Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
-
 	var restore_previous_setup := Global.return_to_pre_heist
 	Global.return_to_pre_heist = false
 
@@ -1359,6 +1353,10 @@ func _select_target(index: int) -> void:
 	_selected_target = index
 	_close_selection_overlay()
 	_refresh_target_and_vehicle()
+	# Rebuild the shared tool inventory after leaving the target picker.
+	# The inventory previews can be left hidden after the overlay closes;
+	# rebuilding them keeps the current page while restoring the 3D tools.
+	_set_inventory_context("tools", -1, false)
 	_set_status("Heist target: " + TARGETS[index]["name"])
 
 
