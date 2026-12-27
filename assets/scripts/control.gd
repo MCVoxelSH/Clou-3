@@ -1420,7 +1420,7 @@ func enable_spring_arm():
 func disable_spring_arm():
 	spring_arm.collision_mask = 32
 
-func _advance_replay_animation(node: Node, delta: float, is_actor: bool) -> void:
+func _advance_replay_animation(node, delta: float, is_actor: bool) -> void:
 	if not node.anim_player or not node.anim_player.is_playing():
 		return
 
