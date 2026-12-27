@@ -404,6 +404,36 @@ func _is_mouse_over_inventory() -> bool:
 	return false
 
 
+func _enable_hover_focus_for_scroll_area(scroll_area: Control) -> void:
+	if scroll_area == null:
+		return
+
+	scroll_area.focus_mode = Control.FOCUS_ALL
+	scroll_area.mouse_entered.connect(
+		_on_scroll_area_mouse_entered.bind(scroll_area)
+	)
+	scroll_area.mouse_exited.connect(
+		_on_scroll_area_mouse_exited.bind(scroll_area)
+	)
+
+
+func _on_scroll_area_mouse_entered(scroll_area: Control) -> void:
+	if is_instance_valid(scroll_area):
+		scroll_area.grab_focus()
+
+
+func _on_scroll_area_mouse_exited(scroll_area: Control) -> void:
+	if not is_instance_valid(scroll_area):
+		return
+
+	var focus_owner := get_viewport().gui_get_focus_owner()
+	if focus_owner == null:
+		return
+
+	if focus_owner == scroll_area or scroll_area.is_ancestor_of(focus_owner):
+		focus_owner.release_focus()
+
+
 func _load_accomplices() -> void:
 	_available_accomplices.clear()
 
@@ -485,6 +515,7 @@ func _build_interface() -> void:
 	_ui_slide_viewport.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_ui_slide_viewport.clip_contents = true
 	main_layout.add_child(_ui_slide_viewport)
+	_enable_hover_focus_for_scroll_area(_ui_slide_viewport)
 
 	var layout := VBoxContainer.new()
 	layout.name = "SlidingInterface"
@@ -2810,6 +2841,7 @@ func _show_modal(title_text: String, minimum_size: Vector2) -> void:
 	body_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	body_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
 	layout.add_child(body_scroll)
+	_enable_hover_focus_for_scroll_area(body_scroll)
 
 	_modal_body = VBoxContainer.new()
 	_modal_body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
