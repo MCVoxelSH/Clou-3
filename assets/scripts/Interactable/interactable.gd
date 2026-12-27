@@ -186,19 +186,19 @@ func _physics_process(delta: float) -> void:
 		if(previous_index != index):
 			var i := 0
 			for c in get_all_children(related_objects[previous_index]):
-				if((c.owner != null and c.owner.name != "Spotlight") && c.name != "Spotlight"):
+				if(c is MeshInstance3D and not _is_inside_spotlight(c)):
 					if(c is MeshInstance3D):
 						var count = c.get_surface_override_material_count()
 						for j in range(count):
 							var mesh_material = c.get_active_material(j).duplicate()
 							c.set_surface_override_material(j, mesh_material)
-							mesh_material.albedo_color = related_objects[index].base_albedos[i][j]
+							mesh_material.albedo_color = related_objects[previous_index].base_albedos[i][j]
 						i += 1	
 		
 		previous_index = index
 		var i := 0
 		for c in get_all_children(related_objects[index]):
-			if((c.owner != null and c.owner.name != "Spotlight") && c.name != "Spotlight"):
+			if(c is MeshInstance3D and not _is_inside_spotlight(c)):
 				if(c is MeshInstance3D):
 					var count = c.get_surface_override_material_count()
 					for j in range(count):
@@ -226,7 +226,7 @@ func _physics_process(delta: float) -> void:
 			var i := 0	
 			for c in get_all_children(obj):
 				
-				if((c.owner != null and c.owner.name != "Spotlight") && c.name != "Spotlight"):
+				if(c is MeshInstance3D and not _is_inside_spotlight(c)):
 					if(c is MeshInstance3D):
 						var count = c.get_surface_override_material_count()
 						for j in range(count):
@@ -331,7 +331,7 @@ func _on_area_3d_mouse_entered() -> void:
 			var i := 0
 
 			for c in get_all_children(self):
-				if c is MeshInstance3D:
+				if c is MeshInstance3D and not _is_inside_spotlight(c):
 					var count = c.get_surface_override_material_count()
 
 					for j in range(count):
@@ -370,7 +370,7 @@ func _on_area_3d_mouse_exited() -> void:
 	if(!control.active_burglar.bag.shown):
 		var i = 0
 		for c in get_all_children(self):
-			if(c is MeshInstance3D):
+			if(c is MeshInstance3D and not _is_inside_spotlight(c)):
 				var count = c.get_surface_override_material_count()
 				for j in range(count):
 					var mesh_material = c.get_active_material(j).duplicate()
