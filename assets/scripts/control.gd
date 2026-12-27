@@ -2534,7 +2534,7 @@ func replay_forwards(actor:Node3D):
 					actor.global_position = actor.replay[actor.id][1]
 					if(actor.replay[actor.id][2] == "move"):
 						actor.replay[actor.id][3] = true
-					if(!debug_mode &&  actor.global_position.distance_squared_to(burglary_target_node.mission_center.global_position if burglary_target_node.mission_center else 0.0) > burglary_target_node.max_distance_squared_from_mission):
+					if(!debug_mode &&  actor.global_position.distance_squared_to(burglary_target_node.mission_center.global_position if burglary_target_node.mission_center else Vector3.ZERO) > burglary_target_node.max_distance_squared_from_mission):
 						_show_actor_message(actor, "I'm moving too far away from the mission")
 						_on_pause_button_button_up()
 			
