@@ -5368,12 +5368,7 @@ transform = Transform3D(-0.95712984, 0.09987892, -0.27189526, -0.08659153, 0.797
 [node name="OmniLight3D" type="OmniLight3D" parent="Inside/Floor0" unique_id=2131046286]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5231873, 0.63047695, 1.762691)
 light_energy = 1.2
-omni_range = 7.0
-
-[node name="OmniLight3D_Fill" type="OmniLight3D" parent="Inside/Floor0"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.35, 0.58, 2.45)
-light_energy = 0.45
-omni_range = 4.5
+omni_range = 25.0
 
 [node name="Floor1" type="Node3D" parent="Inside" unique_id=985500314]
 
@@ -8837,12 +8832,7 @@ debug_color = Color(0.78686124, 0.42805904, 0.16226679, 0.41960785)
 [node name="OmniLight3D" type="OmniLight3D" parent="Inside/Floor1" unique_id=848995456]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5231873, 1.2285974, 1.762691)
 light_energy = 1.2
-omni_range = 7.0
-
-[node name="OmniLight3D_Fill" type="OmniLight3D" parent="Inside/Floor1"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.35, 1.17, 2.45)
-light_energy = 0.45
-omni_range = 4.5
+omni_range = 25.0
 
 [node name="Floor2" type="Node3D" parent="Inside" unique_id=2062668456]
 

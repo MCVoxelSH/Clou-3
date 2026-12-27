@@ -74,7 +74,7 @@
 [ext_resource type="PackedScene" uid="uid://b24wiejwqsag4" path="res://assets/Meshes/Low Poly Survival Construction/SM_Tree_02.glb" id="59_0uyri"]
 [ext_resource type="PackedScene" uid="uid://cqw6qfa45cjea" path="res://assets/Meshes/Low Poly Survival Construction/SM_Tree_03.glb" id="60_ohooe"]
 [ext_resource type="PackedScene" uid="uid://b5dnjb6uaegs1" path="res://assets/Meshes/Low Poly Survival Construction/SM_Tree_04.glb" id="61_tlxuo"]
-[ext_resource type="PackedScene" uid="uid://umh5r54c0ivq" path="res://assets/Scenes/Missions/Clou 2 Custom Mission.tscn" id="66_elc4e"]
+[ext_resource type="PackedScene" uid="uid://umh5r54c0ivq" path="res://assets/Scenes/Missions/Docks.tscn" id="66_elc4e"]
 [ext_resource type="Resource" uid="uid://d2qid4rjqnonm" path="res://addons/GodotWeatherSystem/seasons/winter.tres" id="74_3aybt"]
 [ext_resource type="Script" uid="uid://c6vkmqxooysgf" path="res://assets/scripts/UI/hover_tooltip.gd" id="75_tooltip"]
 
