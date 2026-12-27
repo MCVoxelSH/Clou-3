@@ -155,31 +155,27 @@ func _enter_tree() -> void:
 		debug_mode = Global.debug_mode
 
 	var selected_mission := get_node_or_null(burglary_target) as Node3D
+	var selected_vehicle_data: VehicleData = null
+	if not Global.selected_vehicle_data_path.is_empty():
+		selected_vehicle_data = load(Global.selected_vehicle_data_path) as VehicleData
 
-	# Slot assignments and spawn transforms must be set before each Burglar._ready().
+	# All burglars are lined up beside the selected getaway vehicle. Calculate
+	# their transforms before each Burglar._ready() so start_pos is initialized
+	# at the final position, without four independent mission spawn markers.
+	var crew_spawn_transforms := VehicleFactory.get_crew_spawn_transforms(
+		selected_mission,
+		selected_vehicle_data,
+		self
+	)
+
 	for slot in range(4):
 		var burglar := get_node_or_null("Burglar%d" % (slot + 1)) as Node3D
 		if burglar == null:
 			continue
 
 		burglar.set("slot", slot)
-		if selected_mission == null:
-			continue
-
-		var spawn_marker := selected_mission.get_node_or_null("MissionStart/CrewSpawn%d" % (slot + 1)) as Node3D
-		if spawn_marker == null:
-			continue
-
-		# Convert the marker's transform into Control-root coordinates without
-		# relying on global_transform while the scene is still entering the tree.
-		var spawn_transform := spawn_marker.transform
-		var parent_node := spawn_marker.get_parent()
-		while parent_node != null and parent_node != self:
-			if parent_node is Node3D:
-				spawn_transform = (parent_node as Node3D).transform * spawn_transform
-			parent_node = parent_node.get_parent()
-
-		burglar.transform = spawn_transform.orthonormalized()
+		if slot < crew_spawn_transforms.size():
+			burglar.transform = crew_spawn_transforms[slot]
 
 
 func _ready() -> void:

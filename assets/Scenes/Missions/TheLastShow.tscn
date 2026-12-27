@@ -1044,7 +1044,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.19032156, 0, 0)
 
 [node name="MissionStart" type="Node3D" parent="." unique_id=1766263697]
 
-[node name="CrewSpawn" type="Marker3D" parent="MissionStart" unique_id=351020620]
+[node name="GetawayVehicleSpawn" type="Marker3D" parent="MissionStart" unique_id=351020620]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -1.7884752, 0.0005050221, 22.921478)
 
 [node name="Inside" type="Node3D" parent="." unique_id=603967046]
