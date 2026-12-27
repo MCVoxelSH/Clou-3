@@ -127,10 +127,10 @@ func show_node_tooltip(
 			"Lockpicking", "Safecracking", "Alarm systems"
 		])
 		_append_efficiencies(lines, "Material efficiency", object.get("material_efficencies"), [
-			"Wood", "Metal", "Glass"
+			"Wood", "Metal", "Glass", "Alarm systems"
 		])
 		_append_efficiencies(lines, "Noise", object.get("loudness"), [
-			"Wood", "Metal", "Glass"
+			"Wood", "Metal", "Glass", "Alarm systems"
 		])
 		if _has_property(object, "weight"):
 			lines.append("Weight: %s kg" % _format_number(float(object.get("weight"))))
@@ -185,7 +185,7 @@ func show_node_tooltip(
 			lines.append(object_types[object_type])
 
 	if _has_property(object, "object_material"):
-		var materials := ["Wood", "Metal", "Glass"]
+		var materials := ["Wood", "Metal", "Glass", "Alarm systems"]
 		var material_index := _get_int_property(object, "object_material", -1)
 		if material_index >= 0 and material_index < materials.size():
 			lines.append("Material: " + materials[material_index])

@@ -921,20 +921,36 @@ func load_replay():
 
 		
 
-func calculate_breaking_time()->float:
-	
-	#type 3 is "none"
-	if(control.selected_tool != null && control.highlighted_object.lock_type != 3):
-		if(control.selected_tool.item_type == 0):
-			var time = 0.0
-			if(control.selected_tool.tool_efficencies[control.highlighted_object.lock_type] && control.selected_tool.material_efficencies[control.highlighted_object.object_material]):
-				time = floor(float(control.object_durability)/ (float(control.selected_tool.tool_efficencies[control.highlighted_object.lock_type])+float(control.selected_tool.material_efficencies[control.highlighted_object.object_material])+float(skills[control.highlighted_object.lock_type])))
-			else:
-				time = 30.0
-			return time
-			#(300 - control.highlighted_object.damage - control.selected_tool.tool_efficencies[control.highlighted_object.lock_type])
+func calculate_breaking_time() -> float:
+	if control.selected_tool == null or control.highlighted_object == null:
+		return 0.0
 
-	return 0
+	var lock_index: int = int(control.highlighted_object.lock_type)
+	if lock_index == 3 or control.selected_tool.item_type != 0:
+		return 0.0
+
+	var material_index: int = int(control.highlighted_object.object_material)
+	var tool_efficiencies: Array = control.selected_tool.tool_efficencies
+	var material_efficiencies: Array = control.selected_tool.material_efficencies
+
+	if (
+		lock_index < 0
+		or lock_index >= tool_efficiencies.size()
+		or lock_index >= skills.size()
+		or material_index < 0
+		or material_index >= material_efficiencies.size()
+	):
+		return 30.0
+
+	var tool_efficiency := float(tool_efficiencies[lock_index])
+	var material_efficiency := float(material_efficiencies[material_index])
+	if tool_efficiency == 0.0 or material_efficiency == 0.0:
+		return 30.0
+
+	return floor(
+		float(control.object_durability)
+		/ (tool_efficiency + material_efficiency + float(skills[lock_index]))
+	)
 			
 
 func show_text_bubble(text:String):

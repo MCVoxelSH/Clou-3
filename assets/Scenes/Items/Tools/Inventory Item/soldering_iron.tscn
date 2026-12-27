@@ -9,9 +9,9 @@ height = 0.109375
 
 [node name="SolderingIron" type="Node3D" unique_id=443840832 groups=["Item"]]
 script = ExtResource("1_dui6j")
-tool_efficencies = Array[float]([0, 0, 0])
-material_efficencies = Array[float]([0, 0, 0])
-loudness = Array[float]([0, 0, 0])
+tool_efficencies = Array[float]([0, 0, 100])
+material_efficencies = Array[float]([0, 0, 0, 100])
+loudness = Array[float]([0, 0, 0, 0])
 damaging = true
 item_type = 0
 object_type = 10

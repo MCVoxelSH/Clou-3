@@ -4,7 +4,7 @@ extends Node3D
 
 @export_enum("Lock", "Safe", "Alarm", "none") var lock_type
 @export_enum("Door", "Window", "Switch", "Container","Loot","other", "Car", "Camera", "Alarm", "Noise Detector", "Item", "Dropped Item") var object_type
-@export_enum("Wood", "Metal", "Glass") var object_material
+@export_enum("Wood", "Metal", "Glass", "Alarm systems") var object_material
 
 
 var ANIMATIONS :Dictionary
