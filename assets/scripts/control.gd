@@ -286,9 +286,86 @@ func _ready() -> void:
 	_camera = get_node(active_burglar.name+"/CameraBase/SpringArm3D/Camera3D")
 	
 	#since burglars are outside everytime we can call this method at the start
-	enable_spring_arm()		
-	floor_visibility_check.change_visibility(active_burglar,null, false)
-		
+	enable_spring_arm()
+	await get_tree().physics_frame
+	_snap_burglars_to_ground()
+	floor_visibility_check.change_visibility(active_burglar, null, false)
+
+
+func _snap_burglars_to_ground() -> void:
+	var world := get_world_3d()
+	if world == null:
+		return
+
+	var ground_collision_mask := left_click_collision_layers
+	if ground_collision_mask == 0:
+		ground_collision_mask = 0xFFFFFFFF
+
+	var excluded_rids: Array[RID] = []
+	if is_instance_valid(selected_car):
+		var vehicle_body := selected_car.get_node_or_null("StaticBody3D") as StaticBody3D
+		if vehicle_body != null:
+			excluded_rids.append(vehicle_body.get_rid())
+
+	var space_state := world.direct_space_state
+	for slot in range(4):
+		var burglar := get_node_or_null("Burglar%d" % (slot + 1)) as Node3D
+		if burglar == null or burglar.is_queued_for_deletion():
+			continue
+
+		var spawn_position := burglar.global_position
+		var query := PhysicsRayQueryParameters3D.create(
+			spawn_position + Vector3.UP * 1000.0,
+			spawn_position - Vector3.UP * 1000.0
+		)
+		query.collision_mask = ground_collision_mask
+		query.collide_with_areas = false
+		query.collide_with_bodies = true
+		query.exclude = excluded_rids
+
+		var hit := space_state.intersect_ray(query)
+		if hit.is_empty():
+			push_warning(
+				"Could not find ground below Burglar%d; keeping the configured spawn height." % (slot + 1)
+			)
+			continue
+
+		var bottom_offset := _get_character_visual_bottom_offset(burglar)
+		var grounded_position := spawn_position
+		grounded_position.y = float(hit["position"].y) - bottom_offset + 0.02
+		burglar.global_position = grounded_position
+
+		var mesh_root := burglar.get_node_or_null("Robot") as Node3D
+		if mesh_root != null:
+			burglar.set("start_pos", mesh_root.global_position)
+			burglar.set("desired_global_position", mesh_root.global_position)
+
+
+func _get_character_visual_bottom_offset(character: Node3D) -> float:
+	var robot := character.get_node_or_null("Robot") as Node3D
+	if robot == null:
+		return 0.0
+
+	var found_visual := false
+	var lowest_y := 0.0
+	var pending: Array[Node] = [robot]
+	while not pending.is_empty():
+		var current := pending.pop_back()
+		if current is VisualInstance3D:
+			var visual := current as VisualInstance3D
+			var relative_transform := character.global_transform.affine_inverse() * visual.global_transform
+			var bounds := visual.get_aabb() * relative_transform
+			if bounds.size.length_squared() > 0.000001:
+				if not found_visual or bounds.position.y < lowest_y:
+					lowest_y = bounds.position.y
+					found_visual = true
+
+		for child in current.get_children():
+			pending.append(child)
+
+	return lowest_y if found_visual else 0.0
+
+
 func _process(delta: float) -> void:
 
 	# Alle Inventar-Items teilen sich einen globalen Rotationswinkel.

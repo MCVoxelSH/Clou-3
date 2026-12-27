@@ -1352,11 +1352,8 @@ func _select_target(index: int) -> void:
 
 	_selected_target = index
 	_close_selection_overlay()
+	_set_inventory_context("tools", -1, true)
 	_refresh_target_and_vehicle()
-	# Rebuild the shared tool inventory after leaving the target picker.
-	# The inventory previews can be left hidden after the overlay closes;
-	# rebuilding them keeps the current page while restoring the 3D tools.
-	_set_inventory_context("tools", -1, false)
 	_set_status("Heist target: " + TARGETS[index]["name"])
 
 
@@ -1732,9 +1729,16 @@ func _update_shared_inventory_layout() -> void:
 		return
 
 	var target_scale := clampf(available_width / 2560.0, 0.35, 1.0)
-	var selection_is_open := is_instance_valid(_selection_overlay)
+	var inventory_is_in_selection := false
+	if is_instance_valid(_selection_panel) and is_instance_valid(_inventory_panel):
+		var selection_layout := _selection_panel.get_child(0) as VBoxContainer
+		inventory_is_in_selection = (
+			selection_layout != null
+			and _inventory_panel.get_parent() == selection_layout
+		)
+
 	var render_height := 512.0
-	if selection_is_open:
+	if inventory_is_in_selection:
 		var available_height := _shared_inventory_wrapper.size.y
 		if available_height <= 1.0:
 			return
@@ -1755,7 +1759,7 @@ func _update_shared_inventory_layout() -> void:
 	if not is_equal_approx(_shared_inventory_scale, target_scale):
 		_shared_inventory_scale = target_scale
 		_shared_inventory_bag.scale = Vector2.ONE * target_scale
-		if not selection_is_open:
+		if not inventory_is_in_selection:
 			_shared_inventory_wrapper.custom_minimum_size.y = visible_size.y
 	else:
 		_shared_inventory_bag.scale = Vector2.ONE * target_scale
@@ -2672,7 +2676,10 @@ func _close_selection_overlay() -> void:
 	var layout: VBoxContainer = null
 	if is_instance_valid(_selection_panel):
 		layout = _selection_panel.get_child(0) as VBoxContainer
+
+	var inventory_panel_was_moved := false
 	if is_instance_valid(_inventory_panel) and _inventory_panel.get_parent() == layout:
+		inventory_panel_was_moved = true
 		layout.remove_child(_inventory_panel)
 		if is_instance_valid(_inventory_panel_parent):
 			_inventory_panel_parent.add_child(_inventory_panel)
@@ -2689,7 +2696,7 @@ func _close_selection_overlay() -> void:
 			if _inventory_navigation_index >= 0 and _inventory_navigation_index < _inventory_navigation_parent.get_child_count():
 				_inventory_navigation_parent.move_child(_inventory_navigation, _inventory_navigation_index)
 
-	if is_instance_valid(_shared_inventory_wrapper):
+	if inventory_panel_was_moved and is_instance_valid(_shared_inventory_wrapper):
 		_shared_inventory_wrapper.custom_minimum_size = _shared_inventory_wrapper_saved_minimum_size
 		_shared_inventory_wrapper.size_flags_vertical = _shared_inventory_wrapper_saved_vertical_flags
 
