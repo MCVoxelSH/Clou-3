@@ -124,7 +124,7 @@ static func _get_combined_bounds(root: Node3D) -> Dictionary:
 	var pending: Array[Node] = [root]
 
 	while not pending.is_empty():
-		var current := pending.pop_back()
+		var current = pending.pop_back()
 		if current is VisualInstance3D:
 			var visual := current as VisualInstance3D
 			var relative_transform := _get_transform_relative_to(visual, root)
