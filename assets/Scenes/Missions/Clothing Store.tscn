@@ -23,7 +23,6 @@
 [ext_resource type="PackedScene" uid="uid://8futm6xbxjpu" path="res://Clou2/Scenes/moving_camera.tscn" id="22_pbrd7"]
 [ext_resource type="PackedScene" uid="uid://fcr4gciqu4va" path="res://assets/Scenes/Security/alarm_system.tscn" id="23_47mmh"]
 [ext_resource type="PackedScene" uid="uid://8p08jd806m8y" path="res://Clou2/Clou2_unpack_new_textures/models/Wände/Außenwände/W_A3_xxxx [Ziegel]_1836.glb" id="24_uqplm"]
-[ext_resource type="PackedScene" uid="uid://ciuintccu5d4i" path="res://Clou2/Clou2_unpack_new_textures/models/Türen/Tür_Panzer_1303.glb" id="24_wp7d4"]
 [ext_resource type="Texture2D" uid="uid://dt2ojpgitvqfk" path="res://Clou2/Clou2_unpack_new_textures/models/Türen/Tür_Panzer_1303_Image_0.png" id="25_4njke"]
 [ext_resource type="Texture2D" uid="uid://bxrpfmcnoml71" path="res://Clou2/Clou2_unpack_new_textures/models/Wände/Außenwände/W_A3_xxxx [Ziegel]_1836_1.png" id="25_pm1e4"]
 [ext_resource type="PackedScene" uid="uid://cmgndsjav5b7p" path="res://Clou2/Clou2_unpack_new_textures/models/Türen/Tür [Braun]_2090.glb" id="25_wcsr3"]
@@ -44,13 +43,14 @@
 [ext_resource type="PackedScene" uid="uid://dglc6nsknit5v" path="res://Clou2/Clou2_unpack_new_textures/models/Wände/Außenwände/W_A3_fOf [Ziegel]_1837.glb" id="36_262ex"]
 [ext_resource type="PackedScene" uid="uid://d2f6f5jama4tw" path="res://assets/Scenes/Tor.tscn" id="38_iyrtr"]
 [ext_resource type="PackedScene" uid="uid://b68ynepg0tq1m" path="res://Clou2/Clou2_unpack_new_textures/models/Wände/InnenWände/W_I2_o_Verschoben [Ziegel]_1195.glb" id="43_6wp30"]
+[ext_resource type="Texture2D" uid="uid://dfu6je625jjk" path="res://Clou2/Clou2_unpack_new_textures/models/Türen/Tür_Panzer_1303_1.png" id="43_pym66"]
 [ext_resource type="PackedScene" uid="uid://fpclcp5h68ru" path="res://Clou2/Scenes/Tür_Innen.tscn" id="44_6wp30"]
+[ext_resource type="Texture2D" uid="uid://dmxvq2hmt7bg5" path="res://Clou2/Clou2_unpack_new_textures/models/Türen/Tür_Panzer_1303_2.png" id="44_qvjqr"]
 [ext_resource type="Script" uid="uid://c5suh3mm71iue" path="res://assets/Scenes/toggling_light_barrier.gd" id="44_wcsr3"]
 [ext_resource type="PackedScene" uid="uid://fgr71u0vrow8" path="res://Clou2/Scenes/light_barrier.tscn" id="45_701lw"]
 [ext_resource type="Resource" uid="uid://kyftkiif2ysn" path="res://data/characters/CopDavidFalk_2634.tres" id="48_wcsr3"]
 [ext_resource type="PackedScene" uid="uid://c0xjv77cxudkr" path="res://Clou2/Scenes/laterne_[türkis].tscn" id="49_wcsr3"]
-
-[ext_resource type="Script" path="res://assets/scripts/mission_spawn_marker_visual.gd" id="spawn_marker_visual"]
+[ext_resource type="Script" uid="uid://h7ht8hrhgmhx" path="res://assets/scripts/mission_spawn_marker_visual.gd" id="spawn_marker_visual"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_sh0hn"]
 size = Vector3(0.25, 0.25, 0.001)
@@ -1015,7 +1015,7 @@ _surfaces = [{
 }]
 blend_shape_mode = 0
 
-[sub_resource type="ArrayMesh" id="ArrayMesh_wcsr3"]
+[sub_resource type="ArrayMesh" id="ArrayMesh_81sx3"]
 resource_name = "Tür_Panzer_1303_pPlaneShape25"
 _surfaces = [{
 "aabb": AABB(-3.3306692e-17, -0.15, -0.15, 1e-05, 0.3, 0.3),
@@ -1032,6 +1032,872 @@ _surfaces = [{
 }]
 blend_shape_mode = 0
 shadow_mesh = SubResource("ArrayMesh_e3q4g")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_v55sb"]
+resource_name = "lambert3_pCylinderShape1"
+cull_mode = 2
+albedo_texture = ExtResource("43_pym66")
+metadata/_gltf_primary_texture_coord = 0
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_2phtt"]
+_surfaces = [{
+"aabb": AABB(-0.0017224806, -0.028160138, 0.02770409, 0.01940939, 0.01004507, 0.074286334),
+"format": 34896613377,
+"index_count": 24,
+"index_data": PackedByteArray("AAABAAIAAAADAAEAAgABAAQAAgAEAAUAAQAGAAQAAQAHAAYAAwAHAAEAAwAIAAcA"),
+"name": "lambert3_pCylinderShape1",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 9,
+"vertex_data": PackedByteArray("egwAALrEAACA+f9/qtoAAAAA/3///wAAnakAACi8AACdqf//KLwAAHoM//+6xAAAH6P+/wAAAAD///9/AAAAAB+jAAAAAAAA")
+}]
+blend_shape_mode = 0
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_k5wru"]
+resource_name = "Tür_Panzer_1303_pCylinderShape1"
+_surfaces = [{
+"aabb": AABB(-0.0017224806, -0.028160138, 0.02770409, 0.01940939, 0.01004507, 0.074286334),
+"attribute_data": PackedByteArray("/1QAAP+pf3//qQAA/1QAAP9Uf3//qX9//6kAAP/+f3///gAA/6kAAP+pf3///n9//1R/f/+p//7/qX9//1R/f/9U//7/qf/+/6l/f//+//7//n9//6l/f/+p//7//v/+"),
+"format": 34896613399,
+"index_count": 24,
+"index_data": PackedByteArray("AAABAAIAAwAEAAUABgAHAAgACQAKAAsADAANAA4ADwAQABEAEgATABQAFQAWABcA"),
+"material": SubResource("StandardMaterial3D_v55sb"),
+"name": "lambert3_pCylinderShape1",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 24,
+"vertex_data": PackedByteArray("egwAALrEoiaA+f9/qtqiJgAA/3///6ImegwAALrEiyidqQAAKLyLKID5/3+q2osoAAD/f///ICOdqf//KLwgI3oM//+6xCAjAAD/f///5g+A+f9/qtrmD52p//8ovOYPnakAACi8jD////9/AACMP4D5/3+q2ow/nakAACi8ZjwfowAAAABmPP///38AAGY8gPn/f6raMgQfo/7/AAAyBJ2p//8ovDIEgPn/f6raqRH///9/AACpER+j/v8AAKkRfqvgs36r4LN+q+Cz0MJzqNDCc6jQwnOoV0/YU1dP2FNXT9hTNl0dSzZdHUs2XR1L2b1vu9m9b7vZvW+7CucJsgrnCbIK5wmyFFsKWhRbCloUWwpauMhN7rjITe64yE3u")
+}]
+blend_shape_mode = 0
+shadow_mesh = SubResource("ArrayMesh_2phtt")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_klocu"]
+resource_name = "lambert3_pCylinderShape2"
+cull_mode = 2
+albedo_texture = ExtResource("43_pym66")
+metadata/_gltf_primary_texture_coord = 0
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_leayn"]
+_surfaces = [{
+"aabb": AABB(-0.018824967, -0.028160138, 0.02770409, 0.019391183, 0.010045072, 0.074286334),
+"format": 34896613377,
+"index_count": 24,
+"index_data": PackedByteArray("AAABAAIAAAACAAMAAQAEAAIAAQAFAAQAAgAEAAYAAgAGAAcAAwACAAcAAwAHAAgA"),
+"name": "lambert3_pCylinderShape2",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 9,
+"vertex_data": PackedByteArray("hPMAALrEAAD///9///8AAH4G/3+q2gAAYVYAACi8AABhVv7/KLwAAITz/v+6xAAA31z//wAAAAAAAP9/AAAAAN9cAAAAAAAA")
+}]
+blend_shape_mode = 0
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_x7mhb"]
+resource_name = "Tür_Panzer_1303_pCylinderShape2"
+_surfaces = [{
+"aabb": AABB(-0.018824967, -0.028160138, 0.02770409, 0.019391183, 0.010045072, 0.074286334),
+"attribute_data": PackedByteArray("/1QAAP+pAAD/qX9//1QAAP+pf3//VH9//6kAAP/+AAD//n9//6kAAP/+f3//qX9//1R/f/+pf3//qf/+/1R/f/+p//7/VP/+/6l/f//+f3///v/+/6l/f//+//7/qf/+"),
+"format": 34896613399,
+"index_count": 24,
+"index_data": PackedByteArray("AAABAAIAAwAEAAUABgAHAAgACQAKAAsADAANAA4ADwAQABEAEgATABQAFQAWABcA"),
+"material": SubResource("StandardMaterial3D_klocu"),
+"name": "lambert3_pCylinderShape2",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 24,
+"vertex_data": PackedByteArray("hPMAALrEsd////9///+x334G/3+q2rHfhPMAALrEd+1+Bv9/qtp37WFWAAAovHft////f///3tuE8/7/usTe22FW/v8ovN7b////f///v9JhVv7/KLy/0n4G/3+q2r/SYVYAACi8evt+Bv9/qtp6+wAA/38AAHr7YVYAACi8O+4AAP9/AAA77t9cAAAAADvufgb/f6ra+b9hVv7/KLz5v99c//8AAPm/fgb/f6ra9sPfXP//AAD2wwAA/38AAPbDk7GPqZOxj6mTsY+pQ6KQuEOikLhDopC4h1P+TodT/k6HU/5O+j2MVPo9jFT6PYxU36RYpt+kWKbfpFimCTehEQk3oREJN6ERUUL1Q1FC9UNRQvVDAxkVTgMZFU4DGRVO")
+}]
+blend_shape_mode = 0
+shadow_mesh = SubResource("ArrayMesh_leayn")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ck8qf"]
+resource_name = "lambert3_pPlaneShape3"
+cull_mode = 2
+albedo_texture = ExtResource("43_pym66")
+metadata/_gltf_primary_texture_coord = 0
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_hg6qe"]
+_surfaces = [{
+"aabb": AABB(-0.09020102, 0.020452967, -0.2742984, 0.003703259, 0.026700476, 0.25595942),
+"format": 34896613377,
+"index_count": 6,
+"index_data": PackedByteArray("AAABAAIAAAADAAEA"),
+"name": "lambert3_pPlaneShape3",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 4,
+"vertex_data": PackedByteArray("AAAOH///AAD/////AAAAAF/9AADFAAAADQIv6GT/AAA=")
+}]
+blend_shape_mode = 0
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_xujtf"]
+resource_name = "Tür_Panzer_1303_pPlaneShape3"
+_surfaces = [{
+"aabb": AABB(-0.09020102, 0.020452967, -0.2742984, 0.003703259, 0.026700476, 0.25595942),
+"attribute_data": PackedByteArray("AAAAAP/+fxn//gAAAAAAAAAAfxn//n8Z"),
+"format": 34896613399,
+"index_count": 6,
+"index_data": PackedByteArray("AAABAAIAAwAEAAUA"),
+"material": SubResource("StandardMaterial3D_ck8qf"),
+"name": "lambert3_pPlaneShape3",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 6,
+"vertex_data": PackedByteArray("AAAOH///lUD/////AACVQF/9AADFAJVAAAAOH///lUANAi/oZP+VQP////8AAJVAvICdAbyAnQG8gJ0BwX6uAMF+rgDBfq4A")
+}]
+blend_shape_mode = 0
+shadow_mesh = SubResource("ArrayMesh_hg6qe")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_55h5q"]
+resource_name = "lambert3_pPlaneShape4"
+cull_mode = 2
+albedo_texture = ExtResource("43_pym66")
+metadata/_gltf_primary_texture_coord = 0
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_sljl7"]
+_surfaces = [{
+"aabb": AABB(-0.14448328, 0.020452967, -0.27390948, 0.05794756, 0.0032392014, 0.2555705),
+"format": 34896613377,
+"index_count": 6,
+"index_data": PackedByteArray("AAABAAIAAAACAAMA"),
+"name": "lambert3_pPlaneShape4",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 4,
+"vertex_data": PackedByteArray("ze//////AAD//wAAYQAAAIwhAAAAAAAAAAD+/5X/AAA=")
+}]
+blend_shape_mode = 0
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_hrm1y"]
+resource_name = "Tür_Panzer_1303_pPlaneShape4"
+_surfaces = [{
+"aabb": AABB(-0.14448328, 0.020452967, -0.27390948, 0.05794756, 0.0032392014, 0.2555705),
+"attribute_data": PackedByteArray("AAAAAP/+AAD//v/+AAAAAP/+//4AAP/+"),
+"format": 34896613399,
+"index_count": 6,
+"index_data": PackedByteArray("AAABAAIAAwAEAAUA"),
+"material": SubResource("StandardMaterial3D_55h5q"),
+"name": "lambert3_pPlaneShape4",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 6,
+"vertex_data": PackedByteArray("ze//////sdT//wAAYQCx1IwhAAAAALHUze//////VdSMIQAAAABV1AAA/v+V/1XUGlW3VRpVt1UaVbdVqVTvValU71WpVO9V")
+}]
+blend_shape_mode = 0
+shadow_mesh = SubResource("ArrayMesh_sljl7")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_7jgbh"]
+resource_name = "lambert3_pPlaneShape5"
+cull_mode = 2
+albedo_texture = ExtResource("43_pym66")
+metadata/_gltf_primary_texture_coord = 0
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_g2s6d"]
+_surfaces = [{
+"aabb": AABB(-0.14448328, 0.020452967, -0.27467906, 0.007632479, 0.026700476, 0.25592968),
+"format": 34896613377,
+"index_count": 6,
+"index_data": PackedByteArray("AAABAAIAAAADAAEA"),
+"name": "lambert3_pPlaneShape5",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 4,
+"vertex_data": PackedByteArray("AAEv6GT/AAC4/gAAxQAAAP////8AAAAAAAAOH///AAA=")
+}]
+blend_shape_mode = 0
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_lsqtl"]
+resource_name = "Tür_Panzer_1303_pPlaneShape5"
+_surfaces = [{
+"aabb": AABB(-0.14448328, 0.020452967, -0.27467906, 0.007632479, 0.026700476, 0.25592968),
+"attribute_data": PackedByteArray("AAAAAP/+Lhf//gAAAAAAAAAALhf//i4X"),
+"format": 34896613399,
+"index_count": 6,
+"index_data": PackedByteArray("AAABAAIAAwAEAAUA"),
+"material": SubResource("StandardMaterial3D_7jgbh"),
+"name": "lambert3_pPlaneShape5",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 6,
+"vertex_data": PackedByteArray("AAEv6GT/SgC4/gAAxQBKAP////8AAEoAAAEv6GT/VwAAAA4f//9XALj+AADFAFcAsv8xv7L/Mr+y/zK/Qz9tgEM/bYBDP22A")
+}]
+blend_shape_mode = 0
+shadow_mesh = SubResource("ArrayMesh_g2s6d")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_0jnh2"]
+resource_name = "lambert3_pPlaneShape6"
+cull_mode = 2
+albedo_texture = ExtResource("43_pym66")
+metadata/_gltf_primary_texture_coord = 0
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_0e56c"]
+_surfaces = [{
+"aabb": AABB(-0.1444534, 0.04467018, -0.27467906, 0.057955638, 0.0024832636, 0.2557354),
+"format": 34896613377,
+"index_count": 6,
+"index_data": PackedByteArray("AAABAAIAAAACAAMA"),
+"name": "lambert3_pPlaneShape6",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 4,
+"vertex_data": PackedByteArray("AAAAAJX/AACUIf//AAAAAP////9hAAAAxe8AAP//AAA=")
+}]
+blend_shape_mode = 0
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_qkqvp"]
+resource_name = "Tür_Panzer_1303_pPlaneShape6"
+_surfaces = [{
+"aabb": AABB(-0.1444534, 0.04467018, -0.27467906, 0.057955638, 0.0024832636, 0.2557354),
+"attribute_data": PackedByteArray("AAAAAP/+AAD//v/+AAAAAP/+//4AAP/+"),
+"format": 34896613399,
+"index_count": 6,
+"index_data": PackedByteArray("AAABAAIAAwAEAAUA"),
+"material": SubResource("StandardMaterial3D_0jnh2"),
+"name": "lambert3_pPlaneShape6",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 6,
+"vertex_data": PackedByteArray("AAAAAJX/ZtSUIf//AABm1P////9hAGbUAAAAAJX/w9T/////YQDD1MXvAAD//8PU5NVgK+TVYCvk1WArrNXwKqzV8Cqs1fAq")
+}]
+blend_shape_mode = 0
+shadow_mesh = SubResource("ArrayMesh_0e56c")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_07ptc"]
+resource_name = "lambert3_pPlaneShape7"
+cull_mode = 2
+albedo_texture = ExtResource("44_qvjqr")
+metadata/_gltf_primary_texture_coord = 0
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_ge7p3"]
+_surfaces = [{
+"aabb": AABB(-0.1444833, 0.023692166, -0.019354064, 0.054311983, 0.020978013, 0.001015082),
+"format": 34896613377,
+"index_count": 6,
+"index_data": PackedByteArray("AAABAAIAAAACAAMA"),
+"name": "lambert3_pPlaneShape7",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 4,
+"vertex_data": PackedByteArray("JAD//wAAAAAAAAAAfpgAANv/AAD//wAA/////4BnAAA=")
+}]
+blend_shape_mode = 0
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_t2yaf"]
+resource_name = "Tür_Panzer_1303_pPlaneShape7"
+_surfaces = [{
+"aabb": AABB(-0.1444833, 0.023692166, -0.019354064, 0.054311983, 0.020978013, 0.001015082),
+"attribute_data": PackedByteArray("AAAAAP/+AAD//v/+AAAAAP/+//4AAP/+"),
+"format": 34896613399,
+"index_count": 6,
+"index_data": PackedByteArray("AAABAAIAAwAEAAUA"),
+"material": SubResource("StandardMaterial3D_07ptc"),
+"name": "lambert3_pPlaneShape7",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 6,
+"vertex_data": PackedByteArray("JAD//wAAYv8AAAAAfphi/9v/AAD//2L/JAD//wAAYv/b/wAA//9i//////+AZ2L/dj+dwHY/ncB2P53Adj+dwHY/ncB2P53A")
+}]
+blend_shape_mode = 0
+shadow_mesh = SubResource("ArrayMesh_ge7p3")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_oygo7"]
+resource_name = "lambert3_pPlaneShape8"
+cull_mode = 2
+albedo_texture = ExtResource("43_pym66")
+metadata/_gltf_primary_texture_coord = 0
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_yby32"]
+_surfaces = [{
+"aabb": AABB(-0.097547956, 0.15818873, -0.2805735, 0.0040754676, 0.029510736, 0.25557998),
+"format": 34896613377,
+"index_count": 6,
+"index_data": PackedByteArray("AAABAAIAAAADAAEA"),
+"name": "lambert3_pPlaneShape8",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 4,
+"vertex_data": PackedByteArray("//+wJf//AAAAAJ/5AAAAAAAAAAAAAAAA////////AAA=")
+}]
+blend_shape_mode = 0
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_syjgt"]
+resource_name = "Tür_Panzer_1303_pPlaneShape8"
+_surfaces = [{
+"aabb": AABB(-0.097547956, 0.15818873, -0.2805735, 0.0040754676, 0.029510736, 0.25557998),
+"attribute_data": PackedByteArray("AAAAAP/+fxn//gAAAAAAAAAAfxn//n8Z"),
+"format": 34896613399,
+"index_count": 6,
+"index_data": PackedByteArray("AAABAAIAAwAEAAUA"),
+"material": SubResource("StandardMaterial3D_oygo7"),
+"name": "lambert3_pPlaneShape8",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 6,
+"vertex_data": PackedByteArray("//+wJf//WD8AAJ/5AABYPwAAAAAAAFg///+wJf//WT////////9ZPwAAn/kAAFk/EYEfAhGBHwIRgR8CLoBdAC6AXQAugF0A")
+}]
+blend_shape_mode = 0
+shadow_mesh = SubResource("ArrayMesh_yby32")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_y0j16"]
+resource_name = "lambert3_pPlaneShape9"
+cull_mode = 2
+albedo_texture = ExtResource("43_pym66")
+metadata/_gltf_primary_texture_coord = 0
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_st22e"]
+_surfaces = [{
+"aabb": AABB(-0.14459945, 0.15818873, -0.2805735, 0.051126964, 0.004344955, 0.25557998),
+"format": 34896613377,
+"index_count": 6,
+"index_data": PackedByteArray("AAABAAIAAAACAAMA"),
+"name": "lambert3_pPlaneShape9",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 4,
+"vertex_data": PackedByteArray("////////AACX6wAAAAAAAGcUAAAAAAAAAAD/////AAA=")
+}]
+blend_shape_mode = 0
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_8c8kc"]
+resource_name = "Tür_Panzer_1303_pPlaneShape9"
+_surfaces = [{
+"aabb": AABB(-0.14459945, 0.15818873, -0.2805735, 0.051126964, 0.004344955, 0.25557998),
+"attribute_data": PackedByteArray("AAAAAP/+AAD//v/+AAAAAP/+//4AAP/+"),
+"format": 34896613399,
+"index_count": 6,
+"index_data": PackedByteArray("AAABAAIAAwAEAAUA"),
+"material": SubResource("StandardMaterial3D_y0j16"),
+"name": "lambert3_pPlaneShape9",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 6,
+"vertex_data": PackedByteArray("////////T9WX6wAAAABP1WcUAAAAAE/V////////jdRnFAAAAACN1AAA/////43UBlZZVQZWWVUGVllVH1XMVR9VzFUfVcxV")
+}]
+blend_shape_mode = 0
+shadow_mesh = SubResource("ArrayMesh_st22e")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_s0inw"]
+resource_name = "lambert3_pPlaneShape10"
+cull_mode = 2
+albedo_texture = ExtResource("43_pym66")
+metadata/_gltf_primary_texture_coord = 0
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_2thd0"]
+_surfaces = [{
+"aabb": AABB(-0.14459945, 0.15818873, -0.2805735, 0.0040753335, 0.029510736, 0.25557998),
+"format": 34896613377,
+"index_count": 6,
+"index_data": PackedByteArray("AAABAAIAAAADAAEA"),
+"name": "lambert3_pPlaneShape10",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 4,
+"vertex_data": PackedByteArray("AAD/////AAD//wAAAAAAAP//n/kAAAAAAACwJf//AAA=")
+}]
+blend_shape_mode = 0
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_tj07w"]
+resource_name = "Tür_Panzer_1303_pPlaneShape10"
+_surfaces = [{
+"aabb": AABB(-0.14459945, 0.15818873, -0.2805735, 0.0040753335, 0.029510736, 0.25557998),
+"attribute_data": PackedByteArray("AAAAAP/+fxn//gAAAAAAAAAAfxn//n8Z"),
+"format": 34896613399,
+"index_count": 6,
+"index_data": PackedByteArray("AAABAAIAAwAEAAUA"),
+"material": SubResource("StandardMaterial3D_s0inw"),
+"name": "lambert3_pPlaneShape10",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 6,
+"vertex_data": PackedByteArray("AAD/////FAD//wAAAAAUAP//n/kAABQAAAD/////fAAAALAl//98AP//AAAAAHwAiT8XgIk/F4CJPxeAwz+LgMM/i4DDP4uA")
+}]
+blend_shape_mode = 0
+shadow_mesh = SubResource("ArrayMesh_2thd0")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ch3ii"]
+resource_name = "lambert3_pPlaneShape11"
+cull_mode = 2
+albedo_texture = ExtResource("43_pym66")
+metadata/_gltf_primary_texture_coord = 0
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_ijblf"]
+_surfaces = [{
+"aabb": AABB(-0.14459944, 0.18696468, -0.2805735, 0.05112695, 0.00073479116, 0.25557998),
+"format": 34896613377,
+"index_count": 6,
+"index_data": PackedByteArray("AAABAAIAAAACAAMA"),
+"name": "lambert3_pPlaneShape11",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 4,
+"vertex_data": PackedByteArray("AAD/////AABnFAAAAAAAAJfrAAAAAAAA////////AAA=")
+}]
+blend_shape_mode = 0
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_yhx0r"]
+resource_name = "Tür_Panzer_1303_pPlaneShape11"
+_surfaces = [{
+"aabb": AABB(-0.14459944, 0.18696468, -0.2805735, 0.05112695, 0.00073479116, 0.25557998),
+"attribute_data": PackedByteArray("//7//gAA//4AAAAA//7//gAAAAD//gAA"),
+"format": 34896613399,
+"index_count": 6,
+"index_data": PackedByteArray("AAABAAIAAwAEAAUA"),
+"material": SubResource("StandardMaterial3D_ch3ii"),
+"name": "lambert3_pPlaneShape11",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 6,
+"vertex_data": PackedByteArray("AAD/////xdVnFAAAAADF1ZfrAAAAAMXVAAD/////BtWX6wAAAAAG1f///////wbVQKruqkCq7qpAqu6qKKt6qiireqooq3qq")
+}]
+blend_shape_mode = 0
+shadow_mesh = SubResource("ArrayMesh_ijblf")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_sd28n"]
+resource_name = "lambert3_pPlaneShape12"
+cull_mode = 2
+albedo_texture = ExtResource("44_qvjqr")
+metadata/_gltf_primary_texture_coord = 0
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_o725y"]
+_surfaces = [{
+"aabb": AABB(-0.14459945, 0.16253369, -0.02499352, 0.051126964, 0.025165781, 1e-05),
+"format": 34896613377,
+"index_count": 6,
+"index_data": PackedByteArray("AAABAAIAAAADAAEA"),
+"name": "lambert3_pPlaneShape12",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 4,
+"vertex_data": PackedByteArray("AAD//0kAAAD//wAAAAAAAAAAAABJAAAA/////0kAAAA=")
+}]
+blend_shape_mode = 0
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_jsa2c"]
+resource_name = "Tür_Panzer_1303_pPlaneShape12"
+_surfaces = [{
+"aabb": AABB(-0.14459945, 0.16253369, -0.02499352, 0.051126964, 0.025165781, 1e-05),
+"attribute_data": PackedByteArray("AAAAAP/+//7//gAAAAAAAAAA//7//v/+"),
+"format": 34896613399,
+"index_count": 6,
+"index_data": PackedByteArray("AAABAAIAAwAEAAUA"),
+"material": SubResource("StandardMaterial3D_sd28n"),
+"name": "lambert3_pPlaneShape12",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 6,
+"vertex_data": PackedByteArray("AAD//0kA/z///wAAAAD/PwAAAABJAP8/AAD//0kA/z//////SQD/P///AAAAAP8//3//f/9//3//f/9//3//f/9//3//f/9/")
+}]
+blend_shape_mode = 0
+shadow_mesh = SubResource("ArrayMesh_o725y")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_r6msc"]
+resource_name = "lambert3_pPlaneShape13"
+cull_mode = 2
+albedo_texture = ExtResource("43_pym66")
+metadata/_gltf_primary_texture_coord = 0
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_30qxj"]
+_surfaces = [{
+"aabb": AABB(-0.0965932, 0.025405575, -0.026584068, 0.010281093, 0.15904593, 0.033579104),
+"format": 34896613377,
+"index_count": 6,
+"index_data": PackedByteArray("AAABAAIAAAADAAEA"),
+"name": "lambert3_pPlaneShape13",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 4,
+"vertex_data": PackedByteArray("YR6Z/ADgAAD//wAAGwEAAPvW6gH//wAAAAD//wAAAAA=")
+}]
+blend_shape_mode = 0
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_if1ij"]
+resource_name = "Tür_Panzer_1303_pPlaneShape13"
+_surfaces = [{
+"aabb": AABB(-0.0965932, 0.025405575, -0.026584068, 0.010281093, 0.15904593, 0.033579104),
+"attribute_data": PackedByteArray("AAAAAP/+/zL//gAAAAAAAAAA/zL//v8y"),
+"format": 34896613399,
+"index_count": 6,
+"index_data": PackedByteArray("AAABAAIAAwAEAAUA"),
+"material": SubResource("StandardMaterial3D_r6msc"),
+"name": "lambert3_pPlaneShape13",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 6,
+"vertex_data": PackedByteArray("YR6Z/ADgTSz//wAAGwFNLPvW6gH//00sYR6Z/ADgPSsAAP//AAA9K///AAAbAT0ru6t1V7urdVe7q3VXEK3JVRCtyVUQrclV")
+}]
+blend_shape_mode = 0
+shadow_mesh = SubResource("ArrayMesh_30qxj")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_32am8"]
+resource_name = "lambert3_pPlaneShape14"
+cull_mode = 2
+albedo_texture = ExtResource("43_pym66")
+metadata/_gltf_primary_texture_coord = 0
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_kmgk8"]
+_surfaces = [{
+"aabb": AABB(-0.15020198, 0.026595758, 0.0024247076, 0.062242635, 0.15733224, 0.0045703277),
+"format": 34896613377,
+"index_count": 6,
+"index_data": PackedByteArray("AAABAAIAAAACAAMA"),
+"name": "lambert3_pPlaneShape14",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 4,
+"vertex_data": PackedByteArray("geFq/fAUAAD//wAA//8AAAAAAACi5QAAXyz//wAAAAA=")
+}]
+blend_shape_mode = 0
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_s37wa"]
+resource_name = "Tür_Panzer_1303_pPlaneShape14"
+_surfaces = [{
+"aabb": AABB(-0.15020198, 0.026595758, 0.0024247076, 0.062242635, 0.15733224, 0.0045703277),
+"attribute_data": PackedByteArray("AAAAAP/+AAD//v9UAAAAAP/+/1QAAP9U"),
+"format": 34896613399,
+"index_count": 6,
+"index_data": PackedByteArray("AAABAAIAAwAEAAUA"),
+"material": SubResource("StandardMaterial3D_32am8"),
+"name": "lambert3_pPlaneShape14",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 6,
+"vertex_data": PackedByteArray("geFq/fAUEL7//wAA//8QvgAAAACi5RC+geFq/fAUycIAAAAAouXJwl8s//8AAMnCQ4ElgkOBJYJDgSWCE4EYghOBGIITgRiC")
+}]
+blend_shape_mode = 0
+shadow_mesh = SubResource("ArrayMesh_kmgk8")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_yk5ay"]
+resource_name = "lambert3_pPlaneShape15"
+cull_mode = 2
+albedo_texture = ExtResource("43_pym66")
+metadata/_gltf_primary_texture_coord = 0
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_1v6ha"]
+_surfaces = [{
+"aabb": AABB(-0.15020198, 0.025405582, -0.026909148, 0.010788858, 0.15852831, 0.033433586),
+"format": 34896613377,
+"index_count": 6,
+"index_data": PackedByteArray("AAABAAIAAAADAAEA"),
+"name": "lambert3_pPlaneShape15",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 4,
+"vertex_data": PackedByteArray("/////+ofAAAAAOwB//8AABUnAAAAAAAA/v/8/5rgAAA=")
+}]
+blend_shape_mode = 0
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_dujbl"]
+resource_name = "Tür_Panzer_1303_pPlaneShape15"
+_surfaces = [{
+"aabb": AABB(-0.15020198, 0.025405582, -0.026909148, 0.010788858, 0.15852831, 0.033433586),
+"attribute_data": PackedByteArray("AAAAAP/+vz///gAAAAAAAAAAvz///r8/"),
+"format": 34896613399,
+"index_count": 6,
+"index_data": PackedByteArray("AAABAAIAAwAEAAUA"),
+"material": SubResource("StandardMaterial3D_yk5ay"),
+"name": "lambert3_pPlaneShape15",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 6,
+"vertex_data": PackedByteArray("/////+offCcAAOwB//98JxUnAAAAAHwn/////+ofqSn+//z/muCpKQAA7AH//6kp4lWCq+JVgqviVYKrpVdarKVXWqylV1qs")
+}]
+blend_shape_mode = 0
+shadow_mesh = SubResource("ArrayMesh_1v6ha")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_2tp7b"]
+resource_name = "lambert3_pPlaneShape17"
+cull_mode = 2
+albedo_texture = ExtResource("43_pym66")
+metadata/_gltf_primary_texture_coord = 0
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_2mwwe"]
+_surfaces = [{
+"aabb": AABB(-0.13941313, 0.18234229, -0.026584068, 0.044039987, 0.0021092296, 0.029382639),
+"format": 34896613377,
+"index_count": 6,
+"index_data": PackedByteArray("AAABAAIAAAADAAEA"),
+"name": "lambert3_pPlaneShape17",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 4,
+"vertex_data": PackedByteArray("AAAswXshAAD//wAA//8AAAAAdMC9/AAA5/j//wAAAAA=")
+}]
+blend_shape_mode = 0
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_26nq7"]
+resource_name = "Tür_Panzer_1303_pPlaneShape17"
+_surfaces = [{
+"aabb": AABB(-0.13941313, 0.18234229, -0.026584068, 0.044039987, 0.0021092296, 0.029382639),
+"attribute_data": PackedByteArray("AAAAAP/+//7//gAAAAAAAAAA//7//v/+"),
+"format": 34896613399,
+"index_count": 6,
+"index_data": PackedByteArray("AAABAAIAAwAEAAUA"),
+"material": SubResource("StandardMaterial3D_2tp7b"),
+"name": "lambert3_pPlaneShape17",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 6,
+"vertex_data": PackedByteArray("AAAswXsh0Sn//wAA///RKQAAdMC9/NEpAAAswXshei3n+P//AAB6Lf//AAD//3otK6ukqSurpKkrq6Sptqo6qbaqOqm2qjqp")
+}]
+blend_shape_mode = 0
+shadow_mesh = SubResource("ArrayMesh_2mwwe")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_slhsc"]
+resource_name = "lambert3_pPlaneShape18"
+cull_mode = 2
+albedo_texture = ExtResource("43_pym66")
+metadata/_gltf_primary_texture_coord = 0
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_p7n30"]
+_surfaces = [{
+"aabb": AABB(-0.15020198, 0.025405575, -0.026909148, 0.06388987, 0.0011901911, 0.033904184),
+"format": 34896613377,
+"index_count": 6,
+"index_data": PackedByteArray("AAABAAIAAAADAAEA"),
+"name": "lambert3_pPlaneShape18",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 4,
+"vertex_data": PackedByteArray("//8AAI0DAAAAAP//cfwAAGX5/v///wAAmQYAAAAAAAA=")
+}]
+blend_shape_mode = 0
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_vlv76"]
+resource_name = "Tür_Panzer_1303_pPlaneShape18"
+_surfaces = [{
+"aabb": AABB(-0.15020198, 0.025405575, -0.026909148, 0.06388987, 0.0011901911, 0.033904184),
+"attribute_data": PackedByteArray("AAAAAP/+//7//gAAAAAAAAAA//7//v/+"),
+"format": 34896613399,
+"index_count": 6,
+"index_data": PackedByteArray("AAABAAIAAwAEAAUA"),
+"material": SubResource("StandardMaterial3D_slhsc"),
+"name": "lambert3_pPlaneShape18",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 6,
+"vertex_data": PackedByteArray("//8AAI0DTyoAAP//cfxPKmX5/v///08q//8AAI0DTyqZBgAAAABPKgAA//9x/E8q1yo519cqOdfXKjnX1yo519cqOdfXKjnX")
+}]
+blend_shape_mode = 0
+shadow_mesh = SubResource("ArrayMesh_p7n30")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_8cry4"]
+resource_name = "lambert3_pPlaneShape19"
+cull_mode = 2
+albedo_texture = ExtResource("43_pym66")
+metadata/_gltf_primary_texture_coord = 0
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_c8vlv"]
+_surfaces = [{
+"aabb": AABB(-0.0965932, 0.022598019, -0.29887873, 0.010281093, 0.15904586, 0.0336532),
+"format": 34896613377,
+"index_count": 6,
+"index_data": PackedByteArray("AAABAAIAAAACAAMA"),
+"name": "lambert3_pPlaneShape19",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 4,
+"vertex_data": PackedByteArray("YR5fA4TfAAD71g7+//8AAP////+sAQAAAAAAAAAAAAA=")
+}]
+blend_shape_mode = 0
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_w4h8e"]
+resource_name = "Tür_Panzer_1303_pPlaneShape19"
+_surfaces = [{
+"aabb": AABB(-0.0965932, 0.022598019, -0.29887873, 0.010281093, 0.15904586, 0.0336532),
+"attribute_data": PackedByteArray("AAD/Mv/+/zL//gAAAAD/Mv/+AAAAAAAA"),
+"format": 34896613399,
+"index_count": 6,
+"index_data": PackedByteArray("AAABAAIAAwAEAAUA"),
+"material": SubResource("StandardMaterial3D_8cry4"),
+"name": "lambert3_pPlaneShape19",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 6,
+"vertex_data": PackedByteArray("YR5fA4TfSiz71g7+//9KLP////+sAUosYR5fA4TfOiv/////rAE6KwAAAAAAADorhii9K4YovSuGKL0rMioSLTIqEi0yKhIt")
+}]
+blend_shape_mode = 0
+shadow_mesh = SubResource("ArrayMesh_c8vlv")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_fa4pa"]
+resource_name = "lambert3_pPlaneShape20"
+cull_mode = 2
+albedo_texture = ExtResource("43_pym66")
+metadata/_gltf_primary_texture_coord = 0
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_6jnyw"]
+_surfaces = [{
+"aabb": AABB(-0.15020198, 0.023107918, -0.26986971, 0.062242635, 0.15733029, 0.0046441853),
+"format": 34896613377,
+"index_count": 6,
+"index_data": PackedByteArray("AAABAAIAAAADAAEA"),
+"name": "lambert3_pPlaneShape20",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 4,
+"vertex_data": PackedByteArray("geGUAqYUAAAAAP//DuYAAP///v///wAAXywAAAAAAAA=")
+}]
+blend_shape_mode = 0
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_gulvy"]
+resource_name = "Tür_Panzer_1303_pPlaneShape20"
+_surfaces = [{
+"aabb": AABB(-0.15020198, 0.023107918, -0.26986971, 0.062242635, 0.15733029, 0.0046441853),
+"attribute_data": PackedByteArray("AAAAAP/+//7//gAAAAAAAAAA//7//v/+"),
+"format": 34896613399,
+"index_count": 6,
+"index_data": PackedByteArray("AAABAAIAAwAEAAUA"),
+"material": SubResource("StandardMaterial3D_fa4pa"),
+"name": "lambert3_pPlaneShape20",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 6,
+"vertex_data": PackedByteArray("geGUAqYU7kEAAP//DubuQf///v///+5BgeGUAqYUND1fLAAAAAA0PQAA//8O5jQ9LQKz/i0Cs/4tArP+IALk/iAC5P4gAuT+")
+}]
+blend_shape_mode = 0
+shadow_mesh = SubResource("ArrayMesh_6jnyw")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_71qkm"]
+resource_name = "lambert3_pPlaneShape21"
+cull_mode = 2
+albedo_texture = ExtResource("43_pym66")
+metadata/_gltf_primary_texture_coord = 0
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_yc78t"]
+_surfaces = [{
+"aabb": AABB(-0.15020198, 0.023107918, -0.29912916, 0.010788858, 0.15853617, 0.03343302),
+"format": 34896613377,
+"index_count": 6,
+"index_data": PackedByteArray("AAABAAIAAAACAAMA"),
+"name": "lambert3_pPlaneShape21",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 4,
+"vertex_data": PackedByteArray("//8CAFgfAAAVJ///AAAAAAAADP7//wAA/v8AAArgAAA=")
+}]
+blend_shape_mode = 0
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_go1wv"]
+resource_name = "Tür_Panzer_1303_pPlaneShape21"
+_surfaces = [{
+"aabb": AABB(-0.15020198, 0.023107918, -0.29912916, 0.010788858, 0.15853617, 0.03343302),
+"attribute_data": PackedByteArray("AAAAAP/+AAD//r8/AAAAAP/+vz8AAL8/"),
+"format": 34896613399,
+"index_count": 6,
+"index_data": PackedByteArray("AAABAAIAAwAEAAUA"),
+"material": SubResource("StandardMaterial3D_71qkm"),
+"name": "lambert3_pPlaneShape21",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 6,
+"vertex_data": PackedByteArray("//8CAFgff9gVJ///AAB/2AAADP7//3/Y//8CAFgfU9YAAAz+//9T1v7/AAAK4FPWeNTj1XjU49V41OPVoNOm16DTpteg06bX")
+}]
+blend_shape_mode = 0
+shadow_mesh = SubResource("ArrayMesh_yc78t")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_jhb13"]
+resource_name = "lambert3_pPlaneShape23"
+cull_mode = 2
+albedo_texture = ExtResource("43_pym66")
+metadata/_gltf_primary_texture_coord = 0
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_x0rwo"]
+_surfaces = [{
+"aabb": AABB(-0.13941313, 0.022598008, -0.29887873, 0.044039987, 0.0020954404, 0.02938363),
+"format": 34896613377,
+"index_count": 6,
+"index_data": PackedByteArray("AAABAAIAAAACAAMA"),
+"name": "lambert3_pPlaneShape23",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 4,
+"vertex_data": PackedByteArray("AAAEP3shAAAAAEs+u/wAAP///////wAA5/gAAAAAAAA=")
+}]
+blend_shape_mode = 0
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_cj5hb"]
+resource_name = "Tür_Panzer_1303_pPlaneShape23"
+_surfaces = [{
+"aabb": AABB(-0.13941313, 0.022598008, -0.29887873, 0.044039987, 0.0020954404, 0.02938363),
+"attribute_data": PackedByteArray("AAAAAP/+AAD//v/+AAAAAP/+//4AAP/+"),
+"format": 34896613399,
+"index_count": 6,
+"index_data": PackedByteArray("AAABAAIAAwAEAAUA"),
+"material": SubResource("StandardMaterial3D_jhb13"),
+"name": "lambert3_pPlaneShape23",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 6,
+"vertex_data": PackedByteArray("AAAEP3shL9YAAEs+u/wv1v///////y/WAAAEP3shh9L///////+H0uf4AAAAAIfSpinR1KYp0dSmKdHUPSlF1T0pRdU9KUXV")
+}]
+blend_shape_mode = 0
+shadow_mesh = SubResource("ArrayMesh_x0rwo")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_cc5tj"]
+resource_name = "lambert3_pPlaneShape24"
+cull_mode = 2
+albedo_texture = ExtResource("43_pym66")
+metadata/_gltf_primary_texture_coord = 0
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_atwrk"]
+_surfaces = [{
+"aabb": AABB(-0.15020198, 0.180438, -0.29912916, 0.06388987, 0.0012060851, 0.03390363),
+"format": 34896613377,
+"index_count": 6,
+"index_data": PackedByteArray("AAABAAIAAAACAAMA"),
+"name": "lambert3_pPlaneShape24",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 4,
+"vertex_data": PackedByteArray("///z/40DAABl+QAA//8AAAAACwBx/AAAmQb//wAAAAA=")
+}]
+blend_shape_mode = 0
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_awcei"]
+resource_name = "Tür_Panzer_1303_pPlaneShape24"
+_surfaces = [{
+"aabb": AABB(-0.15020198, 0.180438, -0.29912916, 0.06388987, 0.0012060851, 0.03390363),
+"attribute_data": PackedByteArray("AAAAAP/+AAD//v/+AAAAAP/+//4AAP/+"),
+"format": 34896613399,
+"index_count": 6,
+"index_data": PackedByteArray("AAABAAIAAwAEAAUA"),
+"material": SubResource("StandardMaterial3D_cc5tj"),
+"name": "lambert3_pPlaneShape24",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 6,
+"vertex_data": PackedByteArray("///z/40DrNVl+QAA//+s1QAACwBx/KzV///z/40DrNUAAAsAcfys1ZkG//8AAKzVw6jVqsOo1arDqNWqw6jVqsOo1arDqNWq")
+}]
+blend_shape_mode = 0
+shadow_mesh = SubResource("ArrayMesh_atwrk")
+
+[sub_resource type="Animation" id="Animation_1wlsb"]
+resource_name = "Take 001"
+length = 1.6666667
+tracks/0/type = "rotation_3d"
+tracks/0/imported = true
+tracks/0/enabled = true
+tracks/0/path = NodePath("Z_up_to_Y_up/Tuer_Panzer/group6/pPlane25/pPlane25_rotatePivot/pPlane25_rotatePivot_rz")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = PackedFloat32Array(0, 1, -3.5527137e-15, -9.8607613e-32, 2.3509887e-38, 1, 0.033333335, 1, -2.1372261e-15, 5.3122075e-24, 0.06264378, 0.998036, 0.06666667, 1, -1.794079e-15, 2.657695e-24, 0.12788014, 0.9917897, 0.1, 1, -1.8145925e-15, 0, 0.195063, 0.9807907, 0.13333334, 1, -2.2211436e-15, 0, 0.26342976, 0.96467865, 0.16666667, 1, -3.766512e-15, 0, 0.3321203, 0.9432371, 0.26666668, 1, -2.0990336e-15, -8.6876374e-16, 0.52905494, 0.8485877, 0.3, 1, -2.084728e-15, -1.7363467e-15, 0.58824563, 0.8086823, 0.33333334, 1, -1.7397894e-15, 0, 0.64312196, 0.76576376, 0.36666667, 1, -2.351488e-15, 0, 0.69258654, 0.7213348, 0.4, 1, -2.4092594e-15, 1.4072416e-15, 0.73705834, 0.6758292, 0.43333334, 1, -2.4092592e-15, 1.4072404e-15, 0.7370583, 0.6758292, 0.46666667, 1, -2.351488e-15, 0, 0.69258654, 0.7213348, 0.5, 1, -1.7397894e-15, 0, 0.64312196, 0.76576376, 0.53333336, 1, -2.084728e-15, 0, 0.5882455, 0.8086823, 0.56666666, 1, -2.0990336e-15, 0, 0.5290549, 0.84858763, 0.6666667, 1, -3.766512e-15, 0, 0.3321203, 0.94323707, 0.7, 1, -2.2211432e-15, 0, 0.26342973, 0.9646786, 0.73333335, 1, -1.8145925e-15, -2.7018464e-16, 0.19506295, 0.98079073, 0.76666665, 1, -1.7940793e-15, -2.7016516e-16, 0.12788019, 0.9917897, 0.8, 1, -2.1372261e-15, 5.312207e-24, 0.062643774, 0.998036, 0.8333333, 1, -3.5527137e-15, -9.8607613e-32, 2.3509887e-38, 1, 0.8666667, 1, -3.5625524e-15, -1.9739665e-32, -0.06065535, 0.9981588, 0.9, 1, -1.4264697e-15, -1.0055042e-24, -0.123621844, 0.9923295, 0.93333334, 1, -7.3216e-16, -1.0055675e-24, -0.18831298, 0.9821091, 0.96666664, 1, -1.838981e-15, 0, -0.2540459, 0.9671922, 1, 1, -1.874985e-15, 0, -0.3200586, 0.94739777, 1.1, 1, -2.6781666e-15, 0, -0.51003045, 0.8601563, 1.1333333, 1, -2.0478893e-15, 0, -0.56764805, 0.8232714, 1.1666666, 1, -1.7004605e-15, 0, -0.6214238, 0.7834746, 1.2, 1, -2.4061345e-15, -1.9441824e-15, -0.67033225, 0.7420611, 1.2333333, 1, -2.4830826e-15, -2.4223012e-15, -0.7147036, 0.6994275, 1.2666667, 1, -2.4830824e-15, -2.422301e-15, -0.7147036, 0.6994274, 1.3, 1, -2.4061345e-15, -1.9441824e-15, -0.6703323, 0.74206114, 1.3333334, 1, -1.7004605e-15, 0, -0.6214238, 0.7834746, 1.3666667, 1, -2.0478893e-15, 0, -0.56764805, 0.8232714, 1.4, 1, -2.0701902e-15, 0, -0.5100305, 0.8601563, 1.5, 1, -1.8749851e-15, -2.7939456e-23, -0.3200586, 0.94739777, 1.5333333, 1, -1.838981e-15, -5.594534e-24, -0.2540459, 0.9671922, 1.5666667, 1, -7.3215776e-16, -1.0055679e-24, -0.18831286, 0.9821091, 1.6, 1, -1.4264666e-15, -1.0055041e-24, -0.12362188, 0.9923295, 1.6333333, 1, -3.5625524e-15, -1.9739698e-32, -0.060655337, 0.9981588, 1.6666667, 1, -3.5527137e-15, -9.8607613e-32, 2.3509887e-38, 1)
+tracks/1/type = "position_3d"
+tracks/1/imported = true
+tracks/1/enabled = true
+tracks/1/path = NodePath("Z_up_to_Y_up/Tuer_Panzer/group6/pPlane25/pPlane25_rotatePivot/pPlane25_rotatePivot_rz/pPlane25_rotatePivot_ry")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = PackedFloat32Array(0, 1, -1.99197e-40, -0.004236456, -3.010183e-17, 0.1, 1, -0.0016149394, -0.0038998907, -1.5050917e-17, 0.4, 1, -0.0042081308, 0.00036554574, -2.2824666e-17, 0.5, 1, -0.0041727354, -0.00073200994, -1.1288187e-17, 0.9, 1, 0.0010363368, -0.004094288, -1.2040759e-17, 1.2333333, 1, 0.0042237695, 9.1383146e-05, -2.9359747e-17, 1.3333334, 1, 0.004125205, -0.0009644926, -1.1288186e-17, 1.6666667, 1, -1.99197e-40, -0.004236456, -3.010183e-17)
+tracks/2/type = "scale_3d"
+tracks/2/imported = true
+tracks/2/enabled = true
+tracks/2/path = NodePath("Z_up_to_Y_up/Tuer_Panzer/group6/pPlane25/pPlane25_rotatePivot/pPlane25_rotatePivot_rz/pPlane25_rotatePivot_ry/pPlane25_rotatePivot_rx/pPlane25_scalePivotTranslate/pPlane25_scalePivot")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = PackedFloat32Array(0, 1, 1, -0.8094465, 0.40572107)
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_h21px"]
+_data = {
+&"Take 001": SubResource("Animation_1wlsb")
+}
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_jn282"]
 size = Vector3(0.04463246, 0.044632465, 0.34952408)
@@ -1099,25 +1965,25 @@ size = Vector3(1, 1, 0.001)
 [sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_wcsr3"]
 points = PackedVector3Array(-2.0950406, 1.0007652, 0.39005506, -2.0931768, -0.00032691067, 0.38913864, -1.0928897, 0.9999812, 0.38913864, -1.0928897, -3.2932963e-05, -2.083128e-08)
 
-[sub_resource type="SphereMesh" id="SphereMesh_GetawaySpawn"]
-radius = 0.06
-height = 0.12
-radial_segments = 16
-rings = 8
-
 [sub_resource type="SphereMesh" id="SphereMesh_BurglarSpawn"]
 radius = 0.025
 height = 0.05
 radial_segments = 12
 rings = 6
 
-[sub_resource type="StandardMaterial3D" id="Material_GetawaySpawn"]
-shading_mode = 2
-albedo_color = Color(0.05, 0.65, 1, 1)
-
 [sub_resource type="StandardMaterial3D" id="Material_BurglarSpawn"]
 shading_mode = 2
 albedo_color = Color(1, 0.55, 0.1, 1)
+
+[sub_resource type="SphereMesh" id="SphereMesh_GetawaySpawn"]
+radius = 0.06
+height = 0.12
+radial_segments = 16
+rings = 8
+
+[sub_resource type="StandardMaterial3D" id="Material_GetawaySpawn"]
+shading_mode = 2
+albedo_color = Color(0.05, 0.65, 1, 1)
 
 [node name="ClothingStore" type="Node3D" unique_id=364052259]
 script = ExtResource("1_virej")
@@ -3839,9 +4705,6 @@ object_material = 0
 related_objects = [NodePath("../../../..")]
 metadata/_edit_group_ = true
 
-[node name="CollisionShape3D" parent="Inside/Floor0/Interactables/Tor_Klein [Rotbraun]_176/Area3D" parent_id_path=PackedInt32Array(240671488, 1461490372) index="0" unique_id=61461900]
-debug_color = Color(0.78686124, 0.42805904, 0.16226679, 0.41960785)
-
 [node name="Tür [Schwarzes Glas]" parent="Inside/Floor0/Interactables" unique_id=772259822 instance=ExtResource("44_6wp30")]
 transform = Transform3D(0.1, 0, 0, 0, 0.1, 0, 0, 0, 0.1, -1.0565933, 0.12845169, 0.864752)
 animation_end = 5
@@ -4501,6 +5364,9 @@ debug_color = Color(0.78686124, 0.42805904, 0.16226679, 0.41960785)
 
 [node name="MovingCamera" parent="Inside/Floor0" unique_id=1060649190 instance=ExtResource("22_pbrd7")]
 transform = Transform3D(-0.95712984, 0.09987892, -0.27189526, -0.08659153, 0.7970861, 0.59762496, 0.27641413, 0.59554845, -0.75426596, -0.36187294, 0.5770412, 1.1459838)
+
+[node name="OmniLight3D" type="OmniLight3D" parent="Inside/Floor0" unique_id=2131046286]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5231873, 0.63047695, 1.762691)
 
 [node name="Floor1" type="Node3D" parent="Inside" unique_id=985500314]
 
@@ -6464,11 +7330,191 @@ animation_end = 8
 [node name="CollisionShape3D" parent="Inside/Floor1/Interactables/Tür [Panzer]/Area3D" parent_id_path=PackedInt32Array(232370107, 1625466342) index="0" unique_id=260253587]
 shape = SubResource("BoxShape3D_3hg32")
 
-[node name="Tür_Panzer_1303" parent="Inside/Floor1/Interactables/Tür [Panzer]" unique_id=489688141 instance=ExtResource("24_wp7d4")]
-transform = Transform3D(-4.371139e-07, 0, 10, 0, 10, 0, -10, 0, -4.371139e-07, 0.15882611, 0.24815452, -6.94251e-09)
+[node name="Tür_Panzer_1303" type="Node3D" parent="Inside/Floor1/Interactables/Tür [Panzer]" unique_id=395168281]
+transform = Transform3D(-4.371139e-07, 0, 10, 0, 10, 0, -10, 0, -4.371139e-07, 0.22015452, 0, -9.62326e-09)
 
-[node name="pPlaneShape25" parent="Inside/Floor1/Interactables/Tür [Panzer]/Tür_Panzer_1303/Z_up_to_Y_up/Tuer_Panzer/group6/pPlane25/pPlane25_rotatePivot/pPlane25_rotatePivot_rz/pPlane25_rotatePivot_ry/pPlane25_rotatePivot_rx/pPlane25_scalePivotTranslate/pPlane25_scalePivot/pPlane25_pivot" parent_id_path=PackedInt32Array(489688141, 45543833) index="0" unique_id=1247130128]
-mesh = SubResource("ArrayMesh_wcsr3")
+[node name="Z_up_to_Y_up" type="Node3D" parent="Inside/Floor1/Interactables/Tür [Panzer]/Tür_Panzer_1303" unique_id=1998514955]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0, 0)
+
+[node name="Tuer_Panzer" type="Node3D" parent="Inside/Floor1/Interactables/Tür [Panzer]/Tür_Panzer_1303/Z_up_to_Y_up" unique_id=1056068136]
+transform = Transform3D(-1, -1.2246469e-16, -5.3531012e-24, 1.2246469e-16, -1, -4.371139e-08, 0, -4.371139e-08, 1, -0.118257046, 0.104076214, 0.14606707)
+
+[node name="group6" type="Node3D" parent="Inside/Floor1/Interactables/Tür [Panzer]/Tür_Panzer_1303/Z_up_to_Y_up/Tuer_Panzer" unique_id=1656555103]
+
+[node name="pPlane25" type="Node3D" parent="Inside/Floor1/Interactables/Tür [Panzer]/Tür_Panzer_1303/Z_up_to_Y_up/Tuer_Panzer/group6" unique_id=44356117]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.12015396, 0.1597426, -0.09038393)
+
+[node name="pPlane25_rotatePivot" type="Node3D" parent="Inside/Floor1/Interactables/Tür [Panzer]/Tür_Panzer_1303/Z_up_to_Y_up/Tuer_Panzer/group6/pPlane25" unique_id=700307096]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.004236456, -0.056621704)
+
+[node name="pPlane25_rotatePivot_rz" type="Node3D" parent="Inside/Floor1/Interactables/Tür [Panzer]/Tür_Panzer_1303/Z_up_to_Y_up/Tuer_Panzer/group6/pPlane25/pPlane25_rotatePivot" unique_id=1470832976]
+transform = Transform3D(1, -4.7019774e-38, -1.9721523e-31, 4.7019774e-38, 1, 7.1054274e-15, 1.9721523e-31, -7.1054274e-15, 1, 0, 0, 0)
+
+[node name="pPlane25_rotatePivot_ry" type="Node3D" parent="Inside/Floor1/Interactables/Tür [Panzer]/Tür_Panzer_1303/Z_up_to_Y_up/Tuer_Panzer/group6/pPlane25/pPlane25_rotatePivot/pPlane25_rotatePivot_rz" unique_id=1375780490]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.99197e-40, -0.004236456, -3.010183e-17)
+
+[node name="pPlane25_rotatePivot_rx" type="Node3D" parent="Inside/Floor1/Interactables/Tür [Panzer]/Tür_Panzer_1303/Z_up_to_Y_up/Tuer_Panzer/group6/pPlane25/pPlane25_rotatePivot/pPlane25_rotatePivot_rz/pPlane25_rotatePivot_ry" unique_id=712707748]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, 0)
+
+[node name="pPlane25_scalePivotTranslate" type="Node3D" parent="Inside/Floor1/Interactables/Tür [Panzer]/Tür_Panzer_1303/Z_up_to_Y_up/Tuer_Panzer/group6/pPlane25/pPlane25_rotatePivot/pPlane25_rotatePivot_rz/pPlane25_rotatePivot_ry/pPlane25_rotatePivot_rx" unique_id=1542349863]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5532275e-17, 0.13955821)
+
+[node name="pPlane25_scalePivot" type="Node3D" parent="Inside/Floor1/Interactables/Tür [Panzer]/Tür_Panzer_1303/Z_up_to_Y_up/Tuer_Panzer/group6/pPlane25/pPlane25_rotatePivot/pPlane25_rotatePivot_rz/pPlane25_rotatePivot_ry/pPlane25_rotatePivot_rx/pPlane25_scalePivotTranslate" unique_id=1715675903]
+transform = Transform3D(-1, 0, 3.5469263e-08, 0, -0.8094466, 0, -8.742278e-08, 0, -0.40572107, 0, -1.5532273e-17, -0.13955821)
+
+[node name="pPlane25_pivot" type="Node3D" parent="Inside/Floor1/Interactables/Tür [Panzer]/Tür_Panzer_1303/Z_up_to_Y_up/Tuer_Panzer/group6/pPlane25/pPlane25_rotatePivot/pPlane25_rotatePivot_rz/pPlane25_rotatePivot_ry/pPlane25_rotatePivot_rx/pPlane25_scalePivotTranslate/pPlane25_scalePivot" unique_id=1938484933]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5532273e-17, 0.13955821)
+
+[node name="pPlaneShape25" type="MeshInstance3D" parent="Inside/Floor1/Interactables/Tür [Panzer]/Tür_Panzer_1303/Z_up_to_Y_up/Tuer_Panzer/group6/pPlane25/pPlane25_rotatePivot/pPlane25_rotatePivot_rz/pPlane25_rotatePivot_ry/pPlane25_rotatePivot_rx/pPlane25_scalePivotTranslate/pPlane25_scalePivot/pPlane25_pivot" unique_id=853175644]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.0940816e-23, -0.26135242)
+mesh = SubResource("ArrayMesh_81sx3")
+skeleton = NodePath("")
+
+[node name="pCylinder1" type="Node3D" parent="Inside/Floor1/Interactables/Tür [Panzer]/Tür_Panzer_1303/Z_up_to_Y_up/Tuer_Panzer/group6/pPlane25/pPlane25_rotatePivot/pPlane25_rotatePivot_rz/pPlane25_rotatePivot_ry/pPlane25_rotatePivot_rx/pPlane25_scalePivotTranslate/pPlane25_scalePivot/pPlane25_pivot" unique_id=2055414877]
+
+[node name="pCylinderShape1" type="MeshInstance3D" parent="Inside/Floor1/Interactables/Tür [Panzer]/Tür_Panzer_1303/Z_up_to_Y_up/Tuer_Panzer/group6/pPlane25/pPlane25_rotatePivot/pPlane25_rotatePivot_rz/pPlane25_rotatePivot_ry/pPlane25_rotatePivot_rx/pPlane25_scalePivotTranslate/pPlane25_scalePivot/pPlane25_pivot/pCylinder1" unique_id=947580315]
+mesh = SubResource("ArrayMesh_k5wru")
+skeleton = NodePath("")
+
+[node name="pCylinder2" type="Node3D" parent="Inside/Floor1/Interactables/Tür [Panzer]/Tür_Panzer_1303/Z_up_to_Y_up/Tuer_Panzer/group6/pPlane25/pPlane25_rotatePivot/pPlane25_rotatePivot_rz/pPlane25_rotatePivot_ry/pPlane25_rotatePivot_rx/pPlane25_scalePivotTranslate/pPlane25_scalePivot/pPlane25_pivot" unique_id=1323171193]
+
+[node name="pCylinderShape2" type="MeshInstance3D" parent="Inside/Floor1/Interactables/Tür [Panzer]/Tür_Panzer_1303/Z_up_to_Y_up/Tuer_Panzer/group6/pPlane25/pPlane25_rotatePivot/pPlane25_rotatePivot_rz/pPlane25_rotatePivot_ry/pPlane25_rotatePivot_rx/pPlane25_scalePivotTranslate/pPlane25_scalePivot/pPlane25_pivot/pCylinder2" unique_id=1131463044]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.0940816e-23, -0.26135242)
+mesh = SubResource("ArrayMesh_x7mhb")
+skeleton = NodePath("")
+
+[node name="snapper" type="Node3D" parent="Inside/Floor1/Interactables/Tür [Panzer]/Tür_Panzer_1303/Z_up_to_Y_up/Tuer_Panzer/group6" unique_id=1709699920]
+
+[node name="snapperShape" type="Node3D" parent="Inside/Floor1/Interactables/Tür [Panzer]/Tür_Panzer_1303/Z_up_to_Y_up/Tuer_Panzer/group6/snapper" unique_id=361487043]
+
+[node name="pPlane3" type="Node3D" parent="Inside/Floor1/Interactables/Tür [Panzer]/Tür_Panzer_1303/Z_up_to_Y_up/Tuer_Panzer/group6" unique_id=1975981872]
+
+[node name="pPlaneShape3" type="MeshInstance3D" parent="Inside/Floor1/Interactables/Tür [Panzer]/Tür_Panzer_1303/Z_up_to_Y_up/Tuer_Panzer/group6/pPlane3" unique_id=794301074]
+mesh = SubResource("ArrayMesh_xujtf")
+skeleton = NodePath("")
+
+[node name="pPlane4" type="Node3D" parent="Inside/Floor1/Interactables/Tür [Panzer]/Tür_Panzer_1303/Z_up_to_Y_up/Tuer_Panzer/group6" unique_id=585697662]
+
+[node name="pPlaneShape4" type="MeshInstance3D" parent="Inside/Floor1/Interactables/Tür [Panzer]/Tür_Panzer_1303/Z_up_to_Y_up/Tuer_Panzer/group6/pPlane4" unique_id=877940222]
+mesh = SubResource("ArrayMesh_hrm1y")
+skeleton = NodePath("")
+
+[node name="pPlane5" type="Node3D" parent="Inside/Floor1/Interactables/Tür [Panzer]/Tür_Panzer_1303/Z_up_to_Y_up/Tuer_Panzer/group6" unique_id=2054906641]
+
+[node name="pPlaneShape5" type="MeshInstance3D" parent="Inside/Floor1/Interactables/Tür [Panzer]/Tür_Panzer_1303/Z_up_to_Y_up/Tuer_Panzer/group6/pPlane5" unique_id=600786895]
+mesh = SubResource("ArrayMesh_lsqtl")
+skeleton = NodePath("")
+
+[node name="pPlane6" type="Node3D" parent="Inside/Floor1/Interactables/Tür [Panzer]/Tür_Panzer_1303/Z_up_to_Y_up/Tuer_Panzer/group6" unique_id=1653658383]
+
+[node name="pPlaneShape6" type="MeshInstance3D" parent="Inside/Floor1/Interactables/Tür [Panzer]/Tür_Panzer_1303/Z_up_to_Y_up/Tuer_Panzer/group6/pPlane6" unique_id=963615437]
+mesh = SubResource("ArrayMesh_qkqvp")
+skeleton = NodePath("")
+
+[node name="pPlane7" type="Node3D" parent="Inside/Floor1/Interactables/Tür [Panzer]/Tür_Panzer_1303/Z_up_to_Y_up/Tuer_Panzer/group6" unique_id=1083894773]
+
+[node name="pPlaneShape7" type="MeshInstance3D" parent="Inside/Floor1/Interactables/Tür [Panzer]/Tür_Panzer_1303/Z_up_to_Y_up/Tuer_Panzer/group6/pPlane7" unique_id=1472363893]
+mesh = SubResource("ArrayMesh_t2yaf")
+skeleton = NodePath("")
+
+[node name="group3" type="Node3D" parent="Inside/Floor1/Interactables/Tür [Panzer]/Tür_Panzer_1303/Z_up_to_Y_up/Tuer_Panzer/group6" unique_id=640583910]
+
+[node name="pPlane8" type="Node3D" parent="Inside/Floor1/Interactables/Tür [Panzer]/Tür_Panzer_1303/Z_up_to_Y_up/Tuer_Panzer/group6/group3" unique_id=1281008421]
+
+[node name="pPlaneShape8" type="MeshInstance3D" parent="Inside/Floor1/Interactables/Tür [Panzer]/Tür_Panzer_1303/Z_up_to_Y_up/Tuer_Panzer/group6/group3/pPlane8" unique_id=112940988]
+mesh = SubResource("ArrayMesh_syjgt")
+skeleton = NodePath("")
+
+[node name="pPlane9" type="Node3D" parent="Inside/Floor1/Interactables/Tür [Panzer]/Tür_Panzer_1303/Z_up_to_Y_up/Tuer_Panzer/group6/group3" unique_id=426437627]
+
+[node name="pPlaneShape9" type="MeshInstance3D" parent="Inside/Floor1/Interactables/Tür [Panzer]/Tür_Panzer_1303/Z_up_to_Y_up/Tuer_Panzer/group6/group3/pPlane9" unique_id=1096895955]
+mesh = SubResource("ArrayMesh_8c8kc")
+skeleton = NodePath("")
+
+[node name="pPlane10" type="Node3D" parent="Inside/Floor1/Interactables/Tür [Panzer]/Tür_Panzer_1303/Z_up_to_Y_up/Tuer_Panzer/group6/group3" unique_id=1930216545]
+
+[node name="pPlaneShape10" type="MeshInstance3D" parent="Inside/Floor1/Interactables/Tür [Panzer]/Tür_Panzer_1303/Z_up_to_Y_up/Tuer_Panzer/group6/group3/pPlane10" unique_id=1502007695]
+mesh = SubResource("ArrayMesh_tj07w")
+skeleton = NodePath("")
+
+[node name="pPlane11" type="Node3D" parent="Inside/Floor1/Interactables/Tür [Panzer]/Tür_Panzer_1303/Z_up_to_Y_up/Tuer_Panzer/group6/group3" unique_id=69870262]
+
+[node name="pPlaneShape11" type="MeshInstance3D" parent="Inside/Floor1/Interactables/Tür [Panzer]/Tür_Panzer_1303/Z_up_to_Y_up/Tuer_Panzer/group6/group3/pPlane11" unique_id=888847614]
+mesh = SubResource("ArrayMesh_yhx0r")
+skeleton = NodePath("")
+
+[node name="pPlane12" type="Node3D" parent="Inside/Floor1/Interactables/Tür [Panzer]/Tür_Panzer_1303/Z_up_to_Y_up/Tuer_Panzer/group6/group3" unique_id=961171173]
+
+[node name="pPlaneShape12" type="MeshInstance3D" parent="Inside/Floor1/Interactables/Tür [Panzer]/Tür_Panzer_1303/Z_up_to_Y_up/Tuer_Panzer/group6/group3/pPlane12" unique_id=97571811]
+mesh = SubResource("ArrayMesh_jsa2c")
+skeleton = NodePath("")
+
+[node name="group4" type="Node3D" parent="Inside/Floor1/Interactables/Tür [Panzer]/Tür_Panzer_1303/Z_up_to_Y_up/Tuer_Panzer/group6" unique_id=159315144]
+
+[node name="pPlane13" type="Node3D" parent="Inside/Floor1/Interactables/Tür [Panzer]/Tür_Panzer_1303/Z_up_to_Y_up/Tuer_Panzer/group6/group4" unique_id=176443636]
+
+[node name="pPlaneShape13" type="MeshInstance3D" parent="Inside/Floor1/Interactables/Tür [Panzer]/Tür_Panzer_1303/Z_up_to_Y_up/Tuer_Panzer/group6/group4/pPlane13" unique_id=628631167]
+mesh = SubResource("ArrayMesh_if1ij")
+skeleton = NodePath("")
+
+[node name="pPlane14" type="Node3D" parent="Inside/Floor1/Interactables/Tür [Panzer]/Tür_Panzer_1303/Z_up_to_Y_up/Tuer_Panzer/group6/group4" unique_id=1631325853]
+
+[node name="pPlaneShape14" type="MeshInstance3D" parent="Inside/Floor1/Interactables/Tür [Panzer]/Tür_Panzer_1303/Z_up_to_Y_up/Tuer_Panzer/group6/group4/pPlane14" unique_id=1201226366]
+mesh = SubResource("ArrayMesh_s37wa")
+skeleton = NodePath("")
+
+[node name="pPlane15" type="Node3D" parent="Inside/Floor1/Interactables/Tür [Panzer]/Tür_Panzer_1303/Z_up_to_Y_up/Tuer_Panzer/group6/group4" unique_id=30801280]
+
+[node name="pPlaneShape15" type="MeshInstance3D" parent="Inside/Floor1/Interactables/Tür [Panzer]/Tür_Panzer_1303/Z_up_to_Y_up/Tuer_Panzer/group6/group4/pPlane15" unique_id=1018607410]
+mesh = SubResource("ArrayMesh_dujbl")
+skeleton = NodePath("")
+
+[node name="pPlane17" type="Node3D" parent="Inside/Floor1/Interactables/Tür [Panzer]/Tür_Panzer_1303/Z_up_to_Y_up/Tuer_Panzer/group6/group4" unique_id=197131874]
+
+[node name="pPlaneShape17" type="MeshInstance3D" parent="Inside/Floor1/Interactables/Tür [Panzer]/Tür_Panzer_1303/Z_up_to_Y_up/Tuer_Panzer/group6/group4/pPlane17" unique_id=1713759595]
+mesh = SubResource("ArrayMesh_26nq7")
+skeleton = NodePath("")
+
+[node name="pPlane18" type="Node3D" parent="Inside/Floor1/Interactables/Tür [Panzer]/Tür_Panzer_1303/Z_up_to_Y_up/Tuer_Panzer/group6/group4" unique_id=208726617]
+
+[node name="pPlaneShape18" type="MeshInstance3D" parent="Inside/Floor1/Interactables/Tür [Panzer]/Tür_Panzer_1303/Z_up_to_Y_up/Tuer_Panzer/group6/group4/pPlane18" unique_id=1407790281]
+mesh = SubResource("ArrayMesh_vlv76")
+skeleton = NodePath("")
+
+[node name="group5" type="Node3D" parent="Inside/Floor1/Interactables/Tür [Panzer]/Tür_Panzer_1303/Z_up_to_Y_up/Tuer_Panzer/group6" unique_id=1704587165]
+
+[node name="pPlane19" type="Node3D" parent="Inside/Floor1/Interactables/Tür [Panzer]/Tür_Panzer_1303/Z_up_to_Y_up/Tuer_Panzer/group6/group5" unique_id=1239200151]
+
+[node name="pPlaneShape19" type="MeshInstance3D" parent="Inside/Floor1/Interactables/Tür [Panzer]/Tür_Panzer_1303/Z_up_to_Y_up/Tuer_Panzer/group6/group5/pPlane19" unique_id=536618262]
+mesh = SubResource("ArrayMesh_w4h8e")
+skeleton = NodePath("")
+
+[node name="pPlane20" type="Node3D" parent="Inside/Floor1/Interactables/Tür [Panzer]/Tür_Panzer_1303/Z_up_to_Y_up/Tuer_Panzer/group6/group5" unique_id=451142690]
+
+[node name="pPlaneShape20" type="MeshInstance3D" parent="Inside/Floor1/Interactables/Tür [Panzer]/Tür_Panzer_1303/Z_up_to_Y_up/Tuer_Panzer/group6/group5/pPlane20" unique_id=1648226129]
+mesh = SubResource("ArrayMesh_gulvy")
+skeleton = NodePath("")
+
+[node name="pPlane21" type="Node3D" parent="Inside/Floor1/Interactables/Tür [Panzer]/Tür_Panzer_1303/Z_up_to_Y_up/Tuer_Panzer/group6/group5" unique_id=228258845]
+
+[node name="pPlaneShape21" type="MeshInstance3D" parent="Inside/Floor1/Interactables/Tür [Panzer]/Tür_Panzer_1303/Z_up_to_Y_up/Tuer_Panzer/group6/group5/pPlane21" unique_id=1934905055]
+mesh = SubResource("ArrayMesh_go1wv")
+skeleton = NodePath("")
+
+[node name="pPlane23" type="Node3D" parent="Inside/Floor1/Interactables/Tür [Panzer]/Tür_Panzer_1303/Z_up_to_Y_up/Tuer_Panzer/group6/group5" unique_id=1644984637]
+
+[node name="pPlaneShape23" type="MeshInstance3D" parent="Inside/Floor1/Interactables/Tür [Panzer]/Tür_Panzer_1303/Z_up_to_Y_up/Tuer_Panzer/group6/group5/pPlane23" unique_id=375559668]
+mesh = SubResource("ArrayMesh_cj5hb")
+skeleton = NodePath("")
+
+[node name="pPlane24" type="Node3D" parent="Inside/Floor1/Interactables/Tür [Panzer]/Tür_Panzer_1303/Z_up_to_Y_up/Tuer_Panzer/group6/group5" unique_id=666266591]
+
+[node name="pPlaneShape24" type="MeshInstance3D" parent="Inside/Floor1/Interactables/Tür [Panzer]/Tür_Panzer_1303/Z_up_to_Y_up/Tuer_Panzer/group6/group5/pPlane24" unique_id=957327416]
+mesh = SubResource("ArrayMesh_awcei")
+skeleton = NodePath("")
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="Inside/Floor1/Interactables/Tür [Panzer]/Tür_Panzer_1303" unique_id=1365935052]
+libraries/ = SubResource("AnimationLibrary_h21px")
 
 [node name="Schaukasten" type="Node3D" parent="Inside/Floor1" unique_id=1424270411 groups=["Interactable"]]
 transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, -2.3149357, 0.8, 1.7993042)
@@ -7781,6 +8827,9 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.06097611, -3.7252903e-09, 
 shape = SubResource("BoxShape3D_k5wru")
 debug_color = Color(0.78686124, 0.42805904, 0.16226679, 0.41960785)
 
+[node name="OmniLight3D" type="OmniLight3D" parent="Inside/Floor1" unique_id=848995456]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5231873, 1.2285974, 1.762691)
+
 [node name="Floor2" type="Node3D" parent="Inside" unique_id=2062668456]
 
 [node name="Dach" type="Node3D" parent="Inside/Floor2" unique_id=547240238]
@@ -8420,35 +9469,35 @@ transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, -2.5
 [node name="MissionStart" type="Node3D" parent="." unique_id=532028066]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6490604, 0, 0)
 
-[node name="BurglarSpawns" type="Node3D" parent="MissionStart"]
-transform = Transform3D(-4.371139e-8, 0, 1, 0, 1, 0, -1, 0, -4.371139e-8, -9.6165058e-9, 0, -0.22)
+[node name="BurglarSpawns" type="Node3D" parent="MissionStart" unique_id=873377365]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -9.616506e-09, 0, -0.22)
 
-[node name="Burglar1Spawn" type="MeshInstance3D" parent="MissionStart/BurglarSpawns"]
-position = Vector3(0, 0, -0.12)
+[node name="Burglar1Spawn" type="MeshInstance3D" parent="MissionStart/BurglarSpawns" unique_id=1459301732]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.12)
 mesh = SubResource("SphereMesh_BurglarSpawn")
 surface_material_override/0 = SubResource("Material_BurglarSpawn")
 script = ExtResource("spawn_marker_visual")
 
-[node name="Burglar2Spawn" type="MeshInstance3D" parent="MissionStart/BurglarSpawns"]
-position = Vector3(0, 0, -0.04)
+[node name="Burglar2Spawn" type="MeshInstance3D" parent="MissionStart/BurglarSpawns" unique_id=1980884627]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.04)
 mesh = SubResource("SphereMesh_BurglarSpawn")
 surface_material_override/0 = SubResource("Material_BurglarSpawn")
 script = ExtResource("spawn_marker_visual")
 
-[node name="Burglar3Spawn" type="MeshInstance3D" parent="MissionStart/BurglarSpawns"]
-position = Vector3(0, 0, 0.04)
+[node name="Burglar3Spawn" type="MeshInstance3D" parent="MissionStart/BurglarSpawns" unique_id=636590709]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.04)
 mesh = SubResource("SphereMesh_BurglarSpawn")
 surface_material_override/0 = SubResource("Material_BurglarSpawn")
 script = ExtResource("spawn_marker_visual")
 
-[node name="Burglar4Spawn" type="MeshInstance3D" parent="MissionStart/BurglarSpawns"]
-position = Vector3(0, 0, 0.12)
+[node name="Burglar4Spawn" type="MeshInstance3D" parent="MissionStart/BurglarSpawns" unique_id=1901024780]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.12)
 mesh = SubResource("SphereMesh_BurglarSpawn")
 surface_material_override/0 = SubResource("Material_BurglarSpawn")
 script = ExtResource("spawn_marker_visual")
 
 [node name="GetawayVehicleSpawn" type="MeshInstance3D" parent="MissionStart" unique_id=542208337]
-transform = Transform3D(-4.371139e-8, 0, 1, 0, 1, 0, -1, 0, -4.371139e-8, 0, 0, 0)
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 0, 0, 0)
 mesh = SubResource("SphereMesh_GetawaySpawn")
 surface_material_override/0 = SubResource("Material_GetawaySpawn")
 script = ExtResource("spawn_marker_visual")
@@ -8689,7 +9738,6 @@ radius = 5.0
 [editable path="Inside/Floor0/Wände/W_I2_o_Verschoben [Ziegel]_1195"]
 [editable path="Inside/Floor0/Interactables/Kasse_430/Visual"]
 [editable path="Inside/Floor0/Interactables/Tor_Klein [Rotbraun]_176"]
-[editable path="Inside/Floor0/Interactables/Tor_Klein [Rotbraun]_176/Tor_Klein [Rotbraun]_175"]
 [editable path="Inside/Floor0/Interactables/Tür [Schwarzes Glas]"]
 [editable path="Inside/Floor0/Interactables/LightBarrier"]
 [editable path="Inside/Floor0/Interactables/LightBarrier/Spotlight"]
@@ -8904,7 +9952,6 @@ radius = 5.0
 [editable path="Inside/Floor1/Interactables/MovingCamera3"]
 [editable path="Inside/Floor1/Interactables/MovingCamera3/cone ohne cone_2695"]
 [editable path="Inside/Floor1/Interactables/Tür [Panzer]"]
-[editable path="Inside/Floor1/Interactables/Tür [Panzer]/Tür_Panzer_1303"]
 [editable path="Inside/Floor1/Schaukasten/Visual"]
 [editable path="Inside/Floor1/Schaukasten5/Visual"]
 [editable path="Inside/Floor1/Schaukasten6/Visual"]
