@@ -190,6 +190,12 @@ var _modal_body: VBoxContainer
 var _modal_footer: HBoxContainer
 
 func _ready() -> void:
+	# The pre-heist menu must always receive GUI input, even when it was
+	# opened from a paused mission scene.
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	get_tree().paused = false
+	Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
+
 	var restore_previous_setup := Global.return_to_pre_heist
 	Global.return_to_pre_heist = false
 
