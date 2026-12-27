@@ -288,8 +288,83 @@ func _ready() -> void:
 	#since burglars are outside everytime we can call this method at the start
 	enable_spring_arm()
 	await get_tree().physics_frame
+	_snap_selected_vehicle_to_ground()
 	_snap_burglars_to_ground()
 	floor_visibility_check.change_visibility(active_burglar, null, false)
+
+
+func _snap_selected_vehicle_to_ground() -> void:
+	if not is_instance_valid(selected_car) or selected_car.is_queued_for_deletion():
+		return
+
+	var world := get_world_3d()
+	if world == null:
+		return
+
+	var ground_collision_mask = left_click_collision_layers
+	if ground_collision_mask == 0:
+		ground_collision_mask = 0xFFFFFFFF
+
+	var query_position := selected_car.global_position
+	var query := PhysicsRayQueryParameters3D.create(
+		query_position + Vector3.UP * 1000.0,
+		query_position - Vector3.UP * 1000.0
+	)
+	query.collision_mask = ground_collision_mask
+	query.collide_with_areas = false
+	query.collide_with_bodies = true
+
+	var excluded_rids: Array[RID] = []
+	var vehicle_body := selected_car.get_node_or_null("StaticBody3D") as StaticBody3D
+	if vehicle_body != null:
+		excluded_rids.append(vehicle_body.get_rid())
+	query.exclude = excluded_rids
+
+	var hit := world.direct_space_state.intersect_ray(query)
+	if hit.is_empty():
+		push_warning(
+			"Could not find ground below the getaway vehicle; keeping its configured spawn height."
+		)
+		return
+
+	var visual_bottom_y := _get_world_visual_bottom_y(selected_car)
+	if is_inf(visual_bottom_y):
+		push_warning(
+			"Could not measure the getaway vehicle's visual bounds; keeping its configured spawn height."
+		)
+		return
+
+	var grounded_position := selected_car.global_position
+	grounded_position.y += float(hit["position"].y) - visual_bottom_y + 0.02
+	selected_car.global_position = grounded_position
+
+	print(
+		"Grounded getaway vehicle '%s' at %s." % [
+			String(selected_car.get_meta("selected_vehicle_data_path", selected_car.name)),
+			str(selected_car.global_position)
+		]
+	)
+
+
+func _get_world_visual_bottom_y(root: Node3D) -> float:
+	var found_visual := false
+	var lowest_y := INF
+	var pending: Array[Node] = [root]
+
+	while not pending.is_empty():
+		var current := pending.pop_back()
+		if current is VisualInstance3D:
+			var visual := current as VisualInstance3D
+			var world_bounds := visual.get_aabb() * visual.global_transform
+			if world_bounds.size.length_squared() > 0.000001:
+				if not found_visual or world_bounds.position.y < lowest_y:
+					lowest_y = world_bounds.position.y
+					found_visual = true
+
+		for child in current.get_children():
+			pending.append(child)
+
+	return lowest_y if found_visual else INF
 
 
 func _snap_burglars_to_ground() -> void:
