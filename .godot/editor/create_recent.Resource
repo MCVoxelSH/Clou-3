@@ -1,2 +1,0 @@
-Shader
-StandardMaterial3D

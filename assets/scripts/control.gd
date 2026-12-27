@@ -155,12 +155,16 @@ func _enter_tree() -> void:
 		debug_mode = Global.debug_mode
 
 	var selected_mission := get_node_or_null(burglary_target) as Node3D
+	var selected_vehicle_data: VehicleData = null
+	if not Global.selected_vehicle_data_path.is_empty():
+		selected_vehicle_data = load(Global.selected_vehicle_data_path) as VehicleData
 
-	# Each burglar uses the matching spawn sphere from the selected mission.
-	# Set transforms before Burglar._ready() so start_pos is initialized
-	# at the final position.
-	var burglar_spawn_transforms: Dictionary = VehicleFactory.get_burglar_spawn_transforms(
+	# All burglars are lined up beside the selected getaway vehicle. Calculate
+	# their transforms before each Burglar._ready() so start_pos is initialized
+	# at the final position, without four independent mission spawn markers.
+	var crew_spawn_transforms := VehicleFactory.get_crew_spawn_transforms(
 		selected_mission,
+		selected_vehicle_data,
 		self
 	)
 
@@ -170,9 +174,8 @@ func _enter_tree() -> void:
 			continue
 
 		burglar.set("slot", slot)
-		if burglar_spawn_transforms.has(slot):
-			var spawn_transform: Transform3D = burglar_spawn_transforms[slot]
-			burglar.transform = spawn_transform
+		if slot < crew_spawn_transforms.size():
+			burglar.transform = crew_spawn_transforms[slot]
 
 
 func _ready() -> void:
