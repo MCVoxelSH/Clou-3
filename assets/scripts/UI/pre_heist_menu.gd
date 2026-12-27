@@ -234,7 +234,10 @@ func _restore_previous_setup() -> void:
 	for crew_index in range(1, CREW_SIZE):
 		if crew_index < Global.pre_heist_crew_slots.size():
 			var restored_character := Global.pre_heist_crew_slots[crew_index] as CharacterData
-			if restored_character != null and (Global.debug_mode or restored_character.playable):
+			if restored_character == null:
+				continue
+			restored_character.apply_original_wld_data()
+			if Global.debug_mode or (restored_character.playable and _has_required_original_character_data(restored_character)):
 				_crew_slots[crew_index] = restored_character
 
 	for crew_index in range(CREW_SIZE):
@@ -422,8 +425,9 @@ func _load_accomplices() -> void:
 	for data in CharacterData.load_all():
 		if data == null:
 			continue
-		if not Global.debug_mode and not data.playable:
-			continue
+		if not Global.debug_mode:
+			if not data.playable or not _has_required_original_character_data(data):
+				continue
 
 		# Matt ist der feste Anführer und darf auch dann nicht als Komplize
 		# auftauchen, wenn eine zweite CharacterData-Datei dasselbe Modell nutzt.
@@ -448,6 +452,10 @@ func _load_accomplices() -> void:
 		func(a: CharacterData, b: CharacterData) -> bool:
 			return a.display_name.naturalnocasecmp_to(b.display_name) < 0
 	)
+
+
+func _has_required_original_character_data(data: CharacterData) -> bool:
+	return data != null and data.has_original_body_weight and data.has_original_carry_capacity
 
 
 func _build_interface() -> void:
@@ -1501,23 +1509,24 @@ func _choose_accomplice(data: CharacterData) -> void:
 	if data == null or _is_character_in_other_slot(data, _editing_crew_slot):
 		return
 
-	var projected_load := _get_load_after_character_change(_editing_crew_slot, data)
-	if not is_finite(projected_load):
-		var missing_weight_message := "Cannot calculate the load: an assigned character or tool has no original WLD weight."
-		_set_status(missing_weight_message)
-		if is_instance_valid(_inventory_hint):
-			_inventory_hint.text = missing_weight_message
-		return
+	if not Global.debug_mode:
+		var projected_load := _get_load_after_character_change(_editing_crew_slot, data)
+		if not is_finite(projected_load):
+			var missing_weight_message := "Cannot calculate the load: an assigned character or tool has no original WLD weight."
+			_set_status(missing_weight_message)
+			if is_instance_valid(_inventory_hint):
+				_inventory_hint.text = missing_weight_message
+			return
 
-	if not _has_selected_vehicle_capacity(projected_load):
-		var capacity_message := (
-			"%s would exceed the vehicle capacity (%.1f / %.1f kg)."
-			% [data.display_name, projected_load, _get_selected_vehicle_capacity()]
-		)
-		_set_status(capacity_message)
-		if is_instance_valid(_inventory_hint):
-			_inventory_hint.text = capacity_message
-		return
+		if not _has_selected_vehicle_capacity(projected_load):
+			var capacity_message := (
+				"%s would exceed the vehicle capacity (%.1f / %.1f kg)."
+				% [data.display_name, projected_load, _get_selected_vehicle_capacity()]
+			)
+			_set_status(capacity_message)
+			if is_instance_valid(_inventory_hint):
+				_inventory_hint.text = capacity_message
+			return
 
 	_crew_slots[_editing_crew_slot] = data
 	_crew_tool_slots[_editing_crew_slot] = ["", "", ""]
@@ -3136,6 +3145,8 @@ func _validate_character_data(data: CharacterData) -> String:
 		return "No 3D model is assigned to %s." % data.display_name
 	if data.skills.size() < 3:
 		return "Skill values are missing for %s." % data.display_name
+	if not Global.debug_mode and not _has_required_original_character_data(data):
+		return "Original WLD body weight or carry capacity is missing for %s." % data.display_name
 
 	var model_instance := data.model.instantiate()
 	if model_instance == null:
@@ -3162,17 +3173,18 @@ func _start_mission() -> void:
 		_set_status("No getaway vehicle is available.")
 		return
 
-	var selected_capacity := _get_selected_vehicle_capacity()
-	var planned_load := _get_current_vehicle_load()
-	if not is_finite(planned_load):
-		_set_status("Mission cannot start: a selected character or tool has no original WLD weight.")
-		return
-	if planned_load > selected_capacity + 0.001:
-		_set_status(
-			"The selected crew and tools exceed vehicle capacity (%.1f / %.1f kg)."
-			% [planned_load, selected_capacity]
-		)
-		return
+	if not Global.debug_mode:
+		var selected_capacity := _get_selected_vehicle_capacity()
+		var planned_load := _get_current_vehicle_load()
+		if not is_finite(planned_load):
+			_set_status("Mission cannot start: a selected character or tool has no original WLD weight.")
+			return
+		if planned_load > selected_capacity + 0.001:
+			_set_status(
+				"The selected crew and tools exceed vehicle capacity (%.1f / %.1f kg)."
+				% [planned_load, selected_capacity]
+			)
+			return
 
 	for crew_index in range(CREW_SIZE):
 		var data: CharacterData = _crew_slots[crew_index]

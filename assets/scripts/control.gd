@@ -182,9 +182,11 @@ func _initialize_selected_vehicle_load() -> void:
 		var character_data := actor.get("data") as CharacterData
 		if character_data != null:
 			if not character_data.has_original_body_weight:
-				original_weights_known = false
-				break
-			initial_load += maxf(character_data.body_weight, 0.0)
+				if not debug_mode:
+					original_weights_known = false
+					break
+			else:
+				initial_load += maxf(character_data.body_weight, 0.0)
 
 		var carried_weight: Variant = actor.get("current_carrying_weight")
 		if carried_weight != null:
@@ -615,7 +617,7 @@ func _physics_process(delta: float) -> void:
 		var replay_tick_delta := 1.0 / maxf(engine_speed, 1.0)
 
 		while(replay_steps_remaining > 0 && (caught_message == "" || !Global.execute_plan)):
-			var was_skipping_to_target := skip_to_start_or_end
+			var was_skipping_to_target: bool = skip_to_start_or_end
 			do_replay()
 
 			if(!pause):

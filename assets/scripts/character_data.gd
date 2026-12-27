@@ -25,6 +25,7 @@ var original_wld_source_name := ""
 var original_wld_occupation := ""
 var body_weight := 0.0
 var has_original_body_weight := false
+var has_original_carry_capacity := false
 var original_wld_custom_values: Array[float] = []
 
 
@@ -45,6 +46,7 @@ func _get_source_model_id() -> String:
 func apply_original_wld_data() -> void:
 	has_original_wld_data = false
 	has_original_body_weight = false
+	has_original_carry_capacity = false
 	source_model_id = -1
 	original_wld_source_name = ""
 	original_wld_occupation = ""
@@ -80,7 +82,7 @@ func apply_original_wld_data() -> void:
 	# The WLD stores this directly in kg; unlike tool weights, no scaling is applied.
 	if raw_values.size() >= 2:
 		body_weight = float(raw_values[1])
-		has_original_body_weight = true
+		has_original_body_weight = body_weight > 0.0
 
 	if raw_values.size() >= 5:
 		skills[0] = roundi(float(raw_values[2]) * 100.0)
@@ -89,6 +91,7 @@ func apply_original_wld_data() -> void:
 
 	if raw_values.size() >= 6:
 		max_capacity = float(raw_values[5])
+		has_original_carry_capacity = max_capacity > 0.0
 
 static func load_all() -> Array[CharacterData]:
 	var result: Array[CharacterData] = []
