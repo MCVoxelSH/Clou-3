@@ -1,0 +1,7 @@
+res://addons/GodotWeatherSystem/scripts/PrecipitationResource.cs
+res://addons/GodotWeatherSystem/scripts/WeatherResource.cs
+res://addons/GodotWeatherSystem/scripts/WeatherOccurrenceResource.cs
+res://addons/GodotWeatherSystem/scripts/SkyColourResource.cs
+res://addons/GodotWeatherSystem/scripts/SeasonResource.cs
+res://addons/GodotWeatherSystem/scripts/WeatherController.cs
+res://sample_scene/scripts/TerrainWeatherHandler.cs
