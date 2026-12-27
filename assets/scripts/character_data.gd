@@ -28,7 +28,7 @@ var has_original_body_weight := false
 var original_wld_custom_values: Array[float] = []
 
 
-static static static func _normalise_source_name(value: String) -> String:
+static func _normalise_source_name(value: String) -> String:
 	return WldOriginalData.normalise_source_name(value)
 
 func _get_source_model_id() -> String:

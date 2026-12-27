@@ -9,7 +9,7 @@ const ORIGINAL_CAPACITY_SCALE := 100.0
 @export var display_name := ""
 @export var model: PackedScene
 @export var max_capacity := 0.0
-@export var speed := 0.0
+@export var speed := 90.0
 @export_file("*.glb") var source_path := ""
 @export var source_folder := ""
 
@@ -25,7 +25,7 @@ var original_value := 0.0
 var original_handling := 0.0
 
 
-static static static func _normalise_source_name(value: String) -> String:
+static func _normalise_source_name(value: String) -> String:
 	return WldOriginalData.normalise_source_name(value)
 
 func _get_source_model_id() -> String:
@@ -67,9 +67,8 @@ func apply_original_wld_data() -> void:
 	original_value = 0.0
 	original_handling = 0.0
 
-	# Never fall back to manually authored .tres gameplay values.
+	# The original WLD transport space replaces the authored gameplay capacity.
 	max_capacity = 0.0
-	speed = 0.0
 
 	var model_id := _get_source_model_id()
 	if model_id == "":
@@ -101,7 +100,6 @@ func apply_original_wld_data() -> void:
 	original_acceleration = float(selected_entry.get("acceleration", 0.0))
 	original_value = float(selected_entry.get("value", 0.0))
 	original_handling = float(selected_entry.get("driving", 0.0))
-	speed = original_max_speed
 
 func is_valid_for_getaway() -> bool:
 	return (
