@@ -355,7 +355,7 @@ func _get_world_visual_bottom_y(root: Node3D) -> float:
 		var current := pending.pop_back()
 		if current is VisualInstance3D:
 			var visual := current as VisualInstance3D
-			var world_bounds := visual.get_aabb() * visual.global_transform
+			var world_bounds := visual.global_transform * visual.get_aabb()
 			if world_bounds.size.length_squared() > 0.000001:
 				if not found_visual or world_bounds.position.y < lowest_y:
 					lowest_y = world_bounds.position.y

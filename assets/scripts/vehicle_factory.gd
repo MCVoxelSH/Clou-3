@@ -196,7 +196,7 @@ static func _get_combined_bounds(root: Node3D) -> Dictionary:
 		if current is VisualInstance3D:
 			var visual := current as VisualInstance3D
 			var relative_transform := _get_transform_relative_to(visual, root)
-			var transformed_bounds := visual.get_aabb() * relative_transform
+			var transformed_bounds := relative_transform * visual.get_aabb()
 			if transformed_bounds.size.length_squared() > 0.000001:
 				if found:
 					combined = combined.merge(transformed_bounds)
