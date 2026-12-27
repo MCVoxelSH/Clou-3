@@ -297,7 +297,7 @@ func _snap_burglars_to_ground() -> void:
 	if world == null:
 		return
 
-	var ground_collision_mask := left_click_collision_layers
+	var ground_collision_mask = left_click_collision_layers
 	if ground_collision_mask == 0:
 		ground_collision_mask = 0xFFFFFFFF
 
@@ -350,7 +350,7 @@ func _get_character_visual_bottom_offset(character: Node3D) -> float:
 	var lowest_y := 0.0
 	var pending: Array[Node] = [robot]
 	while not pending.is_empty():
-		var current := pending.pop_back()
+		var current = pending.pop_back()
 		if current is VisualInstance3D:
 			var visual := current as VisualInstance3D
 			var relative_transform := character.global_transform.affine_inverse() * visual.global_transform
