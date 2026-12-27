@@ -169,6 +169,30 @@ func _restore_selected_vehicle_data() -> void:
 		print("Selected getaway vehicle ready: " + vehicle_data.display_name)
 
 
+func _initialize_selected_vehicle_load() -> void:
+	if not is_instance_valid(selected_car):
+		return
+
+	var initial_load := 0.0
+	for actor in get_tree().get_nodes_in_group("Actor"):
+		if actor.get_parent() != self or actor.is_guard:
+			continue
+
+		var character_data := actor.get("data") as CharacterData
+		if character_data != null:
+			initial_load += maxf(character_data.body_weight, 0.0)
+
+		var carried_weight: Variant = actor.get("current_carrying_weight")
+		if carried_weight != null:
+			initial_load += maxf(float(carried_weight), 0.0)
+
+	selected_car.set("current_load", initial_load)
+	print(
+		"Initial getaway vehicle load: %.1f / %.1f kg (crew and tools)."
+		% [initial_load, float(selected_car.get("max_capacity"))]
+	)
+
+
 func register_initial_replay_items() -> void:
 	replay_items.clear()
 
@@ -211,6 +235,7 @@ func _ready() -> void:
 
 	burglary_target_node = get_node(burglary_target)
 	_restore_selected_vehicle_data()
+	_initialize_selected_vehicle_load()
 	
 	Engine.max_physics_steps_per_frame = 1000
 	

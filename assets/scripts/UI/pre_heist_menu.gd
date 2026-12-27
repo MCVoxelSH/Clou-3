@@ -121,6 +121,7 @@ var _selected_target := 0
 var _selected_vehicle_index := 0
 
 var _available_vehicles: Array[VehicleData] = []
+var _tool_weight_cache: Dictionary = {}
 var _animated_previews: Array[Dictionary] = []
 var _rotating_preview_models: Array[WeakRef] = []
 var _preview_rotation := 0.0
@@ -161,6 +162,8 @@ var _target_button: Button
 var _vehicle_panel: PanelContainer
 var _vehicle_preview_holder: Control
 var _vehicle_info_label: Label
+var _vehicle_load_label: Label
+var _vehicle_load_bar: ProgressBar
 var _inventory_panel: PanelContainer
 var _inventory_panel_parent: Node
 var _inventory_panel_index := -1
@@ -584,6 +587,24 @@ func _build_target_and_vehicle_row(parent: VBoxContainer) -> void:
 	_vehicle_info_label.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	vehicle_info_layout.add_child(_vehicle_info_label)
 
+	_vehicle_load_label = _label("LOAD 0 / 0 kg", 11, TEXT)
+	_vehicle_load_label.clip_text = true
+	vehicle_info_layout.add_child(_vehicle_load_label)
+
+	_vehicle_load_bar = ProgressBar.new()
+	_vehicle_load_bar.custom_minimum_size = Vector2(0, 10)
+	_vehicle_load_bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_vehicle_load_bar.show_percentage = false
+	var load_background := StyleBoxFlat.new()
+	load_background.bg_color = PANEL
+	load_background.border_color = GOLD_DARK
+	load_background.set_border_width_all(1)
+	var load_fill := StyleBoxFlat.new()
+	load_fill.bg_color = GREEN
+	_vehicle_load_bar.add_theme_stylebox_override("background", load_background)
+	_vehicle_load_bar.add_theme_stylebox_override("fill", load_fill)
+	vehicle_info_layout.add_child(_vehicle_load_bar)
+
 	var choose_vehicle_button := _make_button("SELECT VEHICLE", 30, PANEL, GOLD_DARK)
 	choose_vehicle_button.pressed.connect(_open_vehicle_inventory)
 	vehicle_info_layout.add_child(choose_vehicle_button)
@@ -974,26 +995,73 @@ func _refresh_target_and_vehicle() -> void:
 
 	if _available_vehicles.is_empty():
 		_vehicle_info_label.text = "No vehicle loaded."
+		if is_instance_valid(_vehicle_load_label):
+			_vehicle_load_label.text = "LOAD unavailable"
+		if is_instance_valid(_vehicle_load_bar):
+			_vehicle_load_bar.visible = false
 		_refresh_selected_vehicle_preview(null)
+		_refresh_start_button()
 		return
 
 	var data: VehicleData = _available_vehicles[_selected_vehicle_index]
 	if data.has_original_wld_data:
-		_vehicle_info_label.text = "%s\nWLD capacity %.2f · Max speed %.2f · Accel %.2f\nClick the 3D vehicle to change it." % [
+		_vehicle_info_label.text = "%s\nCargo capacity %.0f kg · WLD space %.2f\nMax speed %.2f · Accel %.2f" % [
 			data.display_name,
+			data.max_capacity,
 			data.original_transport_space,
 			data.original_max_speed,
 			data.original_acceleration
 		]
 	else:
-		_vehicle_info_label.text = "%s\nCargo %.0f kg · Speed %.0f\nClick the 3D vehicle to change it." % [
+		_vehicle_info_label.text = "%s\nCargo capacity %.0f kg · Speed %.0f" % [
 			data.display_name,
 			data.max_capacity,
 			data.speed
 		]
+
+	_refresh_vehicle_load_display(data)
 	_refresh_selected_vehicle_preview(data)
+	_refresh_start_button()
 
 
+func _refresh_vehicle_load_display(data: VehicleData) -> void:
+	if not is_instance_valid(_vehicle_load_label) or not is_instance_valid(_vehicle_load_bar):
+		return
+
+	if data == null:
+		_vehicle_load_label.text = "LOAD unavailable"
+		_vehicle_load_bar.visible = false
+		return
+
+	var crew_weight := _get_selected_crew_weight()
+	var tools_weight := _get_assigned_tools_weight()
+	var total_weight := crew_weight + tools_weight
+	var capacity := maxf(data.max_capacity, 0.0)
+	var percentage := total_weight / capacity * 100.0 if capacity > 0.0 else 0.0
+	var over_capacity := total_weight > capacity + 0.001
+
+	_vehicle_load_label.text = "LOAD %.1f / %.1f kg (%.0f%%)" % [
+		total_weight,
+		capacity,
+		percentage
+	]
+	_vehicle_load_label.tooltip_text = "Crew: %.1f kg\nTools: %.1f kg" % [
+		crew_weight,
+		tools_weight
+	]
+	_vehicle_load_label.add_theme_color_override(
+		"font_color",
+		RED if over_capacity else TEXT
+	)
+
+	_vehicle_load_bar.visible = capacity > 0.0
+	_vehicle_load_bar.max_value = maxf(capacity, 1.0)
+	_vehicle_load_bar.value = clampf(total_weight, 0.0, capacity)
+	_vehicle_load_bar.tooltip_text = _vehicle_load_label.tooltip_text
+
+	var fill_style := StyleBoxFlat.new()
+	fill_style.bg_color = RED if over_capacity else GREEN
+	_vehicle_load_bar.add_theme_stylebox_override("fill", fill_style)
 
 func _refresh_selected_vehicle_preview(data: VehicleData) -> void:
 	if not is_instance_valid(_vehicle_preview_holder):
@@ -1242,9 +1310,20 @@ func _refresh_tool_inventory() -> void:
 		_refresh_inventory_header()
 
 func _refresh_start_button() -> void:
-	if _start_button != null:
-		_start_button.disabled = _leader == null or _crew_slots[0] == null
+	if _start_button == null:
+		return
 
+	var has_vehicle := not _available_vehicles.is_empty()
+	var within_capacity := true
+	if has_vehicle:
+		within_capacity = _has_selected_vehicle_capacity(_get_current_vehicle_load())
+
+	_start_button.disabled = (
+		_leader == null
+		or _crew_slots[0] == null
+		or not has_vehicle
+		or not within_capacity
+	)
 
 func _on_crew_card_pressed(crew_index: int) -> void:
 	if crew_index < 0 or crew_index >= CREW_SIZE:
@@ -1401,6 +1480,14 @@ func _choose_accomplice(data: CharacterData) -> void:
 	if _editing_crew_slot <= 0 or _editing_crew_slot >= CREW_SIZE:
 		return
 	if data == null or _is_character_in_other_slot(data, _editing_crew_slot):
+		return
+
+	var projected_load := _get_load_after_character_change(_editing_crew_slot, data)
+	if not _has_selected_vehicle_capacity(projected_load):
+		_set_status(
+			"%s would exceed the vehicle capacity (%.1f / %.1f kg)."
+			% [data.display_name, projected_load, _get_selected_vehicle_capacity()]
+		)
 		return
 
 	_crew_slots[_editing_crew_slot] = data
@@ -1699,11 +1786,9 @@ func _drop_held_tool(crew_index: int, tool_index: int) -> void:
 		return
 
 	var tool_id := _held_tool_id
-	if not _can_assign_tool(crew_index, tool_index, tool_id):
-		if crew_index >= 0 and crew_index < CREW_SIZE and _crew_slots[crew_index] == null:
-			_set_status("No burglar is assigned to this slot.")
-		else:
-			_set_status("This tool slot cannot accept the tool.")
+	var assignment_error := _get_tool_assignment_error(crew_index, tool_index, tool_id)
+	if assignment_error != "":
+		_set_status(assignment_error)
 		return
 
 	# Erst nach erfolgreicher Prüfung aus dem Mauszeiger lösen. _assign_tool()
@@ -1715,8 +1800,6 @@ func _drop_held_tool(crew_index: int, tool_index: int) -> void:
 		_tool_display_name(tool_id),
 		_crew_slots[crew_index].display_name
 	])
-
-
 
 func _update_shared_inventory_layout() -> void:
 	if not is_instance_valid(_shared_inventory_wrapper):
@@ -2509,44 +2592,156 @@ func _has_available_tool(tool_id: String) -> bool:
 	return _get_available_tool_count(tool_id) > 0
 
 
+func _get_tool_weight(tool_id: String) -> float:
+	if _tool_weight_cache.has(tool_id):
+		return float(_tool_weight_cache[tool_id])
+
+	var entry := _get_tool_entry(tool_id)
+	if entry.is_empty():
+		return INF
+
+	var packed := load(String(entry.get("scene", ""))) as PackedScene
+	if packed == null:
+		push_warning("Could not load tool scene to read its weight: " + tool_id)
+		_tool_weight_cache[tool_id] = INF
+		return INF
+
+	var instance := packed.instantiate()
+	if instance == null:
+		push_warning("Could not instantiate tool scene to read its weight: " + tool_id)
+		_tool_weight_cache[tool_id] = INF
+		return INF
+
+	var weight_value: Variant = instance.get("weight")
+	instance.free()
+	if weight_value == null:
+		push_warning("Tool has no weight property: " + tool_id)
+		_tool_weight_cache[tool_id] = INF
+		return INF
+
+	var weight := maxf(float(weight_value), 0.0)
+	_tool_weight_cache[tool_id] = weight
+	return weight
+
+
+func _get_selected_crew_weight() -> float:
+	var total := 0.0
+	for data in _crew_slots:
+		if data != null:
+			total += maxf(data.body_weight, 0.0)
+	return total
+
+
+func _get_assigned_tools_weight(
+	exclude_crew_index: int = -1,
+	exclude_tool_index: int = -1
+) -> float:
+	var total := 0.0
+	for crew_index in range(CREW_SIZE):
+		for tool_index in range(MAX_TOOLS_PER_PERSON):
+			if crew_index == exclude_crew_index and (
+				exclude_tool_index == -1 or tool_index == exclude_tool_index
+			):
+				continue
+
+			var tool_id := String(_crew_tool_slots[crew_index][tool_index])
+			if tool_id != "":
+				total += _get_tool_weight(tool_id)
+	return total
+
+
+func _get_current_vehicle_load() -> float:
+	return _get_selected_crew_weight() + _get_assigned_tools_weight()
+
+
+func _get_load_after_character_change(
+	crew_index: int,
+	new_character: CharacterData
+) -> float:
+	var projected_load := _get_current_vehicle_load()
+	var current_character: CharacterData = _crew_slots[crew_index]
+	if current_character != null:
+		projected_load -= maxf(current_character.body_weight, 0.0)
+
+	# Choosing another burglar clears all tools in this crew slot.
+	projected_load -= _get_assigned_tools_weight(crew_index)
+	projected_load += maxf(new_character.body_weight, 0.0)
+	return projected_load
+
+
+func _get_load_after_tool_change(
+	crew_index: int,
+	tool_index: int,
+	new_tool_id: String
+) -> float:
+	var current_tool_id := String(_crew_tool_slots[crew_index][tool_index])
+	return (
+		_get_current_vehicle_load()
+		- _get_tool_weight(current_tool_id) if current_tool_id != "" else _get_current_vehicle_load()
+	) + _get_tool_weight(new_tool_id)
+
+
+func _get_selected_vehicle_capacity() -> float:
+	if _available_vehicles.is_empty():
+		return 0.0
+	var index := clampi(_selected_vehicle_index, 0, _available_vehicles.size() - 1)
+	return maxf(_available_vehicles[index].max_capacity, 0.0)
+
+
+func _has_selected_vehicle_capacity(projected_load: float) -> bool:
+	if _available_vehicles.is_empty():
+		return true
+	return projected_load <= _get_selected_vehicle_capacity() + 0.001
+
+
+func _get_tool_assignment_error(
+	crew_index: int,
+	tool_index: int,
+	tool_id: String
+) -> String:
+	if crew_index < 0 or crew_index >= CREW_SIZE:
+		return "This tool slot cannot accept the tool."
+	if tool_index < 0 or tool_index >= MAX_TOOLS_PER_PERSON:
+		return "This tool slot cannot accept the tool."
+	if _crew_slots[crew_index] == null:
+		return "No burglar is assigned to this slot."
+	if _get_tool_entry(tool_id).is_empty():
+		return "This tool is not available."
+
+	if _get_available_tool_count(
+		tool_id,
+		crew_index,
+		tool_index
+	) <= 0:
+		return "This tool is fully assigned or is not in the player inventory."
+
+	var projected_load := _get_load_after_tool_change(crew_index, tool_index, tool_id)
+	if not _has_selected_vehicle_capacity(projected_load):
+		return "Not enough vehicle capacity (%.1f / %.1f kg)." % [
+			projected_load,
+			_get_selected_vehicle_capacity()
+		]
+
+	return ""
+
+
 func _can_assign_tool(
 	crew_index: int,
 	tool_index: int,
 	tool_id: String
 ) -> bool:
-	if crew_index < 0 or crew_index >= CREW_SIZE:
-		return false
-	if tool_index < 0 or tool_index >= MAX_TOOLS_PER_PERSON:
-		return false
-	if _crew_slots[crew_index] == null:
-		return false
-	if _get_tool_entry(tool_id).is_empty():
-		return false
-
-	return _get_available_tool_count(
-		tool_id,
-		crew_index,
-		tool_index
-	) > 0
+	return _get_tool_assignment_error(crew_index, tool_index, tool_id) == ""
 
 func _assign_tool(crew_index: int, tool_index: int, tool_id: String) -> void:
-	if crew_index < 0 or crew_index >= CREW_SIZE:
-		return
-	if tool_index < 0 or tool_index >= MAX_TOOLS_PER_PERSON:
-		return
-	if _crew_slots[crew_index] == null:
-		return
-	if _get_tool_entry(tool_id).is_empty():
-		return
-
-	if not _can_assign_tool(crew_index, tool_index, tool_id):
-		_set_status("This tool is fully assigned or is not in the player inventory.")
+	var assignment_error := _get_tool_assignment_error(crew_index, tool_index, tool_id)
+	if assignment_error != "":
+		_set_status(assignment_error)
 		return
 
 	_crew_tool_slots[crew_index][tool_index] = tool_id
 	_refresh_tool_slots()
 	_refresh_tool_inventory()
-
+	_refresh_target_and_vehicle()
 
 func _remove_assigned_tool(crew_index: int, tool_index: int) -> void:
 	if crew_index < 0 or crew_index >= CREW_SIZE:
@@ -2557,7 +2752,7 @@ func _remove_assigned_tool(crew_index: int, tool_index: int) -> void:
 	_crew_tool_slots[crew_index][tool_index] = ""
 	_refresh_tool_slots()
 	_refresh_tool_inventory()
-
+	_refresh_target_and_vehicle()
 
 func _on_player_inventory_changed() -> void:
 	# Wenn ein anderes System den Bestand reduziert, bleiben nie mehr
@@ -2889,6 +3084,19 @@ func _start_mission() -> void:
 
 	if _leader == null:
 		_set_status("Die Leader could not be loaded.")
+		return
+
+	if _available_vehicles.is_empty():
+		_set_status("No getaway vehicle is available.")
+		return
+
+	var selected_capacity := _get_selected_vehicle_capacity()
+	var planned_load := _get_current_vehicle_load()
+	if planned_load > selected_capacity + 0.001:
+		_set_status(
+			"The selected crew and tools exceed vehicle capacity (%.1f / %.1f kg)."
+			% [planned_load, selected_capacity]
+		)
 		return
 
 	for crew_index in range(CREW_SIZE):
