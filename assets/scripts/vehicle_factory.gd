@@ -11,10 +11,14 @@ static func get_model_bounds(data: VehicleData) -> AABB:
 	if model_instance == null:
 		return AABB(Vector3(-0.12, -0.05, -0.22), Vector3(0.24, 0.15, 0.44))
 
-	var bounds_result := _get_combined_bounds(model_instance)
-	model_instance.free()
+	# Include the imported scene root transform exactly as create_for_mission() does.
+	var bounds_root := Node3D.new()
+	bounds_root.add_child(model_instance)
+	var bounds_result := _get_combined_bounds(bounds_root)
+	bounds_root.free()
 	if bool(bounds_result.get("found", false)):
-		return bounds_result["bounds"]
+		var model_bounds: AABB = bounds_result["bounds"]
+		return model_bounds
 
 	return AABB(Vector3(-0.12, -0.05, -0.22), Vector3(0.24, 0.15, 0.44))
 
@@ -174,7 +178,8 @@ static func _get_ground_position(outside: Node3D, marker: Node3D) -> Vector3:
 		push_warning("The getaway-vehicle spawn ray did not hit an upward-facing ground surface; using the marker height.")
 		return marker_position
 
-	return hit["position"]
+	var ground_position: Vector3 = hit["position"]
+	return ground_position
 
 
 static func _remove_existing_vehicle(target: Node3D) -> void:
