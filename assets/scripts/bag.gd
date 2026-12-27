@@ -290,21 +290,32 @@ func _input(event: InputEvent) -> void:
 			return
 
 	if event is InputEventMouseButton and event.pressed:
-		# Der gemeinsame Planungs-Bag ist ständig im UI eingeblendet. Das Mausrad
-		# soll dort nur blättern, wenn der Zeiger tatsächlich über dem Inventar ist;
-		# außerhalb darf der übergeordnete ScrollContainer weiter scrollen.
-		if _preview_mode and not get_global_rect().has_point(event.position):
-			return
+		# Der gemeinsame Planungs-Bag verarbeitet das Mausrad nur unter dem
+		# Mauszeiger. An den Seitengrenzen bleibt das Event unbehandelt, damit
+		# das übergeordnete Pre-Heist-Menü darauf reagieren kann.
+		if _preview_mode:
+			if not get_global_rect().has_point(event.position):
+				return
 
-		if event.button_index == MOUSE_BUTTON_WHEEL_UP:
-			previous_page()
-			get_viewport().set_input_as_handled()
-			return
+			if event.button_index == MOUSE_BUTTON_WHEEL_UP:
+				if previous_page():
+					get_viewport().set_input_as_handled()
+				return
 
-		if event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
-			next_page()
-			get_viewport().set_input_as_handled()
-			return
+			if event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+				if next_page():
+					get_viewport().set_input_as_handled()
+				return
+		else:
+			if event.button_index == MOUSE_BUTTON_WHEEL_UP:
+				previous_page()
+				get_viewport().set_input_as_handled()
+				return
+
+			if event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+				next_page()
+				get_viewport().set_input_as_handled()
+				return
 
 	# Im Vorschau-Modus wählt der Planungsbildschirm über transparente
 	# Inventar-Slot-Hitboxen aus. Die normale Item-Auswahl bleibt unangetastet.

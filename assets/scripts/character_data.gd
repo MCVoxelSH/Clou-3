@@ -110,6 +110,19 @@ func apply_original_wld_data() -> void:
 		max_capacity = float(raw_values[5])
 
 
+static func load_all() -> Array[CharacterData]:
+	var result: Array[CharacterData] = []
+	for file in ResourceLoader.list_directory(FOLDER):
+		if not file.ends_with(".tres"):
+			continue
+
+		var data := load(FOLDER + file) as CharacterData
+		if data != null:
+			data.apply_original_wld_data()
+			result.append(data)
+	return result
+
+
 static func load_playable() -> Array[CharacterData]:
 	var result: Array[CharacterData] = []
 	for file in ResourceLoader.list_directory(FOLDER):

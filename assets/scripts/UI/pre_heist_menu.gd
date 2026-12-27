@@ -211,7 +211,7 @@ func _ready() -> void:
 	if not Global.debug_mode:
 		var valid_vehicles: Array[VehicleData] = []
 		for vehicle_data in _available_vehicles:
-			if vehicle_data.has_original_wld_data:
+			if vehicle_data.is_valid_for_getaway():
 				valid_vehicles.append(vehicle_data)
 		_available_vehicles = valid_vehicles
 	_select_default_vehicle()
@@ -231,7 +231,7 @@ func _restore_previous_setup() -> void:
 	for crew_index in range(1, CREW_SIZE):
 		if crew_index < Global.pre_heist_crew_slots.size():
 			var restored_character := Global.pre_heist_crew_slots[crew_index] as CharacterData
-			if restored_character != null and (Global.debug_mode or restored_character.max_capacity > 0.0):
+			if restored_character != null and (Global.debug_mode or restored_character.playable):
 				_crew_slots[crew_index] = restored_character
 
 	for crew_index in range(CREW_SIZE):
@@ -370,38 +370,17 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if event.button_index != MOUSE_BUTTON_WHEEL_UP and event.button_index != MOUSE_BUTTON_WHEEL_DOWN:
 		return
-	if _is_mouse_over_inventory():
+	# Modals own their scrolling. Inventory pages are handled first by bag.gd;
+	# only wheel events that were not consumed reach this navigation.
+	if is_instance_valid(_modal_overlay) or is_instance_valid(_selection_overlay):
 		return
 
 	if event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
-		_toggle_tool_inventory_slide()
+		_open_tool_inventory_slide()
 	else:
 		_on_inventory_back_button_pressed()
 
 	get_viewport().set_input_as_handled()
-
-
-func _is_mouse_over_inventory() -> bool:
-	var mouse_position := get_global_mouse_position()
-	if is_instance_valid(_ui_slide_viewport) and not _ui_slide_viewport.get_global_rect().has_point(mouse_position):
-		return false
-
-	if is_instance_valid(_inventory_panel) and _inventory_panel.is_visible_in_tree():
-		if _inventory_panel.get_global_rect().has_point(mouse_position):
-			return true
-
-	var hovered_control := get_viewport().gui_get_hovered_control()
-	if hovered_control != null:
-		if is_instance_valid(_inventory_panel) and (
-			hovered_control == _inventory_panel or _inventory_panel.is_ancestor_of(hovered_control)
-		):
-			return true
-		if is_instance_valid(_shared_inventory_wrapper) and (
-			hovered_control == _shared_inventory_wrapper or _shared_inventory_wrapper.is_ancestor_of(hovered_control)
-		):
-			return true
-
-	return false
 
 
 func _enable_hover_focus_for_scroll_area(scroll_area: Control) -> void:
@@ -437,10 +416,10 @@ func _on_scroll_area_mouse_exited(scroll_area: Control) -> void:
 func _load_accomplices() -> void:
 	_available_accomplices.clear()
 
-	for data in CharacterData.load_playable():
+	for data in CharacterData.load_all():
 		if data == null:
 			continue
-		if not Global.debug_mode and data.max_capacity <= 0.0:
+		if not Global.debug_mode and not data.playable:
 			continue
 
 		# Matt ist der feste Anführer und darf auch dann nicht als Komplize
@@ -2942,9 +2921,19 @@ func _start_mission() -> void:
 	Global.pre_heist_crew_slots = _crew_slots.duplicate()
 	Global.pre_heist_crew_tool_slots = _crew_tool_slots.duplicate(true)
 
-	if target == null or target.get_node_or_null("MissionStart/GetawayVehicleSpawn") == null or vehicle_data == null:
+	if target == null or vehicle_data == null:
 		mission.free()
-		_set_status("The selected mission has no getaway-vehicle spawn point or the vehicle is invalid.")
+		_set_status("The selected mission has no valid getaway vehicle.")
+		return
+
+	if not Global.debug_mode and not vehicle_data.is_valid_for_getaway():
+		mission.free()
+		_set_status("The selected vehicle has no valid original WLD transport capacity.")
+		return
+
+	if target.get_node_or_null("MissionStart/GetawayVehicleSpawn") == null:
+		mission.free()
+		_set_status("The selected mission has no getaway-vehicle spawn point.")
 		return
 
 	if target.get("music_track") == null:

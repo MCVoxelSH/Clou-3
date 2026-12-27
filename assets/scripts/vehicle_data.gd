@@ -98,6 +98,14 @@ func apply_original_wld_data() -> void:
 	original_handling = float(selected_entry.get("driving", 0.0))
 
 
+func is_valid_for_getaway() -> bool:
+	return (
+		has_original_wld_data
+		and original_transport_space > 0.0
+		and max_capacity > 0.0
+	)
+
+
 static func load_all() -> Array[VehicleData]:
 	var result: Array[VehicleData] = []
 
