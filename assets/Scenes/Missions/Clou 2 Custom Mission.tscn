@@ -1184,6 +1184,16 @@ max_distance_squared_from_mission = 2500.0
 
 [node name="Outside" type="Node3D" parent="." unique_id=512717957]
 
+[node name="HarborFillLight1" type="OmniLight3D" parent="Outside"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.95, 1.45, 0.75)
+light_energy = 0.4
+omni_range = 8.0
+
+[node name="HarborFillLight2" type="OmniLight3D" parent="Outside"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.95, 1.45, -2.75)
+light_energy = 0.4
+omni_range = 8.0
+
 [node name="W_A3_x [Hafen]_972" parent="Outside" unique_id=1932793570 instance=ExtResource("3_crfib")]
 transform = Transform3D(-4.3711385e-08, 0, -0.99999994, 0, 1, 0, 0.99999994, 0, -4.3711385e-08, -0.34261334, 0, 1.2279582)
 

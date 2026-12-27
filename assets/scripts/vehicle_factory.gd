@@ -93,9 +93,6 @@ static func create_for_mission(target: Node3D, data: VehicleData) -> Node3D:
 			Vector3(0.4, 0.2, 0.8)
 		)
 
-	var spawn_transform := outside.global_transform.affine_inverse() * spawn_marker.global_transform
-	vehicle.transform = spawn_transform
-
 	var box := BoxShape3D.new()
 	box.size = Vector3(
 		maxf(vehicle_bounds.size.x, 0.1),
@@ -135,13 +132,10 @@ static func create_for_mission(target: Node3D, data: VehicleData) -> Node3D:
 
 	outside.add_child(vehicle)
 
-	# The visible spawn sphere is the authoritative ground reference. A broad
-	# physics ray could hit nearby scenery, roofs or unrelated collision shapes
-	# and move the vehicle away from the actual spawn point.
-	var bounds_in_world: AABB = vehicle_bounds * vehicle.global_transform
-	vehicle.global_position += Vector3.UP * (
-		spawn_marker.global_position.y - bounds_in_world.position.y + 0.02
-	)
+	# The mission marker is the authoritative vehicle spawn transform. Do not
+	# apply an additional automatic Y correction because the marker is placed
+	# visually in the mission scene at the intended spawn position.
+	vehicle.global_transform = spawn_marker.global_transform
 
 	print(
 		"Spawned getaway vehicle '%s' at %s (mission: %s)." % [
