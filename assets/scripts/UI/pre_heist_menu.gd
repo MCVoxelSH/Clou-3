@@ -2987,6 +2987,12 @@ func _show_pre_heist_tooltip_for_entry(entry: Dictionary) -> void:
 			var tool := packed.instantiate() as Node
 			if tool == null:
 				return
+			# This preview instance is not added to the SceneTree, so _ready() will not run.
+			# Load its ToolData explicitly before reading its properties in the tooltip.
+			if tool.has_method("apply_tool_data"):
+				tool.call("apply_tool_data")
+			else:
+				push_warning("Tool has no ToolData loader: " + tool_id)
 			_tooltip.call("show_node_tooltip", tool)
 			tool.free()
 		"character":
