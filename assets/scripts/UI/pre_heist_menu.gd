@@ -1000,7 +1000,9 @@ func _get_target_loot_summary(target_index: int) -> Dictionary:
 		return {"goal": 0, "value": 0, "weight": 0.0, "count": 0}
 
 	if _target_loot_cache.has(scene_path):
-		return _target_loot_cache[scene_path].duplicate(true)
+		var cached_summary: Variant = _target_loot_cache[scene_path]
+		if cached_summary is Dictionary:
+			return cached_summary.duplicate(true)
 
 	var packed := load(scene_path) as PackedScene
 	if packed == null:
