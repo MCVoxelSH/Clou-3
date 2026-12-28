@@ -328,8 +328,12 @@ func _process(delta: float) -> void:
 		if player == null:
 			_animated_previews.remove_at(i)
 			continue
-
-		player.advance(delta * PREVIEW_ANIMATION_SPEED)
+		
+		player.advance(
+			delta
+			* PREVIEW_ANIMATION_SPEED
+			* float(preview.get("speed", 1.0))
+		)
 
 		var end_position := MOVE_END_FRAME / ANIMATION_FPS
 		if player.current_animation_position >= end_position:
@@ -1992,7 +1996,11 @@ func _create_inventory_preview(entry: Dictionary) -> Node3D:
 				"character",
 				entry
 			)
-			call_deferred("_register_character_animation_when_ready", model)
+			call_deferred(
+				"_register_character_animation_when_ready",
+				model,
+				character_data.speed
+			)
 			return wrapper
 
 		"vehicle":
@@ -2401,12 +2409,18 @@ func _register_preview_model(model: Node3D, base_rotation: float) -> void:
 	_rotating_preview_models.append(weakref(model))
 
 
-func _register_character_animation_when_ready(model: Node3D) -> void:
+func _register_character_animation_when_ready(
+	model: Node3D,
+	character_speed: float
+) -> void:
 	if is_instance_valid(model) and model.is_inside_tree():
-		_register_character_animation(model)
+		_register_character_animation(model, character_speed)
 
 
-func _register_character_animation(model: Node3D) -> void:
+func _register_character_animation(
+	model: Node3D,
+	character_speed: float
+) -> void:
 	if not is_instance_valid(model) or not model.is_inside_tree():
 		return
 
@@ -2417,10 +2431,11 @@ func _register_character_animation(model: Node3D) -> void:
 	animation_player.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
 	animation_player.play("Take 001")
 	animation_player.seek(MOVE_START_FRAME / ANIMATION_FPS, true)
-	_animated_previews.append({
-		"player_ref": weakref(animation_player)
-	})
 
+	_animated_previews.append({
+		"player_ref": weakref(animation_player),
+		"speed": character_speed
+	})
 
 func _get_preview_model_bounds(model: Node3D) -> AABB:
 	var state := {
@@ -2555,7 +2570,7 @@ func _create_character_preview(
 		{"kind": "character", "data": data, "crew_index": crew_index}
 	)
 	_register_preview_model(preview_root, base_rotation)
-	_register_character_animation(model)
+	_register_character_animation(model, data.speed)
 
 func _find_character_animation_player(model: Node3D) -> AnimationPlayer:
 	if model.get_child_count() > 1 and model.get_child(1) is AnimationPlayer:

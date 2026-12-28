@@ -1473,8 +1473,11 @@ func _advance_replay_animation(node, delta: float, is_actor: bool) -> void:
 			node.current_animation_clip_length - node.anim_player.current_animation_position
 		)
 	else:
-		node.anim_player.advance(delta)
-
+		if(node.current_animation_clip == "move"):
+			node.anim_player.advance(node.character_speed * 10.0 * delta)
+		else:
+			node.anim_player.advance(delta)
+			
 	if is_equal_approx(node.anim_player.current_animation_position, node.current_animation_clip_length):
 		node.anim_player.pause()
 

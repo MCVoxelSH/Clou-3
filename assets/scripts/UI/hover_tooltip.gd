@@ -242,7 +242,7 @@ func _append_efficiencies(
 
 	if not entries.is_empty():
 		lines.append(label + ":")
-		lines.append("  " + " · ".join(entries) + "  (0% = not applicable)")
+		lines.append("  " + " · ".join(entries))
 
 
 func _has_property(object: Object, property_name: String) -> bool:

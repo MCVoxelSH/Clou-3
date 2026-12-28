@@ -20,4 +20,3 @@ body_weight = 75.0
 has_original_body_weight = true
 has_original_carry_capacity = true
 original_wld_custom_values = Array[float]([0.0199999996, 75.0, 0.0500000007, 0.0299999993, 0.0, 40.0, 0.0, 0.0])
-original_wld_occupation = ""

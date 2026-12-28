@@ -16,7 +16,7 @@ object_type = 10
 [node name="electric_kit_2702" parent="." unique_id=1239852199 instance=ExtResource("2_sq65i")]
 transform = Transform3D(5, 0, 0, 0, 5, 0, 0, 0, 5, 4.6932875e-09, 0, 0)
 
-[node name="pSphereShape1" parent="electric_kit_2702/Z_up_to_Y_up/electric_kit/pSphere1" parent_id_path=PackedInt32Array(1239852199, 1492495101) index="0" unique_id=1842478854]
+[node name="pSphereShape1" parent="electric_kit_2702/Z_up_to_Y_up/electric_kit/pSphere1" parent_id_path=PackedInt32Array(1239852199, 448935538) index="0" unique_id=2024026593]
 layers = 5
 
 [node name="Area3D" type="Area3D" parent="." unique_id=1196545777]
