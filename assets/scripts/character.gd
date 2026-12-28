@@ -231,22 +231,31 @@ func _physics_process(_delta):
 	
 	var clip = ANIMATIONS[current_animation_clip]
 	
-	var clip_end := 0.0
-	var clip_start := 0.0
-	
-	if(clip.loop):
-		clip_end = clip.loop_end
-		clip_start = clip.loop_start
-	else:
-		clip_end = clip.end
-		clip_start = clip.start
-	
-	if (anim_player.current_animation_position * control.FPS >= clip_end && !control.backwards) || (control.backwards && anim_player.current_animation_position * control.FPS <= clip_start):
-		if clip.loop:
-			if(!control.backwards):
+	var clip_end := float(clip.end)
+	var clip_start := float(clip.start)
+	var is_idle_animation := current_animation_clip.begins_with("idle")
+
+	# Other looping animations use their configured loop section. Idle animations
+	# deliberately use the full clip boundaries so a new idle can be chosen each cycle.
+	if clip.loop and not is_idle_animation:
+		clip_end = float(clip.loop_end)
+		clip_start = float(clip.loop_start)
+
+	var animation_position_frames := anim_player.current_animation_position * control.FPS
+	var reached_clip_boundary := (
+		animation_position_frames >= clip_end and not control.backwards
+	) or (
+		animation_position_frames <= clip_start and control.backwards
+	)
+
+	if reached_clip_boundary:
+		if is_idle_animation:
+			_play_random_idle_animation(control.backwards)
+		elif clip.loop:
+			if not control.backwards:
 				anim_player.seek(clip_start / control.FPS, true)
 			else:
-				anim_player.seek(clip_end/ control.FPS, true)
+				anim_player.seek(clip_end / control.FPS, true)
 		else:
 			anim_player.pause()
 			current_animation_clip = ""	
@@ -1043,6 +1052,18 @@ func save_replay():
 		g.close()
 			
 	#if(int(filepath_addon) == control.number_of_burglars):
+
+func _play_random_idle_animation(backwards: bool) -> void:
+	# Independent random selection: the same idle may be chosen again.
+	var next_idle := "idle%d" % idle_anim_rng.randi_range(1, number_of_idle_animations)
+	play_animation(next_idle, backwards, true)
+
+	# play_animation() only seeks when the clip changes. Always reset the
+	# position here as the random choice may be the same clip as before.
+	var next_clip: Dictionary = ANIMATIONS[next_idle]
+	var start_frame := float(next_clip.end if backwards else next_clip.start)
+	anim_player.seek(start_frame / control.FPS, true)
+
 
 func play_animation(name:String, backwards:bool, save_anim_direction:bool):
 	
