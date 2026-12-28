@@ -51,7 +51,6 @@ func _process(delta: float) -> void:
 			global_rotation = control._camera.global_rotation
 			rotate_object_local(Vector3.UP, current_rotation)
 
-
 func _on_area_3d_mouse_entered() -> void:
 	
 	if(get_node("/root/Control").selected_tool != self):

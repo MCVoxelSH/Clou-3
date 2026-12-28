@@ -288,6 +288,11 @@ func _ready() -> void:
 				actor.filepath_addon = str(number_of_burglars)
 				var mesh = actor.mesh_root.duplicate()
 				mesh.set_script(load("res://assets/Scenes/Items/item.gd"))
+				
+				var switcher_anim_player := mesh.find_child("AnimationPlayer", true, false) as AnimationPlayer
+				mesh.set_meta("switcher_source_actor", actor)
+				mesh.set_meta("switcher_anim_player", switcher_anim_player)
+				
 				var area = actor.burglar_area.duplicate()
 				area.input_ray_pickable = true
 				area.mouse_entered.connect(mesh._on_area_3d_mouse_entered)
@@ -492,7 +497,7 @@ func _get_character_visual_bottom_offset(character: Node3D) -> float:
 func _process(delta: float) -> void:
 
 	# Alle Inventar-Items teilen sich einen globalen Rotationswinkel.
-	if active_burglar.bag.shown:
+	if active_burglar.bag.shown || burglar_switcher.shown:
 		inventory_item_rotation = fposmod(
 			inventory_item_rotation - delta * inventory_item_rotation_speed,
 			TAU
@@ -1481,6 +1486,27 @@ func _advance_replay_animation(node, delta: float, is_actor: bool) -> void:
 	if is_equal_approx(node.anim_player.current_animation_position, node.current_animation_clip_length):
 		node.anim_player.pause()
 
+func _sync_burglar_switcher_animations() -> void:
+	if not burglar_switcher.shown:
+		return
+
+	for mesh in get_tree().get_nodes_in_group("burglar_in_burglar_switcher"):
+		var actor := mesh.get_meta("switcher_source_actor") as Node
+		var preview_anim_player := mesh.get_meta("switcher_anim_player") as AnimationPlayer
+
+		if not is_instance_valid(actor) or not is_instance_valid(preview_anim_player):
+			continue
+
+		if not actor.anim_player:
+			continue
+
+		if preview_anim_player.current_animation != actor.anim_player.current_animation:
+			preview_anim_player.current_animation = actor.anim_player.current_animation
+
+		preview_anim_player.seek(
+			actor.anim_player.current_animation_position,
+			true
+		)
 
 func update_interactables(delta):
 	var interactables: Array = (
@@ -1765,15 +1791,16 @@ func _on_burglar_switcher_button_up() -> void:
 		
 	var index = 0
 	
+	burglar_switcher.shown = !burglar_switcher.shown
+	
 	if(burglar_switcher.process_mode == PROCESS_MODE_DISABLED):
 		burglar_switcher.process_mode = PROCESS_MODE_INHERIT
 		burglar_switcher.mouse_filter = SubViewportContainer.MOUSE_FILTER_STOP
+		_sync_burglar_switcher_animations()	
 	else:
 		burglar_switcher.process_mode = PROCESS_MODE_DISABLED
 		burglar_switcher.mouse_filter = SubViewportContainer.MOUSE_FILTER_IGNORE
 		
-	burglar_switcher.shown = !burglar_switcher.shown
-
 	# 1. Get the camera component
 	var cam = get_viewport().get_camera_3d()
 	# 2. Get screen-aligned directions (Right and Forward relative to the player's view)
