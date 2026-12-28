@@ -35,7 +35,7 @@ const TOOL_WORK_SFX_BY_ID := {
 	"Axe": "Sfx_Work_Axe",
 	"Crowbar": "Sfx_Work_General",
 	"Drill": "Sfx_Work_Drill",
-	"HandDrill": "Sfx_Work_Kernbohrer",
+	#"HandDrill": "Sfx_Work_Kernbohrer",
 	"Lockpick": "Sfx_Work_PickLock",
 	"SolderingIron": "Sfx_Work_BlowTorch"
 }
