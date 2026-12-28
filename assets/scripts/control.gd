@@ -146,6 +146,7 @@ var _casing_camera_yaw := 0.0
 var _casing_camera_pitch := deg_to_rad(42.0)
 var _casing_interactables: Array[Node3D] = []
 var _casing_selected_index := -1
+var _casing_floor_visibility_index := -2
 var _casing_routes_visible := false
 var _casing_links_visible := false
 var _casing_info_layer: CanvasLayer
@@ -2159,6 +2160,7 @@ func _select_casing_object(index: int) -> void:
 	_clear_casing_object_highlight()
 	_casing_selected_index = posmod(index, _casing_interactables.size())
 	var selected := _casing_interactables[_casing_selected_index]
+	_update_casing_floor_visibility(selected)
 	_highlight_casing_object(selected)
 	if is_instance_valid(_casing_camera):
 		_casing_camera_target = selected.global_position
@@ -2170,9 +2172,12 @@ func _select_casing_object(index: int) -> void:
 	var material_names := ["Wood", "Metal", "Glass", "Alarm systems"]
 	var lock_names := ["Lock", "Safe", "Alarm", "None"]
 
-	var object_type := int(selected.get("object_type"))
-	var object_material := int(selected.get("object_material"))
-	var lock_type := int(selected.get("lock_type"))
+	var object_type_value: Variant = selected.get("object_type")
+	var object_material_value: Variant = selected.get("object_material")
+	var lock_type_value: Variant = selected.get("lock_type")
+	var object_type := int(object_type_value) if object_type_value != null else -1
+	var object_material := int(object_material_value) if object_material_value != null else -1
+	var lock_type := int(lock_type_value) if lock_type_value != null else -1
 	var display_name := selected.name
 	var unique_name_value: Variant = selected.get("unique_name")
 	if unique_name_value != null and not String(unique_name_value).is_empty():
@@ -2200,12 +2205,8 @@ func _select_casing_object(index: int) -> void:
 	if weight != null:
 		detail_lines.append("Weight: %.1f kg" % float(weight))
 
-	var related_value: Variant = selected.get("related_objects")
-	var related_count := 0
-	if related_value is Array:
-		for related_node in related_value:
-			if is_instance_valid(related_node):
-				related_count += 1
+	var related_objects := _get_casing_visible_related_objects(selected)
+	var related_count := related_objects.size()
 	if related_count > 0:
 		detail_lines.append("Linked objects: %d (toggle OBJECT LINKS to show them)" % related_count)
 
@@ -2218,6 +2219,42 @@ func _select_casing_object(index: int) -> void:
 
 	if _casing_links_visible:
 		_draw_casing_object_links(selected)
+
+
+func _get_casing_floor_index(selected: Node3D) -> int:
+	# Floors only exist inside the building's "Inside" branch. Outside/Floor0
+	# must not trigger the interior cutaway.
+	var inside_node: Node = null
+	var ancestor: Node = selected
+	while ancestor != null and ancestor != burglary_target_node:
+		if ancestor.name == "Inside":
+			inside_node = ancestor
+			break
+		ancestor = ancestor.get_parent()
+
+	if inside_node == null:
+		return -1
+
+	ancestor = selected
+	while ancestor != inside_node:
+		var ancestor_name := String(ancestor.name)
+		if ancestor_name.begins_with("Floor"):
+			var floor_suffix := ancestor_name.trim_prefix("Floor")
+			if floor_suffix.is_valid_int():
+				return int(floor_suffix)
+		ancestor = ancestor.get_parent()
+
+	# Objects directly below Inside without a numbered floor belong to floor 0.
+	return 0
+
+
+func _update_casing_floor_visibility(selected: Node3D) -> void:
+	var floor_index := _get_casing_floor_index(selected)
+	if floor_index == _casing_floor_visibility_index:
+		return
+
+	floor_visibility_check.set_casing_floor_visibility(floor_index)
+	_casing_floor_visibility_index = floor_index
 
 
 func _highlight_casing_object(selected: Node3D) -> void:
@@ -2380,20 +2417,35 @@ func _set_casing_object_links_visible(visible: bool) -> void:
 	_draw_casing_object_links(_casing_interactables[_casing_selected_index])
 
 
+func _get_casing_visible_related_objects(node: Node3D) -> Array[Node3D]:
+	var result: Array[Node3D] = []
+	var related_value: Variant = node.get("related_objects")
+	if not related_value is Array:
+		return result
+
+	for related_node in related_value:
+		if not related_node is Node3D or not is_instance_valid(related_node):
+			continue
+
+		# Doors/windows also use the mission root as floor-visibility metadata.
+		# This is not a real connection between two interactable objects.
+		if related_node == burglary_target_node:
+			continue
+
+		if not result.has(related_node):
+			result.append(related_node)
+
+	return result
+
+
 func _draw_casing_object_links(selected: Node3D) -> void:
 	_clear_casing_link_line()
-	var linked_nodes: Array[Node3D] = []
-	var related_value: Variant = selected.get("related_objects")
-	if related_value is Array:
-		for related_node in related_value:
-			if related_node is Node3D and is_instance_valid(related_node):
-				linked_nodes.append(related_node)
+	var linked_nodes := _get_casing_visible_related_objects(selected)
 
 	for candidate in _casing_interactables:
 		if candidate == selected:
 			continue
-		var candidate_related: Variant = candidate.get("related_objects")
-		if candidate_related is Array and candidate_related.has(selected) and not linked_nodes.has(candidate):
+		if _get_casing_visible_related_objects(candidate).has(selected) and not linked_nodes.has(candidate):
 			linked_nodes.append(candidate)
 
 	if linked_nodes.is_empty():
