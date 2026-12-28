@@ -29,6 +29,18 @@ const Character = preload("res://assets/scripts/character.gd")
 const VehicleFactory = preload("res://assets/scripts/vehicle_factory.gd")
 const ToolDataScript = preload("res://assets/scripts/tool_data.gd")
 
+const SFX_LOOP_DIRECTORY := "res://assets/Clou original files/Audio/SFX/SFX_Loop/"
+const SFX_ONESHOT_DIRECTORY := "res://assets/Clou original files/Audio/SFX/SFX_OneShot/"
+const TOOL_WORK_SFX_BY_ID := {
+	"Axe": "Sfx_Work_Axe",
+	"Crowbar": "Sfx_Work_General",
+	"Drill": "Sfx_Work_Drill",
+	"HandDrill": "Sfx_Work_Kernbohrer",
+	"Lockpick": "Sfx_Work_PickLock",
+	"SolderingIron": "Sfx_Work_BlowTorch"
+}
+const TOOL_WORK_SFX_VOLUME_DB := -7.0
+
 @onready var active_burglar = $Burglar1
 @onready var camera_base = $CameraBase
 @onready var spring_arm = $CameraBase/SpringArm3D
@@ -41,7 +53,13 @@ var _camera: Camera3D
 var hover_over_timer = 0.0
 @onready var subviewport_container = $GUI/SubViewportContainer
 
-@onready var audio_player = $AudioStreamPlayer
+@onready var audio_player: AudioStreamPlayer = $AudioStreamPlayer
+
+var _tool_work_sfx_players: Dictionary = {}
+var _looping_sfx_stream_cache: Dictionary = {}
+var _one_shot_sfx_stream_cache: Dictionary = {}
+var _one_shot_sfx_players: Array[Node] = []
+var _alarm_sfx_player: AudioStreamPlayer
 
 @onready var burglar_switcher = $GUI/BurglarSwitcher
 #@onready var _robot := $RobotBase as Character
@@ -297,7 +315,13 @@ func _ready() -> void:
 	$GUI/PauseMenu/ExecutePlan.button_up.connect(_on_execute_plan_button_up)
 	$GUI/PauseMenu/QuitMission/QuitMissionConfirmationDialog.confirmed.connect(_on_quit_mission_confirmation_dialog_confirmed_button_up)
 	$GUI/PauseMenu/QuitMission/QuitMissionConfirmationDialog.canceled.connect(_on_quit_mission_confirmation_dialog_canceled_button_up)
+	$GUI/PauseMenu/AudioSettings/MuteMusic.button_up.connect(_on_mute_music_button_up)
+	$GUI/PauseMenu/AudioSettings/MuteSFX.button_up.connect(_on_mute_sfx_button_up)
 
+	audio_player.process_mode = Node.PROCESS_MODE_ALWAYS
+	_apply_music_mute_state()
+	_apply_sfx_mute_state()
+	_update_audio_settings_buttons()
 
 	
 	if Global.debug_mode:
@@ -633,6 +657,7 @@ func _process(delta: float) -> void:
 
 func _physics_process(delta: float) -> void:
 	if casing_mode:
+		_stop_all_tool_work_sfx()
 		return
 
 	if(active_burglar.is_guard):
@@ -665,6 +690,7 @@ func _physics_process(delta: float) -> void:
 			play_until_ticks = -1
 			_on_h_slider_value_changed(0.0)
 			pause_recording()
+			_stop_all_tool_work_sfx()
 			RenderingServer.render_loop_enabled = true
 			return
 								
@@ -721,6 +747,8 @@ func _physics_process(delta: float) -> void:
 				replay_steps_remaining -= 1
 	else:
 		pause_animations()
+
+	_update_tool_work_sfx()
 	
 				
 	#if(!active_burglar/NavigationAgent3D.is_navigation_finished()):
@@ -1389,6 +1417,7 @@ func _on_h_slider_value_changed(value: float) -> void:
 		backwards = false
 	
 	previous_slider_value = value
+	_update_tool_work_sfx()
 
 
 func _on_play_button_button_up() -> void:
@@ -1442,6 +1471,7 @@ func pause_recording():
 			pause_animations()
 			if(recording):
 				$GUI/PlayButton.set_button_icon(load("res://assets/Textures/GUI/Play_Button_Red.png"))
+	_update_tool_work_sfx()
 				
 func rotate_actor(actor,offset):
 	offset.y = 0
@@ -1486,14 +1516,21 @@ func check_if_there_are_last_ticks_in_the_future_infront(actor):
 			actor.last_ticks_index -= 1
 
 func caught(message:String):
-	if(typeof(message) == TYPE_BOOL):
+	if typeof(message) == TYPE_BOOL:
 		return
+
+	var first_catch := not was_caught
 	caught_message = message
-	if(typeof(caught_message)!= TYPE_BOOL):
-		if(previous_caught_message != caught_message):
-			print(caught_message) 
+	if typeof(caught_message) != TYPE_BOOL:
+		if previous_caught_message != caught_message:
+			print(caught_message)
 		was_caught = true
 		previous_caught_message = caught_message
+
+	if first_catch and Global.execute_plan:
+		_stop_all_tool_work_sfx()
+		_play_sfx_one_shot("Sfx_Burglary_Failure", null, false, 0.0)
+		_play_alarm_sfx()
 
 func check_success():
 	if not Global.execute_plan or was_success:
@@ -1511,8 +1548,7 @@ func check_success():
 	if(all_burglars_are_in_car && cash >= min_loot && Global.execute_plan):
 		was_success = true
 		print_caught_message("you won!")
-		Global.musicProgress = 0.0
-		play_music("res://assets/Clou original files/Audio/SFX/SFX_OneShot/Sfx_Burglary_Success.wav")
+		_play_sfx_one_shot("Sfx_Burglary_Success", null, false, 0.0)
 		
 func enable_spring_arm():
 	spring_arm.collision_mask = 1|2
@@ -1585,8 +1621,6 @@ func print_caught_message(message):
 			if(Global.execute_plan):
 				$GUI/CaughtMessage.visible = true
 				$GUI/CaughtMessage.text = message
-				Global.musicProgress = 0.0
-				play_music("res://assets/Clou original files/Audio/SFX/SFX_Loop/Sfx_Alarm_Siren.wav")
 				
 
 func change_game_speed(value: float):
@@ -2700,7 +2734,250 @@ func _exit_casing_mode() -> void:
 
 func play_music(name: String):
 	audio_player.stream = load(name)
+	_apply_music_mute_state()
 	audio_player.play(Global.musicProgress)
+
+
+func _apply_music_mute_state() -> void:
+	if is_instance_valid(audio_player):
+		audio_player.volume_db = -80.0 if Global.music_muted else 0.0
+
+
+func _apply_sfx_mute_state() -> void:
+	for player in _tool_work_sfx_players.values():
+		if is_instance_valid(player):
+			player.volume_db = -80.0 if Global.sfx_muted else TOOL_WORK_SFX_VOLUME_DB
+
+	for player in _one_shot_sfx_players:
+		if is_instance_valid(player):
+			var base_volume := float(player.get_meta("unmuted_volume_db", -4.0))
+			player.set("volume_db", -80.0 if Global.sfx_muted else base_volume)
+
+	if is_instance_valid(_alarm_sfx_player):
+		_alarm_sfx_player.volume_db = -80.0 if Global.sfx_muted else 0.0
+
+
+func _update_audio_settings_buttons() -> void:
+	var music_button := get_node_or_null("GUI/PauseMenu/AudioSettings/MuteMusic") as Button
+	var sfx_button := get_node_or_null("GUI/PauseMenu/AudioSettings/MuteSFX") as Button
+	if music_button != null:
+		music_button.text = "Music: OFF" if Global.music_muted else "Music: ON"
+	if sfx_button != null:
+		sfx_button.text = "SFX: OFF" if Global.sfx_muted else "SFX: ON"
+
+
+func _on_mute_music_button_up() -> void:
+	Global.music_muted = not Global.music_muted
+	_apply_music_mute_state()
+	_update_audio_settings_buttons()
+
+
+func _on_mute_sfx_button_up() -> void:
+	Global.sfx_muted = not Global.sfx_muted
+	_apply_sfx_mute_state()
+	_update_audio_settings_buttons()
+	_update_tool_work_sfx()
+
+
+func _is_normal_sfx_playback() -> bool:
+	return (
+		not casing_mode
+		and not get_tree().paused
+		and not pause
+		and (play or Global.execute_plan)
+		and not backwards
+		and not forwards
+		and not skip_to_start_or_end
+		and play_until_ticks == -1
+		and is_equal_approx(timescale, 1.0)
+		and not (Global.execute_plan and caught_message != "")
+	)
+
+
+func _get_looping_sfx_stream(sfx_name: String) -> AudioStreamWAV:
+	if _looping_sfx_stream_cache.has(sfx_name):
+		return _looping_sfx_stream_cache[sfx_name] as AudioStreamWAV
+
+	var source_stream := load(SFX_LOOP_DIRECTORY + sfx_name + ".wav") as AudioStreamWAV
+	if source_stream == null:
+		push_warning("Could not load looping SFX: " + sfx_name)
+		return null
+
+	var loop_stream := source_stream.duplicate() as AudioStreamWAV
+	if loop_stream == null:
+		push_warning("Could not duplicate looping SFX: " + sfx_name)
+		return null
+
+	loop_stream.loop_mode = AudioStreamWAV.LOOP_FORWARD
+	loop_stream.loop_begin = 0
+	loop_stream.loop_end = roundi(loop_stream.get_length() * loop_stream.mix_rate)
+	if loop_stream.loop_end <= loop_stream.loop_begin:
+		push_warning("Looping SFX has an invalid loop range: " + sfx_name)
+		return null
+
+	_looping_sfx_stream_cache[sfx_name] = loop_stream
+	return loop_stream
+
+
+func _get_one_shot_sfx_stream(sfx_name: String) -> AudioStream:
+	if _one_shot_sfx_stream_cache.has(sfx_name):
+		return _one_shot_sfx_stream_cache[sfx_name] as AudioStream
+
+	var stream := load(SFX_ONESHOT_DIRECTORY + sfx_name + ".wav") as AudioStream
+	if stream == null:
+		push_warning("Could not load one-shot SFX: " + sfx_name)
+		return null
+
+	_one_shot_sfx_stream_cache[sfx_name] = stream
+	return stream
+
+
+func _play_sfx_one_shot(
+	sfx_name: String,
+	source: Node3D = null,
+	only_during_normal_playback: bool = true,
+	volume_db: float = -4.0
+) -> void:
+	if Global.sfx_muted:
+		return
+	if only_during_normal_playback and not _is_normal_sfx_playback():
+		return
+
+	var stream := _get_one_shot_sfx_stream(sfx_name)
+	if stream == null:
+		return
+
+	var player_node: Node
+	if is_instance_valid(source):
+		var spatial_player := AudioStreamPlayer3D.new()
+		spatial_player.stream = stream
+		spatial_player.unit_size = 7.0
+		spatial_player.max_distance = 45.0
+		spatial_player.volume_db = volume_db
+		spatial_player.process_mode = Node.PROCESS_MODE_ALWAYS
+		source.add_child(spatial_player)
+		player_node = spatial_player
+	else:
+		var ui_player := AudioStreamPlayer.new()
+		ui_player.stream = stream
+		ui_player.volume_db = volume_db
+		ui_player.process_mode = Node.PROCESS_MODE_ALWAYS
+		add_child(ui_player)
+		player_node = ui_player
+
+	player_node.set_meta("unmuted_volume_db", volume_db)
+	_one_shot_sfx_players.append(player_node)
+	if player_node is AudioStreamPlayer3D:
+		(player_node as AudioStreamPlayer3D).finished.connect(_on_one_shot_sfx_finished.bind(player_node))
+	else:
+		(player_node as AudioStreamPlayer).finished.connect(_on_one_shot_sfx_finished.bind(player_node))
+	player_node.call("play")
+
+
+func _on_one_shot_sfx_finished(player: Node) -> void:
+	_one_shot_sfx_players.erase(player)
+	if is_instance_valid(player):
+		player.queue_free()
+
+
+func _play_alarm_sfx() -> void:
+	var stream := _get_looping_sfx_stream("Sfx_Alarm_Siren")
+	if stream == null:
+		return
+
+	if not is_instance_valid(_alarm_sfx_player):
+		_alarm_sfx_player = AudioStreamPlayer.new()
+		_alarm_sfx_player.name = "AlarmSFXPlayer"
+		_alarm_sfx_player.process_mode = Node.PROCESS_MODE_ALWAYS
+		add_child(_alarm_sfx_player)
+
+	if _alarm_sfx_player.playing:
+		return
+
+	_alarm_sfx_player.stream = stream
+	_alarm_sfx_player.volume_db = -80.0 if Global.sfx_muted else 0.0
+	_alarm_sfx_player.play()
+
+
+func _update_tool_work_sfx() -> void:
+	if Global.sfx_muted or not _is_normal_sfx_playback():
+		_stop_all_tool_work_sfx()
+		return
+
+	var desired_players: Dictionary = {}
+	for actor in _replay_actor_nodes:
+		if not is_instance_valid(actor) or bool(actor.get("is_guard")):
+			continue
+
+		var replay_value: Variant = actor.get("replay")
+		if not replay_value is Array or actor.id < 0 or actor.id >= replay_value.size():
+			continue
+
+		var replay_entry: Variant = replay_value[actor.id]
+		if not replay_entry is Array or replay_entry.size() < 6:
+			continue
+		if String(replay_entry[2]) != "break" or not bool(replay_entry[4]):
+			continue
+
+		var target := get_node_or_null(NodePath(String(replay_entry[1]))) as Node3D
+		if target == null or actor.object_that_is_being_interacted_with != target:
+			continue
+
+		var tool := replay_items.get(str(replay_entry[5])) as Node
+		if tool == null or not is_instance_valid(tool):
+			continue
+
+		var tool_id_value: Variant = tool.get("tool_data_id")
+		var tool_id := String(tool_id_value) if tool_id_value != null else ""
+		var sfx_name := String(TOOL_WORK_SFX_BY_ID.get(tool_id, "Sfx_Work_General"))
+		var stream := _get_looping_sfx_stream(sfx_name)
+		if stream == null:
+			continue
+
+		desired_players[actor.get_instance_id()] = {
+			"actor": actor,
+			"stream": stream
+		}
+
+	for actor_id in _tool_work_sfx_players.keys().duplicate():
+		var player := _tool_work_sfx_players[actor_id] as AudioStreamPlayer3D
+		if not is_instance_valid(player):
+			_tool_work_sfx_players.erase(actor_id)
+			continue
+		if not desired_players.has(actor_id):
+			player.stop()
+
+	for actor_id in desired_players:
+		var info: Dictionary = desired_players[actor_id]
+		var actor := info["actor"] as Node3D
+		var stream := info["stream"] as AudioStreamWAV
+		var player := _tool_work_sfx_players.get(actor_id) as AudioStreamPlayer3D
+
+		if not is_instance_valid(player):
+			player = AudioStreamPlayer3D.new()
+			player.name = "ToolWorkSFX"
+			player.unit_size = 7.0
+			player.max_distance = 45.0
+			player.process_mode = Node.PROCESS_MODE_ALWAYS
+			actor.add_child(player)
+			_tool_work_sfx_players[actor_id] = player
+
+		player.volume_db = -80.0 if Global.sfx_muted else TOOL_WORK_SFX_VOLUME_DB
+		if player.stream != stream:
+			player.stream = stream
+			player.play()
+		elif not player.playing:
+			player.play()
+
+
+func _stop_all_tool_work_sfx() -> void:
+	for player in _tool_work_sfx_players.values():
+		if is_instance_valid(player):
+			player.stop()
+
+
+func stop_tool_work_sfx() -> void:
+	_stop_all_tool_work_sfx()
 
 
 func _restore_inspect_window_floor() -> void:
