@@ -292,6 +292,7 @@ func _ready() -> void:
 				var switcher_anim_player := mesh.find_child("AnimationPlayer", true, false) as AnimationPlayer
 				mesh.set_meta("switcher_source_actor", actor)
 				mesh.set_meta("switcher_anim_player", switcher_anim_player)
+				switcher_anim_player.current_animation = "Take 001"	
 				
 				var area = actor.burglar_area.duplicate()
 				area.input_ray_pickable = true
@@ -1500,13 +1501,7 @@ func _sync_burglar_switcher_animations() -> void:
 		if not actor.anim_player:
 			continue
 
-		if preview_anim_player.current_animation != actor.anim_player.current_animation:
-			preview_anim_player.current_animation = actor.anim_player.current_animation
-
-		preview_anim_player.seek(
-			actor.anim_player.current_animation_position,
-			true
-		)
+		preview_anim_player.seek(actor.anim_player.current_animation_position,true)
 
 func update_interactables(delta):
 	var interactables: Array = (
