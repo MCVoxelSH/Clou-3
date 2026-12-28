@@ -1964,6 +1964,7 @@ func _initialize_casing_mode() -> void:
 	pause = true
 	recording = false
 	caught_message = ""
+	pause_animations()
 	audio_player.stop()
 	$GUI.visible = false
 
@@ -2003,7 +2004,8 @@ func _create_casing_mode_ui() -> void:
 	_casing_info_panel = PanelContainer.new()
 	_casing_info_panel.name = "CasingInfoPanel"
 	_casing_info_panel.position = Vector2(18.0, 18.0)
-	_casing_info_panel.custom_minimum_size = Vector2(440.0, 0.0)
+	_casing_info_panel.size = Vector2(740.0, 280.0)
+	_casing_info_panel.custom_minimum_size = Vector2(740.0, 280.0)
 
 	var panel_style := StyleBoxFlat.new()
 	panel_style.bg_color = Color(0.025, 0.03, 0.027, 0.94)
@@ -2318,7 +2320,7 @@ func _set_casing_guard_routes_visible(visible: bool) -> void:
 		route_index += 1
 
 	if route_index == 0:
-		_casing_info_details.text = "No saved guard routes are available for this mission."
+		_casing_index_label.text += " · no saved guard routes"
 
 
 func _clear_casing_route_lines() -> void:
@@ -2354,7 +2356,7 @@ func _draw_casing_object_links(selected: Node3D) -> void:
 			linked_nodes.append(candidate)
 
 	if linked_nodes.is_empty():
-		_casing_info_details.text += "\nNo linked objects are assigned."
+		_casing_index_label.text += " · no linked objects"
 		return
 
 	var points := PackedVector3Array()
@@ -2386,7 +2388,6 @@ func _create_casing_line(
 	var line := MeshInstance3D.new()
 	line.mesh = immediate_mesh
 	line.top_level = true
-	line.global_transform = Transform3D.IDENTITY
 
 	var line_material := StandardMaterial3D.new()
 	line_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
@@ -2395,6 +2396,7 @@ func _create_casing_line(
 	line.material_override = line_material
 
 	add_child(line)
+	line.global_transform = Transform3D.IDENTITY
 	return line
 
 
