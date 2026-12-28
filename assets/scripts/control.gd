@@ -2276,14 +2276,23 @@ func _update_casing_floor_visibility(selected: Node3D) -> void:
 
 func _get_casing_object_meshes(node: Node3D) -> Array[MeshInstance3D]:
 	var meshes: Array[MeshInstance3D] = []
-	if node is MeshInstance3D and node.mesh != null:
-		meshes.append(node)
-
-	for child in GlobalFunctions.get_all_children(node):
-		if child is MeshInstance3D and child.mesh != null:
-			meshes.append(child)
-
+	_append_casing_object_meshes(node, meshes)
 	return meshes
+
+
+func _append_casing_object_meshes(node: Node, meshes: Array[MeshInstance3D]) -> void:
+	# Spotlight contains only the projected beam/illumination mesh. It should
+	# remain visible in Casing Mode, but must not be part of object highlighting.
+	if String(node.name).to_lower() == "spotlight":
+		return
+
+	if node is MeshInstance3D:
+		var mesh_instance := node as MeshInstance3D
+		if mesh_instance.mesh != null:
+			meshes.append(mesh_instance)
+
+	for child in node.get_children():
+		_append_casing_object_meshes(child, meshes)
 
 
 func _apply_casing_overlay(
