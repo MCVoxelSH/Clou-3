@@ -1970,6 +1970,7 @@ func _initialize_casing_mode() -> void:
 
 	# Die Einbrecher werden für die Übersicht ausgeblendet und ihre Simulation pausiert.
 	for actor in get_tree().get_nodes_in_group("Actor"):
+		actor.set_process(false)
 		actor.set_physics_process(false)
 		if not bool(actor.get("is_guard")):
 			var actor_mesh := actor.get("mesh_root") as Node3D
@@ -2131,6 +2132,8 @@ func _select_casing_object(index: int) -> void:
 	_casing_selected_index = posmod(index, _casing_interactables.size())
 	var selected := _casing_interactables[_casing_selected_index]
 	_highlight_casing_object(selected)
+	if is_instance_valid(_casing_camera):
+		_casing_camera_target = selected.global_position
 
 	var object_type_names := [
 		"Door", "Window", "Switch", "Container", "Loot", "Other",
