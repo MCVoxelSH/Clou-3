@@ -1,6 +1,8 @@
 extends Node
 
 var musicProgress = 0.0
+var music_muted := false
+var sfx_muted := false
 var execute_plan = false
 ## Startet die Mission im pausierten Casing Mode statt im normalen Einbruch.
 var casing_mode := false
