@@ -159,6 +159,9 @@ var _casing_link_button: Button
 var _casing_highlight_material: StandardMaterial3D
 var _casing_highlighted_meshes: Array[MeshInstance3D] = []
 var _casing_previous_overlays: Dictionary = {}
+var _casing_link_highlight_material: StandardMaterial3D
+var _casing_link_highlighted_meshes: Array[MeshInstance3D] = []
+var _casing_link_previous_overlays: Dictionary = {}
 var _casing_route_nodes: Array[MeshInstance3D] = []
 var _casing_link_line: MeshInstance3D
 
@@ -2121,8 +2124,18 @@ func _create_casing_mode_ui() -> void:
 	_casing_highlight_material = StandardMaterial3D.new()
 	_casing_highlight_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	_casing_highlight_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	_casing_highlight_material.albedo_color = Color(1.0, 0.68, 0.12, 0.34)
+	_casing_highlight_material.albedo_color = Color(1.0, 0.48, 0.06, 0.48)
 	_casing_highlight_material.no_depth_test = true
+	_casing_highlight_material.cull_mode = BaseMaterial3D.CULL_DISABLED
+	_casing_highlight_material.render_priority = 127
+
+	_casing_link_highlight_material = StandardMaterial3D.new()
+	_casing_link_highlight_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	_casing_link_highlight_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	_casing_link_highlight_material.albedo_color = Color(0.08, 0.72, 1.0, 0.42)
+	_casing_link_highlight_material.no_depth_test = true
+	_casing_link_highlight_material.cull_mode = BaseMaterial3D.CULL_DISABLED
+	_casing_link_highlight_material.render_priority = 126
 
 
 func _collect_casing_interactables() -> void:
@@ -2161,6 +2174,7 @@ func _select_casing_object(index: int) -> void:
 		return
 
 	_clear_casing_object_highlight()
+	_clear_casing_link_highlights()
 	_casing_selected_index = posmod(index, _casing_interactables.size())
 	var selected := _casing_interactables[_casing_selected_index]
 	_update_casing_floor_visibility(selected)
@@ -2260,27 +2274,74 @@ func _update_casing_floor_visibility(selected: Node3D) -> void:
 	_casing_floor_visibility_index = floor_index
 
 
-func _highlight_casing_object(selected: Node3D) -> void:
+func _get_casing_object_meshes(node: Node3D) -> Array[MeshInstance3D]:
 	var meshes: Array[MeshInstance3D] = []
-	if selected is MeshInstance3D:
-		meshes.append(selected)
-	for child in GlobalFunctions.get_all_children(selected):
-		if child is MeshInstance3D:
+	if node is MeshInstance3D and node.mesh != null:
+		meshes.append(node)
+
+	for child in GlobalFunctions.get_all_children(node):
+		if child is MeshInstance3D and child.mesh != null:
 			meshes.append(child)
 
-	for mesh in meshes:
-		_casing_previous_overlays[mesh] = mesh.material_overlay
-		mesh.material_overlay = _casing_highlight_material
-		_casing_highlighted_meshes.append(mesh)
+	return meshes
+
+
+func _apply_casing_overlay(
+	node: Node3D,
+	material: StandardMaterial3D,
+	highlighted_meshes: Array[MeshInstance3D],
+	previous_overlays: Dictionary
+) -> void:
+	for mesh in _get_casing_object_meshes(node):
+		# Never replace the orange selection overlay with the blue link overlay.
+		if (
+			_casing_highlighted_meshes.has(mesh)
+			or _casing_link_highlighted_meshes.has(mesh)
+		):
+			continue
+
+		previous_overlays[mesh] = mesh.material_overlay
+		mesh.material_overlay = material
+		highlighted_meshes.append(mesh)
+
+
+func _highlight_casing_object(selected: Node3D) -> void:
+	_apply_casing_overlay(
+		selected,
+		_casing_highlight_material,
+		_casing_highlighted_meshes,
+		_casing_previous_overlays
+	)
+
+
+func _highlight_casing_linked_object(linked_node: Node3D) -> void:
+	_apply_casing_overlay(
+		linked_node,
+		_casing_link_highlight_material,
+		_casing_link_highlighted_meshes,
+		_casing_link_previous_overlays
+	)
+
+
+func _restore_casing_overlays(
+	highlighted_meshes: Array[MeshInstance3D],
+	previous_overlays: Dictionary
+) -> void:
+	for mesh in highlighted_meshes:
+		if is_instance_valid(mesh):
+			var previous_overlay := previous_overlays.get(mesh) as Material
+			mesh.material_overlay = previous_overlay
+
+	highlighted_meshes.clear()
+	previous_overlays.clear()
 
 
 func _clear_casing_object_highlight() -> void:
-	for mesh in _casing_highlighted_meshes:
-		if is_instance_valid(mesh):
-			var previous_overlay := _casing_previous_overlays.get(mesh) as Material
-			mesh.material_overlay = previous_overlay
-	_casing_highlighted_meshes.clear()
-	_casing_previous_overlays.clear()
+	_restore_casing_overlays(_casing_highlighted_meshes, _casing_previous_overlays)
+
+
+func _clear_casing_link_highlights() -> void:
+	_restore_casing_overlays(_casing_link_highlighted_meshes, _casing_link_previous_overlays)
 
 
 func _handle_casing_input(event: InputEvent) -> void:
@@ -2414,6 +2475,7 @@ func _clear_casing_route_lines() -> void:
 func _set_casing_object_links_visible(visible: bool) -> void:
 	_casing_links_visible = visible
 	_clear_casing_link_line()
+	_clear_casing_link_highlights()
 	if not visible or _casing_selected_index < 0 or _casing_selected_index >= _casing_interactables.size():
 		return
 
@@ -2443,6 +2505,7 @@ func _get_casing_visible_related_objects(node: Node3D) -> Array[Node3D]:
 
 func _draw_casing_object_links(selected: Node3D) -> void:
 	_clear_casing_link_line()
+	_clear_casing_link_highlights()
 	var linked_nodes := _get_casing_visible_related_objects(selected)
 
 	for candidate in _casing_interactables:
@@ -2457,6 +2520,7 @@ func _draw_casing_object_links(selected: Node3D) -> void:
 
 	var points := PackedVector3Array()
 	for linked_node in linked_nodes:
+		_highlight_casing_linked_object(linked_node)
 		points.append(selected.global_position + Vector3.UP * 0.15)
 		points.append(linked_node.global_position + Vector3.UP * 0.15)
 	_casing_link_line = _create_casing_line(points, Color(0.25, 0.85, 1.0, 1.0), true)
