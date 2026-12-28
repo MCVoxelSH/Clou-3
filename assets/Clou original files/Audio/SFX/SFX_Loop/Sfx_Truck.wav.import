@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://c1ytsiike1byv"
+path="res://.godot/imported/Sfx_Truck.wav-e390ab2924f5a2e0a4b2bfe6c1542b3c.sample"
+
+[deps]
+
+source_file="res://assets/Clou original files/Audio/SFX/SFX_Loop/Sfx_Truck.wav"
+dest_files=["res://.godot/imported/Sfx_Truck.wav-e390ab2924f5a2e0a4b2bfe6c1542b3c.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

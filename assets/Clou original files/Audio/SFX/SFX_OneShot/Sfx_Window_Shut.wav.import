@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://bwe3u3xuq5i7b"
+path="res://.godot/imported/Sfx_Window_Shut.wav-d50fce8bf2d15bd0a2ccb21c1be8eed0.sample"
+
+[deps]
+
+source_file="res://assets/Clou original files/Audio/SFX/SFX_OneShot/Sfx_Window_Shut.wav"
+dest_files=["res://.godot/imported/Sfx_Window_Shut.wav-d50fce8bf2d15bd0a2ccb21c1be8eed0.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

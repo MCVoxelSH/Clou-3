@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://c644s7riqkj3c"
+path="res://.godot/imported/Sfx_Burglary_Success.wav-58f35aaabfb27a1850cb6293f46f670c.sample"
+
+[deps]
+
+source_file="res://assets/Clou original files/Audio/SFX/SFX_OneShot/Sfx_Burglary_Success.wav"
+dest_files=["res://.godot/imported/Sfx_Burglary_Success.wav-58f35aaabfb27a1850cb6293f46f670c.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

@@ -1512,7 +1512,7 @@ func check_success():
 		was_success = true
 		print_caught_message("you won!")
 		Global.musicProgress = 0.0
-		play_music("res://assets/Clou original files/Audio/SFX/Sfx_Burglary_Success.wav")
+		play_music("res://assets/Clou original files/Audio/SFX/SFX_OneShot/Sfx_Burglary_Success.wav")
 		
 func enable_spring_arm():
 	spring_arm.collision_mask = 1|2
@@ -1586,7 +1586,7 @@ func print_caught_message(message):
 				$GUI/CaughtMessage.visible = true
 				$GUI/CaughtMessage.text = message
 				Global.musicProgress = 0.0
-				play_music("res://assets/Clou original files/Audio/SFX/Sfx_Alarm_Siren.wav")
+				play_music("res://assets/Clou original files/Audio/SFX/SFX_Loop/Sfx_Alarm_Siren.wav")
 				
 
 func change_game_speed(value: float):
@@ -2520,7 +2520,7 @@ func _create_casing_route_action_marker(action_name: String, world_position: Vec
 	if is_inspect:
 		if _casing_inspect_icon_texture == null:
 			var eye_svg := """
-				<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+				<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 128 128">
 					<path d="M 10 64 C 26 42 44 31 64 31 C 84 31 102 42 118 64 C 102 86 84 97 64 97 C 44 97 26 86 10 64 Z"
 						fill="#ffffff" stroke="#101820" stroke-width="9" stroke-linejoin="round"/>
 					<circle cx="64" cy="64" r="20" fill="#101820"/>
@@ -2532,7 +2532,7 @@ func _create_casing_route_action_marker(action_name: String, world_position: Vec
 	else:
 		if _casing_look_at_icon_texture == null:
 			var hand_svg := """
-				<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+				<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 128 128">
 					<path d="M 27 64
 						L 27 56
 						C 27 49 32 45 38 45

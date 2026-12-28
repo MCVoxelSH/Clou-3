@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://e5owgfle14h5"
+path="res://.godot/imported/Sfx_Work_General.wav-00ba4e1cbebc3cc49e46b9fe4049e1de.sample"
+
+[deps]
+
+source_file="res://assets/Clou original files/Audio/SFX/SFX_Loop/Sfx_Work_General.wav"
+dest_files=["res://.godot/imported/Sfx_Work_General.wav-00ba4e1cbebc3cc49e46b9fe4049e1de.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2
