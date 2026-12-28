@@ -2,6 +2,8 @@ extends Node
 
 var musicProgress = 0.0
 var execute_plan = false
+## Startet die Mission im pausierten Casing Mode statt im normalen Einbruch.
+var casing_mode := false
 var load_replay = false
 var floor_disabled = false
 var control:Node3D
