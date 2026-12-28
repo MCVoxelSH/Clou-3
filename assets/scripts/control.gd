@@ -1427,7 +1427,9 @@ func _on_play_button_button_up() -> void:
 		#REMINDER I just changed this first line an kept the rest the same, so didn't think this through yet
 		play = !play
 		pause = false
-		#REMINDER das war vielleicht wichtig
+		# Starting normal playback must leave any previous slider-scrub state.
+		backwards = false
+		forwards = false
 		was_backwards = false
 		was_forwards = false
 		
@@ -2932,10 +2934,6 @@ func _update_tool_work_sfx() -> void:
 		if not replay_entry is Array or replay_entry.size() < 6:
 			continue
 		if String(replay_entry[2]) != "break" or not bool(replay_entry[4]):
-			continue
-
-		var target := get_node_or_null(NodePath(String(replay_entry[1]))) as Node3D
-		if target == null:
 			continue
 
 		var tool := replay_items.get(str(replay_entry[5])) as Node
