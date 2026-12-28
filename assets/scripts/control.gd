@@ -2016,6 +2016,9 @@ func _initialize_casing_mode() -> void:
 	_casing_camera.name = "CasingCamera"
 	_casing_camera.near = 0.1
 	_casing_camera.far = 1500.0
+	# Match the gameplay camera's render layers. Hidden floors are moved from
+	# layer 1 to layer 4, which the normal camera intentionally does not render.
+	_casing_camera.cull_mask = _camera.cull_mask if is_instance_valid(_camera) else 1
 	add_child(_casing_camera)
 	_casing_camera.make_current()
 	_camera = _casing_camera
@@ -2060,7 +2063,7 @@ func _create_casing_mode_ui() -> void:
 	layout.add_child(heading)
 
 	var controls := Label.new()
-	controls.text = "← / → Objekt auswählen  ·  WASD bewegen  ·  rechte Maustaste drehen  ·  Mausrad zoomen"
+	controls.text = "← / → Select object  ·  WASD Move  ·  Q / E Move down / up  ·  Right / middle mouse drag Rotate  ·  Mouse wheel Zoom  ·  Shift Move faster  ·  R Toggle guard routes  ·  T Toggle object links  ·  Esc Back"
 	controls.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	controls.add_theme_font_size_override("font_size", 11)
 	controls.add_theme_color_override("font_color", Color(0.72, 0.69, 0.57))
