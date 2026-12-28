@@ -3364,6 +3364,8 @@ func replay_forwards(actor:Node3D):
 		else:
 			object = replay_items.get(str(actor.replay[actor.id][4]))
 		if(actor.replay[actor.id][2] == "use"):
+			if(actor.replay[actor.id][3] == "first" and object.object_type == 2):
+				_play_sfx_one_shot("Sfx_ClickClack", object)
 			if(object_occupied(actor, object)):
 				actor.object_that_is_being_interacted_with = null
 				_show_actor_message(actor, "That won't work")
@@ -3435,6 +3437,7 @@ func replay_forwards(actor:Node3D):
 						else:
 							break
 					actor.update_bag()
+					_play_sfx_one_shot("Sfx_PickUp", actor)
 				
 		else:
 		#FIXME this needs to be changed for loot as it is can be a child of interactables
@@ -3488,14 +3491,17 @@ func replay_forwards(actor:Node3D):
 								else:
 									$GUI/NoiseLevelProgessBar.get("theme_override_styles/fill").bg_color = Color(0,1,0)
 								actor.progress_bar.value = object.damage
+								var damage_before_hit := object.damage
 								object.damage += actor.replay[actor.id][3]
-								object.damaged = tool.damaging	
+								object.damaged = tool.damaging
 								if(object.damage > object_durability):
 									object.damage = object_durability
 								actor.progress_bar.value = object.damage
 								#print("forwards, actor.progress_bar.value: " +str(actor.progress_bar.value)+" at id" + str(actor.id) + " at ticks" + str(ticks))
 								if(actor.progress_bar.value == object_durability):
 									actor.progress_bar.visible = false
+									if damage_before_hit < object_durability:
+										_play_sfx_one_shot("Sfx_CrackingFinished", object)
 						else:
 							set_replay_not_occupied(actor, "break", false)
 							if(object.damage != object_durability):
@@ -3524,6 +3530,12 @@ func replay_forwards(actor:Node3D):
 								actor.object_that_is_being_interacted_with = object 
 								if(get_node(str(actor.replay[actor.id][1])).anim_player.current_animation_position == 0.0):
 									object.play_animation(object.animation_name, false, true)
+									if object.object_type == 0:
+										_play_sfx_one_shot("Sfx_Door_Open", object)
+									elif object.object_type == 1:
+										_play_sfx_one_shot("Sfx_Window_Open", object)
+									else:
+										_play_sfx_one_shot("Sfx_Open_Misc", object)
 									if(!actor.is_guard):
 										get_node(str(actor.replay[actor.id][1])).was_opened_by_burglar = true
 									else:
@@ -3532,6 +3544,10 @@ func replay_forwards(actor:Node3D):
 								#TODO add object closing when open
 								elif(is_equal_approx(get_node(str(actor.replay[actor.id][1])).anim_player.current_animation_position, get_node(str(actor.replay[actor.id][1])).current_animation_clip_length) && (get_node(str(actor.replay[actor.id][1])).object_type == 0 || get_node(str(actor.replay[actor.id][1])).object_type == 3)):
 										get_node(str(actor.replay[actor.id][1])).play_animation(get_node(str(actor.replay[actor.id][1])).animation_name, true, true)
+										if object.object_type == 0:
+											_play_sfx_one_shot("Sfx_Door_Shut", object)
+										else:
+											_play_sfx_one_shot("Sfx_Open_Misc", object)
 										#get_node(str(actor.replay[actor.id][1])).append_door_opening("backwards")		
 								#elif(get_node(str(actor.replay[actor.id][1])).anim_player.current_animation_position == get_node(str(actor.replay[actor.id][1])).current_animation_clip_length):
 						#if door is already open or being opened while trying to go trough it, delete the opening record
