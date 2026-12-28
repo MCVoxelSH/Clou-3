@@ -2273,7 +2273,7 @@ func _handle_casing_input(event: InputEvent) -> void:
 
 	if event is InputEventMouseMotion:
 		var mouse_event := event as InputEventMouseMotion
-		if mouse_event.button_mask & (MOUSE_BUTTON_MASK_RIGHT | MOUSE_BUTTON_MASK_MIDDLE):
+		if (mouse_event.button_mask & (MOUSE_BUTTON_MASK_RIGHT | MOUSE_BUTTON_MASK_MIDDLE)) != 0:
 			_casing_camera_yaw -= mouse_event.relative.x * 0.006
 			_casing_camera_pitch = clampf(
 				_casing_camera_pitch + mouse_event.relative.y * 0.004,
@@ -2344,7 +2344,8 @@ func _set_casing_guard_routes_visible(visible: bool) -> void:
 			if String(replay_entry[2]) != "move" or not replay_entry[1] is Vector3:
 				continue
 
-			var route_position: Vector3 = replay_entry[1] + Vector3.UP * 0.08
+			var replay_position: Vector3 = replay_entry[1]
+			var route_position := replay_position + Vector3.UP * 0.08
 			if route_points.is_empty() or route_points[route_points.size() - 1].distance_to(route_position) >= 0.4:
 				route_points.append(route_position)
 
