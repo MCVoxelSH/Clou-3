@@ -35,6 +35,33 @@ func apply_original_wld_data() -> void:
 	pass
 
 
+## Gemeinsame Charakterinformationen für Vorbereitungsmenü und Burglar Switcher.
+func get_info_text() -> String:
+	var lockpicking := int(skills[0]) if skills.size() > 0 else 0
+	var safecracking := int(skills[1]) if skills.size() > 1 else 0
+	var alarm_systems := int(skills[2]) if skills.size() > 2 else 0
+	var lines := PackedStringArray([
+		"Crew member",
+		"Speed: %s" % String.num(speed, 1)
+	])
+
+	if not original_wld_occupation.is_empty():
+		lines.append("Occupation: " + original_wld_occupation)
+
+	if has_original_body_weight:
+		lines.append("Body weight: %s kg" % String.num(body_weight, 1))
+	else:
+		lines.append("Body weight: no original WLD value")
+
+	lines.append("Carry capacity: %s kg" % String.num(max_capacity, 1))
+	lines.append("Skills — Lockpicking: %d%% · Safecracking: %d%% · Alarm systems: %d%%" % [
+		lockpicking,
+		safecracking,
+		alarm_systems
+	])
+	return "\n".join(lines)
+
+
 static func load_all() -> Array[CharacterData]:
 	var result: Array[CharacterData] = []
 	for file in ResourceLoader.list_directory(FOLDER):
