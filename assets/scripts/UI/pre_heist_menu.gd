@@ -50,38 +50,8 @@ const TARGETS := [
 ]
 
 
-const TOOLS := [
-	{
-		"id": "Crowbar",
-		"name": "Brecheisen",
-		"scene": "res://assets/Scenes/Items/Tools/Inventory Item/Crowbar.tscn"
-	},
-	{
-		"id": "SolderingIron",
-		"name": "Lötkolben",
-		"scene": "res://assets/Scenes/Items/Tools/Inventory Item/soldering_iron.tscn"
-	},
-	{
-		"id": "Axe",
-		"name": "Axt",
-		"scene": "res://assets/Scenes/Items/Tools/Inventory Item/Axe.tscn"
-	},
-	{
-		"id": "Drill",
-		"name": "Bohrmaschine",
-		"scene": "res://assets/Scenes/Items/Tools/Inventory Item/drill.tscn"
-	},
-	{
-		"id": "Lockpick",
-		"name": "Dietrich",
-		"scene": "res://assets/Scenes/Items/Tools/Inventory Item/lockpick.tscn"
-	},
-	{
-		"id": "HandDrill",
-		"name": "Handbohrer",
-		"scene": "res://assets/Scenes/Items/Tools/Inventory Item/hand_drill.tscn"
-	}
-]
+const ToolDataScript = preload("res://assets/scripts/tool_data.gd")
+var TOOLS: Array[Dictionary] = []
 
 const BG := Color(0.018, 0.025, 0.027, 1.0)
 const PANEL := Color(0.035, 0.043, 0.037, 0.98)
@@ -193,6 +163,19 @@ var _modal_body: VBoxContainer
 var _modal_footer: HBoxContainer
 
 func _ready() -> void:
+	TOOLS.clear()
+	for tool_data in ToolDataScript.load_all():
+		if tool_data.scene == null:
+			push_warning("Tool has no item scene assigned: " + tool_data.tool_id)
+			continue
+		TOOLS.append({
+			"id": tool_data.tool_id,
+			"name": tool_data.display_name,
+			"scene": tool_data.scene.resource_path
+		})
+	if TOOLS.is_empty():
+		push_error("No tools were loaded from " + ToolDataScript.DATA_FOLDER)
+
 	var restore_previous_setup := Global.return_to_pre_heist
 	Global.return_to_pre_heist = false
 
@@ -2664,13 +2647,13 @@ func _get_tool_weight(tool_id: String) -> float:
 		_tool_weight_cache[tool_id] = INF
 		return INF
 
-	if not instance.has_method("apply_original_wld_data"):
+	if not instance.has_method("apply_tool_data"):
 		instance.free()
-		push_warning("Tool has no original-WLD loader: " + tool_id)
+		push_warning("Tool has no ToolData loader: " + tool_id)
 		_tool_weight_cache[tool_id] = INF
 		return INF
 
-	instance.call("apply_original_wld_data")
+	instance.call("apply_tool_data")
 	var has_original: Variant = instance.get("has_original_wld_data")
 	var weight_value: Variant = instance.get("weight")
 	instance.free()

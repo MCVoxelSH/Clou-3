@@ -7,4 +7,17 @@
 script = ExtResource("2_145ja")
 display_name = "Kapitän"
 model = ExtResource("1_pvj7u")
+speed = 1.0
 playable = true
+has_original_wld_data = true
+source_model_id = 271
+original_wld_source_name = "CaptainHopesend"
+original_wld_character_type = 5
+original_wld_speed = 1.0
+skills = Array[int]([0, 0, 0])
+max_capacity = 0.0
+original_wld_occupation = ""
+body_weight = 0.0
+has_original_body_weight = false
+has_original_carry_capacity = false
+original_wld_custom_values = Array[float]([])

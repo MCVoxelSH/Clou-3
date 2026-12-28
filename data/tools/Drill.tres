@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="ToolData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://assets/scripts/tool_data.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://assets/Scenes/Items/Tools/Inventory Item/drill.tscn" id="2_scene"]
+
+[resource]
+script = ExtResource("1_script")
+tool_id = "Drill"
+display_name = "Bohrmaschine"
+scene = ExtResource("2_scene")
+sort_order = 3
+starting_count = 12
+weight = 2.50000004
+value = 350
+tool_efficencies = Array[float]([5.00000007, 34.9999994, 0.0])
+material_efficencies = Array[float]([89.9999976, 5.00000007, 0.999999978, 0.0])
+loudness = Array[float]([34.9999994, 55.0000012, 100.0, 0.0])
+damaging = true
+
+has_original_wld_data = true
+wld_source_model_id = 183
+original_wld_source_name = "Drill"
+original_weight = 0.0250000004
+wld_strength = 0.0
+wld_volume = 0.0

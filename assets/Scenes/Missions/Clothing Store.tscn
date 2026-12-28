@@ -3812,7 +3812,7 @@ transform = Transform3D(-4.371139e-08, 0, -1.0000001, 0, 0.99999994, 0, 1, 0, -4
 [node name="Spotlight" parent="Inside/Floor0/Interactables/LightBarrier" index="0" unique_id=1433674003]
 visible = false
 
-[node name="Lichtstrahl1" parent="Inside/Floor0/Interactables/LightBarrier/Spotlight/Z_up_to_Y_up" parent_id_path=PackedInt32Array(719711699, 1433674003, 1485547062) index="0" unique_id=1192471656]
+[node name="Lichtstrahl1" parent="Inside/Floor0/Interactables/LightBarrier/Spotlight/Z_up_to_Y_up" parent_id_path=PackedInt32Array(719711699, 1433674003, 609038574) index="0" unique_id=1217543842]
 transform = Transform3D(-1, 5.5868446e-07, 1.4823077e-21, -1.509958e-07, -3.7, -4.3711395e-08, -6.6002357e-15, -1.6173216e-07, 1, -2.247, -7.022, -0.103)
 
 [node name="Area3D" parent="Inside/Floor0/Interactables/LightBarrier/Spotlight" index="1" unique_id=1099508075]
@@ -5909,7 +5909,7 @@ metadata/_edit_group_ = true
 [node name="Spotlight" parent="Inside/Floor1/Interactables/LightBarriers/LightBarrier" index="0" unique_id=1433674003]
 visible = false
 
-[node name="Lichtstrahl1" parent="Inside/Floor1/Interactables/LightBarriers/LightBarrier/Spotlight/Z_up_to_Y_up" parent_id_path=PackedInt32Array(348630048, 1433674003, 1485547062) index="0" unique_id=1192471656]
+[node name="Lichtstrahl1" parent="Inside/Floor1/Interactables/LightBarriers/LightBarrier/Spotlight/Z_up_to_Y_up" parent_id_path=PackedInt32Array(348630048, 1433674003, 609038574) index="0" unique_id=1217543842]
 transform = Transform3D(-1, 3.019916e-07, 1.4823077e-21, -1.509958e-07, -2, -4.3711395e-08, -6.6002357e-15, -8.742279e-08, 1, -2.247, -3.857, -0.103)
 
 [node name="Area3D" parent="Inside/Floor1/Interactables/LightBarriers/LightBarrier/Spotlight" index="1" unique_id=1099508075]
@@ -5933,7 +5933,7 @@ debug_color = Color(0.78686124, 0.42805904, 0.16226679, 0.41960785)
 transform = Transform3D(-4.3711385e-08, 0, -1.0000001, 0, 0.99999994, 0, 1, 0, -4.3711395e-08, -1.2681954, 0.85, 2.5824034)
 metadata/_edit_group_ = true
 
-[node name="Lichtstrahl1" parent="Inside/Floor1/Interactables/LightBarriers/LightBarrier2/Spotlight/Z_up_to_Y_up" parent_id_path=PackedInt32Array(785530243, 1433674003, 1485547062) index="0" unique_id=1192471656]
+[node name="Lichtstrahl1" parent="Inside/Floor1/Interactables/LightBarriers/LightBarrier2/Spotlight/Z_up_to_Y_up" parent_id_path=PackedInt32Array(785530243, 1433674003, 609038574) index="0" unique_id=1217543842]
 transform = Transform3D(-1, 3.019916e-07, 1.4823077e-21, -1.509958e-07, -2, -4.3711395e-08, -6.6002357e-15, -8.742279e-08, 1, -2.247, -3.857, -0.103)
 
 [node name="Area3D" parent="Inside/Floor1/Interactables/LightBarriers/LightBarrier2/Spotlight" parent_id_path=PackedInt32Array(785530243, 1433674003) index="1" unique_id=1099508075]
@@ -5956,7 +5956,7 @@ debug_color = Color(0.78686124, 0.42805904, 0.16226679, 0.41960785)
 transform = Transform3D(-4.3711385e-08, 0, -1.0000001, 0, 0.99999994, 0, 1, 0, -4.3711395e-08, -1.6422726, 0.85, 0.34831488)
 metadata/_edit_group_ = true
 
-[node name="Lichtstrahl1" parent="Inside/Floor1/Interactables/LightBarriers/LightBarrier13/Spotlight/Z_up_to_Y_up" parent_id_path=PackedInt32Array(26287515, 1433674003, 1485547062) index="0" unique_id=1192471656]
+[node name="Lichtstrahl1" parent="Inside/Floor1/Interactables/LightBarriers/LightBarrier13/Spotlight/Z_up_to_Y_up" parent_id_path=PackedInt32Array(26287515, 1433674003, 609038574) index="0" unique_id=1217543842]
 transform = Transform3D(-1, 1.509958e-07, 1.4823077e-21, -1.509958e-07, -1, -4.3711395e-08, -6.6002357e-15, -4.3711395e-08, 1, -2.247, -1.972, -0.103)
 
 [node name="Area3D" parent="Inside/Floor1/Interactables/LightBarriers/LightBarrier13/Spotlight" parent_id_path=PackedInt32Array(26287515, 1433674003) index="1" unique_id=1099508075]
@@ -5985,7 +5985,7 @@ offset = 20
 object_type = null
 metadata/_edit_group_ = true
 
-[node name="Lichtstrahl1" parent="Inside/Floor1/Interactables/LightBarriers/LightBarrier4/Spotlight/Z_up_to_Y_up" parent_id_path=PackedInt32Array(341847499, 1433674003, 1485547062) index="0" unique_id=1192471656]
+[node name="Lichtstrahl1" parent="Inside/Floor1/Interactables/LightBarriers/LightBarrier4/Spotlight/Z_up_to_Y_up" parent_id_path=PackedInt32Array(341847499, 1433674003, 609038574) index="0" unique_id=1217543842]
 transform = Transform3D(-1, 3.019916e-07, 1.4823077e-21, -1.509958e-07, -2, -4.3711395e-08, -6.6002357e-15, -8.742279e-08, 1, -2.247, -3.857, -0.103)
 
 [node name="Area3D" parent="Inside/Floor1/Interactables/LightBarriers/LightBarrier4/Spotlight" parent_id_path=PackedInt32Array(341847499, 1433674003) index="1" unique_id=1099508075]
@@ -6011,7 +6011,7 @@ offset = 50
 object_type = null
 metadata/_edit_group_ = true
 
-[node name="Lichtstrahl1" parent="Inside/Floor1/Interactables/LightBarriers/LightBarrier5/Spotlight/Z_up_to_Y_up" parent_id_path=PackedInt32Array(1145677824, 1433674003, 1485547062) index="0" unique_id=1192471656]
+[node name="Lichtstrahl1" parent="Inside/Floor1/Interactables/LightBarriers/LightBarrier5/Spotlight/Z_up_to_Y_up" parent_id_path=PackedInt32Array(1145677824, 1433674003, 609038574) index="0" unique_id=1217543842]
 transform = Transform3D(-1, 3.019916e-07, 1.4823077e-21, -1.509958e-07, -2, -4.3711395e-08, -6.6002357e-15, -8.742279e-08, 1, -2.247, -3.857, -0.103)
 
 [node name="Area3D" parent="Inside/Floor1/Interactables/LightBarriers/LightBarrier5/Spotlight" parent_id_path=PackedInt32Array(1145677824, 1433674003) index="1" unique_id=1099508075]
@@ -6037,7 +6037,7 @@ offset = 25
 object_type = null
 metadata/_edit_group_ = true
 
-[node name="Lichtstrahl1" parent="Inside/Floor1/Interactables/LightBarriers/LightBarrier11/Spotlight/Z_up_to_Y_up" parent_id_path=PackedInt32Array(429907764, 1433674003, 1485547062) index="0" unique_id=1192471656]
+[node name="Lichtstrahl1" parent="Inside/Floor1/Interactables/LightBarriers/LightBarrier11/Spotlight/Z_up_to_Y_up" parent_id_path=PackedInt32Array(429907764, 1433674003, 609038574) index="0" unique_id=1217543842]
 transform = Transform3D(-1, 3.019916e-07, 1.4823077e-21, -1.509958e-07, -2, -4.3711395e-08, -6.6002357e-15, -8.742279e-08, 1, -2.247, -3.857, -0.103)
 
 [node name="Area3D" parent="Inside/Floor1/Interactables/LightBarriers/LightBarrier11/Spotlight" parent_id_path=PackedInt32Array(429907764, 1433674003) index="1" unique_id=1099508075]
@@ -6063,7 +6063,7 @@ offset = 10
 object_type = null
 metadata/_edit_group_ = true
 
-[node name="Lichtstrahl1" parent="Inside/Floor1/Interactables/LightBarriers/LightBarrier12/Spotlight/Z_up_to_Y_up" parent_id_path=PackedInt32Array(1462164343, 1433674003, 1485547062) index="0" unique_id=1192471656]
+[node name="Lichtstrahl1" parent="Inside/Floor1/Interactables/LightBarriers/LightBarrier12/Spotlight/Z_up_to_Y_up" parent_id_path=PackedInt32Array(1462164343, 1433674003, 609038574) index="0" unique_id=1217543842]
 transform = Transform3D(-1, 3.019916e-07, 1.4823077e-21, -1.509958e-07, -2, -4.3711395e-08, -6.6002357e-15, -8.742279e-08, 1, -2.247, -3.857, -0.103)
 
 [node name="Area3D" parent="Inside/Floor1/Interactables/LightBarriers/LightBarrier12/Spotlight" parent_id_path=PackedInt32Array(1462164343, 1433674003) index="1" unique_id=1099508075]
@@ -6089,7 +6089,7 @@ offset = 0
 object_type = null
 metadata/_edit_group_ = true
 
-[node name="Lichtstrahl1" parent="Inside/Floor1/Interactables/LightBarriers/LightBarrier6/Spotlight/Z_up_to_Y_up" parent_id_path=PackedInt32Array(1812949665, 1433674003, 1485547062) index="0" unique_id=1192471656]
+[node name="Lichtstrahl1" parent="Inside/Floor1/Interactables/LightBarriers/LightBarrier6/Spotlight/Z_up_to_Y_up" parent_id_path=PackedInt32Array(1812949665, 1433674003, 609038574) index="0" unique_id=1217543842]
 transform = Transform3D(-1, 3.019916e-07, 1.4823077e-21, -1.509958e-07, -2, -4.3711395e-08, -6.6002357e-15, -8.742279e-08, 1, -2.247, -3.857, -0.103)
 
 [node name="Area3D" parent="Inside/Floor1/Interactables/LightBarriers/LightBarrier6/Spotlight" parent_id_path=PackedInt32Array(1812949665, 1433674003) index="1" unique_id=1099508075]
@@ -6115,7 +6115,7 @@ offset = 60
 object_type = null
 metadata/_edit_group_ = true
 
-[node name="Lichtstrahl1" parent="Inside/Floor1/Interactables/LightBarriers/LightBarrier7/Spotlight/Z_up_to_Y_up" parent_id_path=PackedInt32Array(81714057, 1433674003, 1485547062) index="0" unique_id=1192471656]
+[node name="Lichtstrahl1" parent="Inside/Floor1/Interactables/LightBarriers/LightBarrier7/Spotlight/Z_up_to_Y_up" parent_id_path=PackedInt32Array(81714057, 1433674003, 609038574) index="0" unique_id=1217543842]
 transform = Transform3D(-1, 3.019916e-07, 1.4823077e-21, -1.509958e-07, -2, -4.3711395e-08, -6.6002357e-15, -8.742279e-08, 1, -2.247, -3.857, -0.103)
 
 [node name="Area3D" parent="Inside/Floor1/Interactables/LightBarriers/LightBarrier7/Spotlight" parent_id_path=PackedInt32Array(81714057, 1433674003) index="1" unique_id=1099508075]
@@ -6141,7 +6141,7 @@ offset = 0
 object_type = null
 metadata/_edit_group_ = true
 
-[node name="Lichtstrahl1" parent="Inside/Floor1/Interactables/LightBarriers/LightBarrier8/Spotlight/Z_up_to_Y_up" parent_id_path=PackedInt32Array(1995578310, 1433674003, 1485547062) index="0" unique_id=1192471656]
+[node name="Lichtstrahl1" parent="Inside/Floor1/Interactables/LightBarriers/LightBarrier8/Spotlight/Z_up_to_Y_up" parent_id_path=PackedInt32Array(1995578310, 1433674003, 609038574) index="0" unique_id=1217543842]
 transform = Transform3D(-1, 3.019916e-07, 1.4823077e-21, -1.509958e-07, -2, -4.3711395e-08, -6.6002357e-15, -8.742279e-08, 1, -2.247, -3.857, -0.103)
 
 [node name="Area3D" parent="Inside/Floor1/Interactables/LightBarriers/LightBarrier8/Spotlight" parent_id_path=PackedInt32Array(1995578310, 1433674003) index="1" unique_id=1099508075]
@@ -6167,7 +6167,7 @@ offset = 15
 object_type = null
 metadata/_edit_group_ = true
 
-[node name="Lichtstrahl1" parent="Inside/Floor1/Interactables/LightBarriers/LightBarrier9/Spotlight/Z_up_to_Y_up" parent_id_path=PackedInt32Array(1567667789, 1433674003, 1485547062) index="0" unique_id=1192471656]
+[node name="Lichtstrahl1" parent="Inside/Floor1/Interactables/LightBarriers/LightBarrier9/Spotlight/Z_up_to_Y_up" parent_id_path=PackedInt32Array(1567667789, 1433674003, 609038574) index="0" unique_id=1217543842]
 transform = Transform3D(-1, 3.019916e-07, 1.4823077e-21, -1.509958e-07, -2, -4.3711395e-08, -6.6002357e-15, -8.742279e-08, 1, -2.247, -3.857, -0.103)
 
 [node name="Area3D" parent="Inside/Floor1/Interactables/LightBarriers/LightBarrier9/Spotlight" parent_id_path=PackedInt32Array(1567667789, 1433674003) index="1" unique_id=1099508075]
@@ -6193,7 +6193,7 @@ offset = 20
 object_type = null
 metadata/_edit_group_ = true
 
-[node name="Lichtstrahl1" parent="Inside/Floor1/Interactables/LightBarriers/LightBarrier10/Spotlight/Z_up_to_Y_up" parent_id_path=PackedInt32Array(2106901580, 1433674003, 1485547062) index="0" unique_id=1192471656]
+[node name="Lichtstrahl1" parent="Inside/Floor1/Interactables/LightBarriers/LightBarrier10/Spotlight/Z_up_to_Y_up" parent_id_path=PackedInt32Array(2106901580, 1433674003, 609038574) index="0" unique_id=1217543842]
 transform = Transform3D(-1, 3.019916e-07, 1.4823077e-21, -1.509958e-07, -2, -4.3711395e-08, -6.6002357e-15, -8.742279e-08, 1, -2.247, -3.857, -0.103)
 
 [node name="Area3D" parent="Inside/Floor1/Interactables/LightBarriers/LightBarrier10/Spotlight" parent_id_path=PackedInt32Array(2106901580, 1433674003) index="1" unique_id=1099508075]
@@ -6219,7 +6219,7 @@ offset = 25
 object_type = null
 metadata/_edit_group_ = true
 
-[node name="Lichtstrahl1" parent="Inside/Floor1/Interactables/LightBarriers/LightBarrier14/Spotlight/Z_up_to_Y_up" parent_id_path=PackedInt32Array(1358936803, 1433674003, 1485547062) index="0" unique_id=1192471656]
+[node name="Lichtstrahl1" parent="Inside/Floor1/Interactables/LightBarriers/LightBarrier14/Spotlight/Z_up_to_Y_up" parent_id_path=PackedInt32Array(1358936803, 1433674003, 609038574) index="0" unique_id=1217543842]
 transform = Transform3D(-1, 3.019916e-07, 1.4823077e-21, -1.509958e-07, -2, -4.3711395e-08, -6.6002357e-15, -8.742279e-08, 1, -2.247, -3.857, -0.103)
 
 [node name="Area3D" parent="Inside/Floor1/Interactables/LightBarriers/LightBarrier14/Spotlight" parent_id_path=PackedInt32Array(1358936803, 1433674003) index="1" unique_id=1099508075]
@@ -6245,7 +6245,7 @@ offset = 50
 object_type = null
 metadata/_edit_group_ = true
 
-[node name="Lichtstrahl1" parent="Inside/Floor1/Interactables/LightBarriers/LightBarrier15/Spotlight/Z_up_to_Y_up" parent_id_path=PackedInt32Array(940551015, 1433674003, 1485547062) index="0" unique_id=1192471656]
+[node name="Lichtstrahl1" parent="Inside/Floor1/Interactables/LightBarriers/LightBarrier15/Spotlight/Z_up_to_Y_up" parent_id_path=PackedInt32Array(940551015, 1433674003, 609038574) index="0" unique_id=1217543842]
 transform = Transform3D(-1, 3.019916e-07, 1.4823077e-21, -1.509958e-07, -2, -4.3711395e-08, -6.6002357e-15, -8.742279e-08, 1, -2.247, -3.857, -0.103)
 
 [node name="Area3D" parent="Inside/Floor1/Interactables/LightBarriers/LightBarrier15/Spotlight" parent_id_path=PackedInt32Array(940551015, 1433674003) index="1" unique_id=1099508075]
@@ -6271,7 +6271,7 @@ offset = 90
 object_type = null
 metadata/_edit_group_ = true
 
-[node name="Lichtstrahl1" parent="Inside/Floor1/Interactables/LightBarriers/LightBarrier16/Spotlight/Z_up_to_Y_up" parent_id_path=PackedInt32Array(1521574319, 1433674003, 1485547062) index="0" unique_id=1192471656]
+[node name="Lichtstrahl1" parent="Inside/Floor1/Interactables/LightBarriers/LightBarrier16/Spotlight/Z_up_to_Y_up" parent_id_path=PackedInt32Array(1521574319, 1433674003, 609038574) index="0" unique_id=1217543842]
 transform = Transform3D(-1, 3.019916e-07, 1.4823077e-21, -1.509958e-07, -2, -4.3711395e-08, -6.6002357e-15, -8.742279e-08, 1, -2.247, -3.857, -0.103)
 
 [node name="Area3D" parent="Inside/Floor1/Interactables/LightBarriers/LightBarrier16/Spotlight" parent_id_path=PackedInt32Array(1521574319, 1433674003) index="1" unique_id=1099508075]
@@ -6297,7 +6297,7 @@ offset = 120
 object_type = null
 metadata/_edit_group_ = true
 
-[node name="Lichtstrahl1" parent="Inside/Floor1/Interactables/LightBarriers/LightBarrier17/Spotlight/Z_up_to_Y_up" parent_id_path=PackedInt32Array(568962737, 1433674003, 1485547062) index="0" unique_id=1192471656]
+[node name="Lichtstrahl1" parent="Inside/Floor1/Interactables/LightBarriers/LightBarrier17/Spotlight/Z_up_to_Y_up" parent_id_path=PackedInt32Array(568962737, 1433674003, 609038574) index="0" unique_id=1217543842]
 transform = Transform3D(-1, 3.019916e-07, 1.4823077e-21, -1.509958e-07, -2, -4.3711395e-08, -6.6002357e-15, -8.742279e-08, 1, -2.247, -3.857, -0.103)
 
 [node name="Area3D" parent="Inside/Floor1/Interactables/LightBarriers/LightBarrier17/Spotlight" parent_id_path=PackedInt32Array(568962737, 1433674003) index="1" unique_id=1099508075]
@@ -6323,7 +6323,7 @@ offset = 60
 object_type = null
 metadata/_edit_group_ = true
 
-[node name="Lichtstrahl1" parent="Inside/Floor1/Interactables/LightBarriers/LightBarrier18/Spotlight/Z_up_to_Y_up" parent_id_path=PackedInt32Array(640039338, 1433674003, 1485547062) index="0" unique_id=1192471656]
+[node name="Lichtstrahl1" parent="Inside/Floor1/Interactables/LightBarriers/LightBarrier18/Spotlight/Z_up_to_Y_up" parent_id_path=PackedInt32Array(640039338, 1433674003, 609038574) index="0" unique_id=1217543842]
 transform = Transform3D(-1, 3.019916e-07, 1.4823077e-21, -1.509958e-07, -2, -4.3711395e-08, -6.6002357e-15, -8.742279e-08, 1, -2.247, -3.857, -0.103)
 
 [node name="Area3D" parent="Inside/Floor1/Interactables/LightBarriers/LightBarrier18/Spotlight" parent_id_path=PackedInt32Array(640039338, 1433674003) index="1" unique_id=1099508075]
@@ -6349,7 +6349,7 @@ offset = 30
 object_type = null
 metadata/_edit_group_ = true
 
-[node name="Lichtstrahl1" parent="Inside/Floor1/Interactables/LightBarriers/LightBarrier19/Spotlight/Z_up_to_Y_up" parent_id_path=PackedInt32Array(126272144, 1433674003, 1485547062) index="0" unique_id=1192471656]
+[node name="Lichtstrahl1" parent="Inside/Floor1/Interactables/LightBarriers/LightBarrier19/Spotlight/Z_up_to_Y_up" parent_id_path=PackedInt32Array(126272144, 1433674003, 609038574) index="0" unique_id=1217543842]
 transform = Transform3D(-1, 3.019916e-07, 1.4823077e-21, -1.509958e-07, -2, -4.3711395e-08, -6.6002357e-15, -8.742279e-08, 1, -2.247, -3.857, -0.103)
 
 [node name="Area3D" parent="Inside/Floor1/Interactables/LightBarriers/LightBarrier19/Spotlight" parent_id_path=PackedInt32Array(126272144, 1433674003) index="1" unique_id=1099508075]
@@ -6375,7 +6375,7 @@ offset = 0
 object_type = null
 metadata/_edit_group_ = true
 
-[node name="Lichtstrahl1" parent="Inside/Floor1/Interactables/LightBarriers/LightBarrier22/Spotlight/Z_up_to_Y_up" parent_id_path=PackedInt32Array(1583949083, 1433674003, 1485547062) index="0" unique_id=1192471656]
+[node name="Lichtstrahl1" parent="Inside/Floor1/Interactables/LightBarriers/LightBarrier22/Spotlight/Z_up_to_Y_up" parent_id_path=PackedInt32Array(1583949083, 1433674003, 609038574) index="0" unique_id=1217543842]
 transform = Transform3D(-1, 3.019916e-07, 1.4823077e-21, -1.509958e-07, -2, -4.3711395e-08, -6.6002357e-15, -8.742279e-08, 1, -2.247, -3.857, -0.103)
 
 [node name="Area3D" parent="Inside/Floor1/Interactables/LightBarriers/LightBarrier22/Spotlight" parent_id_path=PackedInt32Array(1583949083, 1433674003) index="1" unique_id=1099508075]

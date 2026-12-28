@@ -7,4 +7,17 @@
 script = ExtResource("2_ec22r")
 display_name = "AliSelfsell"
 model = ExtResource("1_v71jf")
+speed = 0.899999976
 playable = true
+has_original_wld_data = true
+source_model_id = 81
+original_wld_source_name = "AliSelfsell"
+original_wld_character_type = 5
+original_wld_speed = 0.899999976
+skills = Array[int]([0, 0, 0])
+max_capacity = 0.0
+original_wld_occupation = ""
+body_weight = 0.0
+has_original_body_weight = false
+has_original_carry_capacity = false
+original_wld_custom_values = Array[float]([])

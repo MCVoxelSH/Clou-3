@@ -8,15 +8,8 @@ radius = 0.18896484
 height = 0.50390625
 
 [node name="Lockpick" unique_id=430073392 instance=ExtResource("1_350fg")]
-tool_efficencies = Array[float]([50, 0, 0])
-material_efficencies = Array[float]([25, 50, 0, 0])
-loudness = Array[float]([0, 0, 0, 0])
+tool_data_id = "Lockpick"
 
-damaging = false
-weight = 0.05
-value = 40
-wld_source_model_id = 2700
-wld_strength = 0
 [node name="CollisionShape3D" parent="Area3D" parent_id_path=PackedInt32Array(261024409) index="0" unique_id=287201691]
 shape = SubResource("CapsuleShape3D_on5tr")
 

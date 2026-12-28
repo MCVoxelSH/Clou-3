@@ -7,7 +7,16 @@
 script = ExtResource("2_data")
 display_name = "limosine 1 new (Copy 1)"
 model = ExtResource("1_model")
-max_capacity = 100.0
+max_capacity = 250.0
 speed = 90.0
 source_path = "res://Clou2/Clou2_unpack_new_textures/models/cars/limosine_1_new [Copy 1]_2825.glb"
 source_folder = "cars"
+has_original_wld_data = true
+source_model_id = 317
+original_wld_source_name = "limosine_1_new [Copy 1]"
+original_transport_space = 250.0
+original_transport_space_raw = 2.5
+original_max_speed = 190.0
+original_acceleration = 9.0
+original_value = 9200.0
+original_handling = 0.0

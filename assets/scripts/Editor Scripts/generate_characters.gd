@@ -4,7 +4,7 @@ extends EditorScript
 ## Legt je spielbarem Modell eine .tres an; vorhandene Dateien bleiben unverändert.
 
 ## An den tatsächlichen Ort deines animfix-Ordners anpassen (mit / am Ende).
-const MODELS := "res://Clou2/Clou2_unpack_new_textures/animfix/models/Characters/"
+const MODELS := "res://Clou2/Clou2_unpack_new_textures/models/Characters/"
 const LAST_FRAME := 1383.0  # höchster Frame in character.gd ANIMATIONS
 const FPS := 24.0
 

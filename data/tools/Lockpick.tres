@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="ToolData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://assets/scripts/tool_data.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://assets/Scenes/Items/Tools/Inventory Item/lockpick.tscn" id="2_scene"]
+
+[resource]
+script = ExtResource("1_script")
+tool_id = "Lockpick"
+display_name = "Dietrich"
+scene = ExtResource("2_scene")
+sort_order = 4
+starting_count = 12
+weight = 0.0500000024
+value = 40
+tool_efficencies = Array[float]([50.0, 0.0, 0.0])
+material_efficencies = Array[float]([25.0, 50.0, 0.0, 0.0])
+loudness = Array[float]([0.0, 0.0, 0.0, 0.0])
+damaging = false
+
+has_original_wld_data = true
+wld_source_model_id = 182
+original_wld_source_name = "Dietrich"
+original_weight = 0.000500000024
+wld_strength = 0.0
+wld_volume = 0.0

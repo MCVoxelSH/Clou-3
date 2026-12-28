@@ -1,89 +1,76 @@
 extends "res://assets/Scenes/Items/Loot/loot.gd"
 
-const WldOriginalData = preload("res://assets/scripts/wld_original_data.gd")
-const ORIGINAL_TOOL_WEIGHT_SCALE := 100.0
+const ToolDataScript = preload("res://assets/scripts/tool_data.gd")
 
-## lockpicking, safecracking,alarms efficency in percent (e.g. 50.0%)
-@export var tool_efficencies:Array[float] = [0.0,0.0,0.0]
+## Eindeutige Referenz auf data/tools/<tool_id>.tres.
+@export var tool_data_id := ""
 
+## lockpicking, safecracking and alarm-system effectiveness in percent.
+var tool_efficencies: Array[float] = [0.0, 0.0, 0.0]
 ## Efficacy for wood, metal, glass and alarm systems in percent.
-@export var material_efficencies:Array[float] = [0.0,0.0,0.0,0.0]
-
+var material_efficencies: Array[float] = [0.0, 0.0, 0.0, 0.0]
 ## Loudness for wood, metal, glass and alarm systems in percent.
-@export var loudness:Array[float] = [0.0,0.0,0.0,0.0]
-
-@export var damaging = false
-
-## Referenz auf den eindeutigen Clou! 2-WLD-Werkzeugdatensatz.
-@export var wld_source_model_id := -1
-## Original WLD strength; the original tool panel displays this as alarm-system effectiveness.
-@export var wld_strength := 0.0
-@export var wld_volume := 0.0
+var loudness: Array[float] = [0.0, 0.0, 0.0, 0.0]
+var damaging := false
 
 var has_original_wld_data := false
+var wld_source_model_id := -1
+var original_wld_source_name := ""
+var wld_strength := 0.0
+var wld_volume := 0.0
 
-# Called when the node enters the scene tree for the first time.
+
 func _ready() -> void:
 	if unique_name == "":
 		unique_name = name
 
-	apply_original_wld_data()
+	apply_tool_data()
 	super()
 
 
-func apply_original_wld_data() -> void:
+func apply_tool_data() -> void:
 	has_original_wld_data = false
+	wld_source_model_id = -1
+	original_wld_source_name = ""
+	wld_strength = 0.0
+	wld_volume = 0.0
 
-	# Clear hand-authored fallback values before reading the matching WLD record.
 	weight = 0.0
 	value = 0
 	tool_efficencies = [0.0, 0.0, 0.0]
 	material_efficencies = [0.0, 0.0, 0.0, 0.0]
 	loudness = [0.0, 0.0, 0.0, 0.0]
 	damaging = false
-	wld_strength = 0.0
-	wld_volume = 0.0
 
-	if wld_source_model_id <= 0:
+	if tool_data_id.is_empty():
 		return
 
-	var original := WldOriginalData.get_entry("tools", wld_source_model_id)
-	if original.is_empty():
+	var data := ToolDataScript.get_by_id(tool_data_id)
+	if data == null:
+		push_error(
+			"ToolData not found for '%s'. Expected resource: %s%s.tres"
+			% [tool_data_id, ToolDataScript.DATA_FOLDER, tool_data_id]
+		)
 		return
 
-	has_original_wld_data = true
+	weight = data.weight
+	value = data.value
+	tool_efficencies = data.tool_efficencies.duplicate()
+	material_efficencies = data.material_efficencies.duplicate()
+	loudness = data.loudness.duplicate()
+	damaging = data.damaging
 
-	# WLD tool weights use hundredths of the gameplay kg scale:
-	# e.g. 0.12 in the WLD corresponds to the original game's 12 kg tool value.
-	weight = float(original.get("weight", 0.0)) * ORIGINAL_TOOL_WEIGHT_SCALE
-	value = int(roundi(float(original.get("value", 0.0))))
-	wld_strength = float(original.get("strength", 0.0))
-	wld_volume = float(original.get("volume", 0.0))
-	damaging = bool(original.get("damaging", false))
+	has_original_wld_data = data.has_original_wld_data
+	wld_source_model_id = data.wld_source_model_id
+	original_wld_source_name = data.original_wld_source_name
+	wld_strength = data.wld_strength
+	wld_volume = data.wld_volume
 
-	tool_efficencies = [
-		float(original.get("pick_locks", 0.0)) * 100.0,
-		float(original.get("pick_safes", 0.0)) * 100.0,
-		float(original.get("alarm_systems", 0.0)) * 100.0
-	]
 
-	var applicability: Dictionary = original.get("applicability", {})
-	material_efficencies = [
-		float(applicability.get("wood", 0.0)) * 100.0,
-		float(applicability.get("steel", 0.0)) * 100.0,
-		float(applicability.get("glass", 0.0)) * 100.0,
-		float(applicability.get("high_tech", 0.0)) * 100.0
-	]
+# Kompatibilität für vorhandene Aufrufe des früheren Methodennamens.
+func apply_original_wld_data() -> void:
+	apply_tool_data()
 
-	var original_noise: Dictionary = original.get("noise", {})
-	loudness = [
-		float(original_noise.get("wood", 0.0)) * 100.0,
-		float(original_noise.get("steel", 0.0)) * 100.0,
-		float(original_noise.get("glass", 0.0)) * 100.0,
-		float(original_noise.get("high_tech", 0.0)) * 100.0
-	]
 
-# Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(delta: float) -> void:
 	super(delta)
-	

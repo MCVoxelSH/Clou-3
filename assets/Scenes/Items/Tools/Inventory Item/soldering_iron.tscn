@@ -9,17 +9,10 @@ height = 0.109375
 
 [node name="SolderingIron" type="Node3D" unique_id=443840832 groups=["Item"]]
 script = ExtResource("1_dui6j")
-tool_efficencies = Array[float]([0, 0, 100])
-material_efficencies = Array[float]([0, 0, 0, 100])
-loudness = Array[float]([0, 0, 0, 0])
-damaging = true
+tool_data_id = "SolderingIron"
 item_type = 0
 object_type = 10
 
-weight = 0.5
-value = 900
-wld_source_model_id = 2702
-wld_strength = 1
 [node name="electric_kit_2702" parent="." unique_id=1239852199 instance=ExtResource("2_sq65i")]
 transform = Transform3D(5, 0, 0, 0, 5, 0, 0, 0, 5, 4.6932875e-09, 0, 0)
 

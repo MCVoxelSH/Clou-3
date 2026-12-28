@@ -1,13 +1,21 @@
-[gd_resource type="Resource" script_class="VehicleData" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="VehicleData" format=3 uid="uid://camfecv7romr2"]
 
-[ext_resource type="PackedScene" path="res://Clou2/Clou2_unpack_new_textures/models/cars_2209/limo_long [Copy 1]_2824.glb" id="1_model"]
-[ext_resource type="Script" path="res://assets/scripts/vehicle_data.gd" id="2_data"]
+[ext_resource type="PackedScene" uid="uid://dmquji5dt2tlv" path="res://Clou2/Clou2_unpack_new_textures/models/cars_2209/limo_long [Copy 1]_2824.glb" id="1_model"]
+[ext_resource type="Script" uid="uid://digj8wv06me32" path="res://assets/scripts/vehicle_data.gd" id="2_data"]
 
 [resource]
 script = ExtResource("2_data")
 display_name = "limo long (Copy 1)"
 model = ExtResource("1_model")
-max_capacity = 100.0
-speed = 90.0
+max_capacity = 200.0
 source_path = "res://Clou2/Clou2_unpack_new_textures/models/cars_2209/limo_long [Copy 1]_2824.glb"
 source_folder = "cars_2209"
+has_original_wld_data = true
+source_model_id = 316
+original_wld_source_name = "limo_long [Copy 1]"
+original_transport_space = 200.0
+original_transport_space_raw = 2.0
+original_max_speed = 170.0
+original_acceleration = 16.5
+original_value = 6500.0
+original_handling = 0.0

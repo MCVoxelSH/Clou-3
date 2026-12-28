@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="ToolData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://assets/scripts/tool_data.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://assets/Scenes/Items/Tools/Inventory Item/hand_drill.tscn" id="2_scene"]
+
+[resource]
+script = ExtResource("1_script")
+tool_id = "HandDrill"
+display_name = "Handbohrer"
+scene = ExtResource("2_scene")
+sort_order = 5
+starting_count = 12
+weight = 0.400000019
+value = 70
+tool_efficencies = Array[float]([1.99999996, 20.0000003, 0.0])
+material_efficencies = Array[float]([50.0, 1.99999996, 0.0, 0.0])
+loudness = Array[float]([5.00000007, 7.99999982, 0.0, 0.0])
+damaging = true
+
+has_original_wld_data = true
+wld_source_model_id = 69
+original_wld_source_name = "Handbohrer"
+original_weight = 0.00400000019
+wld_strength = 0.0
+wld_volume = 0.0
