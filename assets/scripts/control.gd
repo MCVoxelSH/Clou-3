@@ -37,7 +37,7 @@ const TOOL_WORK_SFX_BY_ID := {
 	"Drill": "Sfx_Work_Drill",
 	#"HandDrill": "Sfx_Work_Kernbohrer",
 	"Lockpick": "Sfx_Work_PickLock",
-	"SolderingIron": "Sfx_Work_BlowTorch"
+	"SolderingIron": ""
 }
 const TOOL_WORK_SFX_VOLUME_DB := -7.0
 
@@ -2794,17 +2794,17 @@ func _on_mute_sfx_button_up() -> void:
 
 
 func _is_normal_sfx_playback() -> bool:
-	# do_replay() only advances while pause is false. Do not rely on the
-	# separate play flag here: recording/opening actions can advance the replay
-	# while play is false. Scrubbing and accelerated playback remain silent.
+	# Tool/work SFX should play during normal 1x playback, both while the
+	# recorded plan is previewed with Play and during Execute Plan.
+	# Scrubbing, backwards/forwards movement and accelerated playback remain silent.
 	return (
 		not casing_mode
 		and not get_tree().paused
 		and not pause
+		and (play or Global.execute_plan)
 		and not backwards
 		and not forwards
 		and not skip_to_start_or_end
-		and play_until_ticks == -1
 		and is_equal_approx(timescale, 1.0)
 		and not (Global.execute_plan and caught_message != "")
 	)
@@ -2943,6 +2943,8 @@ func _update_tool_work_sfx() -> void:
 		var tool_id_value: Variant = tool.get("tool_data_id")
 		var tool_id := String(tool_id_value) if tool_id_value != null else ""
 		var sfx_name := String(TOOL_WORK_SFX_BY_ID.get(tool_id, "Sfx_Work_General"))
+		if sfx_name.is_empty():
+			continue
 		var stream := _get_looping_sfx_stream(sfx_name)
 		if stream == null:
 			continue
