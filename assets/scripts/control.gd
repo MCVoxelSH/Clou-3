@@ -27,6 +27,7 @@ var newpoint:bool
 var ticks = 0
 const Character = preload("res://assets/scripts/character.gd")
 const VehicleFactory = preload("res://assets/scripts/vehicle_factory.gd")
+const ToolDataScript = preload("res://assets/scripts/tool_data.gd")
 
 @onready var active_burglar = $Burglar1
 @onready var camera_base = $CameraBase
@@ -1945,7 +1946,7 @@ func _show_burglar_switcher_character_info(actor: Node) -> void:
 	var data := actor.get("data") as CharacterData
 	if data != null:
 		_burglar_switcher_info_name.text = data.display_name
-		_burglar_switcher_info_details.text = data.get_info_text()
+		_burglar_switcher_info_details.text = data.get_info_text() + "\n" + _get_burglar_switcher_tool_text(actor)
 	else:
 		var actor_name := String(actor.get("unique_name"))
 		if actor_name.is_empty():
@@ -1954,6 +1955,33 @@ func _show_burglar_switcher_character_info(actor: Node) -> void:
 		_burglar_switcher_info_details.text = "Character information is unavailable."
 
 	_burglar_switcher_info_panel.visible = true
+
+
+func _get_burglar_switcher_tool_text(actor: Node) -> String:
+	var slot_value: Variant = actor.get("slot")
+	if slot_value == null:
+		return "Tools: unavailable"
+
+	var slot := int(slot_value)
+	if slot < 0 or slot >= Global.crew_tools.size():
+		return "Tools: None assigned"
+
+	var selected_tools: Variant = Global.crew_tools[slot]
+	if not selected_tools is Array:
+		return "Tools: None assigned"
+
+	var tool_names := PackedStringArray()
+	for tool_id_value in selected_tools:
+		var tool_id := String(tool_id_value)
+		if tool_id.is_empty():
+			continue
+
+		var tool_data := ToolDataScript.get_by_id(tool_id)
+		tool_names.append(
+			tool_data.display_name if tool_data != null else tool_id
+		)
+
+	return "Tools: " + (", ".join(tool_names) if not tool_names.is_empty() else "None assigned")
 
 
 func _initialize_casing_mode() -> void:
