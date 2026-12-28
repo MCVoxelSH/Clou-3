@@ -746,9 +746,13 @@ func _build_assignment_grid(parent: VBoxContainer) -> void:
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	heading.add_child(title)
 
-	_tool_inventory_open_button = _make_button("TOOLS v", 30, PANEL_ALT, GOLD_DARK)
+	# Give the heading enough vertical room so the button's bottom border/text
+	# cannot be clipped by the assignment panel layout.
+	heading.custom_minimum_size.y = 36
+	_tool_inventory_open_button = _make_button("TOOLS v", 34, PANEL_ALT, GOLD_DARK)
 	_tool_inventory_open_button.custom_minimum_size.x = 132
 	_tool_inventory_open_button.size_flags_horizontal = Control.SIZE_SHRINK_END
+	_tool_inventory_open_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_tool_inventory_open_button.clip_text = false
 	_tool_inventory_open_button.pressed.connect(_toggle_tool_inventory_slide)
 	heading.add_child(_tool_inventory_open_button)
