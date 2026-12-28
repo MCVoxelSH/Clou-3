@@ -2794,14 +2794,13 @@ func _on_mute_sfx_button_up() -> void:
 
 
 func _is_normal_sfx_playback() -> bool:
-	# Tool/work SFX should play during normal 1x playback, both while the
-	# recorded plan is previewed with Play and during Execute Plan.
-	# Scrubbing, backwards/forwards movement and accelerated playback remain silent.
+	# _update_tool_work_sfx() runs after replay processing. The replay is active
+	# whenever pause is false, regardless of which UI action caused the replay tick.
+	# Keep tool SFX active at normal 1x speed and silent while scrubbing or fast-forwarding.
 	return (
 		not casing_mode
 		and not get_tree().paused
 		and not pause
-		and (play or Global.execute_plan)
 		and not backwards
 		and not forwards
 		and not skip_to_start_or_end
