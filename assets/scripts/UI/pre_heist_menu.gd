@@ -155,6 +155,7 @@ var _selection_overlay: ColorRect
 var _selection_panel: PanelContainer
 var _tooltip: CanvasLayer
 var _pre_heist_music_player: AudioStreamPlayer
+var _music_mute_button: Button
 var _vehicle_preview_data: VehicleData
 var _hovered_inventory_preview: Node3D
 var _inventory_header: Label
@@ -258,6 +259,18 @@ func _restore_previous_setup() -> void:
 			break
 
 
+func _toggle_music_mute() -> void:
+	Global.music_muted = not Global.music_muted
+	if is_instance_valid(_pre_heist_music_player):
+		_pre_heist_music_player.volume_db = -80.0 if Global.music_muted else 0.0
+	_update_music_mute_button()
+
+
+func _update_music_mute_button() -> void:
+	if is_instance_valid(_music_mute_button):
+		_music_mute_button.text = "MUSIC: OFF" if Global.music_muted else "MUSIC: ON"
+
+
 func _start_pre_heist_music() -> void:
 	var music_stream := load(PRE_HEIST_MUSIC_PATH) as AudioStreamOggVorbis
 	if music_stream == null:
@@ -268,8 +281,11 @@ func _start_pre_heist_music() -> void:
 	_pre_heist_music_player = AudioStreamPlayer.new()
 	_pre_heist_music_player.name = "PreHeistMusicPlayer"
 	_pre_heist_music_player.stream = music_stream
+	_pre_heist_music_player.volume_db = -80.0 if Global.music_muted else 0.0
+	_pre_heist_music_player.process_mode = Node.PROCESS_MODE_ALWAYS
 	add_child(_pre_heist_music_player)
 	_pre_heist_music_player.play()
+	_update_music_mute_button()
 
 
 func _process(delta: float) -> void:
@@ -540,6 +556,16 @@ func _build_header(parent: VBoxContainer) -> void:
 	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	subtitle.clip_text = true
 	header.add_child(subtitle)
+
+	_music_mute_button = _make_button(
+		"MUSIC: OFF" if Global.music_muted else "MUSIC: ON",
+		30,
+		PANEL_ALT,
+		GOLD_DARK
+	)
+	_music_mute_button.custom_minimum_size.x = 112
+	_music_mute_button.pressed.connect(_toggle_music_mute)
+	header.add_child(_music_mute_button)
 
 	parent.add_child(_divider(2))
 
