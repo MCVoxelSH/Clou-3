@@ -2152,9 +2152,17 @@ func _select_casing_object(index: int) -> void:
 
 	var detail_lines := PackedStringArray()
 	detail_lines.append("Type: " + object_type_names[object_type] if object_type >= 0 and object_type < object_type_names.size() else "Type: Unknown")
-	if object_material >= 0 and object_material < material_names.size():
+
+	var breakable_value: Variant = selected.get("is_breakable")
+	if bool(breakable_value) and object_material >= 0 and object_material < material_names.size():
 		detail_lines.append("Material: " + material_names[object_material])
-	if lock_type >= 0 and lock_type < lock_names.size() and lock_type != 3:
+
+	if (
+		(object_type == 0 or object_type == 1 or object_type == 3 or object_type == 8)
+		and lock_type >= 0
+		and lock_type < lock_names.size()
+		and lock_type != 3
+	):
 		detail_lines.append("Security: " + lock_names[lock_type])
 
 	var value: Variant = selected.get("value")
