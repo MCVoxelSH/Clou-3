@@ -1528,6 +1528,8 @@ func caught(message:String):
 		previous_caught_message = caught_message
 
 	if first_catch and Global.execute_plan and message != "you won!":
+		Global.musicProgress = 0.0
+		audio_player.stop()
 		_stop_all_tool_work_sfx()
 		_play_sfx_one_shot("Sfx_Burglary_Failure", null, false, 0.0)
 		_play_alarm_sfx()
@@ -1548,6 +1550,8 @@ func check_success():
 	if(all_burglars_are_in_car && cash >= min_loot && Global.execute_plan):
 		was_success = true
 		print_caught_message("you won!")
+		Global.musicProgress = 0.0
+		audio_player.stop()
 		_play_sfx_one_shot("Sfx_Burglary_Success", null, false, 0.0)
 		
 func enable_spring_arm():
