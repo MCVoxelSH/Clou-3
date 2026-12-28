@@ -2209,7 +2209,8 @@ func _highlight_casing_object(selected: Node3D) -> void:
 func _clear_casing_object_highlight() -> void:
 	for mesh in _casing_highlighted_meshes:
 		if is_instance_valid(mesh):
-			mesh.material_overlay = _casing_previous_overlays.get(mesh)
+			var previous_overlay := _casing_previous_overlays.get(mesh) as Material
+			mesh.material_overlay = previous_overlay
 	_casing_highlighted_meshes.clear()
 	_casing_previous_overlays.clear()
 
