@@ -2063,7 +2063,7 @@ func _create_casing_mode_ui() -> void:
 	layout.add_child(heading)
 
 	var controls := Label.new()
-	controls.text = "← / → Select object  ·  WASD Move  ·  Q / E Move down / up  ·  Right / middle mouse drag Rotate  ·  Mouse wheel Zoom  ·  Shift Move faster  ·  R Toggle guard routes  ·  T Toggle object links  ·  Esc Back"
+	controls.text = "← / → Select object  ·  WASD Move  ·  Q / E Move down / up  ·  Right / middle mouse drag Rotate  ·  Mouse wheel Zoom"
 	controls.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	controls.add_theme_font_size_override("font_size", 11)
 	controls.add_theme_color_override("font_color", Color(0.72, 0.69, 0.57))
