@@ -174,6 +174,7 @@ var _casing_info_details: Label
 var _casing_index_label: Label
 var _casing_route_button: Button
 var _casing_link_button: Button
+var _casing_music_button: Button
 var _casing_highlight_material: StandardMaterial3D
 var _casing_highlighted_meshes: Array[MeshInstance3D] = []
 var _casing_previous_overlays: Dictionary = {}
@@ -2157,6 +2158,11 @@ func _create_casing_mode_ui() -> void:
 	_casing_link_button.toggled.connect(_set_casing_object_links_visible)
 	buttons.add_child(_casing_link_button)
 
+	_casing_music_button = Button.new()
+	_casing_music_button.text = "MUSIC: OFF" if Global.music_muted else "MUSIC: ON"
+	_casing_music_button.pressed.connect(_on_mute_music_button_up)
+	buttons.add_child(_casing_music_button)
+
 	var exit_button := Button.new()
 	exit_button.text = "BACK"
 	exit_button.pressed.connect(_exit_casing_mode)
@@ -2768,6 +2774,8 @@ func _update_audio_settings_buttons() -> void:
 		music_button.text = "Music: OFF" if Global.music_muted else "Music: ON"
 	if sfx_button != null:
 		sfx_button.text = "SFX: OFF" if Global.sfx_muted else "SFX: ON"
+	if is_instance_valid(_casing_music_button):
+		_casing_music_button.text = "MUSIC: OFF" if Global.music_muted else "MUSIC: ON"
 
 
 func _on_mute_music_button_up() -> void:
@@ -2784,11 +2792,13 @@ func _on_mute_sfx_button_up() -> void:
 
 
 func _is_normal_sfx_playback() -> bool:
+	# do_replay() only advances while pause is false. Do not rely on the
+	# separate play flag here: recording/opening actions can advance the replay
+	# while play is false. Scrubbing and accelerated playback remain silent.
 	return (
 		not casing_mode
 		and not get_tree().paused
 		and not pause
-		and (play or Global.execute_plan)
 		and not backwards
 		and not forwards
 		and not skip_to_start_or_end
@@ -2855,8 +2865,9 @@ func _play_sfx_one_shot(
 	if is_instance_valid(source):
 		var spatial_player := AudioStreamPlayer3D.new()
 		spatial_player.stream = stream
-		spatial_player.unit_size = 7.0
-		spatial_player.max_distance = 45.0
+		spatial_player.unit_size = 20.0
+		spatial_player.max_distance = 250.0
+		spatial_player.attenuation_model = AudioStreamPlayer3D.ATTENUATION_DISABLED
 		spatial_player.volume_db = volume_db
 		spatial_player.process_mode = Node.PROCESS_MODE_ALWAYS
 		source.add_child(spatial_player)
@@ -2924,7 +2935,7 @@ func _update_tool_work_sfx() -> void:
 			continue
 
 		var target := get_node_or_null(NodePath(String(replay_entry[1]))) as Node3D
-		if target == null or actor.object_that_is_being_interacted_with != target:
+		if target == null:
 			continue
 
 		var tool := replay_items.get(str(replay_entry[5])) as Node
@@ -2960,8 +2971,9 @@ func _update_tool_work_sfx() -> void:
 		if not is_instance_valid(player):
 			player = AudioStreamPlayer3D.new()
 			player.name = "ToolWorkSFX"
-			player.unit_size = 7.0
-			player.max_distance = 45.0
+			player.unit_size = 20.0
+			player.max_distance = 250.0
+			player.attenuation_model = AudioStreamPlayer3D.ATTENUATION_DISABLED
 			player.process_mode = Node.PROCESS_MODE_ALWAYS
 			actor.add_child(player)
 			_tool_work_sfx_players[actor_id] = player
