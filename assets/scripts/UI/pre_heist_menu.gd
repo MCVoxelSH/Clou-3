@@ -33,18 +33,21 @@ const TARGETS := [
 		"name": "The Last Show",
 		"subtitle": "Amusement Park",
 		"path": "NavigationRegion3D/TheLastShow",
+		"scene_path": "res://assets/Scenes/Missions/TheLastShow.tscn",
 		"description": "The amusement park was once the loudest place in the district. These days the curfew empties the streets long before the lights go out, and the owner, Silas Merriweather, is preparing to sell the grounds. He claims the park has nothing left to offer, yet the carousel still turns after closing and a few workers are paid to keep visitors away. A former mechanic says the last season's takings were never deposited; the money is supposedly hidden somewhere among the attractions, together with the owner's private accounts. This may be the final night the gates remain unattended — but the park is not quite as deserted as it looks."
 	},
 	{
 		"name": "Clothing Store",
 		"subtitle": "Tailored Goods & Private Orders",
 		"path": "NavigationRegion3D/ClothingStore",
+		"scene_path": "res://assets/Scenes/Missions/Clothing Store.tscn",
 		"description": "The boutique on Mercer Street caters to the city's wealthiest residents. Since the night curfew was introduced, its owner, Evelyn Threadwell, has kept the doors shut after dusk — but the shop's back rooms are still busy. A private collection of imported evening clothes has just arrived, and several regular customers have paid in cash to keep their purchases out of the public eye. The delivery was recorded in a ledger that is said to be more valuable than the garments themselves: it lists names, sums, and a few orders that were never meant to be written down. Getting inside should be straightforward; leaving without attracting attention is another matter."
 	},
 	{
 		"name": "Harbor Warehouse",
 		"subtitle": "The Docks",
 		"path": "NavigationRegion3D/Clou2CustomMission",
+		"scene_path": "res://assets/Scenes/Missions/Docks.tscn",
 		"description": "The harbor is the city's lifeline, and the curfew has done little to quiet it. Ships still arrive from distant ports, while tired sailors trade rumours in the old waterfront bar. Daisy has heard that the prisms she is looking for were unloaded here, but the official cargo lists show no such shipment. One warehouse has been taking deliveries after midnight under the name of a transport company that rarely appears in public records. The foreman insists every crate is accounted for. Someone is lying — and the missing cargo may be worth far more than the ordinary stock surrounding it. The night crew knows the building well, so don't mistake the empty loading bays for an easy entrance."
 	}
 ]
@@ -157,6 +160,8 @@ var _hovered_inventory_preview: Node3D
 var _inventory_header: Label
 var _status: Label
 var _start_button: Button
+var _casing_button: Button
+var _target_loot_cache: Dictionary = {}
 
 var _modal_overlay: ColorRect
 var _modal_body: VBoxContainer
@@ -839,9 +844,14 @@ func _build_footer(parent: VBoxContainer) -> void:
 	footer.add_child(_status)
 
 	var cancel_button := _make_button("✕  CANCEL", 42, RED, GOLD_DARK)
-	cancel_button.custom_minimum_size.x = 150
+	cancel_button.custom_minimum_size.x = 130
 	cancel_button.pressed.connect(_abort_plan)
 	footer.add_child(cancel_button)
+
+	_casing_button = _make_button("◎  CASE TARGET", 42, PANEL_ALT, GOLD_DARK)
+	_casing_button.custom_minimum_size.x = 155
+	_casing_button.pressed.connect(_start_mission.bind(true))
+	footer.add_child(_casing_button)
 
 	_start_button = _make_button("✓  START HEIST", 42, GREEN, GOLD)
 	_start_button.custom_minimum_size.x = 165
@@ -981,9 +991,73 @@ func _refresh_all() -> void:
 
 
 
+func _get_target_loot_summary(target_index: int) -> Dictionary:
+	if target_index < 0 or target_index >= TARGETS.size():
+		return {"goal": 0, "value": 0, "weight": 0.0, "count": 0}
+
+	var scene_path := String(TARGETS[target_index].get("scene_path", ""))
+	if scene_path.is_empty():
+		return {"goal": 0, "value": 0, "weight": 0.0, "count": 0}
+
+	if _target_loot_cache.has(scene_path):
+		return (_target_loot_cache[scene_path] as Dictionary).duplicate(true)
+
+	var packed := load(scene_path) as PackedScene
+	if packed == null:
+		push_warning("Could not load mission target for loot summary: " + scene_path)
+		return {"goal": 0, "value": 0, "weight": 0.0, "count": 0}
+
+	var target_root := packed.instantiate()
+	if target_root == null:
+		push_warning("Could not instantiate mission target for loot summary: " + scene_path)
+		return {"goal": 0, "value": 0, "weight": 0.0, "count": 0}
+
+	var totals := {
+		"goal": int(target_root.get("min_loot")) if target_root.get("min_loot") != null else 0,
+		"value": 0,
+		"weight": 0.0,
+		"count": 0
+	}
+	_collect_target_loot(target_root, totals)
+	target_root.free()
+
+	_target_loot_cache[scene_path] = totals.duplicate(true)
+	return totals
+
+
+func _collect_target_loot(node: Node, totals: Dictionary) -> void:
+	var node_script := node.get_script() as Script
+	if (
+		node_script != null
+		and node_script.resource_path == "res://assets/Scenes/Items/Loot/loot.gd"
+		and int(node.get("object_type")) == 4
+	):
+		totals["value"] = int(totals.get("value", 0)) + int(node.get("value"))
+		totals["weight"] = float(totals.get("weight", 0.0)) + float(node.get("weight"))
+		totals["count"] = int(totals.get("count", 0)) + 1
+
+	for child in node.get_children():
+		_collect_target_loot(child, totals)
+
+
 func _refresh_target_and_vehicle() -> void:
 	if is_instance_valid(_target_button):
-		_target_button.text = "HEIST TARGET\n" + TARGETS[_selected_target]["name"]
+		var loot_summary := _get_target_loot_summary(_selected_target)
+		var objective_text := (
+			"TARGET: $%d" % int(loot_summary["goal"])
+			if int(loot_summary["goal"]) > 0
+			else "TARGET: collect valuables"
+		)
+		var available_text := "AVAILABLE: $%d / %.1f kg" % [
+			int(loot_summary["value"]),
+			float(loot_summary["weight"])
+		]
+		_target_button.text = "HEIST TARGET\n%s\n%s\n%s · %d items" % [
+			TARGETS[_selected_target]["name"],
+			objective_text,
+			available_text,
+			int(loot_summary["count"])
+		]
 
 	if not is_instance_valid(_vehicle_info_label):
 		return
@@ -1338,6 +1412,8 @@ func _refresh_start_button() -> void:
 		or not has_vehicle
 		or not within_capacity
 	)
+	if is_instance_valid(_casing_button):
+		_casing_button.disabled = _start_button.disabled
 
 func _on_crew_card_pressed(crew_index: int) -> void:
 	if crew_index < 0 or crew_index >= CREW_SIZE:
@@ -3021,24 +3097,7 @@ func _show_pre_heist_tooltip_for_entry(entry: Dictionary) -> void:
 
 
 func _character_tooltip_text(data: CharacterData) -> String:
-	var skills := _get_character_skills(data)
-	var lines := PackedStringArray([
-		"Crew member",
-		"Speed: %s" % String.num(data.speed, 1)
-	])
-	if not data.original_wld_occupation.is_empty():
-		lines.append("Occupation: " + data.original_wld_occupation)
-	if data.has_original_body_weight:
-		lines.append("Body weight: %s kg" % String.num(data.body_weight, 1))
-	else:
-		lines.append("Body weight: no original WLD value")
-	lines.append("Carry capacity: %s kg" % String.num(data.max_capacity, 1))
-	lines.append("Skills — Lockpicking: %d%% · Safecracking: %d%% · Alarm systems: %d%%" % [
-		skills[0],
-		skills[1],
-		skills[2]
-	])
-	return "\n".join(lines)
+	return data.get_info_text()
 
 func _vehicle_tooltip_text(data: VehicleData) -> String:
 	if data.has_original_wld_data:
@@ -3164,7 +3223,7 @@ func _validate_character_data(data: CharacterData) -> String:
 	return ""
 
 
-func _start_mission() -> void:
+func _start_mission(casing_mode: bool = false) -> void:
 	if _held_tool_id != "":
 		_set_status("Place the selected tool first or press Escape to cancel.")
 		return
@@ -3274,6 +3333,7 @@ func _start_mission() -> void:
 	Global.crew.append_array(_crew_slots)
 	Global.crew_tools = _crew_tool_slots.duplicate(true)
 
+	Global.casing_mode = casing_mode
 	Global.execute_plan = false
 	Global.load_replay = false
 
