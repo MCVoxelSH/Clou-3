@@ -163,6 +163,7 @@ var _casing_link_highlight_material: StandardMaterial3D
 var _casing_link_highlighted_meshes: Array[MeshInstance3D] = []
 var _casing_link_previous_overlays: Dictionary = {}
 var _casing_route_nodes: Array[MeshInstance3D] = []
+var _casing_route_action_markers: Array[Label3D] = []
 var _casing_link_line: MeshInstance3D
 
 func _restore_selected_vehicle_data() -> void:
@@ -2066,7 +2067,7 @@ func _create_casing_mode_ui() -> void:
 	layout.add_child(heading)
 
 	var controls := Label.new()
-	controls.text = "← / → Select object  ·  WASD Move  ·  Q / E Move down / up  ·  Right / middle mouse drag Rotate  ·  Mouse wheel Zoom\nOrange = selected  ·  Light blue = linked"
+	controls.text = "← / → Select object  ·  WASD Move  ·  Q / E Move down / up  ·  Right / middle mouse drag Rotate  ·  Mouse wheel Zoom\nOrange = selected  ·  Light blue = linked  ·  Guard actions: I = Inspect  /  L = Look at"
 	controls.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	controls.add_theme_font_size_override("font_size", 11)
 	controls.add_theme_color_override("font_color", Color(0.72, 0.69, 0.57))
@@ -2448,16 +2449,52 @@ func _set_casing_guard_routes_visible(visible: bool) -> void:
 			continue
 
 		var route_points := PackedVector3Array()
+		var last_guard_position: Variant = null
+		var previous_action_key := ""
 		for replay_entry in replay_value:
 			if not replay_entry is Array or replay_entry.size() < 3:
 				continue
-			if String(replay_entry[2]) != "move" or not replay_entry[1] is Vector3:
+
+			var action_name := String(replay_entry[2])
+			if replay_entry[1] is Vector3:
+				var replay_position: Vector3 = replay_entry[1]
+				last_guard_position = replay_position
+				previous_action_key = ""
+
+				if action_name == "move":
+					var route_position := replay_position + Vector3.UP * 0.08
+					if route_points.is_empty() or route_points[route_points.size() - 1].distance_to(route_position) >= 0.4:
+						route_points.append(route_position)
 				continue
 
-			var replay_position: Vector3 = replay_entry[1]
-			var route_position := replay_position + Vector3.UP * 0.08
-			if route_points.is_empty() or route_points[route_points.size() - 1].distance_to(route_position) >= 0.4:
-				route_points.append(route_position)
+			if action_name != "inspect" and action_name != "look at":
+				previous_action_key = ""
+				continue
+
+			# Inspect/Look at is stored for 25 replay entries to keep the guard
+			# at the object. Draw one icon for the whole consecutive action block.
+			var action_target_path := String(replay_entry[1])
+			var action_key := action_name + "|" + action_target_path
+			if action_key == previous_action_key:
+				continue
+			previous_action_key = action_key
+
+			var marker_position: Vector3
+			if last_guard_position is Vector3:
+				marker_position = last_guard_position + Vector3.UP * 0.85
+			else:
+				var target_node := get_node_or_null(NodePath(action_target_path)) as Node3D
+				if target_node == null:
+					continue
+				marker_position = target_node.global_position + Vector3.UP * 1.25
+
+			# Keep both action types readable when a guard performs them at
+			# the same location.
+			if action_name == "inspect":
+				marker_position += Vector3.LEFT * 0.18
+			else:
+				marker_position += Vector3.RIGHT * 0.18
+			_create_casing_route_action_marker(action_name, marker_position)
 
 		if route_points.size() < 2:
 			continue
@@ -2474,11 +2511,36 @@ func _set_casing_guard_routes_visible(visible: bool) -> void:
 		_casing_index_label.text += " · no saved guard routes"
 
 
+func _create_casing_route_action_marker(action_name: String, world_position: Vector3) -> void:
+	var marker := Label3D.new()
+	marker.name = "CasingGuardAction_%s" % ("Inspect" if action_name == "inspect" else "LookAt")
+	marker.text = "I" if action_name == "inspect" else "L"
+	marker.font_size = 48
+	marker.pixel_size = 0.005
+	marker.fixed_size = true
+	marker.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	marker.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	marker.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	marker.modulate = Color(0.25, 0.88, 1.0, 1.0) if action_name == "inspect" else Color(1.0, 0.78, 0.28, 1.0)
+	marker.outline_modulate = Color(0.015, 0.02, 0.03, 1.0)
+	marker.outline_size = 10
+	marker.no_depth_test = true
+	marker.render_priority = 20
+	add_child(marker)
+	marker.global_position = world_position
+	_casing_route_action_markers.append(marker)
+
+
 func _clear_casing_route_lines() -> void:
 	for line in _casing_route_nodes:
 		if is_instance_valid(line):
 			line.queue_free()
 	_casing_route_nodes.clear()
+
+	for marker in _casing_route_action_markers:
+		if is_instance_valid(marker):
+			marker.queue_free()
+	_casing_route_action_markers.clear()
 
 
 func _set_casing_object_links_visible(visible: bool) -> void:
