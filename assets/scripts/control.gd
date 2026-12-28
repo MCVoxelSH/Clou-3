@@ -130,6 +130,36 @@ var _replay_node_cache_valid := false
 var _inspect_floor_window: Node3D = null
 var _inspect_disabled_floor := false
 
+# Zusatzinformationen im Burglar Switcher.
+var _burglar_switcher_info_layer: CanvasLayer
+var _burglar_switcher_info_panel: PanelContainer
+var _burglar_switcher_info_name: Label
+var _burglar_switcher_info_details: Label
+
+# Casing Mode: pausierte Missionsansicht mit eigener Kamera und Objekt-Auswahl.
+var casing_mode := false
+var _casing_camera: Camera3D
+var _casing_camera_target := Vector3.ZERO
+var _casing_camera_distance := 35.0
+var _casing_camera_yaw := 0.0
+var _casing_camera_pitch := deg_to_rad(42.0)
+var _casing_interactables: Array[Node3D] = []
+var _casing_selected_index := -1
+var _casing_routes_visible := false
+var _casing_links_visible := false
+var _casing_info_layer: CanvasLayer
+var _casing_info_panel: PanelContainer
+var _casing_info_title: Label
+var _casing_info_details: Label
+var _casing_index_label: Label
+var _casing_route_button: Button
+var _casing_link_button: Button
+var _casing_highlight_material: StandardMaterial3D
+var _casing_highlighted_meshes: Array[MeshInstance3D] = []
+var _casing_previous_overlays: Dictionary = {}
+var _casing_route_nodes: Array[MeshInstance3D] = []
+var _casing_link_line: MeshInstance3D
+
 func _restore_selected_vehicle_data() -> void:
 	if Global.selected_vehicle_data_path.is_empty():
 		if not is_instance_valid(selected_car):
@@ -239,6 +269,7 @@ func _enter_tree() -> void:
 
 func _ready() -> void:
 	Global.control = self
+	casing_mode = Global.casing_mode
 
 	register_initial_replay_items()
 
@@ -298,6 +329,8 @@ func _ready() -> void:
 				area.input_ray_pickable = true
 				area.mouse_entered.connect(mesh._on_area_3d_mouse_entered)
 				area.mouse_exited.connect(mesh._on_area_3d_mouse_exited)
+				area.mouse_entered.connect(_on_burglar_switcher_preview_mouse_entered.bind(actor))
+				area.mouse_exited.connect(_on_burglar_switcher_preview_mouse_exited)
 				mesh.add_child(area)
 				mesh.add_to_group("burglar_in_burglar_switcher")
 				mesh.object_type = 10
@@ -344,7 +377,12 @@ func _ready() -> void:
 	await get_tree().physics_frame
 	_snap_selected_vehicle_to_ground()
 	_snap_burglars_to_ground()
-	floor_visibility_check.change_visibility(active_burglar, null, false)
+	_create_burglar_switcher_info_ui()
+
+	if casing_mode:
+		_initialize_casing_mode()
+	else:
+		floor_visibility_check.change_visibility(active_burglar, null, false)
 
 
 func _snap_selected_vehicle_to_ground() -> void:
@@ -496,6 +534,9 @@ func _get_character_visual_bottom_offset(character: Node3D) -> float:
 
 
 func _process(delta: float) -> void:
+	if casing_mode:
+		_update_casing_camera(delta)
+		return
 
 	# Alle Inventar-Items teilen sich einen globalen Rotationswinkel.
 	if active_burglar.bag.shown || burglar_switcher.shown:
@@ -583,7 +624,9 @@ func _process(delta: float) -> void:
 		pass
 
 func _physics_process(delta: float) -> void:
-	
+	if casing_mode:
+		return
+
 	if(active_burglar.is_guard):
 		if(active_burglar.finalize_guard_replay):
 			active_burglar.set_target_position(active_burglar.start_pos,true)
@@ -680,7 +723,10 @@ func _physics_process(delta: float) -> void:
 		
 
 func _unhandled_input(event: InputEvent):
-	
+	if casing_mode:
+		_handle_casing_input(event)
+		return
+
 	if event is InputEventMouseButton && event.button_index == MOUSE_BUTTON_WHEEL_UP && !active_burglar.is_zoomed_onto_object && !active_burglar.bag.shown && !burglar_switcher.shown:
 		
 		var camera_offset = 0.5
@@ -1830,6 +1876,533 @@ func _on_burglar_switcher_button_up() -> void:
 			c.scale.x = total_width * 1.5
 				
 		c.visible = !c.visible
+
+	if burglar_switcher.shown:
+		_show_burglar_switcher_character_info(active_burglar)
+	elif is_instance_valid(_burglar_switcher_info_panel):
+		_burglar_switcher_info_panel.visible = false
+
+
+func _create_burglar_switcher_info_ui() -> void:
+	_burglar_switcher_info_layer = CanvasLayer.new()
+	_burglar_switcher_info_layer.name = "BurglarSwitcherInfoLayer"
+	_burglar_switcher_info_layer.layer = 20
+	add_child(_burglar_switcher_info_layer)
+
+	_burglar_switcher_info_panel = PanelContainer.new()
+	_burglar_switcher_info_panel.name = "BurglarInfoPanel"
+	_burglar_switcher_info_panel.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	_burglar_switcher_info_panel.offset_left = -405.0
+	_burglar_switcher_info_panel.offset_top = 18.0
+	_burglar_switcher_info_panel.offset_right = -18.0
+	_burglar_switcher_info_panel.offset_bottom = 222.0
+	_burglar_switcher_info_panel.visible = false
+
+	var panel_style := StyleBoxFlat.new()
+	panel_style.bg_color = Color(0.025, 0.03, 0.027, 0.94)
+	panel_style.border_color = Color(0.65, 0.52, 0.22, 0.95)
+	panel_style.set_border_width_all(1)
+	panel_style.set_corner_radius_all(4)
+	panel_style.content_margin_left = 12.0
+	panel_style.content_margin_top = 9.0
+	panel_style.content_margin_right = 12.0
+	panel_style.content_margin_bottom = 9.0
+	_burglar_switcher_info_panel.add_theme_stylebox_override("panel", panel_style)
+	_burglar_switcher_info_layer.add_child(_burglar_switcher_info_panel)
+
+	var layout := VBoxContainer.new()
+	layout.add_theme_constant_override("separation", 5)
+	_burglar_switcher_info_panel.add_child(layout)
+
+	_burglar_switcher_info_name = Label.new()
+	_burglar_switcher_info_name.add_theme_font_size_override("font_size", 17)
+	_burglar_switcher_info_name.add_theme_color_override("font_color", Color(0.91, 0.75, 0.31))
+	layout.add_child(_burglar_switcher_info_name)
+
+	_burglar_switcher_info_details = Label.new()
+	_burglar_switcher_info_details.add_theme_font_size_override("font_size", 12)
+	_burglar_switcher_info_details.add_theme_color_override("font_color", Color(0.92, 0.89, 0.78))
+	_burglar_switcher_info_details.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_burglar_switcher_info_details.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	layout.add_child(_burglar_switcher_info_details)
+
+
+func _on_burglar_switcher_preview_mouse_entered(actor: Node) -> void:
+	if not burglar_switcher.shown:
+		return
+	_show_burglar_switcher_character_info(actor)
+
+
+func _on_burglar_switcher_preview_mouse_exited() -> void:
+	if is_instance_valid(_burglar_switcher_info_panel):
+		_burglar_switcher_info_panel.visible = false
+
+
+func _show_burglar_switcher_character_info(actor: Node) -> void:
+	if not is_instance_valid(_burglar_switcher_info_panel) or not is_instance_valid(actor):
+		return
+
+	var data := actor.get("data") as CharacterData
+	if data != null:
+		_burglar_switcher_info_name.text = data.display_name
+		_burglar_switcher_info_details.text = data.get_info_text()
+	else:
+		var actor_name := String(actor.get("unique_name"))
+		if actor_name.is_empty():
+			actor_name = actor.name
+		_burglar_switcher_info_name.text = actor_name
+		_burglar_switcher_info_details.text = "Character information is unavailable."
+
+	_burglar_switcher_info_panel.visible = true
+
+
+func _initialize_casing_mode() -> void:
+	Global.casing_mode = true
+	Global.execute_plan = false
+	Global.load_replay = false
+	play = false
+	pause = true
+	recording = false
+	caught_message = ""
+	audio_player.stop()
+	$GUI.visible = false
+
+	# Die Einbrecher werden für die Übersicht ausgeblendet und ihre Simulation pausiert.
+	for actor in get_tree().get_nodes_in_group("Actor"):
+		actor.set_physics_process(false)
+		if not bool(actor.get("is_guard")):
+			var actor_mesh := actor.get("mesh_root") as Node3D
+			if actor_mesh != null:
+				actor_mesh.visible = false
+
+	var marker := burglary_target_node.get_node_or_null("MissionCenter/Marker3D") as Node3D
+	if marker != null:
+		_casing_camera_target = marker.global_position
+	else:
+		_casing_camera_target = burglary_target_node.global_position
+
+	_casing_camera = Camera3D.new()
+	_casing_camera.name = "CasingCamera"
+	_casing_camera.near = 0.1
+	_casing_camera.far = 1500.0
+	add_child(_casing_camera)
+	_casing_camera.make_current()
+	_camera = _casing_camera
+
+	_create_casing_mode_ui()
+	_collect_casing_interactables()
+	_update_casing_camera(0.0)
+
+
+func _create_casing_mode_ui() -> void:
+	_casing_info_layer = CanvasLayer.new()
+	_casing_info_layer.name = "CasingModeLayer"
+	_casing_info_layer.layer = 30
+	add_child(_casing_info_layer)
+
+	_casing_info_panel = PanelContainer.new()
+	_casing_info_panel.name = "CasingInfoPanel"
+	_casing_info_panel.position = Vector2(18.0, 18.0)
+	_casing_info_panel.custom_minimum_size = Vector2(440.0, 0.0)
+
+	var panel_style := StyleBoxFlat.new()
+	panel_style.bg_color = Color(0.025, 0.03, 0.027, 0.94)
+	panel_style.border_color = Color(0.65, 0.52, 0.22, 0.95)
+	panel_style.set_border_width_all(1)
+	panel_style.set_corner_radius_all(4)
+	panel_style.content_margin_left = 13.0
+	panel_style.content_margin_top = 10.0
+	panel_style.content_margin_right = 13.0
+	panel_style.content_margin_bottom = 10.0
+	_casing_info_panel.add_theme_stylebox_override("panel", panel_style)
+	_casing_info_layer.add_child(_casing_info_panel)
+
+	var layout := VBoxContainer.new()
+	layout.add_theme_constant_override("separation", 7)
+	_casing_info_panel.add_child(layout)
+
+	var heading := Label.new()
+	heading.text = "CASING MODE"
+	heading.add_theme_font_size_override("font_size", 19)
+	heading.add_theme_color_override("font_color", Color(0.91, 0.75, 0.31))
+	layout.add_child(heading)
+
+	var controls := Label.new()
+	controls.text = "← / → Objekt auswählen  ·  WASD bewegen  ·  rechte Maustaste drehen  ·  Mausrad zoomen"
+	controls.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	controls.add_theme_font_size_override("font_size", 11)
+	controls.add_theme_color_override("font_color", Color(0.72, 0.69, 0.57))
+	layout.add_child(controls)
+
+	_casing_info_title = Label.new()
+	_casing_info_title.text = "No interactable selected"
+	_casing_info_title.add_theme_font_size_override("font_size", 16)
+	_casing_info_title.add_theme_color_override("font_color", Color(0.94, 0.89, 0.71))
+	layout.add_child(_casing_info_title)
+
+	_casing_info_details = Label.new()
+	_casing_info_details.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_casing_info_details.add_theme_font_size_override("font_size", 12)
+	_casing_info_details.add_theme_color_override("font_color", Color(0.92, 0.89, 0.78))
+	_casing_info_details.custom_minimum_size.y = 68.0
+	layout.add_child(_casing_info_details)
+
+	_casing_index_label = Label.new()
+	_casing_index_label.add_theme_font_size_override("font_size", 11)
+	_casing_index_label.add_theme_color_override("font_color", Color(0.72, 0.69, 0.57))
+	layout.add_child(_casing_index_label)
+
+	var buttons := HBoxContainer.new()
+	buttons.add_theme_constant_override("separation", 5)
+	layout.add_child(buttons)
+
+	var previous_button := Button.new()
+	previous_button.text = "◀ PREVIOUS"
+	previous_button.pressed.connect(_select_previous_casing_object)
+	buttons.add_child(previous_button)
+
+	var next_button := Button.new()
+	next_button.text = "NEXT ▶"
+	next_button.pressed.connect(_select_next_casing_object)
+	buttons.add_child(next_button)
+
+	_casing_route_button = Button.new()
+	_casing_route_button.text = "GUARD ROUTES"
+	_casing_route_button.toggle_mode = true
+	_casing_route_button.toggled.connect(_set_casing_guard_routes_visible)
+	buttons.add_child(_casing_route_button)
+
+	_casing_link_button = Button.new()
+	_casing_link_button.text = "OBJECT LINKS"
+	_casing_link_button.toggle_mode = true
+	_casing_link_button.toggled.connect(_set_casing_object_links_visible)
+	buttons.add_child(_casing_link_button)
+
+	var exit_button := Button.new()
+	exit_button.text = "BACK"
+	exit_button.pressed.connect(_exit_casing_mode)
+	buttons.add_child(exit_button)
+
+	_casing_highlight_material = StandardMaterial3D.new()
+	_casing_highlight_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	_casing_highlight_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	_casing_highlight_material.albedo_color = Color(1.0, 0.68, 0.12, 0.34)
+	_casing_highlight_material.no_depth_test = true
+
+
+func _collect_casing_interactables() -> void:
+	_casing_interactables.clear()
+	for node in get_tree().get_nodes_in_group("Interactable"):
+		if not node is Node3D:
+			continue
+		if not burglary_target_node.is_ancestor_of(node):
+			continue
+		_casing_interactables.append(node)
+
+	_casing_interactables.sort_custom(
+		func(a: Node3D, b: Node3D) -> bool:
+			return String(a.get_path()).naturalnocasecmp_to(String(b.get_path())) < 0
+	)
+
+	if _casing_interactables.is_empty():
+		_casing_info_title.text = "No interactable objects found"
+		_casing_info_details.text = "This mission does not contain any nodes in the Interactable group."
+		_casing_index_label.text = "0 / 0"
+		return
+
+	_select_casing_object(0)
+
+
+func _select_previous_casing_object() -> void:
+	_select_casing_object(_casing_selected_index - 1)
+
+
+func _select_next_casing_object() -> void:
+	_select_casing_object(_casing_selected_index + 1)
+
+
+func _select_casing_object(index: int) -> void:
+	if _casing_interactables.is_empty():
+		return
+
+	_clear_casing_object_highlight()
+	_casing_selected_index = posmod(index, _casing_interactables.size())
+	var selected := _casing_interactables[_casing_selected_index]
+	_highlight_casing_object(selected)
+
+	var object_type_names := [
+		"Door", "Window", "Switch", "Container", "Loot", "Other",
+		"Car", "Camera", "Alarm", "Noise Detector", "Item", "Dropped Item"
+	]
+	var material_names := ["Wood", "Metal", "Glass", "Alarm systems"]
+	var lock_names := ["Lock", "Safe", "Alarm", "None"]
+
+	var object_type := int(selected.get("object_type"))
+	var object_material := int(selected.get("object_material"))
+	var lock_type := int(selected.get("lock_type"))
+	var display_name := selected.name
+	var unique_name_value: Variant = selected.get("unique_name")
+	if unique_name_value != null and not String(unique_name_value).is_empty():
+		display_name = String(unique_name_value)
+
+	var detail_lines := PackedStringArray()
+	detail_lines.append("Type: " + object_type_names[object_type] if object_type >= 0 and object_type < object_type_names.size() else "Type: Unknown")
+	if object_material >= 0 and object_material < material_names.size():
+		detail_lines.append("Material: " + material_names[object_material])
+	if lock_type >= 0 and lock_type < lock_names.size() and lock_type != 3:
+		detail_lines.append("Security: " + lock_names[lock_type])
+
+	var value: Variant = selected.get("value")
+	var weight: Variant = selected.get("weight")
+	if value != null:
+		detail_lines.append("Value: $%d" % int(value))
+	if weight != null:
+		detail_lines.append("Weight: %.1f kg" % float(weight))
+
+	var related_value: Variant = selected.get("related_objects")
+	var related_count := 0
+	if related_value is Array:
+		for related_node in related_value:
+			if is_instance_valid(related_node):
+				related_count += 1
+	if related_count > 0:
+		detail_lines.append("Linked objects: %d (toggle OBJECT LINKS to show them)" % related_count)
+
+	_casing_info_title.text = display_name
+	_casing_info_details.text = "\n".join(detail_lines)
+	_casing_index_label.text = "%d / %d interactables" % [
+		_casing_selected_index + 1,
+		_casing_interactables.size()
+	]
+
+	if _casing_links_visible:
+		_draw_casing_object_links(selected)
+
+
+func _highlight_casing_object(selected: Node3D) -> void:
+	var meshes: Array[MeshInstance3D] = []
+	if selected is MeshInstance3D:
+		meshes.append(selected)
+	for child in GlobalFunctions.get_all_children(selected):
+		if child is MeshInstance3D:
+			meshes.append(child)
+
+	for mesh in meshes:
+		_casing_previous_overlays[mesh] = mesh.material_overlay
+		mesh.material_overlay = _casing_highlight_material
+		_casing_highlighted_meshes.append(mesh)
+
+
+func _clear_casing_object_highlight() -> void:
+	for mesh in _casing_highlighted_meshes:
+		if is_instance_valid(mesh):
+			mesh.material_overlay = _casing_previous_overlays.get(mesh)
+	_casing_highlighted_meshes.clear()
+	_casing_previous_overlays.clear()
+
+
+func _handle_casing_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo:
+		match event.keycode:
+			KEY_LEFT:
+				_select_previous_casing_object()
+			KEY_RIGHT:
+				_select_next_casing_object()
+			KEY_R:
+				_casing_route_button.button_pressed = not _casing_route_button.button_pressed
+			KEY_T:
+				_casing_link_button.button_pressed = not _casing_link_button.button_pressed
+			KEY_ESCAPE:
+				_exit_casing_mode()
+		get_viewport().set_input_as_handled()
+		return
+
+	if event is InputEventMouseButton and event.pressed:
+		if event.button_index == MOUSE_BUTTON_WHEEL_UP:
+			_casing_camera_distance = maxf(_casing_camera_distance - 2.5, 5.0)
+		elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+			_casing_camera_distance = minf(_casing_camera_distance + 2.5, 140.0)
+		elif event.button_index == MOUSE_BUTTON_WHEEL_LEFT:
+			_select_previous_casing_object()
+		elif event.button_index == MOUSE_BUTTON_WHEEL_RIGHT:
+			_select_next_casing_object()
+		get_viewport().set_input_as_handled()
+		return
+
+	if event is InputEventMouseMotion:
+		var mouse_event := event as InputEventMouseMotion
+		if mouse_event.button_mask & (MOUSE_BUTTON_MASK_RIGHT | MOUSE_BUTTON_MASK_MIDDLE):
+			_casing_camera_yaw -= mouse_event.relative.x * 0.006
+			_casing_camera_pitch = clampf(
+				_casing_camera_pitch + mouse_event.relative.y * 0.004,
+				deg_to_rad(10.0),
+				deg_to_rad(78.0)
+			)
+			get_viewport().set_input_as_handled()
+
+
+func _update_casing_camera(delta: float) -> void:
+	if not is_instance_valid(_casing_camera):
+		return
+
+	var horizontal_forward := Vector3(sin(_casing_camera_yaw), 0.0, cos(_casing_camera_yaw))
+	var horizontal_right := Vector3(cos(_casing_camera_yaw), 0.0, -sin(_casing_camera_yaw))
+	var movement := Vector3.ZERO
+
+	if Input.is_key_pressed(KEY_W):
+		movement -= horizontal_forward
+	if Input.is_key_pressed(KEY_S):
+		movement += horizontal_forward
+	if Input.is_key_pressed(KEY_A):
+		movement -= horizontal_right
+	if Input.is_key_pressed(KEY_D):
+		movement += horizontal_right
+	if Input.is_key_pressed(KEY_Q):
+		movement.y -= 1.0
+	if Input.is_key_pressed(KEY_E):
+		movement.y += 1.0
+
+	if movement.length_squared() > 0.0:
+		var movement_speed := maxf(_casing_camera_distance * 0.45, 4.0)
+		if Input.is_key_pressed(KEY_SHIFT):
+			movement_speed *= 2.0
+		_casing_camera_target += movement.normalized() * movement_speed * delta
+
+	var horizontal_scale := cos(_casing_camera_pitch)
+	var vertical_scale := sin(_casing_camera_pitch)
+	var camera_offset := Vector3(
+		sin(_casing_camera_yaw) * horizontal_scale,
+		vertical_scale,
+		cos(_casing_camera_yaw) * horizontal_scale
+	) * _casing_camera_distance
+
+	_casing_camera.global_position = _casing_camera_target + camera_offset
+	_casing_camera.look_at(_casing_camera_target, Vector3.UP)
+
+
+func _set_casing_guard_routes_visible(visible: bool) -> void:
+	_casing_routes_visible = visible
+	_clear_casing_route_lines()
+	if not visible:
+		return
+
+	var route_index := 0
+	for actor in get_tree().get_nodes_in_group("Actor"):
+		if not bool(actor.get("is_guard")) or actor.process_mode == Node.PROCESS_MODE_DISABLED:
+			continue
+
+		var replay_value: Variant = actor.get("replay")
+		if not replay_value is Array:
+			continue
+
+		var route_points := PackedVector3Array()
+		for replay_entry in replay_value:
+			if not replay_entry is Array or replay_entry.size() < 3:
+				continue
+			if String(replay_entry[2]) != "move" or not replay_entry[1] is Vector3:
+				continue
+
+			var route_position: Vector3 = replay_entry[1] + Vector3.UP * 0.08
+			if route_points.is_empty() or route_points[route_points.size() - 1].distance_to(route_position) >= 0.4:
+				route_points.append(route_position)
+
+		if route_points.size() < 2:
+			continue
+
+		var route_color := Color.from_hsv(
+			float(route_index) / maxf(float(number_of_guards), 1.0),
+			0.82,
+			1.0
+		)
+		_casing_route_nodes.append(_create_casing_line(route_points, route_color))
+		route_index += 1
+
+	if route_index == 0:
+		_casing_info_details.text = "No saved guard routes are available for this mission."
+
+
+func _clear_casing_route_lines() -> void:
+	for line in _casing_route_nodes:
+		if is_instance_valid(line):
+			line.queue_free()
+	_casing_route_nodes.clear()
+
+
+func _set_casing_object_links_visible(visible: bool) -> void:
+	_casing_links_visible = visible
+	_clear_casing_link_line()
+	if not visible or _casing_selected_index < 0 or _casing_selected_index >= _casing_interactables.size():
+		return
+
+	_draw_casing_object_links(_casing_interactables[_casing_selected_index])
+
+
+func _draw_casing_object_links(selected: Node3D) -> void:
+	_clear_casing_link_line()
+	var linked_nodes: Array[Node3D] = []
+	var related_value: Variant = selected.get("related_objects")
+	if related_value is Array:
+		for related_node in related_value:
+			if related_node is Node3D and is_instance_valid(related_node):
+				linked_nodes.append(related_node)
+
+	for candidate in _casing_interactables:
+		if candidate == selected:
+			continue
+		var candidate_related: Variant = candidate.get("related_objects")
+		if candidate_related is Array and candidate_related.has(selected) and not linked_nodes.has(candidate):
+			linked_nodes.append(candidate)
+
+	if linked_nodes.is_empty():
+		_casing_info_details.text += "\nNo linked objects are assigned."
+		return
+
+	var points := PackedVector3Array()
+	for linked_node in linked_nodes:
+		points.append(selected.global_position + Vector3.UP * 0.15)
+		points.append(linked_node.global_position + Vector3.UP * 0.15)
+	_casing_link_line = _create_casing_line(points, Color(0.25, 0.85, 1.0, 1.0), true)
+
+
+func _clear_casing_link_line() -> void:
+	if is_instance_valid(_casing_link_line):
+		_casing_link_line.queue_free()
+	_casing_link_line = null
+
+
+func _create_casing_line(
+	points: PackedVector3Array,
+	line_color: Color,
+	use_segments: bool = false
+) -> MeshInstance3D:
+	var immediate_mesh := ImmediateMesh.new()
+	immediate_mesh.surface_begin(
+		Mesh.PRIMITIVE_LINES if use_segments else Mesh.PRIMITIVE_LINE_STRIP
+	)
+	for point in points:
+		immediate_mesh.surface_add_vertex(point)
+	immediate_mesh.surface_end()
+
+	var line := MeshInstance3D.new()
+	line.mesh = immediate_mesh
+	line.top_level = true
+	line.global_transform = Transform3D.IDENTITY
+
+	var line_material := StandardMaterial3D.new()
+	line_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	line_material.no_depth_test = true
+	line_material.albedo_color = line_color
+	line.material_override = line_material
+
+	add_child(line)
+	return line
+
+
+func _exit_casing_mode() -> void:
+	Global.casing_mode = false
+	Global.return_to_pre_heist = true
+	get_tree().change_scene_to_file("res://assets/Scenes/UI/pre_heist_menu.tscn")
+
 
 func play_music(name: String):
 	audio_player.stream = load(name)
