@@ -658,13 +658,18 @@ func _build_crew_row(parent: VBoxContainer) -> void:
 
 	var row := HBoxContainer.new()
 	row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	row.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	row.size_flags_vertical = Control.SIZE_FILL
 	row.add_theme_constant_override("separation", 10)
 	parent.add_child(row)
 
+	# Keep the crew section compact enough that the Assign Tools header remains
+	# visible across different window aspect ratios.
+	var viewport_height := get_viewport_rect().size.y
+	var crew_card_height := clampf(viewport_height * 0.24, 220.0, 300.0)
+
 	for crew_index in range(CREW_SIZE):
 		var card := PanelContainer.new()
-		card.custom_minimum_size = Vector2(0, 300)
+		card.custom_minimum_size = Vector2(0, crew_card_height)
 		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		card.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		card.mouse_filter = Control.MOUSE_FILTER_PASS
@@ -747,7 +752,7 @@ func _build_assignment_grid(parent: VBoxContainer) -> void:
 	heading.add_child(title)
 
 	_tool_inventory_open_button = _make_button("TOOLS v", 28, PANEL_ALT, GOLD_DARK)
-	_tool_inventory_open_button.custom_minimum_size.x = 112
+	_tool_inventory_open_button.custom_minimum_size.x = 120
 	_tool_inventory_open_button.pressed.connect(_toggle_tool_inventory_slide)
 	heading.add_child(_tool_inventory_open_button)
 
