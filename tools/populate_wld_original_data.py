@@ -245,7 +245,9 @@ def build_tool_resource(
 	tool_efficiencies = [
 		float(original.get("pick_locks", 0.0)) * 100.0,
 		float(original.get("pick_safes", 0.0)) * 100.0,
-		float(original.get("alarm_systems", 0.0)) * 100.0,
+		# In the original WLD, the Alarm/High-Tech effectiveness is stored in
+		# applicability.high_tech; alarm_systems is zero for these tool records.
+		float(applicability.get("high_tech", 0.0)) * 100.0,
 	]
 	material_efficiencies = [
 		float(applicability.get("wood", 0.0)) * 100.0,
