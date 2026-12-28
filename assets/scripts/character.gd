@@ -241,8 +241,8 @@ func _physics_process(_delta):
 		clip_end = float(clip.loop_end)
 		clip_start = float(clip.loop_start)
 
-	var animation_position_frames := anim_player.current_animation_position * control.FPS
-	var reached_clip_boundary := (
+	var animation_position_frames:float = anim_player.current_animation_position * control.FPS
+	var reached_clip_boundary:bool = (
 		animation_position_frames >= clip_end and not control.backwards
 	) or (
 		animation_position_frames <= clip_start and control.backwards
