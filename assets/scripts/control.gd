@@ -1527,7 +1527,7 @@ func caught(message:String):
 		was_caught = true
 		previous_caught_message = caught_message
 
-	if first_catch and Global.execute_plan:
+	if first_catch and Global.execute_plan and message != "you won!":
 		_stop_all_tool_work_sfx()
 		_play_sfx_one_shot("Sfx_Burglary_Failure", null, false, 0.0)
 		_play_alarm_sfx()
@@ -3364,13 +3364,13 @@ func replay_forwards(actor:Node3D):
 		else:
 			object = replay_items.get(str(actor.replay[actor.id][4]))
 		if(actor.replay[actor.id][2] == "use"):
-			if(actor.replay[actor.id][3] == "first" and object.object_type == 2):
-				_play_sfx_one_shot("Sfx_ClickClack", object)
 			if(object_occupied(actor, object)):
 				actor.object_that_is_being_interacted_with = null
 				_show_actor_message(actor, "That won't work")
 				set_replay_not_occupied(actor, "use", false)
 			else:
+				if(actor.replay[actor.id][3] == "first" and object.object_type == 2):
+					_play_sfx_one_shot("Sfx_ClickClack", object)
 				set_replay_not_occupied(actor, "use", true)
 				actor.object_that_is_being_interacted_with = object
 				if(actor.replay[actor.id][3]== "first" && object.anim_player.current_animation_position == 0.0):
