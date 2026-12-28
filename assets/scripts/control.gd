@@ -1519,7 +1519,7 @@ func caught(message:String):
 	if typeof(message) == TYPE_BOOL:
 		return
 
-	var first_catch := not was_caught
+	var first_catch:bool = not was_caught
 	caught_message = message
 	if typeof(caught_message) != TYPE_BOOL:
 		if previous_caught_message != caught_message:
@@ -3495,7 +3495,7 @@ func replay_forwards(actor:Node3D):
 								else:
 									$GUI/NoiseLevelProgessBar.get("theme_override_styles/fill").bg_color = Color(0,1,0)
 								actor.progress_bar.value = object.damage
-								var damage_before_hit := object.damage
+								var damage_before_hit:int= object.damage
 								object.damage += actor.replay[actor.id][3]
 								object.damaged = tool.damaging
 								if(object.damage > object_durability):

@@ -2205,6 +2205,10 @@ debug_color = Color(0.78686124, 0.42805904, 0.16226679, 0.41960785)
 [node name="Windows" type="Node3D" parent="Inside/Floor0/Schuppen2" unique_id=1848264678]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.04222548, 0)
 
+[node name="Window Standard3" parent="Inside/Floor0/Schuppen2/Windows" unique_id=260212127 node_paths=PackedStringArray("related_objects") instance=ExtResource("16_rycg0")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -0.6014929, 0.0346072, 0.23537064)
+related_objects = [NodePath("../../../../..")]
+
 [node name="Window Standard4" parent="Inside/Floor0/Schuppen2/Windows" unique_id=1368225100 node_paths=PackedStringArray("related_objects") instance=ExtResource("16_rycg0")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -0.36675167, 0.0346072, 0.23537064)
 related_objects = [NodePath("../../../../..")]
