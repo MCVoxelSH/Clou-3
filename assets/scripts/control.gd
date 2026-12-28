@@ -163,7 +163,9 @@ var _casing_link_highlight_material: StandardMaterial3D
 var _casing_link_highlighted_meshes: Array[MeshInstance3D] = []
 var _casing_link_previous_overlays: Dictionary = {}
 var _casing_route_nodes: Array[MeshInstance3D] = []
-var _casing_route_action_markers: Array[Label3D] = []
+var _casing_route_action_markers: Array[Sprite3D] = []
+var _casing_inspect_icon_texture: Texture2D
+var _casing_look_at_icon_texture: Texture2D
 var _casing_link_line: MeshInstance3D
 
 func _restore_selected_vehicle_data() -> void:
@@ -2067,7 +2069,7 @@ func _create_casing_mode_ui() -> void:
 	layout.add_child(heading)
 
 	var controls := Label.new()
-	controls.text = "← / → Select object  ·  WASD Move  ·  Q / E Move down / up  ·  Right / middle mouse drag Rotate  ·  Mouse wheel Zoom\nOrange = selected  ·  Light blue = linked  ·  Guard actions: I = Inspect  /  L = Look at"
+	controls.text = "← / → Select object  ·  WASD Move  ·  Q / E Move down / up  ·  Right / middle mouse drag Rotate  ·  Mouse wheel Zoom\nOrange = selected  ·  Light blue = linked  ·  Guard actions: Eye = Inspect  /  Hand = Look at"
 	controls.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	controls.add_theme_font_size_override("font_size", 11)
 	controls.add_theme_color_override("font_color", Color(0.72, 0.69, 0.57))
@@ -2512,23 +2514,82 @@ func _set_casing_guard_routes_visible(visible: bool) -> void:
 
 
 func _create_casing_route_action_marker(action_name: String, world_position: Vector3) -> void:
-	var marker := Label3D.new()
-	marker.name = "CasingGuardAction_%s" % ("Inspect" if action_name == "inspect" else "LookAt")
-	marker.text = "I" if action_name == "inspect" else "L"
-	marker.font_size = 48
-	marker.pixel_size = 0.005
-	marker.fixed_size = true
+	var is_inspect := action_name == "inspect"
+	var icon_texture: Texture2D
+
+	if is_inspect:
+		if _casing_inspect_icon_texture == null:
+			var eye_svg := """
+				<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+					<path d="M 10 64 C 26 42 44 31 64 31 C 84 31 102 42 118 64 C 102 86 84 97 64 97 C 44 97 26 86 10 64 Z"
+						fill="#ffffff" stroke="#101820" stroke-width="9" stroke-linejoin="round"/>
+					<circle cx="64" cy="64" r="20" fill="#101820"/>
+					<circle cx="70" cy="57" r="6" fill="#ffffff"/>
+				</svg>
+			"""
+			_casing_inspect_icon_texture = _create_casing_action_icon_texture(eye_svg)
+		icon_texture = _casing_inspect_icon_texture
+	else:
+		if _casing_look_at_icon_texture == null:
+			var hand_svg := """
+				<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+					<path d="M 27 64
+						L 27 56
+						C 27 49 32 45 38 45
+						C 44 45 48 49 48 56
+						L 48 62
+						L 48 25
+						C 48 18 53 13 60 13
+						C 67 13 72 18 72 25
+						L 72 55
+						L 72 19
+						C 72 12 77 7 84 7
+						C 91 7 96 12 96 19
+						L 96 59
+						L 96 34
+						C 96 27 101 22 107 22
+						C 113 22 118 27 118 34
+						L 118 72
+						C 118 81 115 90 110 98
+						L 103 109
+						C 99 116 92 120 84 120
+						L 63 120
+						C 51 120 43 115 38 105
+						L 25 81
+						C 21 74 22 68 27 64 Z"
+						fill="#ffffff" stroke="#101820" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/>
+				</svg>
+			"""
+			_casing_look_at_icon_texture = _create_casing_action_icon_texture(hand_svg)
+		icon_texture = _casing_look_at_icon_texture
+
+	if icon_texture == null:
+		return
+
+	var marker := Sprite3D.new()
+	marker.name = "CasingGuardAction_%s" % ("Inspect" if is_inspect else "LookAt")
+	marker.texture = icon_texture
+	marker.pixel_size = 0.0015
 	marker.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	marker.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	marker.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	marker.modulate = Color(0.25, 0.88, 1.0, 1.0) if action_name == "inspect" else Color(1.0, 0.78, 0.28, 1.0)
-	marker.outline_modulate = Color(0.015, 0.02, 0.03, 1.0)
-	marker.outline_size = 10
+	marker.fixed_size = false
+	marker.shaded = false
+	marker.double_sided = true
 	marker.no_depth_test = true
 	marker.render_priority = 20
+	marker.modulate = Color(0.25, 0.88, 1.0, 1.0) if is_inspect else Color(1.0, 0.78, 0.28, 1.0)
 	add_child(marker)
 	marker.global_position = world_position
 	_casing_route_action_markers.append(marker)
+
+
+func _create_casing_action_icon_texture(svg_source: String) -> Texture2D:
+	var icon_image := Image.new()
+	var error := icon_image.load_svg_from_string(svg_source)
+	if error != OK:
+		push_warning("Could not create a Casing Mode guard action icon from SVG.")
+		return null
+
+	return ImageTexture.create_from_image(icon_image)
 
 
 func _clear_casing_route_lines() -> void:
