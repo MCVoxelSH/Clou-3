@@ -1911,6 +1911,31 @@ func _on_plan_replay_path_selected(path: String) -> void:
 			slots[tool_index] = String(source_slots[tool_index])
 		restored_tool_slots.append(slots)
 
+	var selected_vehicle_data := load(vehicle_path) as VehicleData
+	if selected_vehicle_data == null or not selected_vehicle_data.is_valid_for_getaway():
+		push_warning("The selected plan's getaway vehicle is missing or no longer valid.")
+		return
+
+	var required_tool_counts: Dictionary = {}
+	for crew_index in range(4):
+		for tool_id_value in restored_tool_slots[crew_index]:
+			var tool_id := String(tool_id_value)
+			if tool_id.is_empty():
+				continue
+			if ToolDataScript.get_by_id(tool_id) == null:
+				push_warning("The selected plan refers to an unknown tool: " + tool_id)
+				return
+			if restored_crew[crew_index] == null:
+				push_warning("The selected plan assigns a tool to an empty crew slot.")
+				return
+			required_tool_counts[tool_id] = int(required_tool_counts.get(tool_id, 0)) + 1
+
+	for tool_id_value in required_tool_counts:
+		var tool_id := String(tool_id_value)
+		if PlayerInventory.get_tool_count(tool_id) < int(required_tool_counts[tool_id_value]):
+			push_warning("Not enough %s in the player inventory to restore this plan." % tool_id)
+			return
+
 	var plan_id := String(plan_data.get("_plan_id", PlanStorageScript.get_plan_id_from_path(path)))
 	if plan_id.is_empty():
 		push_warning("The selected plan has no valid identifier.")
