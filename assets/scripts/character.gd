@@ -37,6 +37,7 @@ var current_carrying_weight = 0.0
 var filepath_addon = ""
 var replay:Array = []
 var parts:Array = []
+var _door_crossing_replay_checks:Array = []
 
 var previous_animation_clip := ""
 var current_animation_clip := ""
@@ -308,6 +309,7 @@ func set_target_position(target_position: Vector3, record: bool):
 				optimize)
 
 		# Keep every detected door crossing centered in the recorded route.
+		_door_crossing_replay_checks.clear()
 		path = _center_door_crossings(path)
 
 		if(record):		
@@ -563,10 +565,15 @@ func set_target_position(target_position: Vector3, record: bool):
 						else:	
 							parts.append(-1)
 							
+						var previous_vec := vec
 						parts.append(vec)
 						parts.append("move")
-							
 						parts.append(true)
+
+						var door_path := _get_door_crossing_replay_path(previous_vec, vec)
+						if not door_path.is_empty():
+							parts.append("doorcheck")
+							parts.append(door_path)
 						
 						replay.append(parts.duplicate())
 						ticks_at_position+= 1
@@ -950,6 +957,13 @@ func _center_door_crossings(path: PackedVector3Array) -> PackedVector3Array:
 			if centered_path[centered_path.size() - 1].distance_squared_to(exit_position) > 0.0001:
 				centered_path.append(exit_position)
 
+			_door_crossing_replay_checks.append({
+				"position": crossing_center,
+				"normal": door_normal,
+				"door_path": str(door.get_path()),
+				"used": false
+			})
+
 			# Continue searching beyond this door for further crossings on this segment.
 			cursor = exit_position + direction * 0.05
 
@@ -959,7 +973,44 @@ func _center_door_crossings(path: PackedVector3Array) -> PackedVector3Array:
 	return centered_path
 
 
-func _find_door_from_collider(collider: Object) -> Node3D:
+func _get_door_crossing_replay_path(from_position: Vector3, to_position: Vector3) -> String:
+	if from_position.is_equal_approx(to_position):
+		return ""
+
+	var segment := to_position - from_position
+	var segment_length_squared := segment.length_squared()
+	if segment_length_squared < 0.0001:
+		return ""
+
+	for crossing in _door_crossing_replay_checks:
+		if crossing["used"]:
+			continue
+
+		var crossing_position: Vector3 = crossing["position"]
+		var normal: Vector3 = crossing["normal"]
+		var start_side := (from_position - crossing_position).dot(normal)
+		var end_side := (to_position - crossing_position).dot(normal)
+
+		if start_side * end_side > 0.0:
+			continue
+
+		var closest_fraction := clampf(
+			(crossing_position - from_position).dot(segment) / segment_length_squared,
+			0.0,
+			1.0
+		)
+		var closest_position := from_position + segment * closest_fraction
+		closest_position.y = crossing_position.y
+		if closest_position.distance_squared_to(crossing_position) > 0.25:
+			continue
+
+		crossing["used"] = true
+		return str(crossing["door_path"])
+
+	return ""
+
+
+func _find_door_from_collider(collider: Object):
 	var current := collider as Node
 	while current != null:
 		if current is Node3D and current.is_in_group("Interactable"):

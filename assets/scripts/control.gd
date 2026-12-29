@@ -3439,27 +3439,6 @@ func object_occupied(actor:Node3D, object):
 	return false
 
 
-func _is_at_door_approach_point(actor: Node3D, door: Node3D) -> bool:
-	if not is_instance_valid(door):
-		return false
-
-	var interaction_direction: Vector3 = door.get("interaction_point")
-	var door_forward := door.global_transform.basis * interaction_direction
-	door_forward.y = 0.0
-	if door_forward.length_squared() < 0.0001:
-		door_forward = door.global_transform.basis.z
-		door_forward.y = 0.0
-	if door_forward.length_squared() < 0.0001:
-		return false
-
-	# Keep this distance in sync with _center_door_crossings() in character.gd.
-	var approach_distance := clampf(door_forward.length(), 0.65, 1.25)
-	var distance_to_door_plane := absf(
-		(actor.global_position - door.global_position).dot(door_forward.normalized())
-	)
-	return distance_to_door_plane <= approach_distance + 0.1
-
-
 func _is_window_occupied_by_other_burglar(actor: Node3D, window: Node3D) -> bool:
 	if not is_instance_valid(window):
 		return false
@@ -3820,12 +3799,20 @@ func replay_forwards(actor:Node3D):
 	var found_door_or_window := false
 	var found_window := false
 	var window_is_occupied := false
+	var is_door_check := (
+		actor.replay[actor.id][2] == "move"
+		and actor.replay[actor.id].size() >= 6
+		and actor.replay[actor.id][4] == "doorcheck"
+	)
 	
-	if(!actor.wait_from_to_ticks.is_empty() and actor.wait_from_to_ticks[actor.wait_from_to_ticks.size()-1][1] == INT32_MAX):
+	if(is_door_check and !actor.wait_from_to_ticks.is_empty() and actor.wait_from_to_ticks[actor.wait_from_to_ticks.size()-1][1] == INT32_MAX):
+		actor.wait_from_to_ticks[actor.wait_from_to_ticks.size()-1][1] = ticks
+
+	if(!is_door_check and !actor.wait_from_to_ticks.is_empty() and actor.wait_from_to_ticks[actor.wait_from_to_ticks.size()-1][1] == INT32_MAX):
 		if(typeof(actor.replay[actor.id][1]) == TYPE_VECTOR3 and (is_equal_approx(actor.replay[actor.id][1].distance_to(actor.mesh_root.global_position), actor.character_speed) or actor.replay[actor.id][1].distance_to(actor.mesh_root.global_position) < actor.character_speed)):
 			actor.wait_from_to_ticks[actor.wait_from_to_ticks.size()-1][1] = ticks	
 	
-	if(!actor.wait_from_to_ticks.is_empty()):
+	if(!is_door_check and !actor.wait_from_to_ticks.is_empty()):
 		if(actor.wait_from_to_ticks[actor.wait_from_to_ticks.size()-1][1] > ticks):
 			skip_anim = true
 			if(actor.replay[actor.id][2] == "move"):
@@ -4141,24 +4128,14 @@ func replay_forwards(actor:Node3D):
 				#actor.text_bubble.visible = false
 			actor.finished_working = false
 			
-			var space_state = get_world_3d().direct_space_state
-				
-			# Check only the next recorded movement step. The previous 6x look-ahead
-			# opened doors before the burglar had reached the approach point.
-			var to: Vector3 = actor.replay[actor.id][1]
-				
-			var query = PhysicsRayQueryParameters3D.create(actor.global_position,to)
-			query.collide_with_areas = true
-			for a in _replay_actor_nodes:
-				query.exclude = [a]
-			#query.set_collide_with_bodies(false)
-			
 			move = true
 			
 			var found_object:Node3D
+
+			if(is_door_check):
+				found_door_or_window = true
+				found_object = get_node_or_null(str(actor.replay[actor.id][5]))
 				
-			actor.ray.force_raycast_update()
-			var result = space_state.intersect_ray(query)#actor.ray.get_collider()	
 			
 			var found_waiting_position = false
 			
@@ -4172,13 +4149,6 @@ func replay_forwards(actor:Node3D):
 					#found_waiting_position = true
 					#found_index = i
 			
-			if(result):
-				var detected_door := _find_interactable_ancestor(result["collider"], 0)
-				# Door collision shapes can extend far beyond the doorway.
-				# Do not start opening until the burglar has reached the approach point.
-				if detected_door != null and _is_at_door_approach_point(actor, detected_door):
-					found_door_or_window = true
-					found_object = detected_door
 			if(found_waiting_position):
 				found_door_or_window = true
 				found_object = get_node(actor.waiting_positions[found_index][1])
@@ -4324,9 +4294,15 @@ func replay_forwards(actor:Node3D):
 					if(found_window && window_is_occupied):
 						_show_actor_message(actor, "Someone else is using that right now!")
 					else:
-						_show_actor_message(actor, "the object is locked!")
+						if(is_door_check):
+							if(!actor.is_waiting):
+								_show_actor_message(actor, "the object is locked!")
+						else:
+							_show_actor_message(actor, "the object is locked!")
 					move = false
-					if(actor.wait_from_to_ticks.is_empty() or (ticks > actor.wait_from_to_ticks[actor.wait_from_to_ticks.size()-1][1])):
+					if(is_door_check):
+						actor.is_waiting = true
+					elif(actor.wait_from_to_ticks.is_empty() or (ticks > actor.wait_from_to_ticks[actor.wait_from_to_ticks.size()-1][1])):
 						var from_to:Array[int] = [ticks, INT32_MAX]
 						actor.wait_from_to_ticks.append(from_to)
 			
@@ -4388,7 +4364,9 @@ func replay_forwards(actor:Node3D):
 						if(found_door_or_window):
 							if(found_window and !is_equal_approx(get_node(actor.replay[actor.id][3]).anim_player.current_animation_position,get_node(actor.replay[actor.id][3]).current_animation_clip_length)):
 								play_open_anim = true
-							elif(!found_window  and (typeof(actor.replay[actor.id][1]) == TYPE_VECTOR3 or !is_equal_approx(get_node(actor.replay[actor.id][1].anim_player).current_animation_position,get_node(actor.replay[actor.id][1]).current_animation_clip_length))):
+							elif(!found_window and !is_door_check and !is_equal_approx(found_object.anim_player.current_animation_position,found_object.current_animation_clip_length)):
+								play_open_anim = true
+							elif(is_door_check and is_instance_valid(found_object) and found_object.anim_player.is_playing()):
 								play_open_anim = true
 						if(play_open_anim):
 							if(actor.current_animation_clip != "open"):
@@ -4397,12 +4375,14 @@ func replay_forwards(actor:Node3D):
 							if(found_window and (window_is_occupied or !get_node(actor.replay[actor.id][3]).is_ground_floor_window)):
 								actor.play_animation("idle", false, true)
 							elif(actor.replay[actor.id][2] == "open"):
-								var found_object = get_node(str(actor.replay[actor.id][3])) if found_window else get_node(str(actor.replay[actor.id][1]))
-								if(found_object.anim_player.current_animation_position == 0.0 || is_equal_approx(found_object.anim_player.current_animation_position,found_object.current_animation_clip_length)):
+								var found_open_object = get_node(str(actor.replay[actor.id][3])) if found_window else get_node(str(actor.replay[actor.id][1]))
+								if(found_open_object.anim_player.current_animation_position == 0.0 || is_equal_approx(found_open_object.anim_player.current_animation_position,found_open_object.current_animation_clip_length)):
 									actor.play_animation("open", false, true)	
 								else:
 									if(actor.current_animation_clip == ""):
-										actor.play_animation("idle", false, true)	
+										actor.play_animation("idle", false, true)
+							elif(is_door_check):
+								actor.play_animation("move" if move else "idle", false, true)
 							else:
 								actor.play_animation(actor.replay[actor.id][2], false, true)
 								
