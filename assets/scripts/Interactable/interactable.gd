@@ -78,6 +78,18 @@ func _is_inside_spotlight(node: Node) -> bool:
 	return false
 
 
+func _is_inside_vehicle_cargo(node: Node) -> bool:
+	if object_type != 6:
+		return false
+
+	var current: Node = node
+	while current != null and current != self:
+		if current.name == "Cargo":
+			return true
+		current = current.get_parent()
+	return false
+
+
 func setup() -> void:
 	
 	if(object_type == 1):
@@ -97,7 +109,7 @@ func setup() -> void:
 	}
 	
 	for c in get_all_children(self):
-		if(c is MeshInstance3D and not _is_inside_spotlight(c)):
+		if(c is MeshInstance3D and not _is_inside_spotlight(c) and not _is_inside_vehicle_cargo(c)):
 			var array = []
 			var count = c.get_surface_override_material_count()
 			for i in range(count):
@@ -331,7 +343,7 @@ func _on_area_3d_mouse_entered() -> void:
 			var i := 0
 
 			for c in get_all_children(self):
-				if c is MeshInstance3D and not _is_inside_spotlight(c):
+				if c is MeshInstance3D and not _is_inside_spotlight(c) and not _is_inside_vehicle_cargo(c):
 					var count = c.get_surface_override_material_count()
 
 					for j in range(count):
@@ -370,7 +382,7 @@ func _on_area_3d_mouse_exited() -> void:
 	if(!control.active_burglar.bag.shown):
 		var i = 0
 		for c in get_all_children(self):
-			if(c is MeshInstance3D and not _is_inside_spotlight(c)):
+			if(c is MeshInstance3D and not _is_inside_spotlight(c) and not _is_inside_vehicle_cargo(c)):
 				var count = c.get_surface_override_material_count()
 				for j in range(count):
 					var mesh_material = c.get_active_material(j).duplicate()
