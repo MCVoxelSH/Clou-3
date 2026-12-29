@@ -3549,6 +3549,7 @@ func _open_plan_load_dialog() -> void:
 			file_name = directory.get_next()
 		directory.list_dir_end()
 	plan_paths.sort()
+	plan_paths.reverse() # Newest timestamp-based plans appear first.
 
 	for plan_path in plan_paths:
 		var plan_data := PlanStorageScript.load_plan_file(plan_path)
