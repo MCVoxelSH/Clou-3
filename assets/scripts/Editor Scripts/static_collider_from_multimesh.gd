@@ -16,15 +16,17 @@ const COLLIDER_NAME := "__GeneratedCollider"
 # ============================================================
 
 func _run() -> void:
+	generate_for_root(EditorInterface.get_edited_scene_root())
+
+
+func generate_for_root(root: Node) -> void:
 	print("")
 	print("================================================")
 	print(" MultiMesh Collider Generator")
 	print("================================================")
 
-	var root := EditorInterface.get_edited_scene_root()
-
 	if root == null:
-		printerr("Keine geöffnete Szene gefunden.")
+		printerr("Keine geöffnete Szene oder Mission gefunden.")
 		return
 
 	print("Scene Root: ", root.get_path())
