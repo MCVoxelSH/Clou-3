@@ -460,9 +460,9 @@ func _ready() -> void:
 
 		# Load guards only after the complete actor setup is known.
 		# Their replay suffixes use guard-only numbering (Guard1, Guard2, ...).
-		for actor in get_tree().get_nodes_in_group("Actor"):
-			if actor.is_guard and actor.get_parent() == self:
-				actor.load_replay()
+		for guard in get_tree().get_nodes_in_group("Actor"):
+			if guard.is_guard and guard.get_parent() == self:
+				guard.load_replay()
 
 		
 	#if(play):
