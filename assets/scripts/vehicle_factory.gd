@@ -16,6 +16,21 @@ static func get_burglar_spawn_transforms(
 		push_warning("The selected mission has no MissionStart/BurglarSpawns node.")
 		return result
 
+	var first_spawn_marker := spawn_parent.get_node_or_null("Burglar1Spawn") as Node3D
+	var has_custom_spawn_layout := (
+		first_spawn_marker != null
+		and first_spawn_marker.has_meta("starting_floor")
+		and first_spawn_marker.has_meta("starts_inside")
+	)
+	var vehicle_spawn_marker := target.get_node_or_null("MissionStart/GetawayVehicleSpawn") as Node3D
+	var vehicle_spawn_y := 0.0
+	var has_vehicle_spawn_y := vehicle_spawn_marker != null
+	if has_vehicle_spawn_y:
+		vehicle_spawn_y = _get_transform_relative_to(
+			vehicle_spawn_marker,
+			mission_root
+		).origin.y
+
 	for slot in range(4):
 		var spawn_marker := spawn_parent.get_node_or_null(
 			"Burglar%dSpawn" % (slot + 1)
@@ -24,12 +39,16 @@ static func get_burglar_spawn_transforms(
 			push_warning("The selected mission is missing Burglar%dSpawn." % (slot + 1))
 			continue
 
-		# Keep the marker's own height. Custom missions can start burglars
-		# on upper floors, independently from the getaway vehicle's spawn.
 		var spawn_transform := _get_transform_relative_to(
 			spawn_marker,
 			mission_root
 		).orthonormalized()
+
+		# Original missions retain their historical shared spawn height.
+		# Custom levels set marker metadata and keep each marker's own floor.
+		if not has_custom_spawn_layout and has_vehicle_spawn_y:
+			spawn_transform.origin.y = vehicle_spawn_y
+
 		result[slot] = spawn_transform
 
 	return result
