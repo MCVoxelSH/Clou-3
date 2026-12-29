@@ -311,6 +311,7 @@ static func create_placed_node(
 	instance.add_to_group("LevelEditorPlacedObject")
 	instance.set_meta("level_editor_kind", kind)
 	instance.set_meta("level_editor_asset_path", path)
+	instance.set_meta("level_editor_collision_category", String(entry.get("collision_category", kind)))
 	instance.set_meta("level_editor_collision_mode", LevelEditorCollision.Mode.AUTO)
 	return instance
 
