@@ -458,14 +458,10 @@ func _ready() -> void:
 			if not actor.is_guard:
 				actor.load_replay()
 
-		# Assign guard legacy-plan suffixes only after the total burglar count is known.
-		# New plan files and the bundled guard_replays folder use guard-only indices.
+		# Load guards only after the complete actor setup is known.
+		# Their replay suffixes use guard-only numbering (Guard1, Guard2, ...).
 		for actor in get_tree().get_nodes_in_group("Actor"):
 			if actor.is_guard and actor.get_parent() == self:
-				actor.set(
-					"legacy_plan_filepath_addon",
-					str(number_of_burglars + int(actor.filepath_addon))
-				)
 				actor.load_replay()
 
 		
