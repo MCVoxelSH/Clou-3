@@ -257,7 +257,7 @@ func _new_level() -> void:
 	_building_root = Builder.create_level("New Heist")
 	_editor_navigation_region.add_child(_building_root)
 	_assign_unowned_owners(_building_root)
-	_set_editor_actor_processing(_building_root, false)
+	_set_editor_simulation_processing(_building_root, false)
 	_saved_scene_path = ""
 	_selected_instance = null
 	_camera_target = Vector3.ZERO
@@ -879,7 +879,7 @@ func _place_selected_at(position: Vector3) -> void:
 		Builder.setup_loot_after_placement(instance, _building_root)
 	_assign_unowned_owners(instance)
 	_set_editor_mouse_pickable(instance, false)
-	_set_editor_actor_processing(instance, false)
+	_set_editor_simulation_processing(instance, false)
 	_selected_instance = instance
 	_placement_mode = false
 	_place_button.text = "PLACE SELECTED"
