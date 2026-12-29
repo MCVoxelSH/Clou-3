@@ -3569,7 +3569,11 @@ func replay_backwards(actor:Node3D):
 	elif(typeof(actor.replay[actor.id][1]) == TYPE_VECTOR3 && (ticks <= actor.replay[actor.id][0] || actor.replay[actor.id][0] == -1)):
 		if(actor.replay[actor.id][2] == "droplootend"):
 			var dropped_loot = replay_items.get(str(actor.replay[actor.id][4]))
-			if(dropped_loot and dropped_loot.object_type == 11):
+			if actor.replay[actor.id].size() >= 6:
+				var cargo_vehicle := get_node_or_null(str(actor.replay[actor.id][5])) as Node3D
+				if dropped_loot and dropped_loot.object_type == 10 and cargo_vehicle != null:
+					_restore_loot_from_vehicle(dropped_loot, actor, cargo_vehicle)
+			elif dropped_loot and dropped_loot.object_type == 11:
 				actor.current_carrying_weight += dropped_loot.weight
 				cash += dropped_loot.value
 				selected_car.current_load += dropped_loot.weight
@@ -4025,7 +4029,11 @@ func replay_forwards(actor:Node3D):
 		if(actor.replay[actor.id][2] == "droplootend"):
 			var dropped_loot = replay_items.get(str(actor.replay[actor.id][4]))
 		
-			if(dropped_loot and dropped_loot.object_type == 10):
+			if actor.replay[actor.id].size() >= 6:
+				var cargo_vehicle := get_node_or_null(str(actor.replay[actor.id][5])) as Node3D
+				if dropped_loot and dropped_loot.object_type == 10 and cargo_vehicle != null:
+					_store_loot_in_vehicle(dropped_loot, actor, cargo_vehicle)
+			elif dropped_loot and dropped_loot.object_type == 10:
 				actor.current_carrying_weight -= dropped_loot.weight
 				cash -= dropped_loot.value
 				selected_car.current_load -= dropped_loot.weight
@@ -4348,6 +4356,68 @@ func replay_forwards(actor:Node3D):
 		if(actor.current_animation_clip != ""):
 			actor.play_animation("open", false, true)	
 		
+func _get_vehicle_cargo(vehicle: Node3D) -> Node3D:
+	if not is_instance_valid(vehicle):
+		return null
+
+	var cargo := vehicle.get_node_or_null("Cargo") as Node3D
+	if cargo == null:
+		cargo = Node3D.new()
+		cargo.name = "Cargo"
+		cargo.visible = false
+		vehicle.add_child(cargo)
+	return cargo
+
+
+func _store_loot_in_vehicle(item: Node3D, actor: Node3D, vehicle: Node3D) -> void:
+	var cargo := _get_vehicle_cargo(vehicle)
+	if cargo == null or item.get_parent() == null:
+		return
+
+	item.get_parent().remove_child(item)
+	cargo.add_child(item)
+	item.position = Vector3.ZERO
+	item.rotation = Vector3.ZERO
+	item.scale /= 4
+	item.base_scale /= 4
+	item.visible = false
+	item.process_mode = Node.PROCESS_MODE_DISABLED
+
+	var item_area := item.get("area") as Area3D
+	if item_area != null:
+		item_area.process_mode = Node.PROCESS_MODE_DISABLED
+
+	item.owner = burglary_target_node
+	actor.current_carrying_weight -= item.weight
+	if selected_tool == item:
+		selected_tool = null
+	actor.bag.refresh()
+
+
+func _restore_loot_from_vehicle(item: Node3D, actor: Node3D, vehicle: Node3D) -> void:
+	var cargo := _get_vehicle_cargo(vehicle)
+	var bag_camera := actor.bag.get_node_or_null("SubViewport/Camera") as Node3D
+	if cargo == null or bag_camera == null or item.get_parent() != cargo:
+		return
+
+	cargo.remove_child(item)
+	bag_camera.add_child(item)
+	item.position = Vector3.ZERO
+	item.rotation = Vector3.ZERO
+	item.scale *= 4
+	item.base_scale *= 4
+	item.visible = actor.bag.shown
+	item.process_mode = Node.PROCESS_MODE_PAUSABLE
+	item.owner = null
+
+	var item_area := item.get("area") as Area3D
+	if item_area != null:
+		item_area.process_mode = Node.PROCESS_MODE_INHERIT
+
+	actor.current_carrying_weight += item.weight
+	actor.bag.refresh()
+
+
 func create_item_from_interactable(interactable:Node3D, actor:Node3D) -> void:
 	interactable._on_area_3d_mouse_exited()
 	var item = interactable
