@@ -890,6 +890,12 @@ func _create_transform_gizmos() -> void:
 		Color(0.95, 0.2, 0.18), Color(0.25, 0.9, 0.3), Color(0.2, 0.52, 1.0)
 	]
 	var axis_vectors := [Vector3.RIGHT, Vector3.UP, Vector3(0.0, 0.0, 1.0)]
+	# The gizmo meshes point along their local +Y axis. Rotate that axis onto X/Y/Z.
+	var axis_bases := [
+		Basis(Vector3(0.0, 0.0, -1.0), -PI / 2.0),
+		Basis.IDENTITY,
+		Basis(Vector3(1.0, 0.0, 0.0), PI / 2.0)
+	]
 
 	for mode in [TransformMode.MOVE, TransformMode.ROTATE, TransformMode.SCALE]:
 		for axis_index in range(3):
@@ -902,7 +908,7 @@ func _create_transform_gizmos() -> void:
 			area.monitoring = false
 			area.monitorable = true
 			area.input_ray_pickable = true
-			area.transform = Transform3D(Basis(Vector3.UP, axis_vectors[axis_index]), Vector3.ZERO)
+			area.transform = Transform3D(axis_bases[axis_index], Vector3.ZERO)
 			_transform_gizmo_root.add_child(area)
 
 			var material := StandardMaterial3D.new()
