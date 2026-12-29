@@ -418,7 +418,8 @@ static func setup_loot_after_placement(loot: Node3D, scene_owner: Node) -> void:
 	if visual == null:
 		return
 
-	var local_bounds := _get_visual_bounds(visual)
+	var visual_to_loot := loot.global_transform.affine_inverse() * visual.global_transform
+	var local_bounds := visual_to_loot * _get_visual_bounds(visual)
 	if local_bounds.size == Vector3.ZERO:
 		return
 
