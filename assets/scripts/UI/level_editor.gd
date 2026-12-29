@@ -121,6 +121,8 @@ var _loot_value_spin: SpinBox
 var _loot_weight_spin: SpinBox
 var _vehicle_speed_spin: SpinBox
 var _vehicle_capacity_spin: SpinBox
+var _guard_inside_check: CheckBox
+var _guard_floor_spin: SpinBox
 
 var _save_dialog: FileDialog
 var _open_dialog: FileDialog
@@ -488,6 +490,18 @@ func _build_interface() -> void:
 	vehicle_capacity_row.add_child(_vehicle_capacity_spin)
 	right_layout.add_child(vehicle_capacity_row)
 
+	_guard_inside_check = CheckBox.new()
+	_guard_inside_check.text = "Guard starts inside"
+	_guard_inside_check.toggled.connect(_on_guard_inside_toggled)
+	right_layout.add_child(_guard_inside_check)
+
+	var guard_floor_row := HBoxContainer.new()
+	guard_floor_row.add_child(_make_label("Guard start floor", 10))
+	_guard_floor_spin = _make_spin(0, 50, 1, 0)
+	_guard_floor_spin.value_changed.connect(_on_guard_floor_changed)
+	guard_floor_row.add_child(_guard_floor_spin)
+	right_layout.add_child(guard_floor_row)
+
 	var object_actions := HBoxContainer.new()
 	var duplicate_button := _make_button("DUPLICATE", 30)
 	duplicate_button.pressed.connect(_duplicate_selected)
@@ -752,6 +766,8 @@ func _place_selected_at(position: Vector3) -> void:
 
 	if resolved_kind == "guard":
 		instance.process_mode = Node.PROCESS_MODE_DISABLED
+		instance.set("starts_inside", _is_inside)
+		instance.set("starting_floor", _current_floor)
 
 	destination.add_child(instance)
 	instance.owner = _building_root
@@ -1029,7 +1045,9 @@ func _update_inspector() -> void:
 		_loot_value_spin,
 		_loot_weight_spin,
 		_vehicle_speed_spin,
-		_vehicle_capacity_spin
+		_vehicle_capacity_spin,
+		_guard_inside_check,
+		_guard_floor_spin
 	]:
 		if not is_instance_valid(control):
 			continue
@@ -1070,6 +1088,8 @@ func _update_inspector() -> void:
 	_loot_weight_spin.value = float(_selected_instance.get("weight")) if _has_property(_selected_instance, "weight") else 1.0
 	_vehicle_speed_spin.value = float(_selected_instance.get("speed")) if _has_property(_selected_instance, "speed") else 90.0
 	_vehicle_capacity_spin.value = float(_selected_instance.get("max_capacity")) if _has_property(_selected_instance, "max_capacity") else 100.0
+	_guard_inside_check.button_pressed = bool(_selected_instance.get("starts_inside")) if _has_property(_selected_instance, "starts_inside") else false
+	_guard_floor_spin.value = float(_selected_instance.get("starting_floor")) if _has_property(_selected_instance, "starting_floor") else 0.0
 
 	_updating_inspector = false
 
@@ -1157,6 +1177,16 @@ func _on_vehicle_speed_changed(value: float) -> void:
 func _on_vehicle_capacity_changed(value: float) -> void:
 	if not _updating_inspector and is_instance_valid(_selected_instance) and _has_property(_selected_instance, "max_capacity"):
 		_selected_instance.set("max_capacity", value)
+
+
+func _on_guard_inside_toggled(enabled: bool) -> void:
+	if not _updating_inspector and is_instance_valid(_selected_instance) and _has_property(_selected_instance, "starts_inside"):
+		_selected_instance.set("starts_inside", enabled)
+
+
+func _on_guard_floor_changed(value: float) -> void:
+	if not _updating_inspector and is_instance_valid(_selected_instance) and _has_property(_selected_instance, "starting_floor"):
+		_selected_instance.set("starting_floor", int(value))
 
 
 func _get_visual_root(node: Node3D) -> Node3D:
