@@ -753,6 +753,7 @@ func _create_placement_preview() -> void:
 	var placement_kind := _selected_placement_kind()
 	var resolved_kind := String(entry.get("kind", "prop")) if placement_kind == "auto" else placement_kind
 	var preview_node: Node3D
+	var destination: Node3D
 
 	if resolved_kind == "getaway_vehicle":
 		var packed := load(String(entry.get("path", ""))) as PackedScene
@@ -760,6 +761,7 @@ func _create_placement_preview() -> void:
 			_set_status("Could not load the custom getaway vehicle preview.")
 			return
 		preview_node = packed.instantiate() as Node3D
+		destination = _building_root
 		if preview_node != null:
 			preview_node.scale = Vector3.ONE * float(_getaway_vehicle_scale_spin.value)
 	else:
@@ -767,6 +769,9 @@ func _create_placement_preview() -> void:
 		if floor_node == null:
 			_set_status("The selected floor does not exist.")
 			return
+		destination = Builder.get_folder_for_kind(floor_node, resolved_kind)
+		if destination == null:
+			destination = floor_node
 		preview_node = Builder.create_placed_node(
 			entry, placement_kind, _is_inside, Vector3.ZERO, _building_root
 		)
@@ -778,8 +783,8 @@ func _create_placement_preview() -> void:
 	_prepare_placement_preview(preview_node)
 	preview_node.name = "__PlacementPreview"
 	preview_node.remove_from_group("LevelEditorPlacedObject")
-	# The ghost is an editor helper, never a child of the mission being packed.
-	add_child(preview_node)
+	# Match the mission root's scale, while leaving owner null so the ghost is not packed.
+	destination.add_child(preview_node)
 	preview_node.owner = null
 	_set_preview_owner_null(preview_node)
 	_placement_preview = preview_node
