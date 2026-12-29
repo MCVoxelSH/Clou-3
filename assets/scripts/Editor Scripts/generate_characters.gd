@@ -98,8 +98,11 @@ func _set_position_tracks_never(model_path: String) -> bool:
 func _has_everything(scene: PackedScene) -> bool:
 	var model := scene.instantiate()
 	var player := model.find_child("AnimationPlayer") as AnimationPlayer
-	var ok := model.find_child("joint1") != null and player != null \\
-			and player.has_animation("Take 001") \\
-			and player.get_animation("Take 001").length >= LAST_FRAME / FPS
+	var ok := (
+		model.find_child("joint1") != null
+		and player != null
+		and player.has_animation("Take 001")
+		and player.get_animation("Take 001").length >= LAST_FRAME / FPS
+	)
 	model.free()
 	return ok
