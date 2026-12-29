@@ -3419,6 +3419,17 @@ func _show_actor_message(actor, message: String) -> void:
 	if actor.has_method("show_text_bubble"):
 		actor.show_text_bubble(message)
 
+func _find_interactable_ancestor(collider: Object, requested_type: int) -> Node3D:
+	var current := collider as Node
+	while current != null:
+		if current is Node3D and current.is_in_group("Interactable"):
+			var object_type: Variant = current.get("object_type")
+			if object_type != null and int(object_type) == requested_type:
+				return current as Node3D
+		current = current.get_parent()
+	return null
+
+
 func object_occupied(actor:Node3D, object):
 	if(object):
 		for other in _replay_actor_nodes:
@@ -4105,14 +4116,10 @@ func replay_forwards(actor:Node3D):
 					#found_index = i
 			
 			if(result):
-				#TODO currently it seems like actors arent correctly filtered out, so this might block the door from being detected in some cases
-				if(result.collider.get_parent().is_in_group("Interactable")):
-					if(result.collider.get_parent().object_type == 0):
-						found_door_or_window = true
-						found_object = result.collider.get_parent()
-						#print(backwards)
-						#print("found door at " + str(ticks) + " ticks" + "\n" + " while on position " + str(actor.global_position))
-			
+				var detected_door := _find_interactable_ancestor(result["collider"], 0)
+				if detected_door != null:
+					found_door_or_window = true
+					found_object = detected_door
 			if(found_waiting_position):
 				found_door_or_window = true
 				found_object = get_node(actor.waiting_positions[found_index][1])
