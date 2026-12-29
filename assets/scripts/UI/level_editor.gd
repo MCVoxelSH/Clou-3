@@ -129,6 +129,8 @@ var _vehicle_capacity_spin: SpinBox
 var _clear_getaway_vehicle_button: Button
 var _guard_inside_check: CheckBox
 var _guard_floor_spin: SpinBox
+var _guard_hearing_spin: SpinBox
+var _guard_interaction_option: OptionButton
 var _related_target_option: OptionButton
 var _related_link_option: OptionButton
 var _add_related_link_button: Button
@@ -522,6 +524,23 @@ func _build_interface() -> void:
 	_guard_floor_spin.value_changed.connect(_on_guard_floor_changed)
 	guard_floor_row.add_child(_guard_floor_spin)
 	right_layout.add_child(guard_floor_row)
+
+	var guard_hearing_row := HBoxContainer.new()
+	guard_hearing_row.add_child(_make_label("Guard hearing (-1 = data)", 10))
+	_guard_hearing_spin = _make_spin(-1, 1, 0.05, -1)
+	_guard_hearing_spin.value_changed.connect(_on_guard_hearing_changed)
+	guard_hearing_row.add_child(_guard_hearing_spin)
+	right_layout.add_child(guard_hearing_row)
+
+	var guard_interaction_row := HBoxContainer.new()
+	guard_interaction_row.add_child(_make_label("Guard action", 10))
+	_guard_interaction_option = OptionButton.new()
+	for action_name in ["Talk", "Interact", "Inspect", "None", "Look at", "Break"]:
+		_guard_interaction_option.add_item(action_name)
+	_guard_interaction_option.select(3)
+	_guard_interaction_option.item_selected.connect(_on_guard_interaction_selected)
+	guard_interaction_row.add_child(_guard_interaction_option)
+	right_layout.add_child(guard_interaction_row)
 
 	right_layout.add_child(_make_divider())
 	right_layout.add_child(_make_label("RELATED OBJECTS", 10, Color(0.94, 0.78, 0.36)))
@@ -1140,6 +1159,8 @@ func _update_inspector() -> void:
 		_vehicle_capacity_spin,
 		_guard_inside_check,
 		_guard_floor_spin,
+		_guard_hearing_spin,
+		_guard_interaction_option,
 		_related_target_option,
 		_related_link_option,
 		_add_related_link_button,
@@ -1187,6 +1208,12 @@ func _update_inspector() -> void:
 	_vehicle_capacity_spin.value = float(_selected_instance.get("max_capacity")) if _has_property(_selected_instance, "max_capacity") else 100.0
 	_guard_inside_check.button_pressed = bool(_selected_instance.get("starts_inside")) if _has_property(_selected_instance, "starts_inside") else false
 	_guard_floor_spin.value = float(_selected_instance.get("starting_floor")) if _has_property(_selected_instance, "starting_floor") else 0.0
+	_guard_hearing_spin.value = float(_selected_instance.get("hearing_override")) if _has_property(_selected_instance, "hearing_override") else -1.0
+	_guard_interaction_option.select(
+		clampi(int(_selected_instance.get("selected_interaction")), 0, 5)
+		if _has_property(_selected_instance, "selected_interaction")
+		else 3
+	)
 	_refresh_related_object_options()
 
 	_updating_inspector = false
@@ -1290,6 +1317,16 @@ func _on_guard_inside_toggled(enabled: bool) -> void:
 func _on_guard_floor_changed(value: float) -> void:
 	if not _updating_inspector and is_instance_valid(_selected_instance) and _has_property(_selected_instance, "starting_floor"):
 		_selected_instance.set("starting_floor", int(value))
+
+
+func _on_guard_hearing_changed(value: float) -> void:
+	if not _updating_inspector and is_instance_valid(_selected_instance) and _has_property(_selected_instance, "hearing_override"):
+		_selected_instance.set("hearing_override", value)
+
+
+func _on_guard_interaction_selected(index: int) -> void:
+	if not _updating_inspector and is_instance_valid(_selected_instance) and _has_property(_selected_instance, "selected_interaction"):
+		_selected_instance.set("selected_interaction", index)
 
 
 func _refresh_related_object_options() -> void:
