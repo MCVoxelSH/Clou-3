@@ -4088,7 +4088,9 @@ func replay_forwards(actor:Node3D):
 			
 			var space_state = get_world_3d().direct_space_state
 				
-			var to = actor.global_position +((actor.replay[actor.id][1] - actor.global_position)*6.0)
+			# Check only the next recorded movement step. The previous 6x look-ahead
+			# opened doors before the burglar had reached the approach point.
+			var to: Vector3 = actor.replay[actor.id][1]
 				
 			var query = PhysicsRayQueryParameters3D.create(actor.global_position,to)
 			query.collide_with_areas = true
