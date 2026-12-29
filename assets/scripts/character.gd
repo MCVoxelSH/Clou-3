@@ -905,17 +905,16 @@ func _center_door_crossings(
 			if remaining.length_squared() < 0.0001:
 				break
 
-			var direction := remaining.normalized()
-			var query := PhysicsRayQueryParameters3D.create(cursor, segment_end)
-			query.collide_with_areas = true
-			# Door collision shapes in the supplied scenes use physics layer 2.
-			query.collision_mask = 2
-			query.exclude = excluded_rids
-			var hit := space_state.intersect_ray(query)
-			if hit.is_empty():
+			var crossing_hit: Dictionary = _find_door_hit_on_segment(
+				cursor,
+				segment_end,
+				excluded_rids,
+				space_state
+			)
+			if crossing_hit.is_empty():
 				break
 
-			var door :Node3D = _find_door_from_collider(hit["collider"])
+			var door := crossing_hit["door"] as Node3D
 			if door == null:
 				break
 
@@ -929,7 +928,8 @@ func _center_door_crossings(
 				door_forward = door.global_transform.basis.z
 				door_forward.y = 0.0
 			if door_forward.length_squared() < 0.0001:
-				cursor = hit["position"] + direction * 0.05
+				var hit_fraction: float = float(crossing_hit["fraction"])
+				cursor = cursor.move_toward(segment_end, hit_fraction * remaining.length() + 0.05)
 				continue
 
 			var door_normal := door_forward.normalized()
@@ -938,12 +938,14 @@ func _center_door_crossings(
 
 			# Only center routes that actually cross the door plane.
 			if start_side * end_side >= 0.0:
-				cursor = hit["position"] + direction * 0.05
+				var hit_fraction: float = float(crossing_hit["fraction"])
+				cursor = cursor.move_toward(segment_end, hit_fraction * remaining.length() + 0.05)
 				continue
 
 			var denominator := remaining.dot(door_normal)
 			if absf(denominator) < 0.0001:
-				cursor = hit["position"] + direction * 0.05
+				var hit_fraction: float = float(crossing_hit["fraction"])
+				cursor = cursor.move_toward(segment_end, hit_fraction * remaining.length() + 0.05)
 				continue
 
 			var crossing_fraction := clampf(
@@ -961,7 +963,8 @@ func _center_door_crossings(
 				interaction_offset = door.global_transform.basis.z
 				interaction_offset.y = 0.0
 			if interaction_offset.length_squared() < 0.0001:
-				cursor = hit["position"] + direction * 0.05
+				var hit_fraction: float = float(crossing_hit["fraction"])
+				cursor = cursor.move_toward(segment_end, hit_fraction * remaining.length() + 0.05)
 				continue
 			interaction_offset = interaction_offset.normalized()
 
@@ -1014,12 +1017,85 @@ func _center_door_crossings(
 				return centered_path
 
 			# If navigation cannot produce a new route, keep the known valid remainder.
-			cursor = exit_position + direction * 0.05
+			var hit_fraction: float = float(crossing_hit["fraction"])
+			cursor = cursor.move_toward(segment_end, hit_fraction * remaining.length() + 0.05)
 
 		if centered_path[centered_path.size() - 1].distance_squared_to(segment_end) > 0.0001:
 			centered_path.append(segment_end)
 
 	return centered_path
+
+
+func _find_door_hit_on_segment(
+	start_position: Vector3,
+	end_position: Vector3,
+	excluded_rids: Array[RID],
+	space_state: PhysicsDirectSpaceState3D
+) -> Dictionary:
+	var segment := end_position - start_position
+	var segment_length_squared := segment.length_squared()
+	if segment_length_squared < 0.0001:
+		return {}
+
+	var horizontal_direction := Vector3(segment.x, 0.0, segment.z)
+	var side_direction := Vector3.ZERO
+	if horizontal_direction.length_squared() > 0.0001:
+		horizontal_direction = horizontal_direction.normalized()
+		side_direction = Vector3(-horizontal_direction.z, 0.0, horizontal_direction.x)
+
+	# Sweep a small ray fan across the burglar's width and height.
+	# Several original door colliders are very thin or low.
+	var lateral_offsets: Array[float] = [0.0, 0.3, -0.3]
+	var height_offsets: Array[float] = [0.0, 0.35, 0.7]
+	var best_result: Dictionary = {}
+	var best_fraction: float = 2.0
+
+	for height_offset in height_offsets:
+		for lateral_offset in lateral_offsets:
+			var ray_offset := side_direction * lateral_offset + Vector3.UP * height_offset
+			var ray_excluded: Array[RID] = excluded_rids.duplicate()
+
+			# Ignore unrelated layer-2 colliders instead of letting the first
+			# object on the ray prevent a door behind it from being detected.
+			for ignored_hit in range(16):
+				var query := PhysicsRayQueryParameters3D.create(
+					start_position + ray_offset,
+					end_position + ray_offset
+				)
+				query.collide_with_areas = true
+				query.collision_mask = 2
+				query.exclude = ray_excluded
+
+				var hit: Dictionary = space_state.intersect_ray(query)
+				if hit.is_empty():
+					break
+
+				var door := _find_door_from_collider(hit["collider"]) as Node3D
+				if door != null:
+					var centerline_hit: Vector3 = hit["position"] - ray_offset
+					var hit_fraction := clampf(
+						(centerline_hit - start_position).dot(segment) / segment_length_squared,
+						0.0,
+						1.0
+					)
+					if hit_fraction < best_fraction:
+						best_fraction = hit_fraction
+						best_result = {
+							"door": door,
+							"fraction": hit_fraction
+						}
+					break
+
+				var collider := hit["collider"] as CollisionObject3D
+				if collider == null:
+					break
+
+				var collider_rid := collider.get_rid()
+				if ray_excluded.has(collider_rid):
+					break
+				ray_excluded.append(collider_rid)
+
+	return best_result
 
 
 func _is_door_path_point(position: Vector3) -> bool:
