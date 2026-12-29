@@ -6,8 +6,7 @@ extends EditorScript
 # Einstellungen
 # ============================================================
 
-# Wenn true, werden bereits vorhandene Collider mit diesem
-# Namen übersprungen.
+# Präfix für die vom Generator angelegten Collider.
 const COLLIDER_NAME := "__GeneratedCollider"
 
 
@@ -142,8 +141,6 @@ func _collect_mesh_nodes(
 		_collect_mesh_nodes(child, result)
 
 
-# ============================================================
-# Gruppen-ID bestimmen
 # ============================================================
 # Gruppen-ID bestimmen
 #
@@ -350,8 +347,6 @@ func _append_transformed_triangles(
 	return int(mesh_triangles.size() / 3)
 
 
-# ============================================================
-# Dreiecke eines Meshes auslesen
 # ============================================================
 # Dreiecke eines Meshes auslesen
 # ============================================================
