@@ -85,7 +85,7 @@ static func _create_floor_structure(parent: Node3D, index: int, inside: bool) ->
 	actors.name = "Actors"
 	floor.add_child(actors)
 
-	_add_floor_surface(geometry, "FloorSurface", Vector2(12.0, 12.0), inside)
+	_add_floor_surface(geometry, "FloorSurface", Vector2(1.2, 1.2), inside)
 	return floor
 
 
@@ -134,12 +134,12 @@ static func _create_mission_markers(root: Node3D) -> void:
 	for i in range(4):
 		var marker := Marker3D.new()
 		marker.name = "Burglar%dSpawn" % (i + 1)
-		marker.position = Vector3(float(i - 1.5) * 0.9, 0.0, 5.0)
+		marker.position = Vector3(float(i - 1.5) * 0.12, 0.0, 0.5)
 		spawns.add_child(marker)
 
 	var vehicle_spawn := Marker3D.new()
 	vehicle_spawn.name = "GetawayVehicleSpawn"
-	vehicle_spawn.position = Vector3(0.0, 0.0, 8.0)
+	vehicle_spawn.position = Vector3(0.0, 0.0, 0.8)
 	mission_start.add_child(vehicle_spawn)
 
 	var mission_center := Node3D.new()
@@ -398,7 +398,9 @@ static func _get_visual_bounds(root: Node3D) -> AABB:
 	while not stack.is_empty():
 		var node := stack.pop_back()
 		if node is MeshInstance3D and node.mesh != null:
-			var mesh_bounds := (node as MeshInstance3D).transform * (node as MeshInstance3D).mesh.get_aabb()
+			var mesh_instance := node as MeshInstance3D
+			var relative_transform := root.global_transform.affine_inverse() * mesh_instance.global_transform
+			var mesh_bounds := relative_transform * mesh_instance.mesh.get_aabb()
 			result = mesh_bounds if not has_bounds else result.merge(mesh_bounds)
 			has_bounds = true
 
