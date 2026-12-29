@@ -1,9 +1,6 @@
 extends "res://assets/scripts/character.gd"
 
 var finalize_guard_replay = false
-# Suffix used by older plan files, where guard replay IDs shared the burglar index range.
-var legacy_plan_filepath_addon := ""
-
 @export var record_guard = false
 
 @onready var bag= $Bag
@@ -81,18 +78,6 @@ func _get_guard_replay_path(is_waiting_positions: bool) -> String:
 		is_waiting_positions,
 		true
 	)
-	if not Global.current_plan_id.is_empty() and not FileAccess.file_exists(replay_path):
-		if not legacy_plan_filepath_addon.is_empty():
-			var legacy_plan_path := PlanStorageScript.get_replay_file_path(
-				Global.current_plan_id,
-				mission_name,
-				legacy_plan_filepath_addon,
-				is_waiting_positions,
-				false
-			)
-			if FileAccess.file_exists(legacy_plan_path):
-				return legacy_plan_path
-
 	if not FileAccess.file_exists(replay_path):
 		replay_path = PlanStorageScript.get_replay_file_path(
 			"",
