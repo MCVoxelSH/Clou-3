@@ -3476,7 +3476,8 @@ func _start_mission(casing_mode: bool = false) -> void:
 
 	Global.casing_mode = casing_mode
 	Global.execute_plan = false
-	Global.load_replay = false
+	Global.load_replay = (Global.replay_plan_loaded and not casing_mode)
+	Global.replay_plan_loaded = false
 	if(casing_mode):
 		if is_instance_valid(_pre_heist_music_player):
 			Global.pre_heist_music_player = _pre_heist_music_player
@@ -3546,7 +3547,7 @@ func _open_plan_load_dialog() -> void:
 			continue
 		var plan_name := String(plan_data.get("plan_name", plan_path.get_file().get_basename()))
 		var modified_time := FileAccess.get_modified_time(plan_path)
-		var modified_label := Time.get_datetime_string_from_unix_time(modified_time) if modified_time > 0 else "Date unavailable"
+		var modified_label := PlanStorageScript.format_modified_time(modified_time)
 		plan_list.add_item("%s    —    %s" % [plan_name, modified_label])
 		plan_list.set_item_metadata(plan_list.item_count - 1, plan_path)
 
@@ -3728,6 +3729,7 @@ func _on_plan_load_path_selected(path: String) -> void:
 	Global.pre_heist_crew_tool_slots = _crew_tool_slots.duplicate(true)
 	Global.crew = _crew_slots.duplicate()
 	Global.crew_tools = _crew_tool_slots.duplicate(true)
+	Global.replay_plan_loaded = true
 
 	_refresh_all()
 	_set_status("Loaded '%s': crew, tools, mission and getaway vehicle restored." % String(plan_data.get("plan_name", path.get_file().get_basename())))
