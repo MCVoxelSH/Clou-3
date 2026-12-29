@@ -918,6 +918,8 @@ func _center_door_crossings(
 			if door == null:
 				break
 
+			var hit_fraction: float = float(crossing_hit["fraction"])
+
 			# Exclude every collider belonging to this door for the rest of this segment.
 			_exclude_collision_children(door, excluded_rids)
 
@@ -928,7 +930,6 @@ func _center_door_crossings(
 				door_forward = door.global_transform.basis.z
 				door_forward.y = 0.0
 			if door_forward.length_squared() < 0.0001:
-				var hit_fraction: float = float(crossing_hit["fraction"])
 				cursor = cursor.move_toward(segment_end, hit_fraction * remaining.length() + 0.05)
 				continue
 
@@ -938,13 +939,11 @@ func _center_door_crossings(
 
 			# Only center routes that actually cross the door plane.
 			if start_side * end_side >= 0.0:
-				var hit_fraction: float = float(crossing_hit["fraction"])
 				cursor = cursor.move_toward(segment_end, hit_fraction * remaining.length() + 0.05)
 				continue
 
 			var denominator := remaining.dot(door_normal)
 			if absf(denominator) < 0.0001:
-				var hit_fraction: float = float(crossing_hit["fraction"])
 				cursor = cursor.move_toward(segment_end, hit_fraction * remaining.length() + 0.05)
 				continue
 
@@ -963,7 +962,6 @@ func _center_door_crossings(
 				interaction_offset = door.global_transform.basis.z
 				interaction_offset.y = 0.0
 			if interaction_offset.length_squared() < 0.0001:
-				var hit_fraction: float = float(crossing_hit["fraction"])
 				cursor = cursor.move_toward(segment_end, hit_fraction * remaining.length() + 0.05)
 				continue
 			interaction_offset = interaction_offset.normalized()
@@ -1017,7 +1015,6 @@ func _center_door_crossings(
 				return centered_path
 
 			# If navigation cannot produce a new route, keep the known valid remainder.
-			var hit_fraction: float = float(crossing_hit["fraction"])
 			cursor = cursor.move_toward(segment_end, hit_fraction * remaining.length() + 0.05)
 
 		if centered_path[centered_path.size() - 1].distance_squared_to(segment_end) > 0.0001:
