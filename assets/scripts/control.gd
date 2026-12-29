@@ -3922,7 +3922,7 @@ func replay_forwards(actor:Node3D):
 						door.anim_player.current_animation_position,
 						door.current_animation_clip_length
 					)
-					var door_can_be_opened := actor.is_guard or door.damage == object_durability
+					var door_can_be_opened :bool = actor.is_guard or door.damage == object_durability
 
 					if(door_is_open):
 						actor.is_waiting = false

@@ -950,7 +950,7 @@ func _center_door_crossings(path: PackedVector3Array) -> PackedVector3Array:
 			# The interaction point defines the door's front side and the distance
 			# at which the burglar should approach it.
 			var interaction_offset: Vector3 = door.get("interaction_point")
-			interaction_offset = door.global_transform.basis * interaction_offset
+			interaction_offset = (door.global_transform.basis * interaction_offset).normalized()
 			interaction_offset.y = 0.0
 			if interaction_offset.length_squared() < 0.0001:
 				interaction_offset = door.global_transform.basis.z
