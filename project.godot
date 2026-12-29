@@ -49,7 +49,7 @@ project/assembly_name="Clou! 2.2"
 
 [editor_plugins]
 
-enabled=PackedStringArray("res://addons/Todo_Manager/plugin.cfg", "res://addons/debug_menu/plugin.cfg", "res://addons/snappy/plugin.cfg")
+enabled=PackedStringArray("res://addons/Todo_Manager/plugin.cfg", "res://addons/clou_mission_tools/plugin.cfg", "res://addons/debug_menu/plugin.cfg", "res://addons/snappy/plugin.cfg")
 
 [global_group]
 
