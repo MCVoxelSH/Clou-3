@@ -16,12 +16,13 @@ const INTERACTABLE_SCRIPT := preload("res://assets/scripts/Interactable/interact
 const GUARD_SCENE := "res://assets/Scenes/guard.tscn"
 const DEFAULT_GUARD_DATA := "res://data/characters/Wachmann_2765.tres"
 
-const FLOOR_HEIGHT := 3.0
+const FLOOR_HEIGHT := 0.3
 
 
 static func create_level(display_name: String = "New Heist") -> Node3D:
 	var root := Node3D.new()
 	root.name = _make_safe_node_name(display_name)
+	root.scale = Vector3(10.0, 10.0, 10.0)
 	root.set_script(BUILDING_SCRIPT)
 	root.set("mission_display_name", display_name)
 	root.set("mission_description", "")
@@ -41,20 +42,8 @@ static func create_level(display_name: String = "New Heist") -> Node3D:
 	_create_floor_structure(inside, 0, true)
 	_create_mission_markers(root)
 
-	var navigation := NavigationRegion3D.new()
-	navigation.name = "NavigationRegion3D"
-	var nav_mesh := NavigationMesh.new()
-	nav_mesh.agent_radius = 0.25
-	nav_mesh.agent_height = 1.7
-	nav_mesh.geometry_source_geometry_mode = NavigationMesh.SOURCE_GEOMETRY_GROUPS_WITH_CHILDREN
-	nav_mesh.geometry_source_group_name = "level_editor_nav_source"
-	nav_mesh.geometry_parsed_geometry_type = NavigationMesh.PARSED_GEOMETRY_STATIC_COLLIDERS
-	nav_mesh.geometry_collision_mask = 1
-	nav_mesh.cell_size = 0.15
-	nav_mesh.cell_height = 0.1
-	navigation.navigation_mesh = nav_mesh
-	root.add_child(navigation)
-
+	# Das Level wird später als Kind der vorhandenen NavigationRegion3D eingefügt.
+	# Es bekommt daher bewusst keine verschachtelte NavigationRegion3D.
 	root.add_to_group("level_editor_nav_source")
 	return root
 
@@ -127,9 +116,9 @@ static func _add_floor_surface(
 	var collision := CollisionShape3D.new()
 	collision.name = "CollisionShape3D"
 	var shape := BoxShape3D.new()
-	shape.size = Vector3(size.x, 0.12, size.y)
+	shape.size = Vector3(size.x, 0.012, size.y)
 	collision.shape = shape
-	collision.position.y = -0.06
+	collision.position.y = -0.006
 	body.add_child(collision)
 
 
@@ -204,6 +193,10 @@ static func get_folder_for_kind(floor: Node3D, kind: String) -> Node3D:
 		return floor
 
 	match kind:
+		"floor", "wall", "geometry", "prop":
+			return floor.get_node_or_null("Geometry") as Node3D
+		"guard":
+			return floor.get_node_or_null("Actors") as Node3D
 		"loot":
 			return interactables.get_node_or_null("Loot") as Node3D
 		"door":
@@ -266,19 +259,28 @@ static func create_placed_node(
 		return null
 
 	if kind in ["door", "gate", "window"]:
-		_attach_visual_model(instance, path, scene_owner)
+		if kind == "gate" and not path.is_empty():
+			_remove_default_visual(instance, "Tor_Groß_2712")
+		elif kind == "window" and not path.is_empty():
+			_remove_default_visual(instance, "FensterStandard[Beleuchtet]_646")
+		_attach_visual_model(instance, path, scene_owner, kind)
 		_configure_interactable(instance, kind, path)
 	elif kind in ["switch", "camera", "alarm"]:
 		if kind == "switch" and not path.is_empty():
 			_replace_default_switch_visual(instance, path, scene_owner)
-		elif kind in ["camera", "alarm"] and not path.is_empty():
-			_attach_visual_model(instance, path, scene_owner)
+		elif kind == "camera" and not path.is_empty():
+			_attach_visual_model(instance, path, scene_owner, kind)
+		elif kind == "alarm" and not path.is_empty():
+			_remove_default_visual(instance, "Noise Detector")
+			_attach_visual_model(instance, path, scene_owner, kind)
 	elif kind == "loot":
-		pass
+		var visual := instance.get_node_or_null("Visual") as Node3D
+		if visual != null:
+			LevelEditorCollision.rebuild(visual, LevelEditorCollision.Mode.AUTO, "", scene_owner)
 	elif kind == "vehicle":
-		pass
-	elif kind == "guard":
-		pass
+		var visual := instance.get_node_or_null("Visual") as Node3D
+		if visual != null:
+			LevelEditorCollision.rebuild(visual, LevelEditorCollision.Mode.AUTO, "", scene_owner)
 	else:
 		LevelEditorCollision.rebuild(
 			instance,
@@ -340,13 +342,16 @@ static func _create_loot(model_path: String) -> Node3D:
 	loot.name = "Loot"
 	loot.set("object_type", 4)
 	loot.set("lock_type", 3)
+	loot.set("generate_colliders", false)
 	loot.add_to_group("Interactable")
 
 	if not model_path.is_empty():
-		var model := _create_model_node(model_path)
-		if model != null:
-			model.name = "Visual"
-			loot.add_child(model)
+		var loot_model := load(model_path) as PackedScene
+		if loot_model != null:
+			loot.set("loot_mesh", loot_model)
+			# _setup_loot needs a SceneTree for its Area3D setup; the caller
+			# adds this instance to the editor root temporarily before placement.
+			loot.set_meta("level_editor_needs_loot_setup", true)
 
 	return loot
 
@@ -385,7 +390,12 @@ static func _create_guard() -> Node3D:
 	return guard
 
 
-static func _attach_visual_model(root: Node3D, path: String, scene_owner: Node) -> void:
+static func _attach_visual_model(
+	root: Node3D,
+	path: String,
+	scene_owner: Node,
+	collision_category: String
+) -> void:
 	if path.is_empty():
 		return
 
@@ -395,14 +405,30 @@ static func _attach_visual_model(root: Node3D, path: String, scene_owner: Node) 
 
 	model.name = "Visual"
 	root.add_child(model)
-	model.owner = scene_owner
+	_assign_owner_recursive(model, scene_owner)
+	LevelEditorCollision.rebuild(
+		model,
+		LevelEditorCollision.Mode.AUTO,
+		collision_category,
+		scene_owner
+	)
 
 
 static func _replace_default_switch_visual(root: Node3D, path: String, scene_owner: Node) -> void:
-	var default_visual := root.get_node_or_null("Schalter_Oben_2604")
+	_remove_default_visual(root, "Schalter_Oben_2604")
+	_attach_visual_model(root, path, scene_owner, "switch")
+
+
+static func _remove_default_visual(root: Node3D, node_name: String) -> void:
+	var default_visual := root.get_node_or_null(node_name)
 	if default_visual != null:
 		default_visual.free()
-	_attach_visual_model(root, path, scene_owner)
+
+
+static func _assign_owner_recursive(node: Node, scene_owner: Node) -> void:
+	node.owner = scene_owner
+	for child in node.get_children():
+		_assign_owner_recursive(child, scene_owner)
 
 
 static func _configure_interactable(root: Node3D, kind: String, path: String) -> void:
