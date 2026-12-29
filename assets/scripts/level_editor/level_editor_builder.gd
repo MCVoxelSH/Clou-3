@@ -304,6 +304,14 @@ static func create_placed_node(
 			_remove_default_visual(instance, "Safe2")
 			_attach_visual_model(instance, path, scene_owner, kind)
 		_configure_interactable(instance, kind, path)
+		var container_visual := instance.get_node_or_null("Visual") as Node3D
+		if container_visual != null:
+			LevelEditorCollision.rebuild(
+				container_visual,
+				LevelEditorCollision.Mode.AUTO,
+				kind,
+				scene_owner
+			)
 	elif kind == "loot":
 		var visual := instance.get_node_or_null("Visual") as Node3D
 		if visual != null:
