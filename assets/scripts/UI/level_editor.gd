@@ -1,6 +1,8 @@
 extends Node3D
 
 
+var FPS := 24.0
+
 const Builder = preload("res://assets/scripts/level_editor/level_editor_builder.gd")
 const CollisionBuilder = preload("res://assets/scripts/level_editor/level_editor_collision.gd")
 
@@ -66,6 +68,7 @@ const MATERIAL_TYPES := ["Wood", "Metal", "Glass", "Alarm systems"]
 
 
 var _building_root: Node3D
+var _editor_navigation_region: NavigationRegion3D
 var _camera: Camera3D
 var _camera_target := Vector3.ZERO
 var _camera_yaw := deg_to_rad(45.0)
@@ -122,6 +125,8 @@ var _import_dialog: FileDialog
 
 
 func _ready() -> void:
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(CUSTOM_LEVEL_DIRECTORY))
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(CUSTOM_ASSET_DIRECTORY))
 	_create_editor_world()
 	_new_level()
 	_build_interface()
@@ -202,13 +207,27 @@ func _create_editor_world() -> void:
 	grid.mesh = grid_mesh
 	add_child(grid)
 
+	_editor_navigation_region = NavigationRegion3D.new()
+	_editor_navigation_region.name = "EditorNavigationRegion"
+	var navigation_mesh := NavigationMesh.new()
+	navigation_mesh.agent_radius = 0.25
+	navigation_mesh.agent_height = 1.7
+	navigation_mesh.geometry_source_geometry_mode = NavigationMesh.SOURCE_GEOMETRY_GROUPS_WITH_CHILDREN
+	navigation_mesh.geometry_source_group_name = "level_editor_nav_source"
+	navigation_mesh.geometry_parsed_geometry_type = NavigationMesh.PARSED_GEOMETRY_STATIC_COLLIDERS
+	navigation_mesh.geometry_collision_mask = 1
+	navigation_mesh.cell_size = 0.15
+	navigation_mesh.cell_height = 0.1
+	_editor_navigation_region.navigation_mesh = navigation_mesh
+	add_child(_editor_navigation_region)
+
 
 func _new_level() -> void:
 	if is_instance_valid(_building_root):
 		_building_root.queue_free()
 
 	_building_root = Builder.create_level("New Heist")
-	add_child(_building_root)
+	_editor_navigation_region.add_child(_building_root)
 	_assign_unowned_owners(_building_root)
 	_saved_scene_path = ""
 	_selected_instance = null
@@ -609,7 +628,7 @@ func _make_asset_entry(path: String) -> Dictionary:
 	elif "/fenster/" in lower_path:
 		kind = "window"
 		category = "Windows"
-	elif "/items/beute/" in lower_path or "/custom/" in lower_path:
+	elif "/items/beute/" in lower_path:
 		kind = "loot"
 		category = "Loot"
 	elif "/schalter/" in lower_path:
@@ -683,12 +702,13 @@ func _place_selected_at(position: Vector3) -> void:
 
 	var entry := _asset_entries[_selected_asset_index]
 	var placement_kind := _selected_placement_kind()
+	var resolved_kind := String(entry.get("kind", "prop")) if placement_kind == "auto" else placement_kind
 	var floor_node := Builder.get_floor(_building_root, _is_inside, _current_floor)
 	if floor_node == null:
 		_set_status("The selected floor does not exist.")
 		return
 
-	var destination := Builder.get_folder_for_kind(floor_node, placement_kind)
+	var destination := Builder.get_folder_for_kind(floor_node, resolved_kind)
 	if destination == null:
 		destination = floor_node
 
@@ -696,7 +716,7 @@ func _place_selected_at(position: Vector3) -> void:
 		entry,
 		placement_kind,
 		_is_inside,
-		position,
+		_building_root.to_local(position),
 		_building_root
 	)
 	if instance == null:
@@ -705,7 +725,10 @@ func _place_selected_at(position: Vector3) -> void:
 
 	destination.add_child(instance)
 	instance.owner = _building_root
+	if resolved_kind == "loot":
+		Builder.setup_loot_after_placement(instance, _building_root)
 	_assign_unowned_owners(instance)
+	_set_editor_mouse_pickable(instance, false)
 	_selected_instance = instance
 	_placement_mode = false
 	_place_button.text = "PLACE SELECTED"
@@ -732,9 +755,9 @@ func _handle_world_click(mouse_position: Vector2) -> void:
 		_place_selected_at(hit_position)
 		return
 
-	var collider := _raycast(mouse_position)
-	if collider != null:
-		var candidate: Node = collider
+	var hit := _raycast(mouse_position)
+	if not hit.is_empty():
+		var candidate := hit.get("collider") as Node
 		while candidate != null and candidate != self:
 			if candidate is Node3D and candidate.is_in_group("LevelEditorPlacedObject"):
 				_selected_instance = candidate as Node3D
@@ -750,7 +773,7 @@ func _get_placement_position(mouse_position: Vector2) -> Vector3:
 	var origin := _camera.project_ray_origin(mouse_position)
 	var direction := _camera.project_ray_normal(mouse_position)
 	var hit := _raycast(mouse_position)
-	if hit != null:
+	if not hit.is_empty():
 		var hit_position: Variant = hit.get("position")
 		if hit_position is Vector3:
 			return hit_position
@@ -977,12 +1000,12 @@ func _update_inspector() -> void:
 		_vehicle_speed_spin,
 		_vehicle_capacity_spin
 	]:
-		if is_instance_valid(control):
-			control.editable = has_selection if control is LineEdit or control is SpinBox else has_selection
-			if control is BaseButton:
-				control.disabled = not has_selection
-			elif control is OptionButton:
-				control.disabled = not has_selection
+		if not is_instance_valid(control):
+			continue
+		if control is LineEdit or control is SpinBox:
+			control.editable = has_selection
+		elif control is BaseButton:
+			control.disabled = not has_selection
 
 	for input_group in [_position_inputs, _rotation_inputs, _scale_inputs]:
 		for control in input_group.values():
@@ -1150,13 +1173,12 @@ func _delete_selected() -> void:
 
 
 func _bake_navigation() -> void:
-	var navigation := _building_root.get_node_or_null("NavigationRegion3D") as NavigationRegion3D
-	if navigation == null or navigation.navigation_mesh == null:
-		_set_status("NavigationRegion3D or NavigationMesh is missing.")
+	if not is_instance_valid(_editor_navigation_region) or _editor_navigation_region.navigation_mesh == null:
+		_set_status("The editor navigation region or NavigationMesh is missing.")
 		return
 
 	_set_status("Baking navigation mesh from the level's static colliders...")
-	navigation.bake_navigation_mesh(false)
+	_editor_navigation_region.bake_navigation_mesh(false)
 	_set_status("Navigation mesh baked. Save the mission to keep the baked data.")
 
 
@@ -1187,14 +1209,17 @@ func _on_save_path_selected(path: String) -> void:
 func _write_scene_file(path: String) -> void:
 	_bake_navigation()
 	_assign_unowned_owners(_building_root)
+	_set_editor_mouse_pickable(_building_root, true)
 
 	var packed := PackedScene.new()
 	var pack_error := packed.pack(_building_root)
 	if pack_error != OK:
+		_set_editor_mouse_pickable(_building_root, false)
 		_set_status("Could not pack the mission scene: " + error_string(pack_error))
 		return
 
 	var save_error := ResourceSaver.save(packed, path)
+	_set_editor_mouse_pickable(_building_root, false)
 	if save_error != OK:
 		_set_status("Could not save mission: " + error_string(save_error))
 		return
@@ -1222,11 +1247,12 @@ func _on_open_path_selected(path: String) -> void:
 		return
 
 	if is_instance_valid(_building_root):
-		_building_root.queue_free()
+		_building_root.free()
 
 	_building_root = opened
-	add_child(_building_root)
+	_editor_navigation_region.add_child(_building_root)
 	_assign_unowned_owners(_building_root)
+	_set_editor_mouse_pickable(_building_root, false)
 	_saved_scene_path = path
 	_selected_instance = null
 
@@ -1282,6 +1308,7 @@ func _on_import_path_selected(path: String) -> void:
 	var output_path := CUSTOM_ASSET_DIRECTORY.path_join(output_name)
 
 	var imported_scene := PackedScene.new()
+	_assign_scene_owners(imported_root, imported_root)
 	var pack_error := imported_scene.pack(imported_root)
 	if pack_error != OK:
 		imported_root.free()
@@ -1318,6 +1345,19 @@ func _return_to_pre_heist() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	Global.return_to_pre_heist = true
 	get_tree().change_scene_to_file(PRE_HEIST_SCENE)
+
+
+func _set_editor_mouse_pickable(node: Node, enabled: bool) -> void:
+	if node is CollisionObject3D:
+		(node as CollisionObject3D).input_ray_pickable = enabled
+	for child in node.get_children():
+		_set_editor_mouse_pickable(child, enabled)
+
+
+func _assign_scene_owners(node: Node, owner_node: Node) -> void:
+	for child in node.get_children():
+		child.owner = owner_node
+		_assign_scene_owners(child, owner_node)
 
 
 func _assign_unowned_owners(node: Node) -> void:
