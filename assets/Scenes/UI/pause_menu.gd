@@ -9,6 +9,7 @@ const MUTED := Color(0.68, 0.64, 0.48, 1.0)
 
 func _ready() -> void:
 	add_theme_constant_override("separation", 9)
+	alignment = BoxContainer.ALIGNMENT_CENTER
 	_add_heading()
 
 	for child in get_children():
