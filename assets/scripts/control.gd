@@ -350,16 +350,6 @@ func _ready() -> void:
 	_restore_selected_vehicle_data()
 	_initialize_selected_vehicle_load()
 
-	# Bake after the selected vehicle exists so its footprint can be carved
-	# out of the navigation mesh. Custom missions still require their own bake.
-	var should_bake_navigation_mesh := not Global.custom_mission_scene_path.is_empty()
-	if not Global.selected_vehicle_data_path.is_empty() and is_instance_valid(selected_car):
-		should_bake_navigation_mesh = true
-
-	var navigation_parent := get_node_or_null("NavigationRegion3D") as NavigationRegion3D
-	if navigation_parent != null and should_bake_navigation_mesh:
-		navigation_parent.bake_navigation_mesh()
-		await navigation_parent.bake_finished
 	
 	Engine.max_physics_steps_per_frame = 1000
 	
@@ -489,6 +479,19 @@ func _ready() -> void:
 	await get_tree().physics_frame
 	_snap_selected_vehicle_to_ground()
 	_snap_burglars_to_ground()
+
+	# Bake only after the vehicle has reached its final ground position.
+	# Otherwise its navigation obstacle can be baked at the spawn marker's
+	# old height and leave the ground underneath the vehicle walkable.
+	var should_bake_navigation_mesh := not Global.custom_mission_scene_path.is_empty()
+	if not Global.selected_vehicle_data_path.is_empty() and is_instance_valid(selected_car):
+		should_bake_navigation_mesh = true
+
+	var navigation_parent := get_node_or_null("NavigationRegion3D") as NavigationRegion3D
+	if navigation_parent != null and should_bake_navigation_mesh:
+		navigation_parent.bake_navigation_mesh()
+		await navigation_parent.bake_finished
+
 	_create_burglar_switcher_info_ui()
 
 	if casing_mode:
