@@ -335,12 +335,16 @@ func _ready() -> void:
 	#if(debug_mode):
 		#$DebugSphere.visible = true
 	
+	# Die Pre-Heist-Musik darf nur im Casing Mode weiterlaufen.
+	# Beim eigentlichen Heist wird sie beendet, bevor der Missionssoundtrack startet.
+	if not casing_mode and is_instance_valid(Global.pre_heist_music_player):
+		Global.pre_heist_music_player.stop()
+		Global.pre_heist_music_player.queue_free()
+		Global.pre_heist_music_player = null
+
 	if(Global.execute_plan):
 		play = true
 		Global.musicProgress = 0.0
-		if is_instance_valid(Global.pre_heist_music_player):
-			Global.pre_heist_music_player.queue_free()
-			Global.pre_heist_music_player = null
 		play_music("res://assets/Clou original files/Audio/Music/Track04.ogg")
 	elif not casing_mode:
 		play_music(str(get_node(burglary_target).music_track.resource_path))
