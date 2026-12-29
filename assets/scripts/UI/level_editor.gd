@@ -86,6 +86,7 @@ var _camera_target := Vector3.ZERO
 var _transform_gizmo_root: Node3D
 var _transform_gizmo_handles: Array[Area3D] = []
 var _transform_mode := TransformMode.MOVE
+var _select_tool_active := true
 var _transform_mode_buttons: Dictionary = {}
 var _gizmo_drag_active := false
 var _gizmo_drag_axis := Vector3.ZERO
@@ -739,7 +740,6 @@ func _build_transform_toolbar(parent: Control) -> void:
 	var vertex_label := _make_label("V: Vertex", 10, Color(0.94, 0.78, 0.36))
 	vertex_label.tooltip_text = "Hold V while placing to snap to the nearest visible mesh vertex."
 	row.add_child(vertex_label)
-	_set_transform_mode(TransformMode.MOVE)
 
 
 func _create_placement_preview() -> void:
@@ -967,6 +967,7 @@ func _get_transform_target() -> Node3D:
 
 
 func _set_transform_mode(mode: int) -> void:
+	_select_tool_active = false
 	_transform_mode = clampi(mode, TransformMode.MOVE, TransformMode.SCALE)
 	for button_mode in _transform_mode_buttons:
 		var button := _transform_mode_buttons[button_mode] as Button
@@ -982,7 +983,7 @@ func _update_transform_gizmo() -> void:
 		return
 
 	var target := _get_transform_target()
-	if target == null or _marker_placement_mode:
+	if _select_tool_active or target == null or _marker_placement_mode:
 		_transform_gizmo_root.visible = false
 		for handle in _transform_gizmo_handles:
 			handle.collision_layer = 0
@@ -1368,6 +1369,7 @@ func _on_placement_kind_changed(_index: int) -> void:
 
 
 func _activate_select_mode() -> void:
+	_select_tool_active = true
 	_placement_mode = false
 	_marker_placement_mode = false
 	_clear_placement_preview()
@@ -1542,6 +1544,8 @@ func _set_custom_getaway_vehicle(entry: Dictionary, world_position: Vector3) -> 
 func _on_getaway_vehicle_scale_changed(value: float) -> void:
 	if is_instance_valid(_building_root):
 		_building_root.set("custom_getaway_vehicle_scale", value)
+	if _placement_mode and is_instance_valid(_placement_preview) and _selected_placement_kind() == "getaway_vehicle":
+		_placement_preview.scale = Vector3.ONE * value
 
 
 func _on_getaway_vehicle_speed_changed(value: float) -> void:
@@ -1617,9 +1621,13 @@ func _get_placement_position(mouse_position: Vector2) -> Vector3:
 	var direction := _camera.project_ray_normal(mouse_position)
 	var hit := _raycast(mouse_position)
 	if not hit.is_empty():
-		var hit_position: Variant = hit.get("position")
-		if hit_position is Vector3:
-			return hit_position
+		var collider := hit.get("collider") as Node
+		# EditorGround spans the whole scene at y=0. Ignore it for higher floors,
+		# otherwise it always wins over the selected floor's placement plane.
+		if collider != get_node_or_null("EditorGround"):
+			var hit_position: Variant = hit.get("position")
+			if hit_position is Vector3:
+				return hit_position
 
 	var plane := Plane(Vector3.UP, _active_floor_height())
 	var point: Variant = plane.intersects_ray(origin, direction)
@@ -1866,6 +1874,8 @@ func _add_floor() -> void:
 	_floor_option.select(new_index)
 	_camera_target.y = _active_floor_height()
 	_update_camera()
+	if _placement_mode:
+		_create_placement_preview()
 	_set_status("Created Inside/Floor%d with Geometry, Interactables/Loot and Actors folders." % new_index)
 
 
@@ -1880,6 +1890,8 @@ func _remove_floor() -> void:
 		_floor_option.select(_current_floor)
 		_camera_target.y = _active_floor_height()
 		_update_camera()
+		if _placement_mode:
+			_create_placement_preview()
 		_set_status("Removed the selected upper floor.")
 
 
@@ -2470,9 +2482,10 @@ func _assign_scene_owners(node: Node, owner_node: Node) -> void:
 
 
 func _assign_unowned_owners(node: Node) -> void:
-	if node == _placement_preview:
-		return
 	for child in node.get_children():
+		# Skip before assigning owner: previews must never enter the saved PackedScene.
+		if child == _placement_preview:
+			continue
 		if child.owner == null:
 			child.owner = _building_root
 		_assign_unowned_owners(child)
