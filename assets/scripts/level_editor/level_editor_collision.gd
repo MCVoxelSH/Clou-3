@@ -35,19 +35,19 @@ static func rebuild(
 			Mode.BOUNDING_BOX:
 				_add_bounding_box(mesh_instance, scene_owner)
 			Mode.CONVEX:
-				var previous_child_count := mesh_instance.get_child_count()
+				var convex_child_count := mesh_instance.get_child_count()
 				mesh_instance.create_convex_collision()
-				_mark_generated_bodies(mesh_instance, previous_child_count, scene_owner)
+				_mark_generated_bodies(mesh_instance, convex_child_count, scene_owner)
 			Mode.MULTI_CONVEX:
-				var previous_child_count := mesh_instance.get_child_count()
+				var multi_convex_child_count := mesh_instance.get_child_count()
 				mesh_instance.create_multiple_convex_collisions()
-				if mesh_instance.get_child_count() == previous_child_count:
+				if mesh_instance.get_child_count() == multi_convex_child_count:
 					mesh_instance.create_trimesh_collision()
-				_mark_generated_bodies(mesh_instance, previous_child_count, scene_owner)
+				_mark_generated_bodies(mesh_instance, multi_convex_child_count, scene_owner)
 			Mode.TRIMESH:
-				var previous_child_count := mesh_instance.get_child_count()
+				var trimesh_child_count := mesh_instance.get_child_count()
 				mesh_instance.create_trimesh_collision()
-				_mark_generated_bodies(mesh_instance, previous_child_count, scene_owner)
+				_mark_generated_bodies(mesh_instance, trimesh_child_count, scene_owner)
 			Mode.NONE:
 				continue
 
@@ -136,7 +136,7 @@ static func _add_bounding_box(
 
 	mesh_instance.add_child(body)
 	body.add_child(collision)
-	_set_owner_recursive(body, scene_owner)
+	_set_owner_if_in_scene(body, scene_owner)
 
 
 static func _mark_generated_bodies(
@@ -151,7 +151,14 @@ static func _mark_generated_bodies(
 			child.collision_layer = 1
 			child.collision_mask = 1
 			child.set_meta("level_editor_generated_collider", true)
-			_set_owner_recursive(child, scene_owner)
+			_set_owner_if_in_scene(child, scene_owner)
+
+
+static func _set_owner_if_in_scene(node: Node, scene_owner: Node) -> void:
+	if scene_owner == null or not scene_owner.is_ancestor_of(node):
+		return
+
+	_set_owner_recursive(node, scene_owner)
 
 
 static func _set_owner_recursive(node: Node, scene_owner: Node) -> void:
