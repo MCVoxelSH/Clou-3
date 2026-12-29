@@ -801,6 +801,8 @@ func _prepare_placement_preview(node: Node) -> void:
 		else:
 			_prepare_placement_preview(child)
 
+	if node is VisualInstance3D:
+		node.set_meta("_editor_preview_original_visible", (node as VisualInstance3D).visible)
 	node.set_script(null)
 	node.process_mode = Node.PROCESS_MODE_DISABLED
 	node.set_process(false)
@@ -1010,18 +1012,14 @@ func _set_gizmo_handle_active(handle: Area3D, active: bool) -> void:
 
 
 func _set_placement_preview_visible(visible: bool) -> void:
-	if not is_instance_valid(_placement_preview):
-		return
-
-	if _placement_preview is VisualInstance3D:
-		(_placement_preview as VisualInstance3D).visible = visible
-	for child in _placement_preview.get_children():
-		_set_visual_tree_visible(child, visible)
+	if is_instance_valid(_placement_preview):
+		_set_visual_tree_visible(_placement_preview, visible)
 
 
 func _set_visual_tree_visible(node: Node, visible: bool) -> void:
 	if node is VisualInstance3D:
-		(node as VisualInstance3D).visible = visible
+		var original_visible := bool(node.get_meta("_editor_preview_original_visible", true))
+		(node as VisualInstance3D).visible = visible and original_visible
 	for child in node.get_children():
 		_set_visual_tree_visible(child, visible)
 
