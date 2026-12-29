@@ -1040,10 +1040,10 @@ func _find_door_hit_on_segment(
 		horizontal_direction = horizontal_direction.normalized()
 		side_direction = Vector3(-horizontal_direction.z, 0.0, horizontal_direction.x)
 
-	# Sweep a small ray fan across the burglar's width and height.
-	# Several original door colliders are very thin or low.
-	var lateral_offsets: Array[float] = [0.0, 0.3, -0.3]
-	var height_offsets: Array[float] = [0.0, 0.35, 0.7]
+	# Sweep a fine ray fan across the burglar's width and height.
+	# Original Clou door colliders can be unusually narrow and low.
+	var lateral_offsets: Array[float] = [0.0, 0.075, -0.075, 0.15, -0.15, 0.225, -0.225]
+	var height_offsets: Array[float] = [0.0, 0.025, -0.025, 0.05, -0.05, 0.1, -0.1, 0.2, 0.35]
 	var best_result: Dictionary = {}
 	var best_fraction: float = 2.0
 
@@ -1061,6 +1061,7 @@ func _find_door_hit_on_segment(
 				)
 				query.collide_with_areas = true
 				query.collision_mask = 2
+				query.hit_from_inside = true
 				query.exclude = ray_excluded
 
 				var hit: Dictionary = space_state.intersect_ray(query)
