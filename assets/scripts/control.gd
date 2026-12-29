@@ -1929,7 +1929,7 @@ func _on_load_plan_button_up() -> void:
 		var empty_label := Label.new()
 		empty_label.text = (
 			"No saved plans found in user://plans.\n\n"
-			"Save a plan from the Heist pause menu first."
+			+ "Save a plan from the Heist pause menu first."
 		)
 		empty_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		layout.add_child(empty_label)
