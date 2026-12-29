@@ -53,7 +53,12 @@ static func create_for_mission(target: Node3D, data: VehicleData) -> Node3D:
 	if data == null:
 		push_error("Cannot create getaway vehicle: selected VehicleData is null.")
 		return null
-	if data.model == null:
+	var vehicle_model := data.model
+	var custom_model_value: Variant = target.get("custom_getaway_vehicle_model")
+	if custom_model_value is PackedScene:
+		vehicle_model = custom_model_value
+
+	if vehicle_model == null:
 		push_error("Cannot create getaway vehicle: model is missing for " + data.display_name)
 		return null
 
@@ -79,7 +84,7 @@ static func create_for_mission(target: Node3D, data: VehicleData) -> Node3D:
 	vehicle.add_to_group("Interactable")
 	vehicle.add_to_group("GetawayVehicle")
 
-	var model_instance := data.model.instantiate()
+	var model_instance := vehicle_model.instantiate()
 	if model_instance == null or not model_instance is Node3D:
 		if model_instance != null:
 			model_instance.free()
