@@ -122,6 +122,7 @@ var _breakable_check: CheckBox
 var _lock_option: OptionButton
 var _material_option: OptionButton
 var _animation_end_spin: SpinBox
+var _loot_name_edit: LineEdit
 var _loot_value_spin: SpinBox
 var _loot_weight_spin: SpinBox
 var _vehicle_speed_spin: SpinBox
@@ -514,6 +515,11 @@ func _build_interface() -> void:
 	animation_row.add_child(_animation_end_spin)
 	right_layout.add_child(animation_row)
 
+	_loot_name_edit = LineEdit.new()
+	_loot_name_edit.placeholder_text = "Loot display name"
+	_loot_name_edit.text_submitted.connect(_on_loot_name_submitted)
+	right_layout.add_child(_loot_name_edit)
+
 	var loot_value_row := HBoxContainer.new()
 	loot_value_row.add_child(_make_label("Loot value", 10))
 	_loot_value_spin = _make_spin(0, 1000000, 1, 0)
@@ -862,8 +868,8 @@ func _place_selected_at(position: Vector3) -> void:
 		_set_status("The selected model could not be instantiated.")
 		return
 
+	instance.process_mode = Node.PROCESS_MODE_DISABLED
 	if resolved_kind == "guard":
-		instance.process_mode = Node.PROCESS_MODE_DISABLED
 		instance.set("starts_inside", _is_inside)
 		instance.set("starting_floor", _current_floor)
 
@@ -1208,6 +1214,7 @@ func _update_inspector() -> void:
 		_lock_option,
 		_material_option,
 		_animation_end_spin,
+		_loot_name_edit,
 		_loot_value_spin,
 		_loot_weight_spin,
 		_vehicle_speed_spin,
@@ -1257,6 +1264,7 @@ func _update_inspector() -> void:
 	_material_option.select(clampi(material_value, 0, MATERIAL_TYPES.size() - 1))
 
 	_animation_end_spin.value = float(_selected_instance.get("animation_end")) if _has_property(_selected_instance, "animation_end") else 0.0
+	_loot_name_edit.text = String(_selected_instance.get("unique_name")) if _has_property(_selected_instance, "unique_name") else ""
 	_loot_value_spin.value = float(_selected_instance.get("value")) if _has_property(_selected_instance, "value") else 0.0
 	_loot_weight_spin.value = float(_selected_instance.get("weight")) if _has_property(_selected_instance, "weight") else 1.0
 	_vehicle_speed_spin.value = float(_selected_instance.get("speed")) if _has_property(_selected_instance, "speed") else 90.0
@@ -1342,6 +1350,11 @@ func _on_material_selected(index: int) -> void:
 func _on_animation_end_changed(value: float) -> void:
 	if not _updating_inspector and is_instance_valid(_selected_instance) and _has_property(_selected_instance, "animation_end"):
 		_selected_instance.set("animation_end", int(value))
+
+
+func _on_loot_name_submitted(value: String) -> void:
+	if not _updating_inspector and is_instance_valid(_selected_instance) and _has_property(_selected_instance, "unique_name"):
+		_selected_instance.set("unique_name", value.strip_edges())
 
 
 func _on_loot_value_changed(value: float) -> void:
@@ -1555,12 +1568,12 @@ func _write_scene_file(path: String) -> void:
 	_bake_navigation()
 	_assign_unowned_owners(_building_root)
 	_set_editor_mouse_pickable(_building_root, true)
-	_set_editor_actor_processing(_building_root, true)
+	_set_editor_simulation_processing(_building_root, true)
 
 	var packed := PackedScene.new()
 	var pack_error := packed.pack(_building_root)
 	_set_editor_mouse_pickable(_building_root, false)
-	_set_editor_actor_processing(_building_root, false)
+	_set_editor_simulation_processing(_building_root, false)
 	if pack_error != OK:
 		_set_status("Could not pack the mission scene: " + error_string(pack_error))
 		return
@@ -1599,7 +1612,7 @@ func _on_open_path_selected(path: String) -> void:
 	_editor_navigation_region.add_child(_building_root)
 	_assign_unowned_owners(_building_root)
 	_set_editor_mouse_pickable(_building_root, false)
-	_set_editor_actor_processing(_building_root, false)
+	_set_editor_simulation_processing(_building_root, false)
 	_saved_scene_path = path
 	_selected_instance = null
 
@@ -1714,11 +1727,11 @@ func _set_editor_mouse_pickable(node: Node, enabled: bool) -> void:
 		_set_editor_mouse_pickable(child, enabled)
 
 
-func _set_editor_actor_processing(node: Node, enabled: bool) -> void:
-	if node.is_in_group("Actor"):
+func _set_editor_simulation_processing(node: Node, enabled: bool) -> void:
+	if node.is_in_group("Actor") or node.is_in_group("LevelEditorPlacedObject"):
 		node.process_mode = Node.PROCESS_MODE_INHERIT if enabled else Node.PROCESS_MODE_DISABLED
 	for child in node.get_children():
-		_set_editor_actor_processing(child, enabled)
+		_set_editor_simulation_processing(child, enabled)
 
 
 func _assign_scene_owners(node: Node, owner_node: Node) -> void:
