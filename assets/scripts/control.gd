@@ -1965,17 +1965,29 @@ func _on_plan_replay_path_selected(path: String) -> void:
 		get_tree().change_scene_to_file("res://assets/Scenes/UI/pre_heist_menu.tscn")
 		return
 
-	var replay_path := PlanStorageScript.get_replay_file_path(
-		plan_id,
-		str(burglary_target_name),
-		"1",
-		false,
-		false
-	)
-	if not FileAccess.file_exists(replay_path):
+	var active_burglar_count := 0
+	for character_data in restored_crew:
+		if character_data != null:
+			active_burglar_count += 1
+
+	var missing_replay_path := ""
+	for actor_suffix in range(1, active_burglar_count + 1):
+		var replay_path := PlanStorageScript.get_replay_file_path(
+			plan_id,
+			str(burglary_target_name),
+			str(actor_suffix),
+			false,
+			false
+		)
+		if not FileAccess.file_exists(replay_path):
+			missing_replay_path = replay_path
+			break
+
+	if not missing_replay_path.is_empty():
 		push_warning(
-			"The plan loadout was restored, but no burglar replay exists yet. "
-			+ "Use Pre-Heist > Load Plan to start this loadout."
+			"The plan loadout was restored, but a burglar replay is missing: "
+			+ missing_replay_path
+			+ ". Use Pre-Heist > Load Plan to start this loadout."
 		)
 		get_tree().paused = false
 		Global.control = null
