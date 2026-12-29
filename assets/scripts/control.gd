@@ -3731,7 +3731,13 @@ func replay_backwards(actor:Node3D):
 			
 		
 			
-			if(move && actor.replay[actor.id][2] != "idle" and(actor.replay[actor.id][3] or actor.replay[actor.id][2] == "movethroughwindow")):	
+			# Window steps use field [4] like normal move steps use field [3].
+			# A false value marks a replay point consumed while waiting for the window.
+			var replay_step_is_available = actor.replay[actor.id][3]
+			if actor.replay[actor.id][2] == "movethroughwindow":
+				replay_step_is_available = actor.replay[actor.id][4]
+
+			if(move && actor.replay[actor.id][2] != "idle" and replay_step_is_available):
 				if(actor.is_waiting):
 					actor.is_waiting = false
 					#actor.id -=1
