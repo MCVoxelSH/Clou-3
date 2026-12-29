@@ -197,7 +197,7 @@ func _create_editor_world() -> void:
 	ground_material.albedo_color = Color(0.17, 0.19, 0.19)
 	ground_material.roughness = 1.0
 	ground_mesh.material_override = ground_material
-	ground_mesh.position.y = -0.13
+	ground_mesh.position.y = -0.1
 	ground.add_child(ground_mesh)
 
 	var ground_shape := CollisionShape3D.new()
@@ -205,7 +205,7 @@ func _create_editor_world() -> void:
 	var ground_box := BoxShape3D.new()
 	ground_box.size = Vector3(250.0, 0.2, 250.0)
 	ground_shape.shape = ground_box
-	ground_shape.position.y = -0.13
+	ground_shape.position.y = -0.1
 	ground.add_child(ground_shape)
 
 	var grid_mesh := ImmediateMesh.new()
@@ -261,6 +261,7 @@ func _new_level() -> void:
 		_description_edit.text = ""
 		_minimum_loot_spin.value = 0
 		_music_option.select(2)
+		_clear_getaway_vehicle_button.disabled = true
 
 	_refresh_floor_options()
 	_update_inspector()
