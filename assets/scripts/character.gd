@@ -570,14 +570,18 @@ func set_target_position(target_position: Vector3, record: bool):
 						parts.append(vec)
 						parts.append("move")
 						parts.append(true)
+						replay.append(parts.duplicate())
+						ticks_at_position+= 1
 
 						var door_path := _get_door_crossing_replay_path(previous_vec, vec)
 						if not door_path.is_empty():
-							parts.append("doorcheck")
+							parts.clear()
+							parts.append(-1)
 							parts.append(door_path)
-						
-						replay.append(parts.duplicate())
-						ticks_at_position+= 1
+							parts.append("doorcheck")
+							parts.append(true)
+							replay.append(parts.duplicate())
+							ticks_at_position+= 1
 						
 						
 				
@@ -959,8 +963,7 @@ func _center_door_crossings(path: PackedVector3Array) -> PackedVector3Array:
 				centered_path.append(exit_position)
 
 			_door_crossing_replay_checks.append({
-				"position": crossing_center,
-				"normal": door_normal,
+				"position": entry_position,
 				"door_path": str(door.get_path()),
 				"used": false
 			})
@@ -987,22 +990,14 @@ func _get_door_crossing_replay_path(from_position: Vector3, to_position: Vector3
 		if crossing["used"]:
 			continue
 
-		var crossing_position: Vector3 = crossing["position"]
-		var normal: Vector3 = crossing["normal"]
-		var start_side := (from_position - crossing_position).dot(normal)
-		var end_side := (to_position - crossing_position).dot(normal)
-
-		if start_side * end_side > 0.0:
-			continue
-
+		var approach_position: Vector3 = crossing["position"]
 		var closest_fraction := clampf(
-			(crossing_position - from_position).dot(segment) / segment_length_squared,
+			(approach_position - from_position).dot(segment) / segment_length_squared,
 			0.0,
 			1.0
 		)
 		var closest_position := from_position + segment * closest_fraction
-		closest_position.y = crossing_position.y
-		if closest_position.distance_squared_to(crossing_position) > 0.25:
+		if closest_position.distance_squared_to(approach_position) > 0.25:
 			continue
 
 		crossing["used"] = true
