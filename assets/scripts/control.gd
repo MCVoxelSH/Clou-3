@@ -3439,6 +3439,27 @@ func object_occupied(actor:Node3D, object):
 	return false
 
 
+func _is_at_door_approach_point(actor: Node3D, door: Node3D) -> bool:
+	if not is_instance_valid(door):
+		return false
+
+	var interaction_direction: Vector3 = door.get("interaction_point")
+	var door_forward := door.global_transform.basis * interaction_direction
+	door_forward.y = 0.0
+	if door_forward.length_squared() < 0.0001:
+		door_forward = door.global_transform.basis.z
+		door_forward.y = 0.0
+	if door_forward.length_squared() < 0.0001:
+		return false
+
+	# Keep this distance in sync with _center_door_crossings() in character.gd.
+	var approach_distance := clampf(door_forward.length(), 0.65, 1.25)
+	var distance_to_door_plane := absf(
+		(actor.global_position - door.global_position).dot(door_forward.normalized())
+	)
+	return distance_to_door_plane <= approach_distance + 0.1
+
+
 func _is_window_occupied_by_other_burglar(actor: Node3D, window: Node3D) -> bool:
 	if not is_instance_valid(window):
 		return false
@@ -4153,7 +4174,9 @@ func replay_forwards(actor:Node3D):
 			
 			if(result):
 				var detected_door := _find_interactable_ancestor(result["collider"], 0)
-				if detected_door != null:
+				# Door collision shapes can extend far beyond the doorway.
+				# Do not start opening until the burglar has reached the approach point.
+				if detected_door != null and _is_at_door_approach_point(actor, detected_door):
 					found_door_or_window = true
 					found_object = detected_door
 			if(found_waiting_position):
