@@ -133,6 +133,7 @@ var direction_changed = false
 
 var skip_to_start_or_end = false
 var schedule_replay_save = false
+var _quit_after_replay_save := false
 #var debug_file2 = FileAccess.open("user://debug2.txt", FileAccess.WRITE)
 
 #decides wether to play idle anim or not
@@ -784,6 +785,9 @@ func _physics_process(delta: float) -> void:
 					replay_save_completed = true
 					schedule_replay_save = false
 					_save_replay()
+					if _quit_after_replay_save:
+						quit_plan()
+						return
 					RenderingServer.render_loop_enabled = true
 					_on_h_slider_value_changed(0.0)
 					_on_play_button_button_up()
@@ -1981,8 +1985,8 @@ func _on_quit_mission_button_up() -> void:
 		quit_plan()
 	
 func _on_quit_mission_confirmation_dialog_confirmed_button_up():
+	_quit_after_replay_save = true
 	_on_save_plan_button_up()
-	quit_plan()
 
 func _on_quit_mission_confirmation_dialog_canceled_button_up():
 	quit_plan()
