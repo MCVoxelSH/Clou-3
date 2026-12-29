@@ -3444,7 +3444,10 @@ func replay_backwards(actor:Node3D):
 					#actor.currentid = actor.id +1
 				if(actor.replay[actor.id][2] == "break"):
 					var tool = replay_items.get(str(actor.replay[actor.id][5]))
-					if(tool.tool_efficencies[object.lock_type] && tool.material_efficencies[object.object_material] != 0 && object.is_breakable && actor.skills[object.lock_type] != 0):
+					# Guard replays must never execute burglar-only tool actions.
+					if actor.is_guard:
+						tool = null
+					if is_instance_valid(tool) and tool.tool_efficencies[object.lock_type] && tool.material_efficencies[object.object_material] != 0 and object.is_breakable and actor.skills[object.lock_type] != 0:
 						if(object.damage == 0):
 							actor.finished_working = true
 							actor.progress_bar.visible = false
@@ -3790,7 +3793,10 @@ func replay_forwards(actor:Node3D):
 				if(actor.replay[actor.id][2] == "break"):
 					var tool = replay_items.get(str(actor.replay[actor.id][5]))
 					#if tool efficiency is not 0 for this object
-					if(tool.tool_efficencies[object.lock_type] && tool.material_efficencies[object.object_material] && object.is_breakable && actor.skills[object.lock_type] != 0):
+					# A malformed/stale guard replay must not execute a burglar tool action.
+					if actor.is_guard:
+						tool = null
+					if is_instance_valid(tool) and tool.tool_efficencies[object.lock_type] and tool.material_efficencies[object.object_material] and object.is_breakable and actor.skills[object.lock_type] != 0:
 						for alarm in _replay_alarm_nodes:
 							if(alarm.damage != object_durability && !alarm.is_off):
 								for obj in alarm.related_objects:
