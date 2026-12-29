@@ -1,5 +1,7 @@
 extends "res://assets/scripts/character.gd"
 
+const PlanStorageScript = preload("res://assets/scripts/plan_storage.gd")
+
 var finalize_guard_replay = false
 
 @export var record_guard = false
@@ -75,9 +77,33 @@ func load_replay():
 	if(get_node("/root/Control").play || Global.load_replay ||  (is_guard && !record_guard)):
 		var f:FileAccess
 		if(!is_guard):
-			f = FileAccess.open("user://replay"  + control.burglary_target_name +  filepath_addon+".txt", FileAccess.READ)
+			f = FileAccess.open(
+				PlanStorageScript.get_replay_file_path(
+					Global.current_plan_id,
+					str(control.burglary_target_name),
+					String(filepath_addon),
+					false,
+					false
+				),
+				FileAccess.READ
+			)
 		else:
-			f = FileAccess.open("res://guard_replays/replay"  + control.burglary_target_name + filepath_addon+".txt", FileAccess.READ)
+			var replay_path := PlanStorageScript.get_replay_file_path(
+				Global.current_plan_id,
+				str(control.burglary_target_name),
+				String(filepath_addon),
+				false,
+				is_guard
+			)
+			if is_guard and not Global.current_plan_id.is_empty() and not FileAccess.file_exists(replay_path):
+				replay_path = PlanStorageScript.get_replay_file_path(
+					"",
+					str(control.burglary_target_name),
+					String(filepath_addon),
+					false,
+					true
+				)
+			f = FileAccess.open(replay_path, FileAccess.READ)
 		if(f != null):
 			while !f.eof_reached():
 				var line = f.get_line()
@@ -123,9 +149,33 @@ func load_replay():
 					
 		var g:FileAccess
 		if(!is_guard):
-			g = FileAccess.open("user://waiting_positions"  + control.burglary_target_name +  filepath_addon+".txt", FileAccess.READ)
+			g = FileAccess.open(
+				PlanStorageScript.get_replay_file_path(
+					Global.current_plan_id,
+					str(control.burglary_target_name),
+					String(filepath_addon),
+					true,
+					false
+				),
+				FileAccess.READ
+			)
 		else:
-			g = FileAccess.open("res://guard_replays/waiting_positions"  + control.burglary_target_name +  filepath_addon+".txt", FileAccess.READ)
+			var waiting_path := PlanStorageScript.get_replay_file_path(
+				Global.current_plan_id,
+				str(control.burglary_target_name),
+				String(filepath_addon),
+				true,
+				is_guard
+			)
+			if is_guard and not Global.current_plan_id.is_empty() and not FileAccess.file_exists(waiting_path):
+				waiting_path = PlanStorageScript.get_replay_file_path(
+					"",
+					str(control.burglary_target_name),
+					String(filepath_addon),
+					true,
+					true
+				)
+			g = FileAccess.open(waiting_path, FileAccess.READ)
 		if(g != null):
 			while !g.eof_reached():
 				var line = g.get_line()
@@ -147,11 +197,30 @@ func load_replay():
 func save_replay():
 	
 	if(!Global.execute_plan && (!is_guard || record_guard)):
+		PlanStorageScript.ensure_replay_directory(Global.current_plan_id)
 		var f:FileAccess
 		if(!is_guard):
-			f = FileAccess.open("user://replay"  + control.burglary_target_name +  filepath_addon+".txt", FileAccess.WRITE)
+			f = FileAccess.open(
+				PlanStorageScript.get_replay_file_path(
+					Global.current_plan_id,
+					str(control.burglary_target_name),
+					String(filepath_addon),
+					false,
+					false
+				),
+				FileAccess.WRITE
+			)
 		else:
-			f = FileAccess.open("res://guard_replays/replay"  + control.burglary_target_name +  filepath_addon+".txt", FileAccess.WRITE)
+			f = FileAccess.open(
+				PlanStorageScript.get_replay_file_path(
+					Global.current_plan_id,
+					str(control.burglary_target_name),
+					String(filepath_addon),
+					false,
+					true
+				),
+				FileAccess.WRITE
+			)
 		
 		#for e in replay:
 		#	f.store_line("%d %s" % [e.tick, e.action])
@@ -167,9 +236,27 @@ func save_replay():
 		f.close()
 		var g:FileAccess
 		if(!is_guard):
-			g = FileAccess.open("user://waiting_positions"  + control.burglary_target_name +  filepath_addon+".txt", FileAccess.WRITE)
+			g = FileAccess.open(
+				PlanStorageScript.get_replay_file_path(
+					Global.current_plan_id,
+					str(control.burglary_target_name),
+					String(filepath_addon),
+					true,
+					false
+				),
+				FileAccess.WRITE
+			)
 		else:
-			g = FileAccess.open("res://guard_replays/waiting_positions"  + control.burglary_target_name +  filepath_addon+".txt", FileAccess.WRITE)
+			g = FileAccess.open(
+				PlanStorageScript.get_replay_file_path(
+					Global.current_plan_id,
+					str(control.burglary_target_name),
+					String(filepath_addon),
+					true,
+					true
+				),
+				FileAccess.WRITE
+			)
 		for l in waiting_positions:
 			g.store_line(str(l[0]) + "|" + str(l[1])+"|" + str(l[2]))
 		g.close()
