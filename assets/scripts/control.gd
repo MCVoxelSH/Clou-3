@@ -338,8 +338,11 @@ func _ready() -> void:
 	if(Global.execute_plan):
 		play = true
 		Global.musicProgress = 0.0
+		if is_instance_valid(Global.pre_heist_music_player):
+			Global.pre_heist_music_player.queue_free()
+			Global.pre_heist_music_player = null
 		play_music("res://assets/Clou original files/Audio/Music/Track04.ogg")
-	else:
+	elif not casing_mode:
 		play_music(str(get_node(burglary_target).music_track.resource_path))
 	if(play):
 		pause = false
@@ -2042,9 +2045,9 @@ func _initialize_casing_mode() -> void:
 	recording = false
 	caught_message = ""
 	pause_animations()
-	audio_player.stop()
+	# Die Pre-Heist-Musik läuft auf Global weiter und überlebt den Szenenwechsel.
+	# Deshalb darf hier weder der alte Player gestoppt noch Track11 neu gestartet werden.
 	$GUI.visible = false
-	play_music("res://assets/Clou original files/Audio/Music/Track11.ogg")
 
 	# Die Einbrecher werden für die Übersicht ausgeblendet und ihre Simulation pausiert.
 	for actor in get_tree().get_nodes_in_group("Actor"):
