@@ -1585,7 +1585,16 @@ func _set_custom_getaway_vehicle(entry: Dictionary, world_position: Vector3) -> 
 func _on_getaway_vehicle_scale_changed(value: float) -> void:
 	if is_instance_valid(_building_root):
 		_building_root.set("custom_getaway_vehicle_scale", value)
-	if _placement_mode and is_instance_valid(_placement_preview) and _selected_placement_kind() == "getaway_vehicle":
+
+	if not _placement_mode or not is_instance_valid(_placement_preview):
+		return
+	if _selected_asset_index < 0 or _selected_asset_index >= _asset_entries.size():
+		return
+
+	var entry: Dictionary = _asset_entries[_selected_asset_index]
+	var placement_kind := _selected_placement_kind()
+	var resolved_kind := String(entry.get("kind", "prop")) if placement_kind == "auto" else placement_kind
+	if resolved_kind == "getaway_vehicle":
 		_placement_preview.scale = Vector3.ONE * value
 
 
