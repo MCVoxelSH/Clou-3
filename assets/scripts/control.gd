@@ -2052,17 +2052,20 @@ func _on_plan_replay_path_selected(path: String) -> void:
 
 	Global.execute_plan = false
 	Global.load_replay = false
+	Global.replay_plan_loaded = false
 	Global.casing_mode = false
 	Global.return_to_pre_heist = true
 	Global.musicProgress = audio_player.get_playback_position()
 
-	if saved_target_path != str(burglary_target):
-		# Crew, tools and vehicle belong to another mission. Restore the full
-		# setup in Pre-Heist rather than trying to replay it in the wrong scene.
-		get_tree().paused = false
-		Global.control = null
-		get_tree().change_scene_to_file("res://assets/Scenes/UI/pre_heist_menu.tscn")
+	# Replay files use the selected plan's mission node name, which may differ
+	# from the mission that is currently open in the Heist.
+	var saved_target_node_path := NodePath(saved_target_path)
+	if saved_target_node_path.get_name_count() == 0:
+		push_warning("The selected plan has an invalid mission target path.")
 		return
+	var saved_target_name := String(
+		saved_target_node_path.get_name(saved_target_node_path.get_name_count() - 1)
+	)
 
 	var active_burglar_count := 0
 	for character_data in restored_crew:
@@ -2073,7 +2076,7 @@ func _on_plan_replay_path_selected(path: String) -> void:
 	for actor_suffix in range(1, active_burglar_count + 1):
 		var replay_path := PlanStorageScript.get_replay_file_path(
 			plan_id,
-			str(burglary_target_name),
+			saved_target_name,
 			str(actor_suffix),
 			false,
 			false
@@ -2097,6 +2100,15 @@ func _on_plan_replay_path_selected(path: String) -> void:
 			+ missing_replay_path
 			+ ". Use Pre-Heist > Load Plan to start this loadout."
 		)
+		get_tree().paused = false
+		Global.control = null
+		get_tree().change_scene_to_file("res://assets/Scenes/UI/pre_heist_menu.tscn")
+		return
+
+	if saved_target_path != str(burglary_target):
+		# This plan belongs to another mission. Keep the replay pending so the
+		# Pre-Heist Start button enables it after loading the correct mission.
+		Global.replay_plan_loaded = true
 		get_tree().paused = false
 		Global.control = null
 		get_tree().change_scene_to_file("res://assets/Scenes/UI/pre_heist_menu.tscn")
