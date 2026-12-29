@@ -90,13 +90,14 @@ static func _resolve_mode(
 
 
 static func _collect_meshes(node: Node, result: Array[MeshInstance3D]) -> void:
+	if node is MeshInstance3D and node.mesh != null:
+		result.append(node as MeshInstance3D)
+
 	for child in node.get_children():
 		if child is StaticBody3D and child.has_meta("level_editor_generated_collider"):
 			continue
 		if child.name == "Spotlight":
 			continue
-		if child is MeshInstance3D and child.mesh != null:
-			result.append(child)
 		_collect_meshes(child, result)
 
 
