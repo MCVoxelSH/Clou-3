@@ -2,6 +2,7 @@ extends Marker3D
 
 
 const Line3D = preload("res://assets/scripts/line3d.gd")
+const PlanStorageScript = preload("res://assets/scripts/plan_storage.gd")
 
 ##Which interaction was selected while interacting with an object (For guards "Inspect" means "is the object physically damaged?", "Look at" means "is the lock unlocked?")
 @export_enum("Talk", "Interact", "Inspect", "none", "Look at", "Break") var selected_interaction
@@ -843,9 +844,27 @@ func load_replay():
 	if(control.play || Global.load_replay ||  (is_guard)):
 		var f:FileAccess
 		if(!is_guard):
-			f = FileAccess.open("user://replay" + control.burglary_target_name + filepath_addon+".txt", FileAccess.READ)
+			f = FileAccess.open(
+				PlanStorageScript.get_replay_file_path(
+					Global.current_plan_id,
+					str(control.burglary_target_name),
+					String(filepath_addon),
+					false,
+					false
+				),
+				FileAccess.READ
+			)
 		else:
-			f = FileAccess.open("res://guard_replays/replay" + control.burglary_target_name + filepath_addon+ ".txt", FileAccess.READ)
+			f = FileAccess.open(
+				PlanStorageScript.get_replay_file_path(
+					Global.current_plan_id,
+					str(control.burglary_target_name),
+					String(filepath_addon),
+					false,
+					true
+				),
+				FileAccess.READ
+			)
 		if(f != null):
 			while !f.eof_reached():
 				var line = f.get_line()
@@ -910,9 +929,27 @@ func load_replay():
 		
 		var g:FileAccess
 		if(!is_guard):
-			g = FileAccess.open("user://waiting_positions" + control.burglary_target_name + filepath_addon+".txt", FileAccess.READ)
+			g = FileAccess.open(
+				PlanStorageScript.get_replay_file_path(
+					Global.current_plan_id,
+					str(control.burglary_target_name),
+					String(filepath_addon),
+					true,
+					false
+				),
+				FileAccess.READ
+			)
 		else:
-			g = FileAccess.open("res://guard_replays/waiting_positions" + control.burglary_target_name + filepath_addon+".txt", FileAccess.READ)
+			g = FileAccess.open(
+				PlanStorageScript.get_replay_file_path(
+					Global.current_plan_id,
+					str(control.burglary_target_name),
+					String(filepath_addon),
+					true,
+					true
+				),
+				FileAccess.READ
+			)
 		if(g != null):
 			while !g.eof_reached():
 				var line = g.get_line()
@@ -1013,11 +1050,30 @@ func add_wait_ticks(ticks_at_position):
 func save_replay():
 	
 	if(!Global.execute_plan && (!is_guard)):
+		PlanStorageScript.ensure_replay_directory(Global.current_plan_id)
 		var f:FileAccess
 		if(!is_guard):
-			f = FileAccess.open("user://replay" + control.burglary_target_name + filepath_addon+".txt", FileAccess.WRITE)
+			f = FileAccess.open(
+				PlanStorageScript.get_replay_file_path(
+					Global.current_plan_id,
+					str(control.burglary_target_name),
+					String(filepath_addon),
+					false,
+					false
+				),
+				FileAccess.WRITE
+			)
 		else:
-			f = FileAccess.open("res://guard_replays/replay" + control.burglary_target_name + filepath_addon + ".txt", FileAccess.WRITE)
+			f = FileAccess.open(
+				PlanStorageScript.get_replay_file_path(
+					Global.current_plan_id,
+					str(control.burglary_target_name),
+					String(filepath_addon),
+					false,
+					true
+				),
+				FileAccess.WRITE
+			)
 		
 		#for e in replay:
 		#	f.store_line("%d %s" % [e.tick, e.action])
@@ -1048,9 +1104,27 @@ func save_replay():
 		f.close()
 		var g:FileAccess
 		if(!is_guard):
-			g = FileAccess.open("user://waiting_positions" + control.burglary_target_name + filepath_addon+".txt", FileAccess.WRITE)
+			g = FileAccess.open(
+				PlanStorageScript.get_replay_file_path(
+					Global.current_plan_id,
+					str(control.burglary_target_name),
+					String(filepath_addon),
+					true,
+					false
+				),
+				FileAccess.WRITE
+			)
 		else:
-			g = FileAccess.open("res://guard_replays/waiting_positions" + control.burglary_target_name + filepath_addon+".txt", FileAccess.WRITE)
+			g = FileAccess.open(
+				PlanStorageScript.get_replay_file_path(
+					Global.current_plan_id,
+					str(control.burglary_target_name),
+					String(filepath_addon),
+					true,
+					true
+				),
+				FileAccess.WRITE
+			)
 		for l in waiting_positions:
 			g.store_line(str(l[0]) + "|" + str(l[1])+"|" + str(l[2]))
 		g.close()
