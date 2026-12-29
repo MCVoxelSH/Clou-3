@@ -23,6 +23,8 @@ var mission_target_path := ""
 var selected_vehicle_data_path := ""
 ## Identifier for the named loadout/replay plan under user://plans.
 var current_plan_id := ""
+## Set when a saved plan was loaded from Pre-Heist and should replay on mission start.
+var replay_plan_loaded := false
 ## Pfad und Node-Name des vom Spieler erstellten Levels für Restart/Reload.
 var custom_mission_scene_path := ""
 var custom_mission_node_name := ""
