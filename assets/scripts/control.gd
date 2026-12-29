@@ -1873,7 +1873,7 @@ func _on_load_plan_button_up() -> void:
 	_plan_load_window.title = "LOAD SAVED PLAN"
 	_plan_load_window.size = Vector2i(720, 520)
 	_plan_load_window.min_size = Vector2i(520, 360)
-	_plan_load_window.resizable = true
+	_plan_load_window.unresizable = false
 	_plan_load_window.process_mode = Node.PROCESS_MODE_ALWAYS
 	_plan_load_window.close_requested.connect(_close_plan_load_window)
 	add_child(_plan_load_window)
