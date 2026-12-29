@@ -1133,7 +1133,12 @@ func _on_collision_mode_selected(index: int) -> void:
 
 	_selected_instance.set_meta("level_editor_collision_mode", index)
 	var collision_root := _get_visual_root(_selected_instance)
-	var category := String(_selected_instance.get_meta("level_editor_kind", ""))
+	var category := String(
+		_selected_instance.get_meta(
+			"level_editor_collision_category",
+			_selected_instance.get_meta("level_editor_kind", "")
+		)
+	)
 	CollisionBuilder.rebuild(collision_root, index, category, _building_root)
 	_assign_unowned_owners(collision_root)
 	_set_status("Collision rebuilt using: " + COLLISION_LABELS[index])
