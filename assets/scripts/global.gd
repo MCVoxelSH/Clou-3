@@ -21,6 +21,8 @@ var crew_tools: Array = []
 ## Persisted Pre-Heist setup used when reloading or restarting a mission.
 var mission_target_path := ""
 var selected_vehicle_data_path := ""
+## Identifier for the named loadout/replay plan under user://plans.
+var current_plan_id := ""
 ## Pfad und Node-Name des vom Spieler erstellten Levels für Restart/Reload.
 var custom_mission_scene_path := ""
 var custom_mission_node_name := ""
