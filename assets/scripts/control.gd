@@ -910,6 +910,10 @@ func _unhandled_input(event: InputEvent):
 				else:
 					closest_point_on_navmesh = highlighted_object.global_position + dir
 
+				var depositing_selected_item_in_car := (
+					selected_tool != null
+					and highlighted_object.object_type == 6
+				)
 				active_burglar.set_target_position(closest_point_on_navmesh,true)
 				$GUI/PlayButton.set_button_icon(load("res://assets/Textures/GUI/Play_Button_Red_Playing.png"))
 				pause = false
@@ -920,8 +924,13 @@ func _unhandled_input(event: InputEvent):
 				highlighted_object = null
 				if(selected_tool):
 					selected_tool.visible = false
-					selected_tool.area.process_mode = ProcessMode.PROCESS_MODE_INHERIT
-					selected_tool = null
+					selected_tool.area.process_mode = (
+						ProcessMode.PROCESS_MODE_DISABLED
+						if depositing_selected_item_in_car
+						else ProcessMode.PROCESS_MODE_INHERIT
+					)
+					if not depositing_selected_item_in_car:
+						selected_tool = null
 
 	
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.is_pressed():
