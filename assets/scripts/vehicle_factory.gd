@@ -168,13 +168,17 @@ static func create_for_mission(target: Node3D, data: VehicleData) -> Node3D:
 
 	var obstacle := NavigationObstacle3D.new()
 	obstacle.name = "NavigationObstacle3D"
+	obstacle.position.y = vehicle_bounds.position.y - 0.05
+	obstacle.height = maxf(vehicle_bounds.size.y + 0.1, 0.1)
 	obstacle.vertices = PackedVector3Array([
 		Vector3(vehicle_bounds.end.x, 0.0, vehicle_bounds.position.z),
 		Vector3(vehicle_bounds.position.x, 0.0, vehicle_bounds.position.z),
 		Vector3(vehicle_bounds.position.x, 0.0, vehicle_bounds.end.z),
 		Vector3(vehicle_bounds.end.x, 0.0, vehicle_bounds.end.z)
 	])
+	obstacle.affect_navigation_mesh = true
 	obstacle.carve_navigation_mesh = true
+	obstacle.avoidance_enabled = false
 	vehicle.add_child(obstacle)
 
 	outside.add_child(vehicle)
