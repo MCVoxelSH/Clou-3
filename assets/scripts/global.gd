@@ -21,6 +21,9 @@ var crew_tools: Array = []
 ## Persisted Pre-Heist setup used when reloading or restarting a mission.
 var mission_target_path := ""
 var selected_vehicle_data_path := ""
+## Pfad und Node-Name des vom Spieler erstellten Levels für Restart/Reload.
+var custom_mission_scene_path := ""
+var custom_mission_node_name := ""
 var return_to_pre_heist := false
 var pre_heist_crew_slots: Array[CharacterData] = []
 var pre_heist_crew_tool_slots: Array = []
