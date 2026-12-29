@@ -4,5 +4,7 @@ extends Node
 @export var min_loot = 0
 @export var music_track:AudioStreamOggVorbis
 @export var max_distance_squared_from_mission = 50.0
+@export var mission_display_name := ""
+@export_multiline var mission_description := ""
 @onready var mission_center = $MissionCenter
 var current_visible_floor = 0 
