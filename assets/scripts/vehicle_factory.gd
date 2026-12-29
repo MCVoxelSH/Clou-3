@@ -77,8 +77,18 @@ static func create_for_mission(target: Node3D, data: VehicleData) -> Node3D:
 	vehicle.name = "GetawayVehicle"
 	vehicle.set_script(VehicleScript)
 	vehicle.set("object_type", 6)
-	vehicle.set("max_capacity", data.max_capacity)
-	vehicle.set("speed", data.speed)
+
+	var custom_speed: Variant = target.get("custom_getaway_vehicle_speed")
+	var custom_capacity: Variant = target.get("custom_getaway_vehicle_capacity")
+	var vehicle_speed := data.speed
+	var vehicle_capacity := data.max_capacity
+	if custom_speed != null and float(custom_speed) > 0.0:
+		vehicle_speed = float(custom_speed)
+	if custom_capacity != null and float(custom_capacity) > 0.0:
+		vehicle_capacity = float(custom_capacity)
+
+	vehicle.set("max_capacity", vehicle_capacity)
+	vehicle.set("speed", vehicle_speed)
 	vehicle.set("current_load", 0.0)
 	vehicle.set_meta("selected_vehicle_data_path", data.resource_path)
 	vehicle.add_to_group("Interactable")
