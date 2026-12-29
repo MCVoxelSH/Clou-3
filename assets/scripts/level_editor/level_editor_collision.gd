@@ -35,17 +35,19 @@ static func rebuild(
 			Mode.BOUNDING_BOX:
 				_add_bounding_box(mesh_instance, scene_owner)
 			Mode.CONVEX:
+				var previous_child_count := mesh_instance.get_child_count()
 				mesh_instance.create_convex_collision()
-				_mark_last_generated_body(mesh_instance, scene_owner)
+				_mark_generated_bodies(mesh_instance, previous_child_count, scene_owner)
 			Mode.MULTI_CONVEX:
 				var previous_child_count := mesh_instance.get_child_count()
 				mesh_instance.create_multiple_convex_collisions()
 				if mesh_instance.get_child_count() == previous_child_count:
 					mesh_instance.create_trimesh_collision()
-				_mark_last_generated_body(mesh_instance, scene_owner)
+				_mark_generated_bodies(mesh_instance, previous_child_count, scene_owner)
 			Mode.TRIMESH:
+				var previous_child_count := mesh_instance.get_child_count()
 				mesh_instance.create_trimesh_collision()
-				_mark_last_generated_body(mesh_instance, scene_owner)
+				_mark_generated_bodies(mesh_instance, previous_child_count, scene_owner)
 			Mode.NONE:
 				continue
 
@@ -137,19 +139,19 @@ static func _add_bounding_box(
 	_set_owner_recursive(body, scene_owner)
 
 
-static func _mark_last_generated_body(
+static func _mark_generated_bodies(
 	mesh_instance: MeshInstance3D,
+	first_new_child_index: int,
 	scene_owner: Node
 ) -> void:
-	for i in range(mesh_instance.get_child_count() - 1, -1, -1):
+	for i in range(first_new_child_index, mesh_instance.get_child_count()):
 		var child := mesh_instance.get_child(i)
-		if child is StaticBody3D and not child.has_meta("level_editor_generated_collider"):
+		if child is StaticBody3D:
 			child.name = "LevelEditorCollision"
 			child.collision_layer = 1
 			child.collision_mask = 1
 			child.set_meta("level_editor_generated_collider", true)
 			_set_owner_recursive(child, scene_owner)
-			return
 
 
 static func _set_owner_recursive(node: Node, scene_owner: Node) -> void:
