@@ -29,6 +29,7 @@ var _preview_mode := false
 var _preview_factory: Callable
 var _preview_items: Array[Node3D] = []
 var _preview_rotation := 0.0
+var _hovered_inventory_item: Node3D
 
 
 func _ready() -> void:
@@ -52,6 +53,11 @@ func _process(_delta: float) -> void:
 	if current_items != paged_grid.items:
 		paged_grid.set_items(current_items)
 		_apply_current_page()
+
+	# Hover und Klick verwenden dieselbe zuverlässige Inventar-Abfrage.
+	var hovered_item := _get_inventory_item_under_mouse()
+	if hovered_item != _hovered_inventory_item:
+		_set_inventory_hover(hovered_item)
 
 
 func set_preview_entries(entries: Array, factory: Callable, reset_page: bool = true) -> void:
@@ -129,6 +135,7 @@ func show_inventory() -> void:
 
 
 func hide_inventory() -> void:
+	_clear_inventory_hover()
 	shown = false
 	_hide_inventory_items()
 	_set_background_visible(false)
@@ -178,6 +185,7 @@ func _get_inventory_items() -> Array:
 
 
 func _apply_current_page() -> void:
+	_clear_inventory_hover()
 	_hide_inventory_items()
 
 	if !shown:
@@ -246,6 +254,9 @@ func _apply_current_page() -> void:
 				item_area.process_mode = ProcessMode.PROCESS_MODE_INHERIT
 
 		item.visible = true
+
+		if not _preview_mode:
+			_fit_inventory_item_pick_area(item)
 
 
 func _hide_inventory_items() -> void:
@@ -330,6 +341,72 @@ func _get_inventory_item_under_mouse() -> Node3D:
 		excluded_rids.append(collider_rid)
 
 	return null
+
+
+func _set_inventory_hover(item: Node3D) -> void:
+	if _hovered_inventory_item == item:
+		return
+
+	if is_instance_valid(_hovered_inventory_item):
+		if _hovered_inventory_item.has_method("_on_area_3d_mouse_exited"):
+			_hovered_inventory_item.call("_on_area_3d_mouse_exited")
+
+	_hovered_inventory_item = item
+
+	if is_instance_valid(_hovered_inventory_item):
+		if _hovered_inventory_item.has_method("_on_area_3d_mouse_entered"):
+			_hovered_inventory_item.call("_on_area_3d_mouse_entered")
+
+
+func _clear_inventory_hover() -> void:
+	_set_inventory_hover(null)
+
+
+func _fit_inventory_item_pick_area(item: Node3D) -> void:
+	var item_area := item.get("area") as Area3D
+	if item_area == null:
+		return
+
+	var collision_shape := item_area.get_node_or_null("CollisionShape3D") as CollisionShape3D
+	if collision_shape == null:
+		return
+
+	var bounds := AABB()
+	var has_bounds := false
+	var pending: Array[Node] = [item]
+
+	while not pending.is_empty():
+		var current: Node = pending.pop_back()
+
+		if current is MeshInstance3D:
+			var mesh_instance: MeshInstance3D = current as MeshInstance3D
+			if mesh_instance.mesh != null and mesh_instance.is_visible_in_tree():
+				var area_local_transform: Transform3D = (
+					item_area.global_transform.affine_inverse()
+					* mesh_instance.global_transform
+				)
+				var mesh_bounds: AABB = area_local_transform * mesh_instance.get_aabb()
+
+				if has_bounds:
+					bounds = bounds.merge(mesh_bounds)
+				else:
+					bounds = mesh_bounds
+					has_bounds = true
+
+		for child in current.get_children():
+			pending.append(child)
+
+	if not has_bounds:
+		return
+
+	# Kleine Zusatzfläche macht auch dünne Werkzeuge zuverlässig anklickbar.
+	bounds = bounds.grow(0.06)
+
+	var pick_shape := BoxShape3D.new()
+	pick_shape.size = bounds.size
+	collision_shape.shape = pick_shape
+	collision_shape.position = bounds.get_center()
+	collision_shape.rotation = Vector3.ZERO
 
 
 func _input(event: InputEvent) -> void:
