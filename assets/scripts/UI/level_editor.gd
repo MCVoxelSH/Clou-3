@@ -127,6 +127,7 @@ var _loot_weight_spin: SpinBox
 var _vehicle_speed_spin: SpinBox
 var _vehicle_capacity_spin: SpinBox
 var _clear_getaway_vehicle_button: Button
+var _getaway_vehicle_scale_spin: SpinBox
 var _guard_inside_check: CheckBox
 var _guard_floor_spin: SpinBox
 var _guard_hearing_spin: SpinBox
@@ -264,6 +265,7 @@ func _new_level() -> void:
 		_minimum_loot_spin.value = 0
 		_music_option.select(2)
 		_clear_getaway_vehicle_button.disabled = true
+		_getaway_vehicle_scale_spin.value = 1.0
 
 	_refresh_floor_options()
 	_update_inspector()
@@ -322,6 +324,14 @@ func _build_interface() -> void:
 	_clear_getaway_vehicle_button.pressed.connect(_clear_custom_getaway_vehicle)
 	_clear_getaway_vehicle_button.disabled = true
 	left_layout.add_child(_clear_getaway_vehicle_button)
+
+	var getaway_scale_row := HBoxContainer.new()
+	getaway_scale_row.add_child(_make_label("Getaway model scale", 10))
+	_getaway_vehicle_scale_spin = _make_spin(0.01, 10.0, 0.01, 1.0)
+	_getaway_vehicle_scale_spin.value_changed.connect(_on_getaway_vehicle_scale_changed)
+	getaway_scale_row.add_child(_getaway_vehicle_scale_spin)
+	left_layout.add_child(getaway_scale_row)
+
 	left_layout.add_child(_make_label(
 		"Choose an asset, set Place as: Getaway Vehicle, then click its spawn point outside.",
 		9,
@@ -865,6 +875,7 @@ func _set_custom_getaway_vehicle(entry: Dictionary, world_position: Vector3) -> 
 
 	_building_root.set("custom_getaway_vehicle_model", model)
 	_building_root.set("custom_getaway_vehicle_name", String(entry.get("name", "Custom vehicle")))
+	_building_root.set("custom_getaway_vehicle_scale", float(_getaway_vehicle_scale_spin.value))
 
 	var spawn_marker := _building_root.get_node_or_null("MissionStart/GetawayVehicleSpawn") as Node3D
 	if spawn_marker == null:
@@ -881,12 +892,19 @@ func _set_custom_getaway_vehicle(entry: Dictionary, world_position: Vector3) -> 
 	)
 
 
+func _on_getaway_vehicle_scale_changed(value: float) -> void:
+	if is_instance_valid(_building_root):
+		_building_root.set("custom_getaway_vehicle_scale", value)
+
+
 func _clear_custom_getaway_vehicle() -> void:
 	if not is_instance_valid(_building_root):
 		return
 
 	_building_root.set("custom_getaway_vehicle_model", null)
 	_building_root.set("custom_getaway_vehicle_name", "")
+	_building_root.set("custom_getaway_vehicle_scale", 1.0)
+	_getaway_vehicle_scale_spin.value = 1.0
 	var spawn_marker := _building_root.get_node_or_null("MissionStart/GetawayVehicleSpawn") as Node3D
 	if spawn_marker != null:
 		spawn_marker.position = Vector3(0.0, 0.0, 0.6)
@@ -1552,6 +1570,8 @@ func _on_open_path_selected(path: String) -> void:
 	_description_edit.text = String(_building_root.get("mission_description"))
 	_minimum_loot_spin.value = int(_building_root.get("min_loot"))
 	_clear_getaway_vehicle_button.disabled = _building_root.get("custom_getaway_vehicle_model") == null
+	var custom_vehicle_scale: Variant = _building_root.get("custom_getaway_vehicle_scale")
+	_getaway_vehicle_scale_spin.value = float(custom_vehicle_scale) if custom_vehicle_scale != null else 1.0
 
 	var track_path := ""
 	var track_value: Variant = _building_root.get("music_track")
