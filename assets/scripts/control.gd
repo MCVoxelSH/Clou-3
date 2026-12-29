@@ -4485,11 +4485,33 @@ func create_item_from_interactable(interactable:Node3D, actor:Node3D) -> void:
 	#return	global_endpoints
 
 func set_replay_not_occupied(actor:Node3D, action: String, flag:bool):
-	for i in range(actor.id, actor.replay.size()):
-		if(actor.replay[i][2] == action):
-			actor.replay[i][4] = flag
-		else:
+	var start_index := actor.id
+	var window_path := ""
+
+	# A window crossing consists of many consecutive replay entries.
+	# Find the beginning so the flag also applies to entries already passed.
+	if action == "movethroughwindow":
+		if start_index < 0 or start_index >= actor.replay.size():
+			return
+
+		window_path = str(actor.replay[start_index][3])
+		while start_index > 0:
+			var previous_entry: Array = actor.replay[start_index - 1]
+			if (
+				previous_entry.size() <= 3
+				or previous_entry[2] != action
+				or str(previous_entry[3]) != window_path
+			):
+				break
+			start_index -= 1
+
+	for i in range(start_index, actor.replay.size()):
+		var entry: Array = actor.replay[i]
+		if entry[2] != action:
 			break
+		if action == "movethroughwindow" and str(entry[3]) != window_path:
+			break
+		entry[4] = flag
 
 func is_item_in_world(item: Node3D) -> bool:
 	if !is_instance_valid(item):
