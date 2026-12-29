@@ -2153,7 +2153,7 @@ debug_color = Color(0.78686124, 0.42805904, 0.16226679, 0.41960785)
 transform = Transform3D(0.1, 0, 0, 0, 0.1, 0, 0, 0, 0.1, -0.99130964, 0.08995436, 1.9733586)
 selected_interaction = 3
 starts_inside = true
-hearing = 0.5
+hearing_override = 0.0162
 data = ExtResource("5_58eyk")
 guard_sight_check_collision_mask = 3
 
@@ -3583,12 +3583,15 @@ debug_color = Color(0.78686124, 0.42805904, 0.16226679, 0.41960785)
 
 [node name="Noise Detector" parent="Inside/Floor0/Interactables" unique_id=467983730 instance=ExtResource("13_did1v")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.36818063, 0.24737093, 1.8525153)
+hearing = 0.0162
 
 [node name="Noise Detector3" parent="Inside/Floor0/Interactables" unique_id=1206570684 instance=ExtResource("13_did1v")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.36818063, 0.24737093, 0.14103737)
+hearing = 0.0162
 
 [node name="Noise Detector2" parent="Inside/Floor0/Interactables" unique_id=1587297469 instance=ExtResource("13_did1v")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.3681806, 0.24737093, 2.629918)
+hearing = 0.0162
 
 [node name="Alarm System" parent="Inside/Floor0/Interactables" unique_id=1305754719 node_paths=PackedStringArray("related_objects") instance=ExtResource("23_47mmh")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -2.4, 0.29999998, 1.1500001)
@@ -8371,7 +8374,7 @@ debug_color = Color(0.78686124, 0.42805904, 0.16226679, 0.41960785)
 [node name="Guard2" parent="Outside" unique_id=1840321731 instance=ExtResource("17_237n3")]
 transform = Transform3D(-4.371139e-09, 0, 0.1, 0, 0.1, 0, -0.1, 0, -4.371139e-09, -0.5913096, 0.050284494, 3.023359)
 selected_interaction = 3
-hearing = 0.5
+hearing_override = 0.0162
 data = ExtResource("48_wcsr3")
 guard_sight_check_collision_mask = 3
 
