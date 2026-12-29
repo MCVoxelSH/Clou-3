@@ -306,8 +306,10 @@ func set_target_position(target_position: Vector3, record: bool):
 				start_position,
 				target_position,
 				optimize)
-		
-		
+
+		# Keep every detected door crossing centered in the recorded route.
+		path = _center_door_crossings(path)
+
 		if(record):		
 			
 			var vec = mesh_root.global_position
@@ -857,6 +859,127 @@ func set_target_position(target_position: Vector3, record: bool):
 		
 		if(show_path):
 			_nav_path_line.draw_path(path)
+
+func _center_door_crossings(path: PackedVector3Array) -> PackedVector3Array:
+	if path.size() < 2:
+		return path
+
+	var centered_path := PackedVector3Array()
+	centered_path.append(path[0])
+	var space_state := get_world_3d().direct_space_state
+
+	for segment_index in range(path.size() - 1):
+		var segment_end: Vector3 = path[segment_index + 1]
+		var cursor: Vector3 = path[segment_index]
+		var excluded_rids: Array[RID] = []
+
+		# Other burglars must not hide a door behind their interaction areas.
+		for actor in get_tree().get_nodes_in_group("Actor"):
+			var actor_area := actor.get("burglar_area") as CollisionObject3D
+			if actor_area != null:
+				excluded_rids.append(actor_area.get_rid())
+
+		# A single straight navigation segment can pass through more than one door.
+		for crossing_attempt in range(8):
+			var remaining := segment_end - cursor
+			if remaining.length_squared() < 0.0001:
+				break
+
+			var direction := remaining.normalized()
+			var query := PhysicsRayQueryParameters3D.create(cursor, segment_end)
+			query.collide_with_areas = true
+			query.exclude = excluded_rids
+			var hit := space_state.intersect_ray(query)
+			if hit.is_empty():
+				break
+
+			var door := _find_door_from_collider(hit["collider"])
+			if door == null:
+				break
+
+			# Exclude every collider belonging to this door so another door farther
+			# along the same segment can still be found.
+			_exclude_collision_children(door, excluded_rids)
+
+			var interaction_point: Vector3 = door.get("interaction_point")
+			var door_forward := door.global_transform.basis * interaction_point
+			door_forward.y = 0.0
+			if door_forward.length_squared() < 0.0001:
+				door_forward = door.global_transform.basis.z
+				door_forward.y = 0.0
+			if door_forward.length_squared() < 0.0001:
+				cursor = hit["position"] + direction * 0.05
+				continue
+
+			var door_normal := door_forward.normalized()
+			var start_side := (cursor - door.global_position).dot(door_normal)
+			var end_side := (segment_end - door.global_position).dot(door_normal)
+
+			# Only center routes that actually cross the door plane.
+			if start_side * end_side >= 0.0:
+				cursor = hit["position"] + direction * 0.05
+				continue
+
+			var denominator := remaining.dot(door_normal)
+			if absf(denominator) < 0.0001:
+				cursor = hit["position"] + direction * 0.05
+				continue
+
+			var crossing_fraction := clampf(
+				(door.global_position - cursor).dot(door_normal) / denominator,
+				0.0,
+				1.0
+			)
+			var crossing_center := door.global_position
+			crossing_center.y = lerpf(cursor.y, segment_end.y, crossing_fraction)
+
+			var approach_distance := clampf(door_forward.length(), 0.65, 1.25)
+			approach_distance = minf(
+				approach_distance,
+				minf(absf(start_side), absf(end_side)) * 0.8
+			)
+			var entry_side := 1.0 if start_side > 0.0 else -1.0
+			var entry_position := crossing_center + door_normal * entry_side * approach_distance
+			var exit_position := crossing_center - door_normal * entry_side * approach_distance
+
+			if centered_path[centered_path.size() - 1].distance_squared_to(entry_position) > 0.0001:
+				centered_path.append(entry_position)
+			if centered_path[centered_path.size() - 1].distance_squared_to(crossing_center) > 0.0001:
+				centered_path.append(crossing_center)
+			if centered_path[centered_path.size() - 1].distance_squared_to(exit_position) > 0.0001:
+				centered_path.append(exit_position)
+
+			# Continue searching beyond this door for further crossings on this segment.
+			cursor = exit_position + direction * 0.05
+
+		if centered_path[centered_path.size() - 1].distance_squared_to(segment_end) > 0.0001:
+			centered_path.append(segment_end)
+
+	return centered_path
+
+
+func _find_door_from_collider(collider: Object) -> Node3D:
+	var current := collider as Node
+	while current != null:
+		if current is Node3D and current.is_in_group("Interactable"):
+			var object_type: Variant = current.get("object_type")
+			if object_type != null and int(object_type) == 0:
+				return current as Node3D
+		current = current.get_parent()
+	return null
+
+
+func _exclude_collision_children(root: Node, excluded_rids: Array[RID]) -> void:
+	var pending: Array[Node] = [root]
+	while not pending.is_empty():
+		var current: Node = pending.pop_back()
+		if current is CollisionObject3D:
+			var collider_rid := (current as CollisionObject3D).get_rid()
+			if not excluded_rids.has(collider_rid):
+				excluded_rids.append(collider_rid)
+		for child in current.get_children():
+			pending.append(child)
+
 
 static func string_to_vector3(string := "") -> Vector3:
 	if string:
