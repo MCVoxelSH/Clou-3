@@ -5,7 +5,7 @@ extends EditorPlugin
 const Builder := preload("res://assets/scripts/level_editor/level_editor_builder.gd")
 const ColliderGenerator := preload("res://assets/scripts/Editor Scripts/static_collider_from_multimesh.gd")
 
-var _dock: VBoxContainer
+var _dock: EditorDock
 var _status: Label
 
 
