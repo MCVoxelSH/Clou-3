@@ -783,8 +783,11 @@ func _create_placement_preview() -> void:
 	_prepare_placement_preview(preview_node)
 	preview_node.name = "__PlacementPreview"
 	preview_node.remove_from_group("LevelEditorPlacedObject")
-	# Match the mission root's scale, while leaving owner null so the ghost is not packed.
-	destination.add_child(preview_node)
+	# Parent beside the mission root, but inherit the destination's basis (including
+	# the mission's 10x scale and the selected floor's orientation).
+	var preview_basis := destination.global_basis * preview_node.basis
+	_editor_navigation_region.add_child(preview_node)
+	preview_node.global_basis = preview_basis
 	preview_node.owner = null
 	_set_preview_owner_null(preview_node)
 	_placement_preview = preview_node
