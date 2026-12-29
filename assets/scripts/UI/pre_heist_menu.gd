@@ -164,8 +164,6 @@ var _hovered_inventory_preview: Node3D
 var _inventory_header: Label
 var _status: Label
 var _start_button: Button
-var _plan_load_dialog: FileDialog
-var _plan_save_dialog: FileDialog
 var _casing_button: Button
 var _target_loot_cache: Dictionary = {}
 
@@ -953,11 +951,6 @@ func _build_footer(parent: VBoxContainer) -> void:
 	load_plan_button.custom_minimum_size.x = 112
 	load_plan_button.pressed.connect(_open_plan_load_dialog)
 	footer.add_child(load_plan_button)
-
-	var save_plan_button := _make_button("SAVE PLAN", 42, PANEL_ALT, GOLD_DARK)
-	save_plan_button.custom_minimum_size.x = 112
-	save_plan_button.pressed.connect(_open_plan_save_dialog)
-	footer.add_child(save_plan_button)
 
 	var cancel_button := _make_button("✕  CANCEL", 42, RED, GOLD_DARK)
 	cancel_button.custom_minimum_size.x = 130
@@ -3527,92 +3520,70 @@ func _open_level_editor() -> void:
 
 
 func _create_plan_dialogs() -> void:
+	# Plan-Dateien werden direkt aus user://plans aufgelistet, nicht per FileDialog.
 	PlanStorageScript.ensure_plan_directory()
-
-	_plan_load_dialog = FileDialog.new()
-	_plan_load_dialog.title = "Load Clou! Plan"
-	_plan_load_dialog.file_mode = FileDialog.FILE_MODE_OPEN_FILE
-	_plan_load_dialog.access = FileDialog.ACCESS_USERDATA
-	_plan_load_dialog.current_dir = PlanStorageScript.PLAN_DIRECTORY
-	_plan_load_dialog.add_filter("*.json ; Clou! plan")
-	_plan_load_dialog.file_selected.connect(_on_plan_load_path_selected)
-	add_child(_plan_load_dialog)
-
-	_plan_save_dialog = FileDialog.new()
-	_plan_save_dialog.title = "Save Clou! Plan"
-	_plan_save_dialog.file_mode = FileDialog.FILE_MODE_SAVE_FILE
-	_plan_save_dialog.access = FileDialog.ACCESS_USERDATA
-	_plan_save_dialog.current_dir = PlanStorageScript.PLAN_DIRECTORY
-	_plan_save_dialog.add_filter("*.json ; Clou! plan")
-	_plan_save_dialog.file_selected.connect(_on_plan_save_path_selected)
-	add_child(_plan_save_dialog)
 
 
 func _open_plan_load_dialog() -> void:
 	PlanStorageScript.ensure_plan_directory()
-	_plan_load_dialog.current_dir = PlanStorageScript.PLAN_DIRECTORY
-	_plan_load_dialog.popup_centered_ratio(0.72)
+	_show_modal("LOAD SAVED PLAN", Vector2(620.0, 500.0))
 
-
-func _open_plan_save_dialog() -> void:
-	if _held_tool_id != "":
-		_set_status("Place the selected tool first or press Escape to cancel.")
+	if not is_instance_valid(_modal_body) or not is_instance_valid(_modal_footer):
 		return
 
-	PlanStorageScript.ensure_plan_directory()
-	_plan_save_dialog.current_dir = PlanStorageScript.PLAN_DIRECTORY
-	_plan_save_dialog.current_file = "My Heist.json"
-	_plan_save_dialog.popup_centered_ratio(0.72)
+	var plan_list := ItemList.new()
+	plan_list.custom_minimum_size.y = 300.0
+	plan_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	plan_list.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	plan_list.select_mode = ItemList.SELECT_SINGLE
+	_modal_body.add_child(plan_list)
 
+	var plan_paths: Array[String] = []
+	var directory := DirAccess.open(PlanStorageScript.PLAN_DIRECTORY)
+	if directory != null:
+		directory.list_dir_begin()
+		var file_name := directory.get_next()
+		while not file_name.is_empty():
+			if not directory.current_is_dir() and file_name.to_lower().ends_with(".json"):
+				plan_paths.append(PlanStorageScript.PLAN_DIRECTORY.path_join(file_name))
+			file_name = directory.get_next()
+		directory.list_dir_end()
+	plan_paths.sort()
 
-func _build_plan_snapshot(plan_name: String) -> Dictionary:
-	var crew_resource_paths: Array[String] = []
-	for character_data in _crew_slots:
-		if character_data == null:
-			crew_resource_paths.append("")
-		else:
-			crew_resource_paths.append(character_data.resource_path)
+	for plan_path in plan_paths:
+		var plan_data := PlanStorageScript.load_plan_file(plan_path)
+		if plan_data.is_empty():
+			continue
+		var plan_name := String(plan_data.get("plan_name", plan_path.get_file().get_basename()))
+		var modified_time := FileAccess.get_modified_time(plan_path)
+		var modified_label := Time.get_datetime_string_from_unix_time(modified_time) if modified_time > 0 else "Date unavailable"
+		plan_list.add_item("%s    —    %s" % [plan_name, modified_label])
+		plan_list.set_item_metadata(plan_list.item_count - 1, plan_path)
 
-	var target_entry: Dictionary = TARGETS[_selected_target]
-	var vehicle_data: VehicleData = (
-		_available_vehicles[_selected_vehicle_index]
-		if _selected_vehicle_index >= 0 and _selected_vehicle_index < _available_vehicles.size()
-		else null
+	if plan_list.item_count > 0:
+		plan_list.select(0)
+	else:
+		var empty_label := _label(
+			"No saved plans found in user://plans.\n\nSave a plan from the Heist pause menu first.",
+			13,
+			MUTED
+		)
+		empty_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		_modal_body.add_child(empty_label)
+
+	var load_button := _make_button("LOAD SELECTED", 38, GREEN, GOLD_DARK)
+	load_button.custom_minimum_size.x = 170
+	load_button.disabled = plan_list.item_count == 0
+	load_button.pressed.connect(func() -> void:
+		var selected_items := plan_list.get_selected_items()
+		if selected_items.is_empty():
+			return
+		var selected_path := String(plan_list.get_item_metadata(selected_items[0]))
+		_close_modal()
+		_on_plan_load_path_selected(selected_path)
 	)
-
-	return {
-		"format_version": PlanStorageScript.PLAN_FORMAT_VERSION,
-		"plan_name": plan_name,
-		"mission_target_path": String(target_entry.get("path", "")),
-		"custom_mission_scene_path": String(target_entry.get("custom_scene_path", "")),
-		"custom_mission_node_name": String(target_entry.get("custom_node_name", "")),
-		"vehicle_data_path": vehicle_data.resource_path if vehicle_data != null else "",
-		"crew_resource_paths": crew_resource_paths,
-		"crew_tool_slots": _crew_tool_slots.duplicate(true)
-	}
-
-
-func _on_plan_save_path_selected(path: String) -> void:
-	var save_path := path
-	if not save_path.to_lower().ends_with(".json"):
-		save_path += ".json"
-
-	var plan_name := save_path.get_file().get_basename()
-	var plan_data := _build_plan_snapshot(plan_name)
-	var save_error := PlanStorageScript.save_plan_file(save_path, plan_data)
-	if save_error != OK:
-		_set_status("Could not save plan: " + error_string(save_error))
-		return
-
-	Global.current_plan_id = PlanStorageScript.get_plan_id_from_path(save_path)
-	Global.mission_target_path = String(plan_data.get("mission_target_path", ""))
-	Global.custom_mission_scene_path = String(plan_data.get("custom_mission_scene_path", ""))
-	Global.custom_mission_node_name = String(plan_data.get("custom_mission_node_name", ""))
-	Global.selected_vehicle_data_path = String(plan_data.get("vehicle_data_path", ""))
-	Global.pre_heist_crew_slots = _crew_slots.duplicate()
-	Global.pre_heist_crew_tool_slots = _crew_tool_slots.duplicate(true)
-
-	_set_status("Saved plan '%s' with crew, tools and getaway vehicle." % plan_name)
+	_modal_footer.add_child(load_button)
+	_add_modal_close_button()
 
 
 func _on_plan_load_path_selected(path: String) -> void:
