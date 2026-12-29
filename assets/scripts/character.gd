@@ -546,16 +546,18 @@ func set_target_position(target_position: Vector3, record: bool):
 							#break
 						
 						var previous_vec :Vector3 = vec
-						if((v-vec).length()< character_speed):
-							#vec +=((v-vec).normalized())*character_speed
+						var is_door_path_point := _is_door_path_point(v)
+						if((v-vec).length() < character_speed and !is_door_path_point):
+							# Keep the existing smoothing for normal navigation points.
 							if(i != path.size()-1):
 								vec = vec.move_toward(path[i+1], character_speed)
 							else:
 								vec = v
-							#vec.y = v.y
 							last_vec = true
-							
-					
+						elif((v-vec).length() < character_speed):
+							# Door entry, center and exit points must be recorded explicitly.
+							vec = v
+							last_vec = true
 						else:
 							vec = vec.move_toward(v, character_speed)
 					
@@ -945,14 +947,26 @@ func _center_door_crossings(path: PackedVector3Array) -> PackedVector3Array:
 			var crossing_center := door.global_position
 			crossing_center.y = lerpf(cursor.y, segment_end.y, crossing_fraction)
 
-			var approach_distance := clampf(door_forward.length(), 0.65, 1.25)
-			approach_distance = minf(
-				approach_distance,
-				minf(absf(start_side), absf(end_side)) * 0.8
-			)
-			var entry_side := 1.0 if start_side > 0.0 else -1.0
-			var entry_position := crossing_center + door_normal * entry_side * approach_distance
-			var exit_position := crossing_center - door_normal * entry_side * approach_distance
+			# The interaction point defines the door's front side and the distance
+			# at which the burglar should approach it.
+			var interaction_offset: Vector3 = door.get("interaction_point")
+			interaction_offset = door.global_transform.basis * interaction_offset
+			interaction_offset.y = 0.0
+			if interaction_offset.length_squared() < 0.0001:
+				interaction_offset = door.global_transform.basis.z
+				interaction_offset.y = 0.0
+			if interaction_offset.length_squared() < 0.0001:
+				cursor = hit["position"] + direction * 0.05
+				continue
+
+			var entry_position: Vector3
+			var exit_position: Vector3
+			if start_side >= 0.0:
+				entry_position = crossing_center + interaction_offset
+				exit_position = crossing_center - interaction_offset
+			else:
+				entry_position = crossing_center - interaction_offset
+				exit_position = crossing_center + interaction_offset
 
 			if centered_path[centered_path.size() - 1].distance_squared_to(entry_position) > 0.0001:
 				centered_path.append(entry_position)
@@ -962,7 +976,9 @@ func _center_door_crossings(path: PackedVector3Array) -> PackedVector3Array:
 				centered_path.append(exit_position)
 
 			_door_crossing_replay_checks.append({
-				"position": entry_position,
+				"entry_position": entry_position,
+				"crossing_center": crossing_center,
+				"exit_position": exit_position,
 				"door_path": str(door.get_path()),
 				"used": false
 			})
@@ -974,6 +990,18 @@ func _center_door_crossings(path: PackedVector3Array) -> PackedVector3Array:
 			centered_path.append(segment_end)
 
 	return centered_path
+
+
+func _is_door_path_point(position: Vector3) -> bool:
+	for crossing in _door_crossing_replay_checks:
+		if position.distance_squared_to(crossing["entry_position"]) < 0.0001:
+			return true
+		if position.distance_squared_to(crossing["crossing_center"]) < 0.0001:
+			return true
+		if position.distance_squared_to(crossing["exit_position"]) < 0.0001:
+			return true
+
+	return false
 
 
 func _get_door_crossing_replay_path(from_position: Vector3, to_position: Vector3) -> String:
