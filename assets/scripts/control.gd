@@ -28,6 +28,7 @@ var ticks = 0
 const Character = preload("res://assets/scripts/character.gd")
 const VehicleFactory = preload("res://assets/scripts/vehicle_factory.gd")
 const ToolDataScript = preload("res://assets/scripts/tool_data.gd")
+const PlanStorageScript = preload("res://assets/scripts/plan_storage.gd")
 
 const SFX_LOOP_DIRECTORY := "res://assets/Clou original files/Audio/SFX/SFX_Loop/"
 const SFX_ONESHOT_DIRECTORY := "res://assets/Clou original files/Audio/SFX/SFX_OneShot/"
@@ -60,6 +61,7 @@ var _looping_sfx_stream_cache: Dictionary = {}
 var _one_shot_sfx_stream_cache: Dictionary = {}
 var _one_shot_sfx_players: Array[Node] = []
 var _alarm_sfx_player: AudioStreamPlayer
+var _plan_load_dialog: FileDialog
 
 @onready var burglar_switcher = $GUI/BurglarSwitcher
 #@onready var _robot := $RobotBase as Character
@@ -367,6 +369,7 @@ func _ready() -> void:
 	$GUI/PauseMenu/QuitMission/QuitMissionConfirmationDialog.canceled.connect(_on_quit_mission_confirmation_dialog_canceled_button_up)
 	$GUI/PauseMenu/AudioSettings/MuteMusic.button_up.connect(_on_mute_music_button_up)
 	$GUI/PauseMenu/AudioSettings/MuteSFX.button_up.connect(_on_mute_sfx_button_up)
+	_create_plan_load_dialog()
 
 	audio_player.process_mode = Node.PROCESS_MODE_ALWAYS
 	_apply_music_mute_state()
@@ -1837,12 +1840,121 @@ func find_changed_ticks_at_current_id(actor:Node3D):
 	return not actor.replay.is_empty() and actor.changed_replay_ids.has(actor.id)
 
 
+func _create_plan_load_dialog() -> void:
+	PlanStorageScript.ensure_plan_directory()
+	_plan_load_dialog = FileDialog.new()
+	_plan_load_dialog.title = "Load Clou! Plan"
+	_plan_load_dialog.file_mode = FileDialog.FILE_MODE_OPEN_FILE
+	_plan_load_dialog.access = FileDialog.ACCESS_USERDATA
+	_plan_load_dialog.current_dir = PlanStorageScript.PLAN_DIRECTORY
+	_plan_load_dialog.add_filter("*.json ; Clou! plan")
+	_plan_load_dialog.process_mode = Node.PROCESS_MODE_ALWAYS
+	_plan_load_dialog.file_selected.connect(_on_plan_replay_path_selected)
+	add_child(_plan_load_dialog)
+
+
 func _on_load_plan_button_up() -> void:
-	get_tree().paused = false
+	PlanStorageScript.ensure_plan_directory()
+	_plan_load_dialog.current_dir = PlanStorageScript.PLAN_DIRECTORY
+	_plan_load_dialog.popup_centered_ratio(0.72)
+
+
+func _on_plan_replay_path_selected(path: String) -> void:
+	var plan_data := PlanStorageScript.load_plan_file(path)
+	if plan_data.is_empty():
+		push_warning("Could not load the selected Clou! plan: " + path)
+		return
+
+	var saved_target_path := String(plan_data.get("mission_target_path", ""))
+	var vehicle_path := String(plan_data.get("vehicle_data_path", ""))
+	if saved_target_path.is_empty() or vehicle_path.is_empty():
+		push_warning("The selected plan is missing its mission or getaway vehicle.")
+		return
+
+	var crew_paths: Variant = plan_data.get("crew_resource_paths", [])
+	var tool_slots: Variant = plan_data.get("crew_tool_slots", [])
+	if not crew_paths is Array or crew_paths.size() != 4 or not tool_slots is Array or tool_slots.size() != 4:
+		push_warning("The selected plan does not contain four complete crew/tool slots.")
+		return
+
+	var restored_crew: Array[CharacterData] = []
+	for character_path_value in crew_paths:
+		var character_path := String(character_path_value)
+		if character_path.is_empty():
+			restored_crew.append(null)
+			continue
+
+		var character_data := load(character_path) as CharacterData
+		if character_data == null:
+			push_warning("Could not load character resource from plan: " + character_path)
+			return
+		character_data.apply_original_wld_data()
+		restored_crew.append(character_data)
+
+	if restored_crew[0] == null:
+		push_warning("The selected plan has no crew leader.")
+		return
+
+	var restored_tool_slots: Array = []
+	for crew_index in range(4):
+		var source_slots: Variant = tool_slots[crew_index]
+		if not source_slots is Array:
+			push_warning("Invalid tool slots in the selected plan.")
+			return
+
+		var slots: Array[String] = ["", "", ""]
+		for tool_index in range(mini(3, source_slots.size())):
+			slots[tool_index] = String(source_slots[tool_index])
+		restored_tool_slots.append(slots)
+
+	var plan_id := String(plan_data.get("_plan_id", PlanStorageScript.get_plan_id_from_path(path)))
+	if plan_id.is_empty():
+		push_warning("The selected plan has no valid identifier.")
+		return
+
+	Global.current_plan_id = plan_id
+	Global.mission_target_path = saved_target_path
+	Global.selected_vehicle_data_path = vehicle_path
+	Global.custom_mission_scene_path = String(plan_data.get("custom_mission_scene_path", ""))
+	Global.custom_mission_node_name = String(plan_data.get("custom_mission_node_name", ""))
+	Global.crew = restored_crew
+	Global.crew_tools = restored_tool_slots
+	Global.pre_heist_crew_slots = restored_crew.duplicate()
+	Global.pre_heist_crew_tool_slots = restored_tool_slots.duplicate(true)
+
+	Global.execute_plan = false
+	Global.load_replay = false
+	Global.return_to_pre_heist = true
+	Global.musicProgress = audio_player.get_playback_position()
+
+	if saved_target_path != str(burglary_target):
+		# Crew, tools and vehicle belong to another mission. Restore the full
+		# setup in Pre-Heist rather than trying to replay it in the wrong scene.
+		get_tree().paused = false
+		Global.control = null
+		get_tree().change_scene_to_file("res://assets/Scenes/UI/pre_heist_menu.tscn")
+		return
+
+	var replay_path := PlanStorageScript.get_replay_file_path(
+		plan_id,
+		str(burglary_target_name),
+		"1",
+		false,
+		false
+	)
+	if not FileAccess.file_exists(replay_path):
+		push_warning(
+			"The plan loadout was restored, but no burglar replay exists yet. "
+			+ "Use Pre-Heist > Load Plan to start this loadout."
+		)
+		get_tree().paused = false
+		Global.control = null
+		get_tree().change_scene_to_file("res://assets/Scenes/UI/pre_heist_menu.tscn")
+		return
+
 	Global.return_to_pre_heist = false
 	Global.load_replay = true
-	Global.execute_plan = false
-	Global.musicProgress = audio_player.get_playback_position()
+	get_tree().paused = false
 	get_tree().reload_current_scene()
 
 func _on_execute_plan_button_up() -> void:
