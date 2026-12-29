@@ -1,0 +1,121 @@
+extends RefCounted
+class_name PlanStorage
+
+
+const PLAN_DIRECTORY := "user://plans"
+const PLAN_FORMAT_VERSION := 1
+
+
+static func ensure_plan_directory() -> void:
+	DirAccess.make_dir_recursive_absolute(
+		ProjectSettings.globalize_path(PLAN_DIRECTORY)
+	)
+
+
+static func get_plan_id_from_path(path: String) -> String:
+	return sanitize_plan_id(path.get_file().get_basename())
+
+
+static func sanitize_plan_id(value: String) -> String:
+	var safe := value.strip_edges()
+	for character in ["/", "\\", ":", "*", "?", "\"", "<", ">", "|", " "]:
+		safe = safe.replace(character, "_")
+
+	while safe.contains(".."):
+		safe = safe.replace("..", "_")
+
+	return safe if not safe.is_empty() else "Plan"
+
+
+static func save_plan_file(path: String, plan_data: Dictionary) -> Error:
+	if path.strip_edges().is_empty():
+		return ERR_INVALID_PARAMETER
+
+	ensure_plan_directory()
+	var absolute_directory := ProjectSettings.globalize_path(path.get_base_dir())
+	var directory_error := DirAccess.make_dir_recursive_absolute(absolute_directory)
+	if directory_error != OK:
+		push_error("Could not create plan directory: " + absolute_directory)
+		return directory_error
+
+	var data := plan_data.duplicate(true)
+	data["format_version"] = PLAN_FORMAT_VERSION
+	data["plan_name"] = String(data.get("plan_name", path.get_file().get_basename()))
+
+	var file := FileAccess.open(path, FileAccess.WRITE)
+	if file == null:
+		var open_error := FileAccess.get_open_error()
+		push_error("Could not write plan file '%s': %s" % [path, error_string(open_error)])
+		return open_error
+
+	file.store_string(JSON.stringify(data, "\t"))
+	file.close()
+	return OK
+
+
+static func load_plan_file(path: String) -> Dictionary:
+	if path.strip_edges().is_empty() or not FileAccess.file_exists(path):
+		return {}
+
+	var file := FileAccess.open(path, FileAccess.READ)
+	if file == null:
+		push_error("Could not read plan file '%s': %s" % [path, error_string(FileAccess.get_open_error())])
+		return {}
+
+	var json_text := file.get_as_text()
+	file.close()
+
+	var parsed: Variant = JSON.parse_string(json_text)
+	if not parsed is Dictionary:
+		push_warning("Plan file does not contain a JSON object: " + path)
+		return {}
+
+	var result: Dictionary = parsed.duplicate(true)
+	var version := int(result.get("format_version", 0))
+	if version > PLAN_FORMAT_VERSION:
+		push_warning("Plan file was created by a newer version: " + path)
+		return {}
+
+	result["_plan_id"] = get_plan_id_from_path(path)
+	result["_plan_path"] = path
+	return result
+
+
+static func get_replay_file_path(
+	plan_id: String,
+	mission_name: String,
+	actor_suffix: String,
+	is_waiting_positions: bool,
+	is_guard: bool
+) -> String:
+	var prefix := "waiting_positions" if is_waiting_positions else "replay"
+
+	if plan_id.strip_edges().is_empty():
+		if is_guard:
+			return "res://guard_replays/" + prefix + mission_name + actor_suffix + ".txt"
+		return "user://" + prefix + mission_name + actor_suffix + ".txt"
+
+	var safe_plan_id := sanitize_plan_id(plan_id)
+	var plan_directory := PLAN_DIRECTORY.path_join(safe_plan_id)
+	return plan_directory.path_join(prefix + mission_name + actor_suffix + ".txt")
+
+
+static func ensure_replay_directory(plan_id: String) -> void:
+	if plan_id.strip_edges().is_empty():
+		return
+
+	var plan_directory := PLAN_DIRECTORY.path_join(sanitize_plan_id(plan_id))
+	DirAccess.make_dir_recursive_absolute(
+		ProjectSettings.globalize_path(plan_directory)
+	)
+
+
+static func has_burglar_replay(plan_id: String, mission_name: String, slot: int) -> bool:
+	var path := get_replay_file_path(
+		plan_id,
+		mission_name,
+		str(slot),
+		false,
+		false
+	)
+	return FileAccess.file_exists(path)
