@@ -58,8 +58,8 @@ func _build_dock() -> void:
 	content.add_child(floor_button)
 
 	var collider_button := Button.new()
-	collider_button.text = "Generate MultiMesh Colliders"
-	collider_button.tooltip_text = "Run the existing MultiMesh collider generator on the edited scene."
+	collider_button.text = "Generate Mesh Colliders"
+	collider_button.tooltip_text = "Create static colliders from MeshInstance3D and MultiMeshInstance3D nodes under the selected mission."
 	collider_button.pressed.connect(_generate_multimesh_colliders)
 	content.add_child(collider_button)
 
@@ -142,8 +142,19 @@ func _generate_multimesh_colliders() -> void:
 		_set_status("Could not create the MultiMesh collider generator.")
 		return
 
-	generator.call("generate_for_root", mission_root)
-	_set_status("MultiMesh collider generation finished for the selected mission. Check the Output panel for details.")
+	var result: Dictionary = generator.call("generate_for_root", mission_root)
+	var mesh_count := int(result.get("mesh_nodes", 0))
+	var created_count := int(result.get("created", 0))
+	var skipped_count := int(result.get("skipped", 0))
+	var empty_count := int(result.get("empty", 0))
+
+	if mesh_count == 0:
+		_set_status("No MeshInstance3D or MultiMeshInstance3D nodes found under this mission. Check the selected mission root.")
+	else:
+		_set_status(
+			"Found %d mesh nodes. Created %d colliders, skipped %d existing groups, %d groups had no triangle geometry. See Output for details."
+			% [mesh_count, created_count, skipped_count, empty_count]
+		)
 
 
 func _register_added_subtree(
