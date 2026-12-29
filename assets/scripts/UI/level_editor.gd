@@ -795,7 +795,7 @@ func _place_selected_at(position: Vector3) -> void:
 func _selected_placement_kind() -> String:
 	if _placement_kind_option == null or _placement_kind_option.selected <= 0:
 		return "auto"
-	return String(PLACEMENT_KINDS[_placement_kind_option.selected]).to_lower()
+	return String(PLACEMENT_KINDS[_placement_kind_option.selected]).to_lower().replace(" ", "_")
 
 
 func _handle_world_click(mouse_position: Vector2) -> void:
