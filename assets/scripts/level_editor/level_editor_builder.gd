@@ -103,7 +103,7 @@ static func collect_missing_structure(root: Node3D) -> Array[Dictionary]:
 	var additions: Array[Dictionary] = []
 
 	for branch_name in ["Outside", "Inside"]:
-		var inside := branch_name == "Inside"
+		var inside :bool= branch_name == "Inside"
 		var branch := root.get_node_or_null(branch_name) as Node3D
 
 		if branch == null:

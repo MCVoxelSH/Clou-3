@@ -6,7 +6,7 @@
 [resource]
 script = ExtResource("1_script")
 tool_id = "SolderingIron"
-display_name = "Lötkolben"
+display_name = "Soldering iron"
 scene = ExtResource("2_scene")
 sort_order = 1
 weight = 0.499999989

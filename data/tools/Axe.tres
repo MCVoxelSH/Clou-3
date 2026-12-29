@@ -6,7 +6,7 @@
 [resource]
 script = ExtResource("1_script")
 tool_id = "Axe"
-display_name = "Axt"
+display_name = "Axe"
 scene = ExtResource("2_scene")
 sort_order = 2
 weight = 5.00000007

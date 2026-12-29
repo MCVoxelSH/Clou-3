@@ -1,25 +1,20 @@
-[gd_resource type="Resource" script_class="ToolData" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="ToolData" format=3 uid="uid://1nnu5fhe7tqi"]
 
-[ext_resource type="Script" path="res://assets/scripts/tool_data.gd" id="1_script"]
-[ext_resource type="PackedScene" path="res://assets/Scenes/Items/Tools/Inventory Item/Crowbar.tscn" id="2_scene"]
+[ext_resource type="Script" uid="uid://du0e1oiycr4nk" path="res://assets/scripts/tool_data.gd" id="1_script"]
+[ext_resource type="PackedScene" uid="uid://3a3tg5vcb4vm" path="res://assets/Scenes/Items/Tools/Inventory Item/Crowbar.tscn" id="2_scene"]
 
 [resource]
 script = ExtResource("1_script")
 tool_id = "Crowbar"
-display_name = "Brecheisen"
+display_name = "Crowbar"
 scene = ExtResource("2_scene")
-sort_order = 0
-starting_count = 12
 weight = 11.9999997
 value = 10
 tool_efficencies = Array[float]([15.0000006, 0.0, 0.0])
 material_efficencies = Array[float]([75.0, 0.999999978, 50.0, 0.0])
 loudness = Array[float]([25.0, 15.0000006, 34.9999994, 0.0])
 damaging = true
-
 has_original_wld_data = true
 wld_source_model_id = 63
 original_wld_source_name = "Brecheisen"
 original_weight = 0.119999997
-wld_strength = 0.0
-wld_volume = 0.0

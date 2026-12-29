@@ -16,27 +16,27 @@ item_type = 0
 [node name="drill_2701" parent="." unique_id=1222276039 instance=ExtResource("2_kuh5o")]
 transform = Transform3D(5, 0, 0, 0, 5, 0, 0, 0, 5, 0.015757263, 0.020209253, 0)
 
-[node name="pPlaneShape1" parent="drill_2701/Z_up_to_Y_up/drill/group1/pPlane1" parent_id_path=PackedInt32Array(1222276039, 1129605697) index="0" unique_id=1442168564]
+[node name="pPlaneShape1" parent="drill_2701/Z_up_to_Y_up/drill/group1/pPlane1" parent_id_path=PackedInt32Array(1222276039, 960649871) index="0" unique_id=414352931]
 transform = Transform3D(1, 0, 0, 0, 1, -7.1054274e-15, -7.888609e-31, 7.1054274e-15, 1, 0, 0, 0)
 layers = 5
 
-[node name="pPlaneShape2" parent="drill_2701/Z_up_to_Y_up/drill/group1/pPlane2" parent_id_path=PackedInt32Array(1222276039, 2113479430) index="0" unique_id=1165597524]
+[node name="pPlaneShape2" parent="drill_2701/Z_up_to_Y_up/drill/group1/pPlane2" parent_id_path=PackedInt32Array(1222276039, 1879678886) index="0" unique_id=1821933536]
 transform = Transform3D(1, 0, 0, 0, 1, -7.1054274e-15, -7.888609e-31, 7.1054274e-15, 1, 0, 0, 0)
 layers = 5
 
-[node name="pConeShape1" parent="drill_2701/Z_up_to_Y_up/drill/group1/pCone1" parent_id_path=PackedInt32Array(1222276039, 264811851) index="0" unique_id=481779411]
+[node name="pConeShape1" parent="drill_2701/Z_up_to_Y_up/drill/group1/pCone1" parent_id_path=PackedInt32Array(1222276039, 1566373911) index="0" unique_id=1087564468]
 transform = Transform3D(1, 0, 0, 0, 1, -7.1054274e-15, -7.888609e-31, 7.1054274e-15, 1, 0, 0, 0)
 layers = 5
 
-[node name="pPlaneShape4" parent="drill_2701/Z_up_to_Y_up/drill/group1/pPlane4" parent_id_path=PackedInt32Array(1222276039, 132712154) index="0" unique_id=752640835]
+[node name="pPlaneShape4" parent="drill_2701/Z_up_to_Y_up/drill/group1/pPlane4" parent_id_path=PackedInt32Array(1222276039, 1100560369) index="0" unique_id=1939396682]
 transform = Transform3D(1, 0, 0, 0, 1, -7.1054274e-15, -7.888609e-31, 7.1054274e-15, 1, 0, 0, 0)
 layers = 5
 
-[node name="pPlaneShape5" parent="drill_2701/Z_up_to_Y_up/drill/group1/pPlane5" parent_id_path=PackedInt32Array(1222276039, 246883849) index="0" unique_id=1292700054]
+[node name="pPlaneShape5" parent="drill_2701/Z_up_to_Y_up/drill/group1/pPlane5" parent_id_path=PackedInt32Array(1222276039, 950448505) index="0" unique_id=1991627031]
 transform = Transform3D(1, 0, 0, 0, 1, -7.1054274e-15, -7.888609e-31, 7.1054274e-15, 1, 0, 0, 0)
 layers = 5
 
-[node name="pPlaneShape6" parent="drill_2701/Z_up_to_Y_up/drill/group1/pPlane6" parent_id_path=PackedInt32Array(1222276039, 1633388238) index="0" unique_id=500774368]
+[node name="pPlaneShape6" parent="drill_2701/Z_up_to_Y_up/drill/group1/pPlane6" parent_id_path=PackedInt32Array(1222276039, 1223647825) index="0" unique_id=807790483]
 transform = Transform3D(1, 0, 0, 0, 1, -7.1054274e-15, -7.888609e-31, 7.1054274e-15, 1, 0, 0, 0)
 layers = 5
 

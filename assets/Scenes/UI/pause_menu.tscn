@@ -23,7 +23,7 @@ script = ExtResource("1_rg1ny")
 layout_mode = 2
 size_flags_vertical = 3
 theme_override_colors/icon_normal_color = Color(0.68804306, 0.6880431, 0.6880427, 0.1764706)
-text = "Restart Mission"
+text = "Restart"
 
 [node name="ExecutePlan" type="Button" parent="." unique_id=2129663538]
 layout_mode = 2
@@ -43,16 +43,16 @@ size_flags_vertical = 3
 theme_override_colors/icon_normal_color = Color(0.68804306, 0.6880431, 0.6880427, 0.1764706)
 text = "Save Plan"
 
-[node name="AudioSettings" type="HBoxContainer" parent="."]
+[node name="AudioSettings" type="HBoxContainer" parent="." unique_id=2000873727]
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="MuteMusic" type="Button" parent="AudioSettings"]
+[node name="MuteMusic" type="Button" parent="AudioSettings" unique_id=1337941101]
 layout_mode = 2
 size_flags_horizontal = 3
 text = "Music: ON"
 
-[node name="MuteSFX" type="Button" parent="AudioSettings"]
+[node name="MuteSFX" type="Button" parent="AudioSettings" unique_id=1907832138]
 layout_mode = 2
 size_flags_horizontal = 3
 text = "SFX: ON"
