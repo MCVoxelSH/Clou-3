@@ -32,6 +32,7 @@ const CATEGORY_NAMES := [
 	"All",
 	"Floors",
 	"Walls",
+	"Open structures",
 	"Doors",
 	"Gates",
 	"Windows",
@@ -74,7 +75,7 @@ var _editor_navigation_region: NavigationRegion3D
 var _camera: Camera3D
 var _camera_target := Vector3.ZERO
 var _camera_yaw := deg_to_rad(45.0)
-var _camera_pitch := deg_to_rad(-28.0)
+var _camera_pitch := deg_to_rad(28.0)
 var _camera_distance := 19.0
 var _orbit_drag := false
 var _pan_drag := false
@@ -628,6 +629,17 @@ func _make_asset_entry(path: String) -> Dictionary:
 	elif "/wände/" in lower_path or "/wande/" in lower_path:
 		kind = "wall"
 		category = "Walls"
+	elif (
+		"/geländer/" in lower_path
+		or "/treppen/" in lower_path
+		or "/zäune/" in lower_path
+		or "/gewölbebogen/" in lower_path
+		or "/brücken/" in lower_path
+		or "/brückenteile/" in lower_path
+	):
+		kind = "prop"
+		category = "Open structures"
+		collision_category = "open"
 	elif "/türen/" in lower_path:
 		kind = "door"
 		category = "Doors"
@@ -644,7 +656,12 @@ func _make_asset_entry(path: String) -> Dictionary:
 	elif "/schalter/" in lower_path:
 		kind = "switch"
 		category = "Switches"
-	elif "/fahrzeuge/" in lower_path or lower_path.contains("/autos/"):
+	elif (
+		"/fahrzeuge/" in lower_path
+		or "/autos/" in lower_path
+		or "/cars/" in lower_path
+		or "/cars_2209/" in lower_path
+	):
 		kind = "vehicle"
 		category = "Vehicles"
 
@@ -850,7 +867,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion:
 		if _orbit_drag:
 			_camera_yaw -= event.relative.x * 0.004
-			_camera_pitch = clampf(_camera_pitch - event.relative.y * 0.004, deg_to_rad(-82.0), deg_to_rad(-5.0))
+			_camera_pitch = clampf(_camera_pitch - event.relative.y * 0.004, deg_to_rad(5.0), deg_to_rad(82.0))
 			_update_camera()
 			get_viewport().set_input_as_handled()
 		elif _pan_drag:
