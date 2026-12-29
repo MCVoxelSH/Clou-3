@@ -1017,7 +1017,7 @@ func _get_door_crossing_replay_path(from_position: Vector3, to_position: Vector3
 		if crossing["used"]:
 			continue
 
-		var approach_position: Vector3 = crossing["position"]
+		var approach_position: Vector3 = crossing["entry_position"]
 		var closest_fraction := clampf(
 			(approach_position - from_position).dot(segment) / segment_length_squared,
 			0.0,
