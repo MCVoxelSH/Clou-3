@@ -139,6 +139,8 @@ static func _create_mission_markers(root: Node3D) -> void:
 		var marker := Marker3D.new()
 		marker.name = "Burglar%dSpawn" % (i + 1)
 		marker.position = Vector3(float(i - 1.5) * 0.12, 0.0, 0.8)
+		marker.set_meta("starting_floor", 0)
+		marker.set_meta("starts_inside", false)
 		spawns.add_child(marker)
 
 	var vehicle_spawn := Marker3D.new()
