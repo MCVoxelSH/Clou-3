@@ -81,6 +81,15 @@ static func load_plan_file(path: String) -> Dictionary:
 	return result
 
 
+static func format_modified_time(unix_time: int) -> String:
+	if unix_time <= 0:
+		return "Date unavailable"
+
+	var time_zone := Time.get_time_zone_from_system()
+	var local_unix_time := unix_time + int(time_zone.get("bias", 0)) * 60
+	return Time.get_datetime_string_from_unix_time(local_unix_time, true)
+
+
 static func get_saved_plan_paths() -> Array[String]:
 	ensure_plan_directory()
 
