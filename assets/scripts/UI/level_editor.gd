@@ -231,7 +231,7 @@ func _create_editor_world() -> void:
 	grid_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	grid_material.albedo_color = Color(0.37, 0.4, 0.4, 0.55)
 	grid_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	grid_mesh.surface_set_material(grid_material)
+	grid_mesh.surface_set_material(0, grid_material)
 
 	for line_index in range(-50, 51):
 		var offset := float(line_index)
@@ -1394,8 +1394,8 @@ func _update_inspector() -> void:
 
 	for input_group in [_position_inputs, _rotation_inputs, _scale_inputs]:
 		for control in input_group.values():
+			# SpinBox inherits Control and exposes editable, not disabled.
 			control.editable = has_selection
-			control.disabled = not has_selection
 
 	if not has_selection:
 		_inspector_title.text = "No object selected"
