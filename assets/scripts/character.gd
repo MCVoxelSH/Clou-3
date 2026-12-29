@@ -966,6 +966,17 @@ func _center_door_crossings(
 				continue
 			interaction_offset = interaction_offset.normalized()
 
+			# Remove the last two ordinary navigation points before approaching
+			# the door. They can otherwise make the burglar walk away and turn
+			# back toward the entry point. Keep previous door-crossing points.
+			var removed_navigation_points: int = 0
+			while centered_path.size() > 1 and removed_navigation_points < 2:
+				var previous_point: Vector3 = centered_path[centered_path.size() - 1]
+				if _is_door_path_point(previous_point):
+					break
+				centered_path.remove_at(centered_path.size() - 1)
+				removed_navigation_points += 1
+
 			var entry_position: Vector3
 			var exit_position: Vector3
 			if start_side >= 0.0:
@@ -1033,6 +1044,89 @@ func _find_door_hit_on_segment(
 	var segment_length_squared := segment.length_squared()
 	if segment_length_squared < 0.0001:
 		return {}
+
+	# Check door planes against their visual bounds first. Some original doors
+	# have collision shapes that are much narrower than the visible doorway.
+	var best_geometric_result: Dictionary = {}
+	var best_geometric_fraction: float = 2.0
+	for interactable in get_tree().get_nodes_in_group("Interactable"):
+		var door := interactable as Node3D
+		if door == null:
+			continue
+
+		var object_type_value: Variant = door.get("object_type")
+		if object_type_value == null or int(object_type_value) != 0:
+			continue
+
+		var interaction_value: Variant = door.get("interaction_point")
+		if not interaction_value is Vector3:
+			continue
+
+		var interaction_point: Vector3 = interaction_value
+		var door_normal := door.global_transform.basis * interaction_point
+		door_normal.y = 0.0
+		if door_normal.length_squared() < 0.0001:
+			door_normal = door.global_transform.basis.z
+			door_normal.y = 0.0
+		if door_normal.length_squared() < 0.0001:
+			continue
+		door_normal = door_normal.normalized()
+
+		var start_side := (start_position - door.global_position).dot(door_normal)
+		var end_side := (end_position - door.global_position).dot(door_normal)
+		if start_side * end_side >= 0.0:
+			continue
+
+		var denominator := segment.dot(door_normal)
+		if absf(denominator) < 0.0001:
+			continue
+
+		var crossing_fraction := clampf(
+			(door.global_position - start_position).dot(door_normal) / denominator,
+			0.0,
+			1.0
+		)
+		if crossing_fraction >= best_geometric_fraction:
+			continue
+
+		var crossing_position := start_position + segment * crossing_fraction
+		var bounds_found: bool = false
+		var door_bounds: AABB
+		var pending_nodes: Array[Node] = [door]
+
+		while not pending_nodes.is_empty():
+			var current_node: Node = pending_nodes.pop_back()
+			if current_node is MeshInstance3D:
+				var mesh_instance := current_node as MeshInstance3D
+				if mesh_instance.mesh != null:
+					var mesh_bounds: AABB = mesh_instance.global_transform * mesh_instance.get_aabb()
+					if bounds_found:
+						door_bounds = door_bounds.merge(mesh_bounds)
+					else:
+						door_bounds = mesh_bounds
+						bounds_found = true
+
+			for child in current_node.get_children():
+				pending_nodes.append(child)
+
+		if bounds_found:
+			var expanded_bounds: AABB = door_bounds.grow(0.15)
+			if not expanded_bounds.has_point(crossing_position):
+				continue
+		else:
+			var lateral_offset := crossing_position - door.global_position
+			lateral_offset -= door_normal * lateral_offset.dot(door_normal)
+			if lateral_offset.length() > 0.9 or absf(lateral_offset.y) > 1.5:
+				continue
+
+		best_geometric_fraction = crossing_fraction
+		best_geometric_result = {
+			"door": door,
+			"fraction": crossing_fraction
+		}
+
+	if not best_geometric_result.is_empty():
+		return best_geometric_result
 
 	var horizontal_direction := Vector3(segment.x, 0.0, segment.z)
 	var side_direction := Vector3.ZERO
