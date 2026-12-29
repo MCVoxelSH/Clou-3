@@ -213,8 +213,6 @@ static func get_folder_for_kind(floor: Node3D, kind: String) -> Node3D:
 			return interactables.get_node_or_null("Alarms") as Node3D
 		"vehicle":
 			return interactables.get_node_or_null("Vehicles") as Node3D
-		"prop":
-			return interactables.get_node_or_null("Props") as Node3D
 		_:
 			return interactables
 
@@ -346,14 +344,68 @@ static func _create_loot(model_path: String) -> Node3D:
 	loot.add_to_group("Interactable")
 
 	if not model_path.is_empty():
-		var loot_model := load(model_path) as PackedScene
-		if loot_model != null:
-			loot.set("loot_mesh", loot_model)
-			# _setup_loot needs a SceneTree for its Area3D setup; the caller
-			# adds this instance to the editor root temporarily before placement.
-			loot.set_meta("level_editor_needs_loot_setup", true)
+		var model := _create_model_node(model_path)
+		if model != null:
+			model.name = "Visual"
+			loot.add_child(model)
 
 	return loot
+
+
+static func setup_loot_after_placement(loot: Node3D, scene_owner: Node) -> void:
+	var visual := loot.get_node_or_null("Visual") as Node3D
+	if visual == null:
+		return
+
+	var local_bounds := _get_visual_bounds(visual)
+	if local_bounds.size == Vector3.ZERO:
+		return
+
+	var area := Area3D.new()
+	area.name = "Area3D"
+	area.collision_layer = 1
+	area.collision_mask = 1
+
+	var collision := CollisionShape3D.new()
+	collision.name = "CollisionShape3D"
+	var shape := BoxShape3D.new()
+	shape.size = Vector3(
+		maxf(local_bounds.size.x, 0.05),
+		maxf(local_bounds.size.y, 0.05),
+		maxf(local_bounds.size.z, 0.05)
+	)
+	collision.shape = shape
+	collision.position = local_bounds.get_center()
+	area.add_child(collision)
+	loot.add_child(area)
+
+	var mouse_entered := Callable(loot, "_on_area_3d_mouse_entered")
+	var mouse_exited := Callable(loot, "_on_area_3d_mouse_exited")
+	if not area.mouse_entered.is_connected(mouse_entered):
+		area.mouse_entered.connect(mouse_entered)
+	if not area.mouse_exited.is_connected(mouse_exited):
+		area.mouse_exited.connect(mouse_exited)
+
+	loot.set("area", area)
+	_assign_owner_recursive(area, scene_owner)
+
+
+static func _get_visual_bounds(root: Node3D) -> AABB:
+	var result := AABB()
+	var has_bounds := false
+	var stack: Array[Node] = [root]
+
+	while not stack.is_empty():
+		var node := stack.pop_back()
+		if node is MeshInstance3D and node.mesh != null:
+			var mesh_bounds := (node as MeshInstance3D).transform * (node as MeshInstance3D).mesh.get_aabb()
+			result = mesh_bounds if not has_bounds else result.merge(mesh_bounds)
+			has_bounds = true
+
+		for child in node.get_children():
+			stack.append(child)
+
+	return result if has_bounds else AABB()
 
 
 static func _create_vehicle(model_path: String) -> Node3D:
@@ -438,6 +490,8 @@ static func _configure_interactable(root: Node3D, kind: String, path: String) ->
 	if kind == "window":
 		root.set("object_type", 1)
 		root.set("object_material", 2)
+		root.set("lock_type", 0)
+		root.set("is_breakable", true)
 	elif kind in ["door", "gate"]:
 		root.set("object_type", 0)
 		root.set("object_material", _guess_material(path))
