@@ -11,56 +11,65 @@ var _status: Label
 
 func _enter_tree() -> void:
 	_build_dock()
-	add_control_to_bottom_panel(_dock, "Clou! Mission Tools")
+	add_dock(_dock)
+	_dock.make_visible()
 
 
 func _exit_tree() -> void:
-	remove_control_from_bottom_panel(_dock)
-	_dock.queue_free()
+	if is_instance_valid(_dock):
+		remove_dock(_dock)
+		_dock.queue_free()
+		_dock = null
 
 
 func _build_dock() -> void:
-	_dock = VBoxContainer.new()
-	_dock.custom_minimum_size = Vector2(220.0, 0.0)
+	_dock = EditorDock.new()
+	_dock.title = "Clou! Mission Tools"
+	_dock.default_slot = EditorDock.DOCK_SLOT_BOTTOM
+	_dock.available_layouts = EditorDock.DOCK_LAYOUT_ALL
+
+	var content := VBoxContainer.new()
+	content.custom_minimum_size = Vector2(220.0, 0.0)
+	_dock.add_child(content)
 
 	var title := Label.new()
 	title.text = "MISSION SETUP"
 	title.add_theme_font_size_override("font_size", 16)
-	_dock.add_child(title)
+	content.add_child(title)
 
 	var description := Label.new()
 	description.text = "Tools for the currently edited mission scene."
 	description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	description.add_theme_color_override("font_color", Color(0.7, 0.7, 0.7))
-	_dock.add_child(description)
+	content.add_child(description)
 
-	_dock.add_child(HSeparator.new())
+	content.add_child(HSeparator.new())
 
 	var prepare_button := Button.new()
 	prepare_button.text = "Prepare Mission Structure"
 	prepare_button.tooltip_text = "Add missing Outside/Inside branches, Floor0 and standard folders."
 	prepare_button.pressed.connect(_prepare_mission_structure)
-	_dock.add_child(prepare_button)
+	content.add_child(prepare_button)
 
 	var floor_button := Button.new()
 	floor_button.text = "Add Inside Floor"
 	floor_button.tooltip_text = "Create the next numbered floor under Inside."
 	floor_button.pressed.connect(_add_inside_floor)
-	_dock.add_child(floor_button)
+	content.add_child(floor_button)
 
 	var collider_button := Button.new()
 	collider_button.text = "Generate MultiMesh Colliders"
 	collider_button.tooltip_text = "Run the existing MultiMesh collider generator on the edited scene."
 	collider_button.pressed.connect(_generate_multimesh_colliders)
-	_dock.add_child(collider_button)
+	content.add_child(collider_button)
 
-	_dock.add_child(HSeparator.new())
+	content.add_child(HSeparator.new())
 
 	_status = Label.new()
 	_status.text = "Select a mission root in the Scene tree."
 	_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_status.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_dock.add_child(_status)
+	content.add_child(_status)
 
 
 func _prepare_mission_structure() -> void:
