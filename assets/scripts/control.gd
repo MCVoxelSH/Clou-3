@@ -1987,7 +1987,40 @@ func _on_quit_mission_confirmation_dialog_confirmed_button_up():
 func _on_quit_mission_confirmation_dialog_canceled_button_up():
 	quit_plan()
 	
+func _build_current_plan_snapshot(plan_name: String) -> Dictionary:
+	var crew_paths: Array[String] = []
+	var crew_source: Array = Global.crew if Global.crew.size() >= 4 else Global.pre_heist_crew_slots
+	var tool_source: Array = Global.crew_tools if Global.crew_tools.size() >= 4 else Global.pre_heist_crew_tool_slots
+
+	for slot in range(4):
+		var character_data: CharacterData = crew_source[slot] if slot < crew_source.size() else null
+		crew_paths.append(character_data.resource_path if character_data != null else "")
+
+	return {
+		"format_version": PlanStorageScript.PLAN_FORMAT_VERSION,
+		"plan_name": plan_name,
+		"mission_target_path": str(burglary_target),
+		"custom_mission_scene_path": Global.custom_mission_scene_path,
+		"custom_mission_node_name": Global.custom_mission_node_name,
+		"vehicle_data_path": Global.selected_vehicle_data_path,
+		"crew_resource_paths": crew_paths,
+		"crew_tool_slots": tool_source.duplicate(true)
+	}
+
+
 func _on_save_plan_button_up() -> void:
+	var plan_id := Global.current_plan_id
+	if plan_id.is_empty():
+		var timestamp := Time.get_datetime_string_from_system().replace(":", "_")
+		plan_id = PlanStorageScript.sanitize_plan_id("Plan_" + timestamp + "_" + str(Time.get_ticks_msec()))
+		Global.current_plan_id = plan_id
+
+	var plan_path := PlanStorageScript.PLAN_DIRECTORY.path_join(plan_id + ".json")
+	var plan_data := _build_current_plan_snapshot(plan_id)
+	var plan_save_error := PlanStorageScript.save_plan_file(plan_path, plan_data)
+	if plan_save_error != OK:
+		push_error("Could not save plan metadata: " + error_string(plan_save_error))
+
 	recording = false
 	schedule_replay_save = true
 	RenderingServer.render_loop_enabled = false
