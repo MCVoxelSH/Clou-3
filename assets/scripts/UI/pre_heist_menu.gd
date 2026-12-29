@@ -879,7 +879,7 @@ func _build_footer(parent: VBoxContainer) -> void:
 	cancel_button.pressed.connect(_abort_plan)
 	footer.add_child(cancel_button)
 
-	_casing_button = _make_button("◎  CASE TARGET", 42, PANEL_ALT, GOLD_DARK)
+	_casing_button = _make_button("CASE TARGET", 42, PANEL_ALT, GOLD_DARK)
 	_casing_button.custom_minimum_size.x = 155
 	_casing_button.pressed.connect(_start_mission.bind(true))
 	footer.add_child(_casing_button)
@@ -3369,6 +3369,8 @@ func _start_mission(casing_mode: bool = false) -> void:
 	Global.casing_mode = casing_mode
 	Global.execute_plan = false
 	Global.load_replay = false
+	if(casing_mode):
+		Global.musicProgress = _pre_heist_music_player.get_playback_position()
 
 	for slot in range(CREW_SIZE):
 		var burglar := mission.get_node_or_null("Burglar%d" % (slot + 1))

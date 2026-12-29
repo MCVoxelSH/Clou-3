@@ -108,6 +108,7 @@ var _replay_step_accumulator := 0.0
 var object_parent_node:String = ""
 
 var object_durability = 10000
+var hearing_base_line  := 75000.0
 
 var noise_threshold = 500.0
 #current loudest sound made by burglar
@@ -2043,6 +2044,7 @@ func _initialize_casing_mode() -> void:
 	pause_animations()
 	audio_player.stop()
 	$GUI.visible = false
+	play_music("res://assets/Clou original files/Audio/Music/Track11.ogg")
 
 	# Die Einbrecher werden für die Übersicht ausgeblendet und ihre Simulation pausiert.
 	for actor in get_tree().get_nodes_in_group("Actor"):
@@ -2139,12 +2141,12 @@ func _create_casing_mode_ui() -> void:
 	layout.add_child(buttons)
 
 	var previous_button := Button.new()
-	previous_button.text = "◀ PREVIOUS"
+	previous_button.text = "< PREVIOUS"
 	previous_button.pressed.connect(_select_previous_casing_object)
 	buttons.add_child(previous_button)
 
 	var next_button := Button.new()
-	next_button.text = "NEXT ▶"
+	next_button.text = "NEXT >"
 	next_button.pressed.connect(_select_next_casing_object)
 	buttons.add_child(next_button)
 
@@ -3193,7 +3195,7 @@ func replay_backwards(actor:Node3D):
 								for listener in _replay_noise_listener_nodes:
 									if not listener.is_in_group("Actor") and (listener.damage == object_durability or listener.is_off):
 										continue
-									var loudness = (10000.0/((listener.global_position.distance_to(object.global_position))* (1.0/listener.hearing)))* (tool.loudness[object.object_material]/100.0)
+									var loudness = (hearing_base_line/((listener.global_position.distance_to(object.global_position))* (1.0/listener.hearing)))* (tool.loudness[object.object_material]/100.0)
 									if(loudness > max_loudness):
 										max_loudness = loudness
 										guard_that_hears_the_most = listener				
@@ -3539,7 +3541,7 @@ func replay_forwards(actor:Node3D):
 								for listener in _replay_noise_listener_nodes:
 									if not listener.is_in_group("Actor") and (listener.damage == object_durability or listener.is_off):
 										continue
-									var loudness = (10000.0/((listener.global_position.distance_to(object.global_position))* (1.0/listener.hearing)))* (tool.loudness[object.object_material]/100.0)
+									var loudness = (hearing_base_line/((listener.global_position.distance_to(object.global_position))* (1.0/listener.hearing)))* (tool.loudness[object.object_material]/100.0)
 									if(loudness > max_loudness):
 										max_loudness = loudness
 										guard_that_hears_the_most = listener	
