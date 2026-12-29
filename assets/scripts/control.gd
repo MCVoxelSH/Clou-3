@@ -2218,6 +2218,46 @@ func _select_next_casing_object() -> void:
 	_select_casing_object(_casing_selected_index + 1)
 
 
+func _find_casing_interactable_from_node(node: Node) -> Node3D:
+	var current := node
+	while current != null:
+		if current is Node3D and current.is_in_group("Interactable"):
+			return current as Node3D
+		if current == burglary_target_node:
+			break
+		current = current.get_parent()
+
+	return null
+
+
+func _select_casing_object_at_screen_position(screen_position: Vector2) -> void:
+	if not is_instance_valid(_casing_camera) or _casing_interactables.is_empty():
+		return
+
+	var ray_origin := _casing_camera.project_ray_origin(screen_position)
+	var ray_end := ray_origin + _casing_camera.project_ray_normal(screen_position) * _casing_camera.far
+	var query := PhysicsRayQueryParameters3D.create(ray_origin, ray_end)
+	query.collision_mask = 0xFFFFFFFF
+	query.collide_with_bodies = true
+	query.collide_with_areas = true
+
+	var result := get_world_3d().direct_space_state.intersect_ray(query)
+	if result.is_empty():
+		return
+
+	var collider := result.get("collider") as Node
+	if collider == null:
+		return
+
+	var selected := _find_casing_interactable_from_node(collider)
+	if selected == null:
+		return
+
+	var selected_index := _casing_interactables.find(selected)
+	if selected_index >= 0:
+		_select_casing_object(selected_index)
+
+
 func _select_casing_object(index: int) -> void:
 	if _casing_interactables.is_empty():
 		return
@@ -2404,6 +2444,10 @@ func _clear_casing_link_highlights() -> void:
 
 func _handle_casing_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo:
+		var viewport := get_viewport()
+		if is_instance_valid(viewport):
+			viewport.set_input_as_handled()
+
 		match event.keycode:
 			KEY_LEFT:
 				_select_previous_casing_object()
@@ -2414,12 +2458,19 @@ func _handle_casing_input(event: InputEvent) -> void:
 			KEY_T:
 				_casing_link_button.button_pressed = not _casing_link_button.button_pressed
 			KEY_ESCAPE:
+				# Consume the event before leaving Casing Mode. The scene can
+				# change immediately, making get_viewport() unavailable afterwards.
 				_exit_casing_mode()
-		get_viewport().set_input_as_handled()
 		return
 
 	if event is InputEventMouseButton and event.pressed:
-		if event.button_index == MOUSE_BUTTON_WHEEL_UP:
+		var viewport := get_viewport()
+		if is_instance_valid(viewport):
+			viewport.set_input_as_handled()
+
+		if event.button_index == MOUSE_BUTTON_LEFT:
+			_select_casing_object_at_screen_position(event.position)
+		elif event.button_index == MOUSE_BUTTON_WHEEL_UP:
 			_casing_camera_distance = maxf(_casing_camera_distance - 2.5, 5.0)
 		elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
 			_casing_camera_distance = minf(_casing_camera_distance + 2.5, 140.0)
@@ -2427,7 +2478,6 @@ func _handle_casing_input(event: InputEvent) -> void:
 			_select_previous_casing_object()
 		elif event.button_index == MOUSE_BUTTON_WHEEL_RIGHT:
 			_select_next_casing_object()
-		get_viewport().set_input_as_handled()
 		return
 
 	if event is InputEventMouseMotion:
@@ -2439,7 +2489,9 @@ func _handle_casing_input(event: InputEvent) -> void:
 				deg_to_rad(10.0),
 				deg_to_rad(78.0)
 			)
-			get_viewport().set_input_as_handled()
+			var viewport := get_viewport()
+			if is_instance_valid(viewport):
+				viewport.set_input_as_handled()
 
 
 func _update_casing_camera(delta: float) -> void:
