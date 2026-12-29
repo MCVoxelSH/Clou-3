@@ -751,7 +751,6 @@ func _create_placement_preview() -> void:
 	var placement_kind := _selected_placement_kind()
 	var resolved_kind := String(entry.get("kind", "prop")) if placement_kind == "auto" else placement_kind
 	var preview_node: Node3D
-	var destination: Node3D
 
 	if resolved_kind == "getaway_vehicle":
 		var packed := load(String(entry.get("path", ""))) as PackedScene
@@ -759,7 +758,6 @@ func _create_placement_preview() -> void:
 			_set_status("Could not load the custom getaway vehicle preview.")
 			return
 		preview_node = packed.instantiate() as Node3D
-		destination = _building_root
 		if preview_node != null:
 			preview_node.scale = Vector3.ONE * float(_getaway_vehicle_scale_spin.value)
 	else:
@@ -767,9 +765,6 @@ func _create_placement_preview() -> void:
 		if floor_node == null:
 			_set_status("The selected floor does not exist.")
 			return
-		destination = Builder.get_folder_for_kind(floor_node, resolved_kind)
-		if destination == null:
-			destination = floor_node
 		preview_node = Builder.create_placed_node(
 			entry, placement_kind, _is_inside, Vector3.ZERO, _building_root
 		)
@@ -781,7 +776,8 @@ func _create_placement_preview() -> void:
 	_prepare_placement_preview(preview_node)
 	preview_node.name = "__PlacementPreview"
 	preview_node.remove_from_group("LevelEditorPlacedObject")
-	destination.add_child(preview_node)
+	# The ghost is an editor helper, never a child of the mission being packed.
+	add_child(preview_node)
 	preview_node.owner = null
 	_set_preview_owner_null(preview_node)
 	_placement_preview = preview_node
@@ -1353,6 +1349,7 @@ func _on_asset_selected(selected_row: int) -> void:
 
 	_selected_asset_index = int(_asset_option.get_item_metadata(selected_row))
 	_selected_instance = null
+	_update_inspector()
 	_placement_mode = true
 	_marker_placement_mode = false
 	_set_transform_mode(TransformMode.MOVE)
@@ -1372,6 +1369,9 @@ func _activate_select_mode() -> void:
 	_select_tool_active = true
 	_placement_mode = false
 	_marker_placement_mode = false
+	_selected_asset_index = -1
+	if is_instance_valid(_asset_option):
+		_asset_option.select(-1)
 	_clear_placement_preview()
 	if is_instance_valid(_select_mode_button):
 		_select_mode_button.button_pressed = true
@@ -1384,8 +1384,11 @@ func _begin_marker_placement() -> void:
 		return
 
 	_marker_placement_mode = true
+	_select_tool_active = true
 	_placement_mode = false
 	_clear_placement_preview()
+	if is_instance_valid(_select_mode_button):
+		_select_mode_button.button_pressed = true
 	_update_transform_gizmo()
 	_place_marker_button.text = "CLICK TO PLACE MARKER..."
 	_set_status("Click in the 3D view to move " + _spawn_marker_option.get_item_text(_spawn_marker_option.selected) + ".")
@@ -1749,20 +1752,6 @@ func _unhandled_input(event: InputEvent) -> void:
 				_camera_target += horizontal_right * -event.relative.x * _camera_distance * 0.0015
 				_update_camera()
 			get_viewport().set_input_as_handled()
-		elif Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_A) or Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_D):
-			var movement := Vector3.ZERO
-			if Input.is_key_pressed(KEY_W):
-				movement -= _camera.global_basis.z
-			if Input.is_key_pressed(KEY_S):
-				movement += _camera.global_basis.z
-			if Input.is_key_pressed(KEY_A):
-				movement -= _camera.global_basis.x
-			if Input.is_key_pressed(KEY_D):
-				movement += _camera.global_basis.x
-			if movement.length_squared() > 0.0:
-				movement.y = 0.0
-				_camera_target += movement.normalized() * 0.12
-				_update_camera()
 
 	if event is InputEventKey and event.pressed and not event.echo:
 		if event.keycode == KEY_ESCAPE:
