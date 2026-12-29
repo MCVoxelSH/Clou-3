@@ -139,7 +139,7 @@ func _generate_multimesh_colliders() -> void:
 
 	var generator := ColliderGenerator.new()
 	if generator == null or not generator.has_method("generate_for_root"):
-		_set_status("Could not create the MultiMesh collider generator.")
+		_set_status("Could not create the mesh collider generator.")
 		return
 
 	var result: Dictionary = generator.call("generate_for_root", mission_root)
