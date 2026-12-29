@@ -154,6 +154,7 @@ var _tool_inventory_slide_open := false
 var _selection_overlay: ColorRect
 var _selection_panel: PanelContainer
 var _tooltip: CanvasLayer
+var _pre_heist_music_player: AudioStreamPlayer
 var _music_mute_button: Button
 var _vehicle_preview_data: VehicleData
 var _hovered_inventory_preview: Node3D
