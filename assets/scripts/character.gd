@@ -874,12 +874,16 @@ func set_target_position(target_position: Vector3, record: bool):
 		if(show_path):
 			_nav_path_line.draw_path(path)
 
-func _center_door_crossings(path: PackedVector3Array) -> PackedVector3Array:
+func _center_door_crossings(
+	path: PackedVector3Array,
+	ignored_door: Node3D = null
+) -> PackedVector3Array:
 	if path.size() < 2:
 		return path
 
 	var centered_path := PackedVector3Array()
 	centered_path.append(path[0])
+	var navigation_map := get_world_3d().get_navigation_map()
 	var space_state := get_world_3d().direct_space_state
 
 	for segment_index in range(path.size() - 1):
@@ -887,11 +891,13 @@ func _center_door_crossings(path: PackedVector3Array) -> PackedVector3Array:
 		var cursor: Vector3 = path[segment_index]
 		var excluded_rids: Array[RID] = []
 
-		# Other burglars must not hide a door behind their interaction areas.
+		# Other burglars and the door we just exited must not hide another door.
 		for actor in get_tree().get_nodes_in_group("Actor"):
 			var actor_area := actor.get("burglar_area") as CollisionObject3D
 			if actor_area != null:
 				excluded_rids.append(actor_area.get_rid())
+		if is_instance_valid(ignored_door):
+			_exclude_collision_children(ignored_door, excluded_rids)
 
 		# A single straight navigation segment can pass through more than one door.
 		for crossing_attempt in range(8):
@@ -902,6 +908,8 @@ func _center_door_crossings(path: PackedVector3Array) -> PackedVector3Array:
 			var direction := remaining.normalized()
 			var query := PhysicsRayQueryParameters3D.create(cursor, segment_end)
 			query.collide_with_areas = true
+			# Door collision shapes in the supplied scenes use physics layer 2.
+			query.collision_mask = 2
 			query.exclude = excluded_rids
 			var hit := space_state.intersect_ray(query)
 			if hit.is_empty():
@@ -911,8 +919,7 @@ func _center_door_crossings(path: PackedVector3Array) -> PackedVector3Array:
 			if door == null:
 				break
 
-			# Exclude every collider belonging to this door so another door farther
-			# along the same segment can still be found.
+			# Exclude every collider belonging to this door for the rest of this segment.
 			_exclude_collision_children(door, excluded_rids)
 
 			var interaction_point: Vector3 = door.get("interaction_point")
@@ -947,10 +954,8 @@ func _center_door_crossings(path: PackedVector3Array) -> PackedVector3Array:
 			var crossing_center := door.global_position
 			crossing_center.y = lerpf(cursor.y, segment_end.y, crossing_fraction)
 
-			# The interaction point defines the door's front side and the distance
-			# at which the burglar should approach it.
-			var interaction_offset: Vector3 = door.get("interaction_point")
-			interaction_offset = (door.global_transform.basis * interaction_offset).normalized()
+			# Use the horizontal interaction-point direction as the exact offset.
+			var interaction_offset: Vector3 = door.global_transform.basis * interaction_point
 			interaction_offset.y = 0.0
 			if interaction_offset.length_squared() < 0.0001:
 				interaction_offset = door.global_transform.basis.z
@@ -958,6 +963,7 @@ func _center_door_crossings(path: PackedVector3Array) -> PackedVector3Array:
 			if interaction_offset.length_squared() < 0.0001:
 				cursor = hit["position"] + direction * 0.05
 				continue
+			interaction_offset = interaction_offset.normalized()
 
 			var entry_position: Vector3
 			var exit_position: Vector3
@@ -983,7 +989,31 @@ func _center_door_crossings(path: PackedVector3Array) -> PackedVector3Array:
 				"used": false
 			})
 
-			# Continue searching beyond this door for further crossings on this segment.
+			# Rebuild the remaining route from beyond the exit point.
+			# The old navigation route may bend back toward the door.
+			var exit_direction := (exit_position - crossing_center).normalized()
+			var new_start := exit_position + exit_direction * 0.05
+			var destination: Vector3 = path[path.size() - 1]
+			var remaining_path: PackedVector3Array = NavigationServer3D.map_get_path(
+				navigation_map,
+				new_start,
+				destination,
+				true
+			)
+
+			if not remaining_path.is_empty():
+				var rebuilt_path := _center_door_crossings(remaining_path, door)
+				for point_index in range(1, rebuilt_path.size()):
+					var rebuilt_point: Vector3 = rebuilt_path[point_index]
+					if centered_path[centered_path.size() - 1].distance_squared_to(rebuilt_point) > 0.0001:
+						centered_path.append(rebuilt_point)
+				if rebuilt_path.size() == 1:
+					var only_point: Vector3 = rebuilt_path[0]
+					if centered_path[centered_path.size() - 1].distance_squared_to(only_point) > 0.0001:
+						centered_path.append(only_point)
+				return centered_path
+
+			# If navigation cannot produce a new route, keep the known valid remainder.
 			cursor = exit_position + direction * 0.05
 
 		if centered_path[centered_path.size() - 1].distance_squared_to(segment_end) > 0.0001:
@@ -1004,27 +1034,13 @@ func _is_door_path_point(position: Vector3) -> bool:
 	return false
 
 
-func _get_door_crossing_replay_path(from_position: Vector3, to_position: Vector3) -> String:
-	if from_position.is_equal_approx(to_position):
-		return ""
-
-	var segment := to_position - from_position
-	var segment_length_squared := segment.length_squared()
-	if segment_length_squared < 0.0001:
-		return ""
-
+func _get_door_crossing_replay_path(_from_position: Vector3, to_position: Vector3) -> String:
 	for crossing in _door_crossing_replay_checks:
 		if crossing["used"]:
 			continue
 
-		var approach_position: Vector3 = crossing["entry_position"]
-		var closest_fraction := clampf(
-			(approach_position - from_position).dot(segment) / segment_length_squared,
-			0.0,
-			1.0
-		)
-		var closest_position := from_position + segment * closest_fraction
-		if closest_position.distance_squared_to(approach_position) > 0.25:
+		var entry_position: Vector3 = crossing["entry_position"]
+		if to_position.distance_squared_to(entry_position) > 0.0001:
 			continue
 
 		crossing["used"] = true
