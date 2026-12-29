@@ -940,7 +940,7 @@ func _clear_custom_getaway_vehicle() -> void:
 	_getaway_vehicle_capacity_spin.value = 0.0
 	var spawn_marker := _building_root.get_node_or_null("MissionStart/GetawayVehicleSpawn") as Node3D
 	if spawn_marker != null:
-		spawn_marker.position = Vector3(0.0, 0.0, 0.6)
+		spawn_marker.position = Vector3(0.0, 0.0, 1.0)
 	_clear_getaway_vehicle_button.disabled = true
 	_set_status("Removed the custom getaway model. The selected Pre-Heist vehicle model will be used.")
 
