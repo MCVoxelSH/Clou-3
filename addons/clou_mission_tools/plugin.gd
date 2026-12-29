@@ -152,7 +152,7 @@ func _generate_multimesh_colliders() -> void:
 		_set_status("No MeshInstance3D or MultiMeshInstance3D nodes found under this mission. Check the selected mission root.")
 	else:
 		_set_status(
-			"Found %d mesh nodes. Created %d colliders, skipped %d existing groups, %d groups had no triangle geometry. See Output for details."
+			"Found %d mesh nodes. Created %d colliders, skipped %d nodes with existing colliders, %d nodes had no suitable geometry. See Output for details."
 			% [mesh_count, created_count, skipped_count, empty_count]
 		)
 
