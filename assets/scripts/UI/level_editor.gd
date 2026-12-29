@@ -5,6 +5,7 @@ var FPS := 24.0
 
 const Builder = preload("res://assets/scripts/level_editor/level_editor_builder.gd")
 const CollisionBuilder = preload("res://assets/scripts/level_editor/level_editor_collision.gd")
+const CharacterStub = preload("res://assets/scripts/level_editor/level_editor_character_stub.gd")
 
 const CUSTOM_LEVEL_DIRECTORY := "user://custom_missions"
 const CUSTOM_ASSET_DIRECTORY := "user://custom_missions/assets"
@@ -15,7 +16,8 @@ const GRID_SIZE := 0.25
 const MODEL_DIRECTORIES := [
 	"res://Clou2/Clou2_unpack_new_textures/models",
 	"res://Clou2/Custom",
-	"res://assets/Meshes/Custom"
+	"res://assets/Meshes/Custom",
+	"user://custom_missions/assets"
 ]
 
 const MUSIC_TRACKS := [
@@ -160,6 +162,13 @@ func _create_editor_world() -> void:
 	_camera.fov = 55.0
 	add_child(_camera)
 
+	# The original guard script reads Control/Burglar1.starting_floor in _ready().
+	# The editor supplies this tiny stub without creating a playable burglar.
+	var burglar_stub := Node3D.new()
+	burglar_stub.name = "Burglar1"
+	burglar_stub.set_script(CharacterStub)
+	add_child(burglar_stub)
+
 	var ground := StaticBody3D.new()
 	ground.name = "EditorGround"
 	ground.collision_layer = 1
@@ -224,11 +233,12 @@ func _create_editor_world() -> void:
 
 func _new_level() -> void:
 	if is_instance_valid(_building_root):
-		_building_root.queue_free()
+		_building_root.free()
 
 	_building_root = Builder.create_level("New Heist")
 	_editor_navigation_region.add_child(_building_root)
 	_assign_unowned_owners(_building_root)
+	_set_editor_actor_processing(_building_root, false)
 	_saved_scene_path = ""
 	_selected_instance = null
 	_camera_target = Vector3.ZERO
@@ -723,12 +733,16 @@ func _place_selected_at(position: Vector3) -> void:
 		_set_status("The selected model could not be instantiated.")
 		return
 
+	if resolved_kind == "guard":
+		instance.process_mode = Node.PROCESS_MODE_DISABLED
+
 	destination.add_child(instance)
 	instance.owner = _building_root
 	if resolved_kind == "loot":
 		Builder.setup_loot_after_placement(instance, _building_root)
 	_assign_unowned_owners(instance)
 	_set_editor_mouse_pickable(instance, false)
+	_set_editor_actor_processing(instance, false)
 	_selected_instance = instance
 	_placement_mode = false
 	_place_button.text = "PLACE SELECTED"
@@ -1210,16 +1224,17 @@ func _write_scene_file(path: String) -> void:
 	_bake_navigation()
 	_assign_unowned_owners(_building_root)
 	_set_editor_mouse_pickable(_building_root, true)
+	_set_editor_actor_processing(_building_root, true)
 
 	var packed := PackedScene.new()
 	var pack_error := packed.pack(_building_root)
+	_set_editor_mouse_pickable(_building_root, false)
+	_set_editor_actor_processing(_building_root, false)
 	if pack_error != OK:
-		_set_editor_mouse_pickable(_building_root, false)
 		_set_status("Could not pack the mission scene: " + error_string(pack_error))
 		return
 
 	var save_error := ResourceSaver.save(packed, path)
-	_set_editor_mouse_pickable(_building_root, false)
 	if save_error != OK:
 		_set_status("Could not save mission: " + error_string(save_error))
 		return
@@ -1253,6 +1268,7 @@ func _on_open_path_selected(path: String) -> void:
 	_editor_navigation_region.add_child(_building_root)
 	_assign_unowned_owners(_building_root)
 	_set_editor_mouse_pickable(_building_root, false)
+	_set_editor_actor_processing(_building_root, false)
 	_saved_scene_path = path
 	_selected_instance = null
 
@@ -1304,8 +1320,14 @@ func _on_import_path_selected(path: String) -> void:
 		return
 
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(CUSTOM_ASSET_DIRECTORY))
-	var output_name := _sanitize_file_name(path.get_file().get_basename()) + ".tscn"
+	var base_name := _sanitize_file_name(path.get_file().get_basename())
+	var output_name := base_name + ".tscn"
 	var output_path := CUSTOM_ASSET_DIRECTORY.path_join(output_name)
+	var duplicate_index := 2
+	while FileAccess.file_exists(output_path):
+		output_name = "%s_%d.tscn" % [base_name, duplicate_index]
+		output_path = CUSTOM_ASSET_DIRECTORY.path_join(output_name)
+		duplicate_index += 1
 
 	var imported_scene := PackedScene.new()
 	_assign_scene_owners(imported_root, imported_root)
@@ -1352,6 +1374,13 @@ func _set_editor_mouse_pickable(node: Node, enabled: bool) -> void:
 		(node as CollisionObject3D).input_ray_pickable = enabled
 	for child in node.get_children():
 		_set_editor_mouse_pickable(child, enabled)
+
+
+func _set_editor_actor_processing(node: Node, enabled: bool) -> void:
+	if node.is_in_group("Actor"):
+		node.process_mode = Node.PROCESS_MODE_INHERIT if enabled else Node.PROCESS_MODE_DISABLED
+	for child in node.get_children():
+		_set_editor_actor_processing(child, enabled)
 
 
 func _assign_scene_owners(node: Node, owner_node: Node) -> void:
