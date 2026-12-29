@@ -511,7 +511,15 @@ func set_target_position(target_position: Vector3, record: bool):
 				comparision_position.y = mesh_root.global_position.y
 				
 			#if(!is_zoomed_onto_object):
-			if(mesh_root.global_position.distance_squared_to(comparision_position)>2 && !is_zoomed_onto_object):
+			var depositing_item_in_car := (
+				control.highlighted_object != null
+				and control.highlighted_object.object_type == 6
+				and control.selected_tool != null
+			)
+			if(
+				(mesh_root.global_position.distance_squared_to(comparision_position) > 2 or depositing_item_in_car)
+				and !is_zoomed_onto_object
+			):
 			
 				var first_vec = true
 				for v in path:
@@ -620,13 +628,33 @@ func set_target_position(target_position: Vector3, record: bool):
 				if(selected_interaction == 1):		
 					#if is car
 					if(control.highlighted_object.object_type == 6):
+						if control.selected_tool != null:
+							# Carrying an item changes the car interaction from entering
+							# the vehicle to placing that item in its cargo storage.
+							var drop_position := mesh_root.global_position
+							if not replay.is_empty() and typeof(replay.back()[1]) == TYPE_VECTOR3:
+								drop_position = replay.back()[1]
+							for j in range(pickup_time):
+								parts.clear()
+								parts.append(-1)
+								parts.append(drop_position)
+								if j < pickup_time - 1:
+									parts.append("droplootstart")
+								else:
+									parts.append("droplootend")
+								parts.append(true)
+								parts.append(control.selected_tool.replay_id)
+								parts.append(str(control.highlighted_object.get_path()))
+								replay.append(parts.duplicate())
+								ticks_at_position += 1
+						else:
 							parts.clear()
 							parts.append(-1)
 							parts.append(control.highlighted_object.global_position)
 							parts.append("moveinsidecar")
 							parts.append(str(control.highlighted_object.get_path()))
 							replay.append(parts.duplicate())
-							ticks_at_position+= 1
+							ticks_at_position += 1
 							
 					
 					#if is loot or tool
