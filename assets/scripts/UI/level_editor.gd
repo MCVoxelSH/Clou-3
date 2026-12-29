@@ -106,6 +106,9 @@ var _music_option: OptionButton
 
 var _area_option: OptionButton
 var _floor_option: OptionButton
+var _spawn_marker_option: OptionButton
+var _place_marker_button: Button
+var _marker_placement_mode := false
 var _category_option: OptionButton
 var _placement_kind_option: OptionButton
 var _asset_search: LineEdit
@@ -392,6 +395,32 @@ func _build_interface() -> void:
 	remove_floor_button.custom_minimum_size.x = 34.0
 	remove_floor_button.pressed.connect(_remove_floor)
 	floor_row.add_child(remove_floor_button)
+
+	left_layout.add_child(_make_divider())
+	left_layout.add_child(_make_label("MISSION MARKERS", 12, Color(0.94, 0.78, 0.36)))
+
+	_spawn_marker_option = OptionButton.new()
+	for marker_name in [
+		"Burglar 1 Spawn",
+		"Burglar 2 Spawn",
+		"Burglar 3 Spawn",
+		"Burglar 4 Spawn",
+		"Getaway Vehicle Spawn",
+		"Mission Center"
+	]:
+		_spawn_marker_option.add_item(marker_name)
+	_spawn_marker_option.select(0)
+	left_layout.add_child(_spawn_marker_option)
+
+	_place_marker_button = _make_button("MOVE SELECTED MARKER", 34)
+	_place_marker_button.pressed.connect(_begin_marker_placement)
+	left_layout.add_child(_place_marker_button)
+
+	left_layout.add_child(_make_label(
+		"Burglar markers inherit the selected Inside/Outside area and Floor.",
+		9,
+		Color(0.66, 0.65, 0.59)
+	))
 
 	var snap_row := HBoxContainer.new()
 	left_layout.add_child(snap_row)
@@ -836,6 +865,51 @@ func _begin_placement() -> void:
 	_set_status("Click in the 3D view to place the selected model. Right-click or Escape cancels.")
 
 
+func _begin_marker_placement() -> void:
+	if _spawn_marker_option.selected < 0:
+		return
+
+	_marker_placement_mode = true
+	_place_marker_button.text = "CLICK TO PLACE MARKER..."
+	_set_status("Click in the 3D view to move " + _spawn_marker_option.get_item_text(_spawn_marker_option.selected) + ".")
+
+
+func _get_selected_spawn_marker() -> Marker3D:
+	if _spawn_marker_option == null or _spawn_marker_option.selected < 0:
+		return null
+
+	match _spawn_marker_option.selected:
+		0:
+			return _building_root.get_node_or_null("MissionStart/BurglarSpawns/Burglar1Spawn") as Marker3D
+		1:
+			return _building_root.get_node_or_null("MissionStart/BurglarSpawns/Burglar2Spawn") as Marker3D
+		2:
+			return _building_root.get_node_or_null("MissionStart/BurglarSpawns/Burglar3Spawn") as Marker3D
+		3:
+			return _building_root.get_node_or_null("MissionStart/BurglarSpawns/Burglar4Spawn") as Marker3D
+		4:
+			return _building_root.get_node_or_null("MissionStart/GetawayVehicleSpawn") as Marker3D
+		5:
+			return _building_root.get_node_or_null("MissionCenter/Marker3D") as Marker3D
+	return null
+
+
+func _place_selected_marker_at(world_position: Vector3) -> void:
+	var marker := _get_selected_spawn_marker()
+	if marker == null:
+		_set_status("The selected mission marker could not be found.")
+		return
+
+	marker.global_position = world_position
+	if _spawn_marker_option.selected <= 3:
+		marker.set_meta("starting_floor", _current_floor if _is_inside else 0)
+		marker.set_meta("starts_inside", _is_inside)
+
+	_marker_placement_mode = false
+	_place_marker_button.text = "MOVE SELECTED MARKER"
+	_set_status("Moved " + _spawn_marker_option.get_item_text(_spawn_marker_option.selected) + ".")
+
+
 func _place_selected_at(position: Vector3) -> void:
 	if _selected_asset_index < 0 or _selected_asset_index >= _asset_entries.size():
 		return
@@ -883,7 +957,9 @@ func _place_selected_at(position: Vector3) -> void:
 	_set_editor_simulation_processing(instance, false)
 	_selected_instance = instance
 	_placement_mode = false
+	_marker_placement_mode = false
 	_place_button.text = "PLACE SELECTED"
+	_place_marker_button.text = "MOVE SELECTED MARKER"
 	_update_inspector()
 	_set_status("Placed %s in %s/Floor%d." % [instance.name, "Inside" if _is_inside else "Outside", _current_floor])
 
@@ -966,6 +1042,10 @@ func _handle_world_click(mouse_position: Vector2) -> void:
 	if _grid_snap:
 		hit_position.x = snappedf(hit_position.x, GRID_SIZE)
 		hit_position.z = snappedf(hit_position.z, GRID_SIZE)
+
+	if _marker_placement_mode:
+		_place_selected_marker_at(hit_position)
+		return
 
 	if _placement_mode:
 		_place_selected_at(hit_position)
@@ -1078,7 +1158,11 @@ func _unhandled_input(event: InputEvent) -> void:
 
 	if event is InputEventKey and event.pressed and not event.echo:
 		if event.keycode == KEY_ESCAPE:
-			if _placement_mode:
+			if _marker_placement_mode:
+				_marker_placement_mode = false
+				_place_marker_button.text = "MOVE SELECTED MARKER"
+				_set_status("Marker placement cancelled.")
+			elif _placement_mode:
 				_placement_mode = false
 				_place_button.text = "PLACE SELECTED"
 				_set_status("Placement cancelled.")
@@ -1632,6 +1716,10 @@ func _on_open_path_selected(path: String) -> void:
 	_set_editor_simulation_processing(_building_root, false)
 	_saved_scene_path = path
 	_selected_instance = null
+	_placement_mode = false
+	_marker_placement_mode = false
+	_place_button.text = "PLACE SELECTED"
+	_place_marker_button.text = "MOVE SELECTED MARKER"
 
 	_level_name_edit.text = String(_building_root.get("mission_display_name"))
 	_description_edit.text = String(_building_root.get("mission_description"))
