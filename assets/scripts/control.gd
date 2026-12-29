@@ -397,11 +397,15 @@ func _ready() -> void:
 		play = true
 		Global.musicProgress = 0.0
 		play_music("res://assets/Clou original files/Audio/Music/Track04.ogg")
-	elif Global.load_replay:
-		# Loading a saved plan also needs to resume the replay loop.
-		play = true
 	elif not casing_mode:
 		play_music(str(get_node(burglary_target).music_track.resource_path))
+
+	if Global.load_replay:
+		# A saved replay is loaded into the actors, but remains paused.
+		# The player can inspect, scrub or start it manually.
+		play = false
+		pause = true
+
 	if(play):
 		pause = false
 		
