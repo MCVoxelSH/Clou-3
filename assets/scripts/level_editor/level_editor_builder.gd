@@ -283,6 +283,7 @@ static func create_placed_node(
 		if kind == "switch" and not path.is_empty():
 			_replace_default_switch_visual(instance, path, scene_owner)
 		elif kind == "camera" and not path.is_empty():
+			_remove_default_visual(instance, "cone ohne cone_2695")
 			_attach_visual_model(instance, path, scene_owner, kind)
 		elif kind == "alarm" and not path.is_empty():
 			_remove_default_visual(instance, "Noise Detector")
