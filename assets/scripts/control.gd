@@ -270,6 +270,20 @@ func register_initial_replay_items() -> void:
 func _enter_tree() -> void:
 	# reload_current_scene() restores the packed scene, not the runtime NodePath
 	# selected in the Pre-Heist menu. Apply it before @onready references resolve.
+	if not Global.custom_mission_scene_path.is_empty():
+		var navigation_parent := get_node_or_null("NavigationRegion3D") as Node3D
+		if navigation_parent != null and not navigation_parent.has_node(Global.custom_mission_node_name):
+			var custom_packed := load(Global.custom_mission_scene_path) as PackedScene
+			if custom_packed != null:
+				var custom_root := custom_packed.instantiate() as Node3D
+				if custom_root != null:
+					custom_root.name = Global.custom_mission_node_name
+					navigation_parent.add_child(custom_root)
+				else:
+					push_error("Could not instantiate saved custom mission: " + Global.custom_mission_scene_path)
+			else:
+				push_error("Could not load saved custom mission: " + Global.custom_mission_scene_path)
+
 	if not Global.mission_target_path.is_empty():
 		burglary_target = NodePath(Global.mission_target_path)
 		debug_mode = Global.debug_mode
@@ -302,6 +316,12 @@ func _ready() -> void:
 	register_initial_replay_items()
 
 	burglary_target_node = get_node(burglary_target)
+	if not Global.custom_mission_scene_path.is_empty():
+		var navigation_parent := get_node_or_null("NavigationRegion3D") as NavigationRegion3D
+		if navigation_parent != null:
+			# Die User-Mission wurde nach dem Speichern in die bestehende
+			# NavigationRegion3D eingesetzt; deren NavMesh muss neu gebacken werden.
+			navigation_parent.bake_navigation_mesh(false)
 	_restore_selected_vehicle_data()
 	_initialize_selected_vehicle_load()
 	
