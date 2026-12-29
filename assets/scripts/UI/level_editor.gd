@@ -188,7 +188,7 @@ func _ready() -> void:
 	_refresh_asset_list()
 	_refresh_floor_options()
 	_update_camera()
-	_set_status("Select an asset to enter placement mode. Left-click places copies; Q returns to selection.")
+	_set_status("Select an asset to place copies. Q: Select | W/E/R: Move/Rotate/Scale | RMB: Orbit | MMB: Horizontal pan | Wheel: Zoom.")
 
 
 func _exit_tree() -> void:
