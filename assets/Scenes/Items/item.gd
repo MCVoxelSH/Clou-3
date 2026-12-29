@@ -59,6 +59,8 @@ func _on_area_3d_mouse_entered() -> void:
 			if(c is MeshInstance3D):
 				var count = c.get_surface_override_material_count()
 				for j in range(count):
+					if i >= base_albedos.size() or j >= base_albedos[i].size():
+						continue
 					var mesh_material = c.get_active_material(j).duplicate()
 					
 					# Originalmaterial als Grundlage behalten
@@ -100,6 +102,8 @@ func _on_area_3d_mouse_exited() -> void:
 		if(c is MeshInstance3D):
 			var count = c.get_surface_override_material_count()
 			for j in range(count):
+				if i >= base_albedos.size() or j >= base_albedos[i].size():
+					continue
 				var mesh_material = c.get_active_material(j).duplicate()
 				c.set_surface_override_material(j, mesh_material)
 				mesh_material.albedo_color = base_albedos[i][j]
