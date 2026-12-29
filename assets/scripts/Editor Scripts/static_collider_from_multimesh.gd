@@ -2,17 +2,12 @@
 extends EditorScript
 
 
-# ============================================================
-# Einstellungen
-# ============================================================
-
-# Präfix für die vom Generator angelegten Collider.
 const COLLIDER_NAME := "__GeneratedCollider"
+const FLATNESS_RATIO := 0.02
+const MIN_BOX_THICKNESS := 0.01
+const MAX_CONVEX_HULLS := 16
+const MAX_CONCAVITY := 0.05
 
-
-# ============================================================
-# Einstieg
-# ============================================================
 
 func _run() -> void:
 	generate_for_root(EditorInterface.get_edited_scene_root())
@@ -26,79 +21,33 @@ func generate_for_root(root: Node) -> Dictionary:
 
 	if root == null:
 		printerr("Keine geöffnete Szene oder Mission gefunden.")
-		return {"mesh_nodes": 0, "groups": 0, "created": 0, "skipped": 0, "empty": 0}
+		return _empty_result()
 
 	if not root is Node3D:
 		printerr("Der ausgewählte Missions-Root ist kein Node3D.")
-		return {"mesh_nodes": 0, "groups": 0, "created": 0, "skipped": 0, "empty": 0}
+		return _empty_result()
 
 	var scene_root := root as Node3D
-
-	print("Scene Root: ", scene_root.get_path())
-
-	# --------------------------------------------------------
-	# 1. Meshes und MultiMeshes finden
-	# --------------------------------------------------------
-
 	var mesh_nodes: Array[Node3D] = []
-
-	print("Suche MeshInstance3D und MultiMeshInstance3D ...")
 
 	_collect_mesh_nodes(scene_root, mesh_nodes)
 
+	print("Scene Root: ", scene_root.get_path())
 	print("Gefundene Mesh-Knoten: ", mesh_nodes.size())
 
 	if mesh_nodes.is_empty():
 		print("Keine MeshInstance3D oder MultiMeshInstance3D gefunden.")
-		return {"mesh_nodes": 0, "groups": 0, "created": 0, "skipped": 0, "empty": 0}
-
-	# --------------------------------------------------------
-	# 2. Meshes gruppieren
-	# --------------------------------------------------------
-
-	print("")
-	print("Gruppiere Objekte ...")
-
-	var groups: Dictionary = {}
-
-	for mesh_node in mesh_nodes:
-		var key := _get_group_key(mesh_node)
-
-		if not groups.has(key):
-			groups[key] = []
-
-		groups[key].append(mesh_node)
-
-	print("Erkannte Objektgruppen: ", groups.size())
-
-	# --------------------------------------------------------
-	# 3. Collider erzeugen
-	# --------------------------------------------------------
+		return _empty_result()
 
 	var created_count := 0
 	var skipped_count := 0
 	var empty_count := 0
-	var group_index := 0
 
-	for key in groups:
-		group_index += 1
-
-		var group: Array = groups[key]
-
+	for mesh_node in mesh_nodes:
 		print("")
-		print(
-			"[",
-			group_index,
-			"/",
-			groups.size(),
-			"] Erzeuge Collider: ",
-			key,
-			" (",
-			group.size(),
-			" Mesh-Knoten)"
-		)
+		print("Verarbeite: ", mesh_node.get_path())
 
-		match _create_group_collider(key, group, scene_root):
+		match _create_collider_for_node(mesh_node, scene_root):
 			"created":
 				created_count += 1
 			"skipped":
@@ -111,23 +60,30 @@ func generate_for_root(root: Node) -> Dictionary:
 	print("FERTIG")
 	print("Erstellt: ", created_count)
 	print("Bereits vorhanden: ", skipped_count)
-	print("Ohne Geometrie: ", empty_count)
+	print("Ohne geeignete Geometrie: ", empty_count)
 	print("================================================")
 
-	EditorInterface.mark_scene_as_unsaved()
+	if created_count > 0:
+		EditorInterface.mark_scene_as_unsaved()
 
 	return {
 		"mesh_nodes": mesh_nodes.size(),
-		"groups": groups.size(),
+		"groups": mesh_nodes.size(),
 		"created": created_count,
 		"skipped": skipped_count,
 		"empty": empty_count
 	}
 
 
-# ============================================================
-# Alle MeshInstance3D und MultiMeshInstance3D rekursiv finden
-# ============================================================
+func _empty_result() -> Dictionary:
+	return {
+		"mesh_nodes": 0,
+		"groups": 0,
+		"created": 0,
+		"skipped": 0,
+		"empty": 0
+	}
+
 
 func _collect_mesh_nodes(
 	node: Node,
@@ -141,285 +97,175 @@ func _collect_mesh_nodes(
 		_collect_mesh_nodes(child, result)
 
 
-# ============================================================
-# Gruppen-ID bestimmen
-#
-# Fall A:
-#
-# Nachtkasten_2368_15009
-# ├── pPlaneShape107
-# ├── pPlaneShape108
-# └── pCubeShape12
-#
-# -> Parent wird als Gruppe verwendet.
-#
-#
-# Fall B:
-#
-# SlinkySpider_2672_polySurfaceShape56
-# SlinkySpider_2672_polySurfaceShape57
-#
-# -> gemeinsamer Präfix "SlinkySpider_2672"
-# ============================================================
-
-func _get_group_key(
-	mesh_node: Node3D
-) -> String:
-
-	var parent := mesh_node.get_parent()
-
-	# Wenn mehrere Mesh-Knoten zum selben Objekt-Container gehören,
-	# werden sie gemeinsam zu einem Collider zusammengefasst.
-	if parent != null:
-
-		var sibling_meshes := 0
-
-		for child in parent.get_children():
-			if child is MeshInstance3D or child is MultiMeshInstance3D:
-				sibling_meshes += 1
-
-		if sibling_meshes >= 2:
-			return "PARENT:" + str(parent.get_path())
-
-	# Typische Maya-Shape-Namen zu einem Objekt zusammenfassen.
-	var node_name := mesh_node.name
-
-	for shape_suffix in [
-		"_polySurfaceShape",
-		"_pPlaneShape",
-		"_pCubeShape",
-		"_pCylinderShape"
-	]:
-		var shape_index := node_name.find(shape_suffix)
-		if shape_index >= 0:
-			return "NAME:" + node_name.substr(0, shape_index)
-
-	# Fallback: einzelner Mesh-Knoten als eigene Gruppe.
-	return "NODE:" + str(mesh_node.get_path())
-
-
-# ============================================================
-# Collider für eine komplette Objektgruppe erstellen
-# ============================================================
-# Collider für eine komplette Objektgruppe erstellen
-# ============================================================
-
-func _create_group_collider(
-	group_name: String,
-	group: Array,
+func _create_collider_for_node(
+	mesh_node: Node3D,
 	scene_root: Node3D
 ) -> String:
 
-	if group.is_empty():
-		return "empty"
-
-	# Der Name ist pro Gruppe eindeutig. So kann der Generator
-	# beim erneuten Ausführen erkennen, welche Collider schon existieren.
-	var collider_name := COLLIDER_NAME + "_" + str(hash(group_name))
-
-	if scene_root.get_node_or_null(collider_name) != null:
+	if mesh_node.get_node_or_null(COLLIDER_NAME) != null:
 		print("  -> Collider existiert bereits, überspringe.")
 		return "skipped"
 
-	# Die Geometrie wird in Koordinaten relativ zum Missions-Root
-	# gesammelt. Dadurch wird dessen Scale/Transform nicht doppelt
-	# auf den fertigen Collider angewendet.
-	var root_inverse := scene_root.global_transform.affine_inverse()
-	var concave_faces := PackedVector3Array()
+	var mesh: Mesh = null
+	var instance_count := 1
 
-	var total_mesh_parts := 0
-	var total_triangles := 0
+	if mesh_node is MeshInstance3D:
+		mesh = (mesh_node as MeshInstance3D).mesh
+	elif mesh_node is MultiMeshInstance3D:
+		var multimesh := (mesh_node as MultiMeshInstance3D).multimesh
+		if multimesh == null:
+			return "empty"
+		mesh = multimesh.mesh
+		instance_count = multimesh.instance_count
 
-	for mesh_node in group:
-
-		# ----------------------------------------------------
-		# MultiMeshInstance3D: Mesh für jede Instanz verwenden.
-		# ----------------------------------------------------
-
-		if mesh_node is MultiMeshInstance3D:
-
-			var multimesh_node := mesh_node as MultiMeshInstance3D
-			var multimesh := multimesh_node.multimesh
-
-			if multimesh == null or multimesh.mesh == null:
-				continue
-
-			var multimesh_triangles := _get_mesh_triangles(multimesh.mesh)
-			if multimesh_triangles.is_empty():
-				continue
-
-			var node_to_root := root_inverse * multimesh_node.global_transform
-
-			for instance_index in range(multimesh.instance_count):
-
-				var instance_transform := multimesh.get_instance_transform(instance_index)
-				var final_transform := node_to_root * instance_transform
-
-				var multimesh_triangle_count := _append_transformed_triangles(
-					multimesh_triangles,
-					final_transform,
-					concave_faces
-				)
-
-				if multimesh_triangle_count > 0:
-					total_mesh_parts += 1
-					total_triangles += multimesh_triangle_count
-
-		# ----------------------------------------------------
-		# MeshInstance3D: Das Mesh genau einmal verwenden.
-		# ----------------------------------------------------
-
-		elif mesh_node is MeshInstance3D:
-
-			var mesh_instance := mesh_node as MeshInstance3D
-
-			if mesh_instance.mesh == null:
-				continue
-
-			var mesh_instance_triangles := _get_mesh_triangles(mesh_instance.mesh)
-			if mesh_instance_triangles.is_empty():
-				continue
-
-			var mesh_to_root := root_inverse * mesh_instance.global_transform
-
-			var mesh_instance_triangle_count := _append_transformed_triangles(
-				mesh_instance_triangles,
-				mesh_to_root,
-				concave_faces
-			)
-
-			if mesh_instance_triangle_count > 0:
-				total_mesh_parts += 1
-				total_triangles += mesh_instance_triangle_count
-
-	# --------------------------------------------------------
-	# Keine Geometrie?
-	# --------------------------------------------------------
-
-	if concave_faces.is_empty():
-		print("  -> Keine Kollisionsgeometrie gefunden.")
+	if mesh == null or instance_count == 0:
+		print("  -> Kein Mesh oder keine Instanzen vorhanden.")
 		return "empty"
 
-	print("  -> Mesh-Teile/Instanzen: ", total_mesh_parts)
-	print("  -> Dreiecke: ", total_triangles)
+	var mesh_aabb := mesh.get_aabb()
+	if mesh_aabb.size == Vector3.ZERO:
+		print("  -> Mesh hat keine gültige Bounding Box.")
+		return "empty"
 
-	# --------------------------------------------------------
-	# ConcavePolygonShape3D erstellen
-	# --------------------------------------------------------
+	var body := StaticBody3D.new()
+	body.name = COLLIDER_NAME
 
-	var shape := ConcavePolygonShape3D.new()
-	shape.set_faces(concave_faces)
+	if _is_flat_mesh(mesh_aabb.size):
+		print("  -> Flache Geometrie: verwende BoxShape3D.")
+		_add_box_shapes(body, mesh_node, mesh_aabb, instance_count)
+	else:
+		print("  -> Volumetrische Geometrie: verwende Multiple Convex.")
+		var convex_shapes := _create_multiple_convex_shapes(mesh)
+		if convex_shapes.is_empty():
+			body.free()
+			print("  -> Convex-Zerlegung hat keine Shapes erzeugt.")
+			return "empty"
 
-	# --------------------------------------------------------
-	# StaticBody und CollisionShape
-	# --------------------------------------------------------
+		_add_convex_shapes(body, mesh_node, convex_shapes, instance_count)
 
-	var static_body := StaticBody3D.new()
-	static_body.name = collider_name
+	if body.get_child_count() == 0:
+		body.free()
+		print("  -> Keine CollisionShapes erzeugt.")
+		return "empty"
 
-	var collision_shape := CollisionShape3D.new()
-	collision_shape.name = "CollisionShape3D"
-	collision_shape.shape = shape
+	# Der Body bleibt unter dem Mesh-Knoten. Dadurch werden dessen
+	# Position, Rotation und Skalierung automatisch übernommen.
+	mesh_node.add_child(body)
+	body.owner = scene_root
 
-	static_body.add_child(collision_shape)
+	for collision_shape in body.get_children():
+		collision_shape.owner = scene_root
 
-	# Die Faces liegen in lokalen Koordinaten des Missions-Roots.
-	# Daher bleibt der StaticBody selbst auf lokalem Identity-Transform.
-	scene_root.add_child(static_body)
-
-	# Owner erst setzen, nachdem der Body unter dem Scene Root hängt.
-	static_body.owner = scene_root
-	collision_shape.owner = scene_root
-
-	print("  -> StaticBody erstellt: ", collider_name)
+	print("  -> ", body.get_child_count(), " CollisionShape(s) erstellt.")
 	return "created"
 
 
-func _append_transformed_triangles(
-	mesh_triangles: PackedVector3Array,
-	transform: Transform3D,
-	target: PackedVector3Array
-) -> int:
+func _is_flat_mesh(size: Vector3) -> bool:
+	var largest_axis := maxf(size.x, maxf(size.y, size.z))
+	if largest_axis <= 0.00001:
+		return false
 
-	for vertex in mesh_triangles:
-		target.append(transform * vertex)
-
-	return int(mesh_triangles.size() / 3)
+	var smallest_axis := minf(size.x, minf(size.y, size.z))
+	return smallest_axis <= largest_axis * FLATNESS_RATIO
 
 
-# ============================================================
-# Dreiecke eines Meshes auslesen
-# ============================================================
-
-func _get_mesh_triangles(
-	mesh: Mesh
-) -> PackedVector3Array:
-
-	var result := PackedVector3Array()
-
-	for surface_index in range(mesh.get_surface_count()):
-
-		var primitive = mesh.surface_get_primitive_type(
-			surface_index
-		)
-
-		# Nur Dreiecke sind für die Collision interessant.
-		if primitive != Mesh.PRIMITIVE_TRIANGLES:
-			continue
-
-		var arrays := mesh.surface_get_arrays(
-			surface_index
-		)
-
-		if arrays.is_empty():
-			continue
-
-		var vertices: PackedVector3Array = (
-			arrays[Mesh.ARRAY_VERTEX]
-		)
-
-		var indices: PackedInt32Array = (
-			arrays[Mesh.ARRAY_INDEX]
-		)
-
-		# ----------------------------------------------------
-		# Indexed Mesh
-		# ----------------------------------------------------
-
-		if not indices.is_empty():
-
-			for i in range(0, indices.size(), 3):
-
-				if i + 2 >= indices.size():
-					break
-
-				result.append(
-					vertices[indices[i]]
-				)
-
-				result.append(
-					vertices[indices[i + 1]]
-				)
-
-				result.append(
-					vertices[indices[i + 2]]
-				)
+func _get_thinnest_axis(size: Vector3) -> int:
+	if size.x <= size.y and size.x <= size.z:
+		return 0
+	if size.y <= size.x and size.y <= size.z:
+		return 1
+	return 2
 
 
-		# ----------------------------------------------------
-		# Non-indexed Mesh
-		# ----------------------------------------------------
-
-		else:
-
-			for i in range(0, vertices.size(), 3):
-
-				if i + 2 >= vertices.size():
-					break
-
-				result.append(vertices[i])
-				result.append(vertices[i + 1])
-				result.append(vertices[i + 2])
-
-
+func _make_box_size(size: Vector3) -> Vector3:
+	var result := size
+	var thin_axis := _get_thinnest_axis(size)
+	var minimum_thickness := maxf(MIN_BOX_THICKNESS, maxf(size.x, maxf(size.y, size.z)) * 0.005)
+	result[thin_axis] = maxf(result[thin_axis], minimum_thickness)
 	return result
+
+
+func _add_box_shapes(
+	body: StaticBody3D,
+	mesh_node: Node3D,
+	mesh_aabb: AABB,
+	instance_count: int
+) -> void:
+
+	var box := BoxShape3D.new()
+	box.size = _make_box_size(mesh_aabb.size)
+
+	if mesh_node is MultiMeshInstance3D:
+		var multimesh := (mesh_node as MultiMeshInstance3D).multimesh
+		for instance_index in range(instance_count):
+			var collision := CollisionShape3D.new()
+			collision.name = "CollisionShape_%d" % instance_index
+			collision.shape = box
+			collision.transform = (
+				multimesh.get_instance_transform(instance_index)
+				* Transform3D(Basis.IDENTITY, mesh_aabb.get_center())
+			)
+			body.add_child(collision)
+	else:
+		var collision := CollisionShape3D.new()
+		collision.name = "CollisionShape3D"
+		collision.shape = box
+		collision.position = mesh_aabb.get_center()
+		body.add_child(collision)
+
+
+func _create_multiple_convex_shapes(mesh: Mesh) -> Array[ConvexPolygonShape3D]:
+	var result: Array[ConvexPolygonShape3D] = []
+
+	# Use Godot's own mesh decomposition helper, but on a temporary
+	# MeshInstance3D so we can reuse the resulting shapes for MultiMeshes.
+	var temporary_mesh_instance := MeshInstance3D.new()
+	temporary_mesh_instance.name = "__ConvexSource"
+	temporary_mesh_instance.mesh = mesh
+
+	var settings := MeshConvexDecompositionSettings.new()
+	settings.max_convex_hulls = MAX_CONVEX_HULLS
+	settings.max_concavity = MAX_CONCAVITY
+
+	temporary_mesh_instance.create_multiple_convex_collisions(settings)
+
+	var generated_body := temporary_mesh_instance.get_node_or_null(
+		"__ConvexSource_col"
+	) as StaticBody3D
+
+	if generated_body != null:
+		for child in generated_body.get_children():
+			if child is CollisionShape3D:
+				var collision := child as CollisionShape3D
+				if collision.shape is ConvexPolygonShape3D:
+					result.append(collision.shape)
+
+	temporary_mesh_instance.free()
+	return result
+
+
+func _add_convex_shapes(
+	body: StaticBody3D,
+	mesh_node: Node3D,
+	convex_shapes: Array[ConvexPolygonShape3D],
+	instance_count: int
+) -> void:
+
+	if mesh_node is MultiMeshInstance3D:
+		var multimesh := (mesh_node as MultiMeshInstance3D).multimesh
+
+		for instance_index in range(instance_count):
+			var instance_transform := multimesh.get_instance_transform(instance_index)
+
+			for shape_index in range(convex_shapes.size()):
+				var collision := CollisionShape3D.new()
+				collision.name = "CollisionShape_%d_%d" % [instance_index, shape_index]
+				collision.shape = convex_shapes[shape_index]
+				collision.transform = instance_transform
+				body.add_child(collision)
+	else:
+		for shape_index in range(convex_shapes.size()):
+			var collision := CollisionShape3D.new()
+			collision.name = "CollisionShape_%d" % shape_index
+			collision.shape = convex_shapes[shape_index]
+			body.add_child(collision)
