@@ -1953,6 +1953,7 @@ func _on_plan_replay_path_selected(path: String) -> void:
 
 	Global.execute_plan = false
 	Global.load_replay = false
+	Global.casing_mode = false
 	Global.return_to_pre_heist = true
 	Global.musicProgress = audio_player.get_playback_position()
 
