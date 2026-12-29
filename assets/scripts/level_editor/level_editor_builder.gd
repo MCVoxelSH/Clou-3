@@ -50,11 +50,10 @@ static func create_level(display_name: String = "New Heist") -> Node3D:
 	return root
 
 
-static func _create_floor_structure(parent: Node3D, index: int, inside: bool) -> Node3D:
+static func create_floor_structure(index: int, inside: bool) -> Node3D:
 	var floor := Node3D.new()
 	floor.name = "Floor%d" % index
 	floor.position.y = float(index) * FLOOR_HEIGHT
-	parent.add_child(floor)
 
 	var geometry := Node3D.new()
 	geometry.name = "Geometry"
@@ -90,6 +89,120 @@ static func _create_floor_structure(parent: Node3D, index: int, inside: bool) ->
 	var surface_size := Vector2(1.2, 1.2) if inside else Vector2(2.4, 2.4)
 	_add_floor_surface(geometry, "FloorSurface", surface_size, inside)
 	return floor
+
+
+static func _create_floor_structure(parent: Node3D, index: int, inside: bool) -> Node3D:
+	var floor := create_floor_structure(index, inside)
+	parent.add_child(floor)
+	return floor
+
+
+## Returns only missing branches/folders. Existing nodes and their contents are untouched.
+## Each entry contains the existing parent and a detached subtree to add beneath it.
+static func collect_missing_structure(root: Node3D) -> Array[Dictionary]:
+	var additions: Array[Dictionary] = []
+
+	for branch_name in ["Outside", "Inside"]:
+		var inside := branch_name == "Inside"
+		var branch := root.get_node_or_null(branch_name) as Node3D
+
+		if branch == null:
+			if root.get_node_or_null(branch_name) != null:
+				push_warning("Cannot prepare mission structure: '%s' is not a Node3D." % branch_name)
+				continue
+
+			branch = Node3D.new()
+			branch.name = branch_name
+			branch.add_child(create_floor_structure(0, inside))
+			additions.append({"parent": root, "node": branch})
+			continue
+
+		var ground_floor := branch.get_node_or_null("Floor0") as Node3D
+		if ground_floor == null:
+			if branch.get_node_or_null("Floor0") != null:
+				push_warning("Cannot prepare mission structure: '%s/Floor0' is not a Node3D." % branch_name)
+				continue
+
+			additions.append({
+				"parent": branch,
+				"node": create_floor_structure(0, inside)
+			})
+			continue
+
+		_collect_missing_floor_folders(ground_floor, additions)
+
+	return additions
+
+
+static func _collect_missing_floor_folders(
+	floor: Node3D,
+	additions: Array[Dictionary]
+) -> void:
+	for folder_name in ["Geometry", "Actors"]:
+		if floor.get_node_or_null(folder_name) == null:
+			if floor.get_node_or_null(folder_name) != null:
+				continue
+			var folder := Node3D.new()
+			folder.name = folder_name
+			additions.append({"parent": floor, "node": folder})
+
+	var interactables := floor.get_node_or_null("Interactables") as Node3D
+	if interactables == null:
+		if floor.get_node_or_null("Interactables") != null:
+			push_warning("Cannot prepare '%s': Interactables is not a Node3D." % floor.get_path())
+			return
+
+		interactables = Node3D.new()
+		interactables.name = "Interactables"
+		for folder_name in [
+			"Doors",
+			"Gates",
+			"Windows",
+			"Switches",
+			"Cameras",
+			"Alarms",
+			"Containers",
+			"Vehicles",
+			"Props",
+			"Loot"
+		]:
+			var folder := Node3D.new()
+			folder.name = folder_name
+			interactables.add_child(folder)
+		additions.append({"parent": floor, "node": interactables})
+		return
+
+	for folder_name in [
+		"Doors",
+		"Gates",
+		"Windows",
+		"Switches",
+		"Cameras",
+		"Alarms",
+		"Containers",
+		"Vehicles",
+		"Props",
+		"Loot"
+	]:
+		if interactables.get_node_or_null(folder_name) == null:
+			var folder := Node3D.new()
+			folder.name = folder_name
+			additions.append({"parent": interactables, "node": folder})
+
+
+static func get_next_inside_floor_index(root: Node3D) -> int:
+	var inside := root.get_node_or_null("Inside") as Node3D
+	if inside == null:
+		return -1
+
+	var highest_index := -1
+	for child in inside.get_children():
+		if child.name.begins_with("Floor"):
+			var suffix := child.name.trim_prefix("Floor")
+			if suffix.is_valid_int():
+				highest_index = maxi(highest_index, int(suffix))
+
+	return highest_index + 1
 
 
 static func _add_floor_surface(
