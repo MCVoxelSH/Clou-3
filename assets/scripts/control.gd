@@ -347,14 +347,19 @@ func _ready() -> void:
 	register_initial_replay_items()
 
 	burglary_target_node = get_node(burglary_target)
-	if not Global.custom_mission_scene_path.is_empty():
-		var navigation_parent := get_node_or_null("NavigationRegion3D") as NavigationRegion3D
-		if navigation_parent != null:
-			# Die User-Mission wurde nach dem Speichern in die bestehende
-			# NavigationRegion3D eingesetzt; deren NavMesh muss neu gebacken werden.
-			navigation_parent.bake_navigation_mesh(false)
 	_restore_selected_vehicle_data()
 	_initialize_selected_vehicle_load()
+
+	# Bake after the selected vehicle exists so its footprint can be carved
+	# out of the navigation mesh. Custom missions still require their own bake.
+	var should_bake_navigation_mesh := not Global.custom_mission_scene_path.is_empty()
+	if not Global.selected_vehicle_data_path.is_empty() and is_instance_valid(selected_car):
+		should_bake_navigation_mesh = true
+
+	var navigation_parent := get_node_or_null("NavigationRegion3D") as NavigationRegion3D
+	if navigation_parent != null and should_bake_navigation_mesh:
+		navigation_parent.bake_navigation_mesh()
+		await navigation_parent.bake_finished
 	
 	Engine.max_physics_steps_per_frame = 1000
 	
