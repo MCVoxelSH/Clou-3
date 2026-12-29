@@ -3538,18 +3538,7 @@ func _open_plan_load_dialog() -> void:
 	plan_list.select_mode = ItemList.SELECT_SINGLE
 	_modal_body.add_child(plan_list)
 
-	var plan_paths: Array[String] = []
-	var directory := DirAccess.open(PlanStorageScript.PLAN_DIRECTORY)
-	if directory != null:
-		directory.list_dir_begin()
-		var file_name := directory.get_next()
-		while not file_name.is_empty():
-			if not directory.current_is_dir() and file_name.to_lower().ends_with(".json"):
-				plan_paths.append(PlanStorageScript.PLAN_DIRECTORY.path_join(file_name))
-			file_name = directory.get_next()
-		directory.list_dir_end()
-	plan_paths.sort()
-	plan_paths.reverse() # Newest timestamp-based plans appear first.
+	var plan_paths := PlanStorageScript.get_saved_plan_paths()
 
 	for plan_path in plan_paths:
 		var plan_data := PlanStorageScript.load_plan_file(plan_path)
