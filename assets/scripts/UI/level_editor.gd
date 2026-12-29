@@ -77,6 +77,8 @@ const MATERIAL_TYPES := ["Wood", "Metal", "Glass", "Alarm systems"]
 
 var _building_root: Node3D
 var _editor_navigation_region: NavigationRegion3D
+var _marker_gizmo_root: Node3D
+var _marker_gizmos: Array[MeshInstance3D] = []
 var _camera: Camera3D
 var _camera_target := Vector3.ZERO
 var _camera_yaw := deg_to_rad(45.0)
@@ -238,6 +240,32 @@ func _create_editor_world() -> void:
 	grid.mesh = grid_mesh
 	add_child(grid)
 
+	_marker_gizmo_root = Node3D.new()
+	_marker_gizmo_root.name = "MissionMarkerGizmos"
+	add_child(_marker_gizmo_root)
+	var gizmo_colors := [
+		Color(0.95, 0.24, 0.19),
+		Color(0.95, 0.55, 0.18),
+		Color(0.26, 0.66, 0.96),
+		Color(0.22, 0.86, 0.78),
+		Color(0.25, 0.86, 0.35),
+		Color(0.98, 0.78, 0.20)
+	]
+	for marker_index in range(6):
+		var gizmo := MeshInstance3D.new()
+		gizmo.name = "MissionMarker%d" % marker_index
+		var sphere := SphereMesh.new()
+		sphere.radius = 0.1
+		sphere.height = 0.2
+		gizmo.mesh = sphere
+		var gizmo_material := StandardMaterial3D.new()
+		gizmo_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		gizmo_material.albedo_color = gizmo_colors[marker_index]
+		gizmo.material_override = gizmo_material
+		gizmo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_marker_gizmo_root.add_child(gizmo)
+		_marker_gizmos.append(gizmo)
+
 	_editor_navigation_region = NavigationRegion3D.new()
 	_editor_navigation_region.name = "EditorNavigationRegion"
 	var navigation_mesh := NavigationMesh.new()
@@ -277,6 +305,7 @@ func _new_level() -> void:
 
 	_refresh_floor_options()
 	_update_inspector()
+	_update_marker_gizmos()
 
 
 func _build_interface() -> void:
@@ -410,6 +439,7 @@ func _build_interface() -> void:
 	]:
 		_spawn_marker_option.add_item(marker_name)
 	_spawn_marker_option.select(0)
+	_spawn_marker_option.item_selected.connect(_update_marker_gizmos)
 	left_layout.add_child(_spawn_marker_option)
 
 	_place_marker_button = _make_button("MOVE SELECTED MARKER", 34)
@@ -874,6 +904,39 @@ func _begin_marker_placement() -> void:
 	_set_status("Click in the 3D view to move " + _spawn_marker_option.get_item_text(_spawn_marker_option.selected) + ".")
 
 
+func _update_marker_gizmos(_selected_index: int = -1) -> void:
+	if not is_instance_valid(_building_root) or _spawn_marker_option == null:
+		return
+
+	for marker_index in range(_marker_gizmos.size()):
+		var gizmo := _marker_gizmos[marker_index]
+		var marker := _get_spawn_marker_by_index(marker_index)
+		if marker == null:
+			gizmo.visible = false
+			continue
+
+		gizmo.visible = true
+		gizmo.global_position = marker.global_position + Vector3.UP * 0.15
+		gizmo.scale = Vector3.ONE * (1.35 if marker_index == _spawn_marker_option.selected else 1.0)
+
+
+func _get_spawn_marker_by_index(marker_index: int) -> Marker3D:
+	match marker_index:
+		0:
+			return _building_root.get_node_or_null("MissionStart/BurglarSpawns/Burglar1Spawn") as Marker3D
+		1:
+			return _building_root.get_node_or_null("MissionStart/BurglarSpawns/Burglar2Spawn") as Marker3D
+		2:
+			return _building_root.get_node_or_null("MissionStart/BurglarSpawns/Burglar3Spawn") as Marker3D
+		3:
+			return _building_root.get_node_or_null("MissionStart/BurglarSpawns/Burglar4Spawn") as Marker3D
+		4:
+			return _building_root.get_node_or_null("MissionStart/GetawayVehicleSpawn") as Marker3D
+		5:
+			return _building_root.get_node_or_null("MissionCenter/Marker3D") as Marker3D
+	return null
+
+
 func _get_selected_spawn_marker() -> Marker3D:
 	if _spawn_marker_option == null or _spawn_marker_option.selected < 0:
 		return null
@@ -905,6 +968,7 @@ func _place_selected_marker_at(world_position: Vector3) -> void:
 		marker.set_meta("starting_floor", _current_floor if _is_inside else 0)
 		marker.set_meta("starts_inside", _is_inside)
 
+	_update_marker_gizmos()
 	_marker_placement_mode = false
 	_place_marker_button.text = "MOVE SELECTED MARKER"
 	_set_status("Moved " + _spawn_marker_option.get_item_text(_spawn_marker_option.selected) + ".")
@@ -985,6 +1049,7 @@ func _set_custom_getaway_vehicle(entry: Dictionary, world_position: Vector3) -> 
 		return
 
 	spawn_marker.position = _building_root.to_local(world_position)
+	_update_marker_gizmos()
 	_clear_getaway_vehicle_button.disabled = false
 	_placement_mode = false
 	_place_button.text = "PLACE SELECTED"
@@ -1021,9 +1086,6 @@ func _clear_custom_getaway_vehicle() -> void:
 	_getaway_vehicle_scale_spin.value = 1.0
 	_getaway_vehicle_speed_spin.value = 0.0
 	_getaway_vehicle_capacity_spin.value = 0.0
-	var spawn_marker := _building_root.get_node_or_null("MissionStart/GetawayVehicleSpawn") as Node3D
-	if spawn_marker != null:
-		spawn_marker.position = Vector3(0.0, 0.0, 1.0)
 	_clear_getaway_vehicle_button.disabled = true
 	_set_status("Removed the custom getaway model. The selected Pre-Heist vehicle model will be used.")
 
@@ -1723,6 +1785,7 @@ func _on_open_path_selected(path: String) -> void:
 
 	_level_name_edit.text = String(_building_root.get("mission_display_name"))
 	_description_edit.text = String(_building_root.get("mission_description"))
+	_update_marker_gizmos()
 	_minimum_loot_spin.value = int(_building_root.get("min_loot"))
 	_clear_getaway_vehicle_button.disabled = _building_root.get("custom_getaway_vehicle_model") == null
 	var custom_vehicle_scale: Variant = _building_root.get("custom_getaway_vehicle_scale")
