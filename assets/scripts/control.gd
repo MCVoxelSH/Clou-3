@@ -2077,6 +2077,15 @@ func _on_plan_replay_path_selected(path: String) -> void:
 		if not FileAccess.file_exists(replay_path):
 			missing_replay_path = replay_path
 			break
+		var replay_file := FileAccess.open(replay_path, FileAccess.READ)
+		if replay_file == null:
+			missing_replay_path = replay_path + " (could not be opened)"
+			break
+		var replay_contents := replay_file.get_as_text()
+		replay_file.close()
+		if replay_contents.strip_edges().is_empty():
+			missing_replay_path = replay_path + " (empty replay)"
+			break
 
 	if not missing_replay_path.is_empty():
 		push_warning(
@@ -2104,6 +2113,7 @@ func _on_execute_plan_button_up() -> void:
 func _on_restart_mission_button_up() -> void:
 	get_tree().paused = false
 	Global.load_replay = false
+	Global.replay_plan_loaded = false
 	Global.execute_plan = false
 	Global.musicProgress = 0.0
 	Global.return_to_pre_heist = true
