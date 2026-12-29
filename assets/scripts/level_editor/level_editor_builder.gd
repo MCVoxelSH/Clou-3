@@ -404,6 +404,7 @@ static func _create_loot(model_path: String) -> Node3D:
 		if model != null:
 			model.name = "Visual"
 			loot.add_child(model)
+			loot.set("unique_name", model_path.get_file().get_basename())
 
 	return loot
 
