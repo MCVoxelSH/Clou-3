@@ -515,7 +515,6 @@ static func _attach_visual_model(
 
 	model.name = "Visual"
 	root.add_child(model)
-	_assign_owner_recursive(model, scene_owner)
 	LevelEditorCollision.rebuild(
 		model,
 		LevelEditorCollision.Mode.AUTO,
