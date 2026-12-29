@@ -406,6 +406,7 @@ func _build_interface() -> void:
 	_category_option = OptionButton.new()
 	for category_name in CATEGORY_NAMES:
 		_category_option.add_item(category_name)
+	_category_option.select(0)
 	_category_option.item_selected.connect(_refresh_asset_list)
 	left_layout.add_child(_category_option)
 
@@ -854,7 +855,7 @@ func _place_selected_at(position: Vector3) -> void:
 		entry,
 		placement_kind,
 		_is_inside,
-		_building_root.to_local(position),
+		destination.to_local(position),
 		_building_root
 	)
 	if instance == null:
