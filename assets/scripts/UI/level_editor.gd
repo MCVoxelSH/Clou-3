@@ -36,6 +36,8 @@ const CATEGORY_NAMES := [
 	"Doors",
 	"Gates",
 	"Windows",
+	"Containers",
+	"Alarms",
 	"Loot",
 	"Props",
 	"Switches",
@@ -48,11 +50,13 @@ const PLACEMENT_KINDS := [
 	"Door",
 	"Gate",
 	"Window",
+	"Container",
 	"Loot",
 	"Prop",
 	"Switch",
 	"Camera",
-	"Alarm",
+	"Alarm System",
+	"Noise Detector",
 	"Vehicle",
 	"Guard"
 ]
@@ -664,6 +668,11 @@ func _make_asset_entry(path: String) -> Dictionary:
 	elif "/fenster/" in lower_path:
 		kind = "window"
 		category = "Windows"
+	elif "/container/" in lower_path or lower_path.contains("geldschrank") or lower_path.contains("tresor"):
+		kind = "container"
+		category = "Containers"
+	elif "/alarm/" in lower_path:
+		category = "Alarms"
 	elif "/items/beute/" in lower_path:
 		kind = "loot"
 		category = "Loot"
