@@ -127,9 +127,9 @@ static func _add_bounding_box(
 
 	var shape := BoxShape3D.new()
 	shape.size = Vector3(
-		maxf(local_aabb.size.x, 0.05),
-		maxf(local_aabb.size.y, 0.05),
-		maxf(local_aabb.size.z, 0.05)
+		maxf(local_aabb.size.x, 0.01),
+		maxf(local_aabb.size.y, 0.01),
+		maxf(local_aabb.size.z, 0.01)
 	)
 	collision.shape = shape
 	collision.position = local_aabb.position + local_aabb.size * 0.5
