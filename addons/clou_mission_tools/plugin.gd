@@ -124,18 +124,17 @@ func _add_inside_floor() -> void:
 
 
 func _generate_multimesh_colliders() -> void:
-	var edited_scene := EditorInterface.get_edited_scene_root()
-	if edited_scene == null:
-		_set_status("Open a scene before generating colliders.")
+	var mission_root := _resolve_mission_root()
+	if mission_root == null:
 		return
 
 	var generator := ColliderGenerator.new()
-	if generator == null or not generator.has_method("_run"):
+	if generator == null or not generator.has_method("generate_for_root"):
 		_set_status("Could not create the MultiMesh collider generator.")
 		return
 
-	generator.call("_run")
-	_set_status("MultiMesh collider generator finished. Check the Output panel for details.")
+	generator.call("generate_for_root", mission_root)
+	_set_status("MultiMesh collider generation finished for the selected mission. Check the Output panel for details.")
 
 
 func _register_added_subtree(
