@@ -849,22 +849,22 @@ func _update_placement_preview_position(mouse_position: Vector2) -> void:
 		or mouse_position.y < 68.0
 		or mouse_position.y > viewport_size.y - 78.0
 	):
-		_placement_preview.visible = false
+		_set_placement_preview_visible(false)
 		_update_transform_gizmo()
 		return
 
 	if is_instance_valid(_transform_toolbar) and _transform_toolbar.get_global_rect().has_point(mouse_position):
-		_placement_preview.visible = false
+		_set_placement_preview_visible(false)
 		_update_transform_gizmo()
 		return
 
 	var placement_position := _get_placement_position(mouse_position)
 	if placement_position == Vector3.INF:
-		_placement_preview.visible = false
+		_set_placement_preview_visible(false)
 		_update_transform_gizmo()
 		return
 
-	_placement_preview.visible = true
+	_set_placement_preview_visible(true)
 	_placement_preview.global_position = (
 		_apply_placement_snapping(placement_position, mouse_position)
 		+ _placement_preview_offset
@@ -986,26 +986,50 @@ func _update_transform_gizmo() -> void:
 
 	var target := _get_transform_target()
 	if _select_tool_active or target == null or _marker_placement_mode:
-		_transform_gizmo_root.visible = false
 		for handle in _transform_gizmo_handles:
-			handle.collision_layer = 0
-			handle.visible = false
+			_set_gizmo_handle_active(handle, false)
 		return
 
 	var visual_scale := clampf(_camera_distance * 0.045, 0.55, 2.0)
 	var oriented_basis := target.global_basis.orthonormalized().scaled(Vector3.ONE * visual_scale)
 	_transform_gizmo_root.global_transform = Transform3D(oriented_basis, target.global_position)
-	_transform_gizmo_root.visible = true
 
 	for handle in _transform_gizmo_handles:
 		var active := int(handle.get_meta("transform_mode", -1)) == _transform_mode
-		handle.visible = active
-		handle.collision_layer = 2 if active else 0
-		handle.monitorable = active
+		_set_gizmo_handle_active(handle, active)
+
+
+func _set_gizmo_handle_active(handle: Area3D, active: bool) -> void:
+	handle.collision_layer = 2 if active else 0
+	handle.monitorable = active
+	for child in handle.get_children():
+		if child is VisualInstance3D:
+			(child as VisualInstance3D).visible = active
+		elif child is CollisionShape3D:
+			(child as CollisionShape3D).disabled = not active
+
+
+func _set_placement_preview_visible(visible: bool) -> void:
+	if not is_instance_valid(_placement_preview):
+		return
+
+	if _placement_preview is VisualInstance3D:
+		(_placement_preview as VisualInstance3D).visible = visible
+	for child in _placement_preview.get_children():
+		_set_visual_tree_visible(child, visible)
+
+
+func _set_visual_tree_visible(node: Node, visible: bool) -> void:
+	if node is VisualInstance3D:
+		(node as VisualInstance3D).visible = visible
+	for child in node.get_children():
+		_set_visual_tree_visible(child, visible)
 
 
 func _try_begin_transform_drag(mouse_position: Vector2) -> bool:
-	if not is_instance_valid(_transform_gizmo_root) or not _transform_gizmo_root.visible:
+	if not is_instance_valid(_transform_gizmo_root) or _select_tool_active or _marker_placement_mode:
+		return false
+	if _get_transform_target() == null:
 		return false
 
 	var origin := _camera.project_ray_origin(mouse_position)
