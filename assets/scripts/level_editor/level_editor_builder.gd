@@ -458,7 +458,7 @@ static func _get_visual_bounds(root: Node3D) -> AABB:
 	var stack: Array[Node] = [root]
 
 	while not stack.is_empty():
-		var node := stack.pop_back()
+		var node: Node = stack.pop_back()
 		if node is MeshInstance3D and node.mesh != null:
 			var mesh_instance := node as MeshInstance3D
 			var relative_transform := root.global_transform.affine_inverse() * mesh_instance.global_transform
