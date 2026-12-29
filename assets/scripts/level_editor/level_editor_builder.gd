@@ -87,7 +87,8 @@ static func _create_floor_structure(parent: Node3D, index: int, inside: bool) ->
 	actors.name = "Actors"
 	floor.add_child(actors)
 
-	_add_floor_surface(geometry, "FloorSurface", Vector2(1.2, 1.2), inside)
+	var surface_size := Vector2(1.2, 1.2) if inside else Vector2(2.4, 2.4)
+	_add_floor_surface(geometry, "FloorSurface", surface_size, inside)
 	return floor
 
 
@@ -102,6 +103,7 @@ static func _add_floor_surface(
 	var plane := PlaneMesh.new()
 	plane.size = size
 	floor_mesh.mesh = plane
+	floor_mesh.position.y = 0.001 if inside else 0.0
 
 	var material := StandardMaterial3D.new()
 	material.albedo_color = Color(0.32, 0.31, 0.27) if inside else Color(0.24, 0.29, 0.24)
@@ -136,12 +138,12 @@ static func _create_mission_markers(root: Node3D) -> void:
 	for i in range(4):
 		var marker := Marker3D.new()
 		marker.name = "Burglar%dSpawn" % (i + 1)
-		marker.position = Vector3(float(i - 1.5) * 0.12, 0.0, 0.5)
+		marker.position = Vector3(float(i - 1.5) * 0.12, 0.0, 0.8)
 		spawns.add_child(marker)
 
 	var vehicle_spawn := Marker3D.new()
 	vehicle_spawn.name = "GetawayVehicleSpawn"
-	vehicle_spawn.position = Vector3(0.0, 0.0, 0.6)
+	vehicle_spawn.position = Vector3(0.0, 0.0, 1.0)
 	mission_start.add_child(vehicle_spawn)
 
 	var mission_center := Node3D.new()
