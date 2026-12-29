@@ -910,7 +910,7 @@ func _unhandled_input(event: InputEvent):
 				else:
 					closest_point_on_navmesh = highlighted_object.global_position + dir
 
-				var depositing_selected_item_in_car := (
+				var depositing_selected_item_in_car:bool = (
 					selected_tool != null
 					and highlighted_object.object_type == 6
 				)

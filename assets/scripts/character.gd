@@ -511,7 +511,7 @@ func set_target_position(target_position: Vector3, record: bool):
 				comparision_position.y = mesh_root.global_position.y
 				
 			#if(!is_zoomed_onto_object):
-			var depositing_item_in_car := (
+			var depositing_item_in_car :bool = (
 				control.highlighted_object != null
 				and control.highlighted_object.object_type == 6
 				and control.selected_tool != null
@@ -631,7 +631,7 @@ func set_target_position(target_position: Vector3, record: bool):
 						if control.selected_tool != null:
 							# Carrying an item changes the car interaction from entering
 							# the vehicle to placing that item in its cargo storage.
-							var drop_position := (
+							var drop_position :Vector3= (
 								path[path.size() - 1]
 								if not path.is_empty()
 								else mesh_root.global_position

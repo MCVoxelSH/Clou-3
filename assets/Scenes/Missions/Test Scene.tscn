@@ -615,7 +615,6 @@ layers = 2
 light_cull_mask = 4293918722
 
 [node name="PauseMenu" parent="GUI" unique_id=1129658935 instance=ExtResource("55_ftytq")]
-visible = true
 layout_mode = 1
 offset_left = 442.5
 offset_top = 133.33334
