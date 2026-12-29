@@ -139,12 +139,13 @@ static func _collect_missing_floor_folders(
 	additions: Array[Dictionary]
 ) -> void:
 	for folder_name in ["Geometry", "Actors"]:
-		if floor.get_node_or_null(folder_name) == null:
-			if floor.get_node_or_null(folder_name) != null:
-				continue
+		var existing_folder := floor.get_node_or_null(folder_name)
+		if existing_folder == null:
 			var folder := Node3D.new()
 			folder.name = folder_name
 			additions.append({"parent": floor, "node": folder})
+		elif not existing_folder is Node3D:
+			push_warning("Cannot prepare '%s/%s': expected a Node3D folder." % [floor.get_path(), folder_name])
 
 	var interactables := floor.get_node_or_null("Interactables") as Node3D
 	if interactables == null:
