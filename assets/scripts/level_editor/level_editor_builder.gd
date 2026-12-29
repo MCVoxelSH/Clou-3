@@ -7,6 +7,8 @@ const DOOR_OUTSIDE_SCENE := "res://Clou2/Scenes/Tür_Außen.tscn"
 const DOOR_INSIDE_SCENE := "res://Clou2/Scenes/Tür_Innen.tscn"
 const WINDOW_SCENE := "res://Clou2/Scenes/window_standard.tscn"
 const GATE_SCENE := "res://Clou2/Scenes/Tor [Groß].tscn"
+const CONTAINER_SCENE := "res://assets/Scenes/Containers/container.tscn"
+const ALARM_SYSTEM_SCENE := "res://assets/Scenes/Security/alarm_system.tscn"
 const LOOT_SCENE := "res://assets/Scenes/Items/Loot/loot.tscn"
 const SWITCH_SCENE := "res://Clou2/Scenes/SwitchRed.tscn"
 const CAMERA_SCENE := "res://Clou2/Scenes/Camera.tscn"
@@ -224,8 +226,10 @@ static func get_folder_for_kind(floor: Node3D, kind: String) -> Node3D:
 			return interactables.get_node_or_null("Switches") as Node3D
 		"camera":
 			return interactables.get_node_or_null("Cameras") as Node3D
-		"alarm":
+		"alarm", "alarm_system", "noise_detector":
 			return interactables.get_node_or_null("Alarms") as Node3D
+		"container":
+			return interactables.get_node_or_null("Containers") as Node3D
 		"vehicle":
 			return interactables.get_node_or_null("Vehicles") as Node3D
 		_:
@@ -255,12 +259,16 @@ static func create_placed_node(
 			instance = _create_interactable_wrapper(WINDOW_SCENE, "Window")
 		"loot":
 			instance = _create_loot(path)
+		"container":
+			instance = _create_interactable_wrapper(CONTAINER_SCENE, "Container")
 		"switch":
 			instance = _create_interactable_wrapper(SWITCH_SCENE, "Switch")
 		"camera":
 			instance = _create_interactable_wrapper(CAMERA_SCENE, "Camera")
-		"alarm":
+		"alarm", "noise_detector":
 			instance = _create_interactable_wrapper(NOISE_DETECTOR_SCENE, "NoiseDetector")
+		"alarm_system":
+			instance = _create_interactable_wrapper(ALARM_SYSTEM_SCENE, "AlarmSystem")
 		"vehicle":
 			instance = _create_vehicle(path)
 		"guard":
@@ -279,15 +287,23 @@ static func create_placed_node(
 		var collision_category := "open" if kind == "gate" else kind
 		_attach_visual_model(instance, path, scene_owner, collision_category)
 		_configure_interactable(instance, kind, path)
-	elif kind in ["switch", "camera", "alarm"]:
+	elif kind in ["switch", "camera", "alarm", "noise_detector", "alarm_system"]:
 		if kind == "switch" and not path.is_empty():
 			_replace_default_switch_visual(instance, path, scene_owner)
 		elif kind == "camera" and not path.is_empty():
 			_remove_default_visual(instance, "cone ohne cone_2695")
 			_attach_visual_model(instance, path, scene_owner, kind)
-		elif kind == "alarm" and not path.is_empty():
+		elif kind in ["alarm", "noise_detector"] and not path.is_empty():
 			_remove_default_visual(instance, "Noise Detector")
 			_attach_visual_model(instance, path, scene_owner, kind)
+		elif kind == "alarm_system" and not path.is_empty():
+			_remove_default_visual(instance, "Alarmanlage_169")
+			_attach_visual_model(instance, path, scene_owner, kind)
+	elif kind == "container":
+		if not path.is_empty():
+			_remove_default_visual(instance, "Safe2")
+			_attach_visual_model(instance, path, scene_owner, kind)
+		_configure_interactable(instance, kind, path)
 	elif kind == "loot":
 		var visual := instance.get_node_or_null("Visual") as Node3D
 		if visual != null:
@@ -519,6 +535,22 @@ static func _configure_interactable(root: Node3D, kind: String, path: String) ->
 		root.set("object_type", 0)
 		root.set("object_material", _guess_material(path))
 		root.set("lock_type", 0)
+		root.set("is_breakable", true)
+	elif kind == "container":
+		root.set("object_type", 3)
+		root.set("object_material", _guess_material(path))
+		root.set("lock_type", 1 if path.to_lower().contains("safe") or path.to_lower().contains("geldschrank") or path.to_lower().contains("tresor") else 0)
+		root.set("is_breakable", true)
+	elif kind == "alarm_system":
+		root.set("object_type", 8)
+		root.set("object_material", 3)
+		root.set("lock_type", 2)
+		root.set("is_breakable", true)
+		root.add_to_group("Alarm")
+	elif kind in ["alarm", "noise_detector"]:
+		root.set("object_type", 9)
+		root.set("object_material", 3)
+		root.set("lock_type", 2)
 		root.set("is_breakable", true)
 
 
