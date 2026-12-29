@@ -2812,8 +2812,11 @@ func play_music(name: String):
 
 
 func _apply_music_mute_state() -> void:
+	var muted_volume := -80.0 if Global.music_muted else 0.0
 	if is_instance_valid(audio_player):
-		audio_player.volume_db = -80.0 if Global.music_muted else 0.0
+		audio_player.volume_db = muted_volume
+	if is_instance_valid(Global.pre_heist_music_player):
+		Global.pre_heist_music_player.volume_db = muted_volume
 
 
 func _apply_sfx_mute_state() -> void:
