@@ -3732,9 +3732,15 @@ func replay_backwards(actor:Node3D):
 		
 			
 			# Field [4] is the live window reservation state.
-			# Field [6] records whether this window movement step was actually executed.
+			# Field [6] records whether a window or door movement step was actually executed.
 			var replay_step_is_available = actor.replay[actor.id][3]
 			if actor.replay[actor.id][2] == "movethroughwindow":
+				replay_step_is_available = actor.replay[actor.id][6]
+			elif(
+				actor.replay[actor.id][2] == "move"
+				and actor.replay[actor.id].size() >= 7
+				and actor.replay[actor.id][4] == "doorcheck"
+			):
 				replay_step_is_available = actor.replay[actor.id][6]
 
 			if(move && actor.replay[actor.id][2] != "idle" and replay_step_is_available):
@@ -4312,8 +4318,10 @@ func replay_forwards(actor:Node3D):
 				offset = actor.mesh_root.global_position - found_object.global_position
 
 			
-			# A window point blocked on this tick must not be replayed backwards.
+			# A window or door point blocked on this tick must not be replayed backwards.
 			if(found_window && !move):
+				actor.replay[actor.id][6] = false
+			elif(is_door_check && !move):
 				actor.replay[actor.id][6] = false
 
 			if(move):
@@ -4340,6 +4348,8 @@ func replay_forwards(actor:Node3D):
 					actor.global_position = actor.replay[actor.id][1]
 					if(actor.replay[actor.id][2] == "move"):
 						actor.replay[actor.id][3] = true
+						if(is_door_check and actor.replay[actor.id].size() >= 7):
+							actor.replay[actor.id][6] = true
 					elif(actor.replay[actor.id][2] == "movethroughwindow"):
 						actor.replay[actor.id][6] = true
 					if(!debug_mode &&  actor.global_position.distance_squared_to(burglary_target_node.mission_center.global_position if burglary_target_node.mission_center else Vector3.ZERO) > burglary_target_node.max_distance_squared_from_mission):

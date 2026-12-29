@@ -1125,6 +1125,13 @@ func load_replay():
 				elif(parts[2] == "movethroughwindow"):
 					# Older replay files have no traversal-history field.
 					temp.append(true)
+				elif(
+					parts[2] == "move"
+					and parts.size() >= 6
+					and parts[4] == "doorcheck"
+				):
+					# Older door-check entries have no execution-history field.
+					temp.append(true)
 				replay.append(temp.duplicate())
 			f.close()
 		
