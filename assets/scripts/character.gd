@@ -545,6 +545,7 @@ func set_target_position(target_position: Vector3, record: bool):
 							#
 							#break
 						
+						var previous_vec :Vector3 = vec
 						if((v-vec).length()< character_speed):
 							#vec +=((v-vec).normalized())*character_speed
 							if(i != path.size()-1):
