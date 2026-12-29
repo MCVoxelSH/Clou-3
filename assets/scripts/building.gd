@@ -6,5 +6,8 @@ extends Node
 @export var max_distance_squared_from_mission = 50.0
 @export var mission_display_name := ""
 @export_multiline var mission_description := ""
+## Optional custom model used by VehicleFactory instead of the selected VehicleData model.
+@export var custom_getaway_vehicle_model: PackedScene
+@export var custom_getaway_vehicle_name := ""
 @onready var mission_center = $MissionCenter
 var current_visible_floor = 0 
