@@ -566,7 +566,7 @@ func set_target_position(target_position: Vector3, record: bool):
 						else:	
 							parts.append(-1)
 							
-						var previous_vec :Vector3 = vec
+						previous_vec = vec
 						parts.append(vec)
 						parts.append("move")
 						parts.append(true)
