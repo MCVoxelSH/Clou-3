@@ -4169,9 +4169,10 @@ shape = SubResource("BoxShape3D_jinfs")
 debug_color = Color(0.78686124, 0.42805904, 0.16226679, 0.41960785)
 
 [node name="Shirt" type="Node3D" parent="Inside/Floor0/Interactables" unique_id=926360019]
-transform = Transform3D(-0.99999994, 0, -8.742277e-08, 0, 1, 0, 8.742277e-08, 0, -0.99999994, -1.5012462, -0.0373685, 1.5968939)
+transform = Transform3D(-0.99999994, 0, -8.742277e-08, 0, 1, 0, 8.742277e-08, 0, -0.99999994, -1.5012462, 0.09402806, 1.5968939)
 script = ExtResource("3_0dyhs")
 value = 50
+weight = 2.0
 unique_name = "Shirt"
 loot_mesh = ExtResource("3_50qv1")
 item_type = 1
@@ -4180,18 +4181,185 @@ interaction_point = Vector3(-1, 0, 0)
 metadata/_edit_group_ = true
 
 [node name="LootVisual" parent="Inside/Floor0/Interactables/Shirt" unique_id=653913606 instance=ExtResource("3_50qv1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.10687653, 0)
 
 [node name="Area3D" type="Area3D" parent="Inside/Floor0/Interactables/Shirt" unique_id=1239695359]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15, 0)
+transform = Transform3D(0.99999994, 0, 0, 0, 1, 0, 0, 0, 0.99999994, 0, 0.04714688, 0)
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Inside/Floor0/Interactables/Shirt/Area3D" unique_id=620947358]
+shape = SubResource("BoxShape3D_0dyhs")
+debug_color = Color(0.78686124, 0.42805904, 0.16226679, 0.41960785)
+
+[node name="Clothing Pole3" parent="Inside/Floor0/Interactables" unique_id=1320149007 instance=ExtResource("5_ptgtf")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.2012463, 0, 1.5968939)
+metadata/_edit_group_ = true
+
+[node name="StaticBody3D" type="StaticBody3D" parent="Inside/Floor0/Interactables/Clothing Pole3/Cube" parent_id_path=PackedInt32Array(1320149007, 1232931629) index="0" unique_id=811067980]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.9999999, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Inside/Floor0/Interactables/Clothing Pole3/Cube/StaticBody3D" unique_id=159845478]
+shape = SubResource("BoxShape3D_ptgtf")
+debug_color = Color(0.78686124, 0.42805904, 0.16226679, 0.41960785)
+
+[node name="Shirt3" type="Node3D" parent="Inside/Floor0/Interactables" unique_id=1453995516]
+transform = Transform3D(-0.99999994, 0, -8.742277e-08, 0, 1, 0, 8.742277e-08, 0, -0.99999994, -1.2012463, 0.09402806, 1.5968939)
+script = ExtResource("3_0dyhs")
+value = 50
+weight = 2.0
+unique_name = "Shirt"
+loot_mesh = ExtResource("3_50qv1")
+item_type = 1
+object_type = 4
+interaction_point = Vector3(-1, 0, 0)
+metadata/_edit_group_ = true
+
+[node name="LootVisual" parent="Inside/Floor0/Interactables/Shirt3" unique_id=1739140444 instance=ExtResource("3_50qv1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.10687653, 0)
+
+[node name="Area3D" type="Area3D" parent="Inside/Floor0/Interactables/Shirt3" unique_id=58398602]
+transform = Transform3D(0.99999994, 0, 0, 0, 1, 0, 0, 0, 0.99999994, 0, 0.04714688, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Inside/Floor0/Interactables/Shirt3/Area3D" unique_id=1653168117]
+shape = SubResource("BoxShape3D_0dyhs")
+debug_color = Color(0.78686124, 0.42805904, 0.16226679, 0.41960785)
+
+[node name="Clothing Pole5" parent="Inside/Floor0/Interactables" unique_id=459814548 instance=ExtResource("5_ptgtf")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.2012463, 0, 1.9968939)
+metadata/_edit_group_ = true
+
+[node name="StaticBody3D" type="StaticBody3D" parent="Inside/Floor0/Interactables/Clothing Pole5/Cube" parent_id_path=PackedInt32Array(459814548, 1232931629) index="0" unique_id=1332114363]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.9999999, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Inside/Floor0/Interactables/Clothing Pole5/Cube/StaticBody3D" unique_id=2038891967]
+shape = SubResource("BoxShape3D_ptgtf")
+debug_color = Color(0.78686124, 0.42805904, 0.16226679, 0.41960785)
+
+[node name="Shirt5" type="Node3D" parent="Inside/Floor0/Interactables" unique_id=1947858378]
+transform = Transform3D(-0.99999994, 0, -8.742277e-08, 0, 1, 0, 8.742277e-08, 0, -0.99999994, -1.2012463, 0.09402806, 1.9968939)
+script = ExtResource("3_0dyhs")
+value = 50
+weight = 2.0
+unique_name = "Shirt"
+loot_mesh = ExtResource("3_50qv1")
+item_type = 1
+object_type = 4
+interaction_point = Vector3(-1, 0, 0)
+metadata/_edit_group_ = true
+
+[node name="LootVisual" parent="Inside/Floor0/Interactables/Shirt5" unique_id=1505635158 instance=ExtResource("3_50qv1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.10687653, 0)
+
+[node name="Area3D" type="Area3D" parent="Inside/Floor0/Interactables/Shirt5" unique_id=214105688]
+transform = Transform3D(0.99999994, 0, 0, 0, 1, 0, 0, 0, 0.99999994, 0, 0.04714688, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Inside/Floor0/Interactables/Shirt5/Area3D" unique_id=1813922825]
+shape = SubResource("BoxShape3D_0dyhs")
+debug_color = Color(0.78686124, 0.42805904, 0.16226679, 0.41960785)
+
+[node name="Clothing Pole7" parent="Inside/Floor0/Interactables" unique_id=1896781685 instance=ExtResource("5_ptgtf")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5512463, 0, 1.9968939)
+metadata/_edit_group_ = true
+
+[node name="StaticBody3D" type="StaticBody3D" parent="Inside/Floor0/Interactables/Clothing Pole7/Cube" parent_id_path=PackedInt32Array(1896781685, 1232931629) index="0" unique_id=1863318779]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.9999999, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Inside/Floor0/Interactables/Clothing Pole7/Cube/StaticBody3D" unique_id=1280257692]
+shape = SubResource("BoxShape3D_ptgtf")
+debug_color = Color(0.78686124, 0.42805904, 0.16226679, 0.41960785)
+
+[node name="Shirt7" type="Node3D" parent="Inside/Floor0/Interactables" unique_id=116916031]
+transform = Transform3D(-0.99999994, 0, -8.742277e-08, 0, 1, 0, 8.742277e-08, 0, -0.99999994, -1.5512463, 0.09402806, 1.9968939)
+script = ExtResource("3_0dyhs")
+value = 50
+weight = 2.0
+unique_name = "Shirt"
+loot_mesh = ExtResource("3_50qv1")
+item_type = 1
+object_type = 4
+interaction_point = Vector3(-1, 0, 0)
+metadata/_edit_group_ = true
+
+[node name="LootVisual" parent="Inside/Floor0/Interactables/Shirt7" unique_id=814899389 instance=ExtResource("3_50qv1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.10687653, 0)
+
+[node name="Area3D" type="Area3D" parent="Inside/Floor0/Interactables/Shirt7" unique_id=1711120365]
+transform = Transform3D(0.99999994, 0, 0, 0, 1, 0, 0, 0, 0.99999994, 0, 0.04714688, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Inside/Floor0/Interactables/Shirt7/Area3D" unique_id=935127827]
+shape = SubResource("BoxShape3D_0dyhs")
+debug_color = Color(0.78686124, 0.42805904, 0.16226679, 0.41960785)
+
+[node name="Clothing Pole9" parent="Inside/Floor0/Interactables" unique_id=458026238 instance=ExtResource("5_ptgtf")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5512463, 0, 2.196894)
+metadata/_edit_group_ = true
+
+[node name="StaticBody3D" type="StaticBody3D" parent="Inside/Floor0/Interactables/Clothing Pole9/Cube" parent_id_path=PackedInt32Array(458026238, 1232931629) index="0" unique_id=1918661410]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.9999999, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Inside/Floor0/Interactables/Clothing Pole9/Cube/StaticBody3D" unique_id=1418096397]
+shape = SubResource("BoxShape3D_ptgtf")
+debug_color = Color(0.78686124, 0.42805904, 0.16226679, 0.41960785)
+
+[node name="Shirt9" type="Node3D" parent="Inside/Floor0/Interactables" unique_id=79606355]
+transform = Transform3D(-0.99999994, 0, -8.742277e-08, 0, 1, 0, 8.742277e-08, 0, -0.99999994, -1.5512463, 0.09402806, 2.196894)
+script = ExtResource("3_0dyhs")
+value = 50
+weight = 2.0
+unique_name = "Shirt"
+loot_mesh = ExtResource("3_50qv1")
+item_type = 1
+object_type = 4
+interaction_point = Vector3(-1, 0, 0)
+metadata/_edit_group_ = true
+
+[node name="LootVisual" parent="Inside/Floor0/Interactables/Shirt9" unique_id=1460288339 instance=ExtResource("3_50qv1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.10687653, 0)
+
+[node name="Area3D" type="Area3D" parent="Inside/Floor0/Interactables/Shirt9" unique_id=1634318312]
+transform = Transform3D(0.99999994, 0, 0, 0, 1, 0, 0, 0, 0.99999994, 0, 0.04714688, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Inside/Floor0/Interactables/Shirt9/Area3D" unique_id=656069872]
+shape = SubResource("BoxShape3D_0dyhs")
+debug_color = Color(0.78686124, 0.42805904, 0.16226679, 0.41960785)
+
+[node name="Clothing Pole10" parent="Inside/Floor0/Interactables" unique_id=1468086236 instance=ExtResource("5_ptgtf")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.2012463, 0, 2.196894)
+metadata/_edit_group_ = true
+
+[node name="StaticBody3D" type="StaticBody3D" parent="Inside/Floor0/Interactables/Clothing Pole10/Cube" parent_id_path=PackedInt32Array(1468086236, 1232931629) index="0" unique_id=1177384657]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.9999999, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Inside/Floor0/Interactables/Clothing Pole10/Cube/StaticBody3D" unique_id=1067051776]
+shape = SubResource("BoxShape3D_ptgtf")
+debug_color = Color(0.78686124, 0.42805904, 0.16226679, 0.41960785)
+
+[node name="Shirt10" type="Node3D" parent="Inside/Floor0/Interactables" unique_id=662369807]
+transform = Transform3D(-0.99999994, 0, -8.742277e-08, 0, 1, 0, 8.742277e-08, 0, -0.99999994, -1.2012463, 0.09402806, 2.196894)
+script = ExtResource("3_0dyhs")
+value = 50
+weight = 2.0
+unique_name = "Shirt"
+loot_mesh = ExtResource("3_50qv1")
+item_type = 1
+object_type = 4
+interaction_point = Vector3(-1, 0, 0)
+metadata/_edit_group_ = true
+
+[node name="LootVisual" parent="Inside/Floor0/Interactables/Shirt10" unique_id=1760872213 instance=ExtResource("3_50qv1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.10687653, 0)
+
+[node name="Area3D" type="Area3D" parent="Inside/Floor0/Interactables/Shirt10" unique_id=1550115998]
+transform = Transform3D(0.99999994, 0, 0, 0, 1, 0, 0, 0, 0.99999994, 0, 0.04714688, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Inside/Floor0/Interactables/Shirt10/Area3D" unique_id=114940402]
 shape = SubResource("BoxShape3D_0dyhs")
 debug_color = Color(0.78686124, 0.42805904, 0.16226679, 0.41960785)
 
 [node name="Shirt2" type="Node3D" parent="Inside/Floor0/Interactables" unique_id=577523184]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -1.4988358, -0.0086580105, 1.3968939)
 script = ExtResource("3_0dyhs")
-value = 75
+value = 90
+weight = 4.0
 unique_name = "Outfit"
 loot_mesh = ExtResource("5_jinfs")
 item_type = 1
@@ -4208,17 +4376,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.11509071, 0)
 shape = SubResource("BoxShape3D_okx11")
 debug_color = Color(0.78686124, 0.42805904, 0.16226679, 0.41960785)
 
-[node name="Clothing Pole3" parent="Inside/Floor0/Interactables" unique_id=1320149007 instance=ExtResource("5_ptgtf")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5012462, 0, 1.9842519)
-metadata/_edit_group_ = true
-
-[node name="StaticBody3D" type="StaticBody3D" parent="Inside/Floor0/Interactables/Clothing Pole3/Cube" parent_id_path=PackedInt32Array(1320149007, 1232931629) index="0" unique_id=1422121037]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.9999999, 0)
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Inside/Floor0/Interactables/Clothing Pole3/Cube/StaticBody3D" unique_id=1184540540]
-shape = SubResource("BoxShape3D_ptgtf")
-debug_color = Color(0.78686124, 0.42805904, 0.16226679, 0.41960785)
-
 [node name="Clothing Pole4" parent="Inside/Floor0/Interactables" unique_id=610010660 instance=ExtResource("5_ptgtf")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5012462, 0, 1.7842518)
 metadata/_edit_group_ = true
@@ -4230,30 +4387,11 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.9999999, 0)
 shape = SubResource("BoxShape3D_jinfs")
 debug_color = Color(0.78686124, 0.42805904, 0.16226679, 0.41960785)
 
-[node name="Shirt3" type="Node3D" parent="Inside/Floor0/Interactables" unique_id=483846481]
-transform = Transform3D(-0.99999994, 0, -8.742277e-08, 0, 1, 0, 8.742277e-08, 0, -0.99999994, -1.5012462, -0.0373685, 1.9842519)
-script = ExtResource("3_0dyhs")
-value = 50
-unique_name = "Shirt"
-loot_mesh = ExtResource("3_50qv1")
-item_type = 1
-object_type = 4
-interaction_point = Vector3(-1, 0, 0)
-metadata/_edit_group_ = true
-
-[node name="LootVisual" parent="Inside/Floor0/Interactables/Shirt3" unique_id=1213338057 instance=ExtResource("3_50qv1")]
-
-[node name="Area3D" type="Area3D" parent="Inside/Floor0/Interactables/Shirt3" unique_id=820448361]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15, 0)
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Inside/Floor0/Interactables/Shirt3/Area3D" unique_id=893700373]
-shape = SubResource("BoxShape3D_0dyhs")
-debug_color = Color(0.78686124, 0.42805904, 0.16226679, 0.41960785)
-
 [node name="Shirt4" type="Node3D" parent="Inside/Floor0/Interactables" unique_id=1604583428]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -1.4988358, -0.0086580105, 1.7842518)
 script = ExtResource("3_0dyhs")
-value = 75
+value = 90
+weight = 4.0
 unique_name = "Outfit"
 loot_mesh = ExtResource("5_jinfs")
 item_type = 1
@@ -4270,17 +4408,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.11509071, 0)
 shape = SubResource("BoxShape3D_okx11")
 debug_color = Color(0.78686124, 0.42805904, 0.16226679, 0.41960785)
 
-[node name="Clothing Pole5" parent="Inside/Floor0/Interactables" unique_id=344157908 instance=ExtResource("5_ptgtf")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.206517, 0, 1.5968939)
-metadata/_edit_group_ = true
-
-[node name="StaticBody3D" type="StaticBody3D" parent="Inside/Floor0/Interactables/Clothing Pole5/Cube" parent_id_path=PackedInt32Array(344157908, 1232931629) index="0" unique_id=236367130]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.9999999, 0)
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Inside/Floor0/Interactables/Clothing Pole5/Cube/StaticBody3D" unique_id=1822683750]
-shape = SubResource("BoxShape3D_ptgtf")
-debug_color = Color(0.78686124, 0.42805904, 0.16226679, 0.41960785)
-
 [node name="Clothing Pole6" parent="Inside/Floor0/Interactables" unique_id=922259209 instance=ExtResource("5_ptgtf")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.206517, 0, 1.3968939)
 metadata/_edit_group_ = true
@@ -4292,30 +4419,11 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.9999999, 0)
 shape = SubResource("BoxShape3D_jinfs")
 debug_color = Color(0.78686124, 0.42805904, 0.16226679, 0.41960785)
 
-[node name="Shirt5" type="Node3D" parent="Inside/Floor0/Interactables" unique_id=294879503]
-transform = Transform3D(-0.99999994, 0, -8.742277e-08, 0, 1, 0, 8.742277e-08, 0, -0.99999994, -1.206517, -0.0373685, 1.5968939)
-script = ExtResource("3_0dyhs")
-value = 50
-unique_name = "Shirt"
-loot_mesh = ExtResource("3_50qv1")
-item_type = 1
-object_type = 4
-interaction_point = Vector3(-1, 0, 0)
-metadata/_edit_group_ = true
-
-[node name="LootVisual" parent="Inside/Floor0/Interactables/Shirt5" unique_id=388407991 instance=ExtResource("3_50qv1")]
-
-[node name="Area3D" type="Area3D" parent="Inside/Floor0/Interactables/Shirt5" unique_id=143813809]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15, 0)
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Inside/Floor0/Interactables/Shirt5/Area3D" unique_id=559858058]
-shape = SubResource("BoxShape3D_0dyhs")
-debug_color = Color(0.78686124, 0.42805904, 0.16226679, 0.41960785)
-
 [node name="Shirt6" type="Node3D" parent="Inside/Floor0/Interactables" unique_id=1357071377]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -1.2041066, -0.0086580105, 1.3968939)
 script = ExtResource("3_0dyhs")
-value = 75
+value = 90
+weight = 4.0
 unique_name = "Outfit"
 loot_mesh = ExtResource("5_jinfs")
 item_type = 1
@@ -4332,17 +4440,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.11509071, 0)
 shape = SubResource("BoxShape3D_okx11")
 debug_color = Color(0.78686124, 0.42805904, 0.16226679, 0.41960785)
 
-[node name="Clothing Pole7" parent="Inside/Floor0/Interactables" unique_id=1922082713 instance=ExtResource("5_ptgtf")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.206517, 0, 1.9842519)
-metadata/_edit_group_ = true
-
-[node name="StaticBody3D" type="StaticBody3D" parent="Inside/Floor0/Interactables/Clothing Pole7/Cube" parent_id_path=PackedInt32Array(1922082713, 1232931629) index="0" unique_id=1730047356]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.9999999, 0)
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Inside/Floor0/Interactables/Clothing Pole7/Cube/StaticBody3D" unique_id=1944161832]
-shape = SubResource("BoxShape3D_ptgtf")
-debug_color = Color(0.78686124, 0.42805904, 0.16226679, 0.41960785)
-
 [node name="Clothing Pole8" parent="Inside/Floor0/Interactables" unique_id=702092569 instance=ExtResource("5_ptgtf")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.206517, 0, 1.7842518)
 metadata/_edit_group_ = true
@@ -4354,92 +4451,11 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.9999999, 0)
 shape = SubResource("BoxShape3D_jinfs")
 debug_color = Color(0.78686124, 0.42805904, 0.16226679, 0.41960785)
 
-[node name="Shirt7" type="Node3D" parent="Inside/Floor0/Interactables" unique_id=110323071]
-transform = Transform3D(-0.99999994, 0, -8.742277e-08, 0, 1, 0, 8.742277e-08, 0, -0.99999994, -1.206517, -0.0373685, 1.9842519)
-script = ExtResource("3_0dyhs")
-value = 50
-unique_name = "Shirt"
-loot_mesh = ExtResource("3_50qv1")
-item_type = 1
-object_type = 4
-interaction_point = Vector3(-1, 0, 0)
-metadata/_edit_group_ = true
-
-[node name="LootVisual" parent="Inside/Floor0/Interactables/Shirt7" unique_id=1169253748 instance=ExtResource("3_50qv1")]
-
-[node name="Area3D" type="Area3D" parent="Inside/Floor0/Interactables/Shirt7" unique_id=1279340086]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15, 0)
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Inside/Floor0/Interactables/Shirt7/Area3D" unique_id=186569203]
-shape = SubResource("BoxShape3D_0dyhs")
-debug_color = Color(0.78686124, 0.42805904, 0.16226679, 0.41960785)
-
-[node name="Clothing Pole9" parent="Inside/Floor0/Interactables" unique_id=727947830 instance=ExtResource("5_ptgtf")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.206517, 0, 2.212974)
-metadata/_edit_group_ = true
-
-[node name="StaticBody3D" type="StaticBody3D" parent="Inside/Floor0/Interactables/Clothing Pole9/Cube" parent_id_path=PackedInt32Array(727947830, 1232931629) index="0" unique_id=1306119356]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.9999999, 0)
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Inside/Floor0/Interactables/Clothing Pole9/Cube/StaticBody3D" unique_id=1982291894]
-shape = SubResource("BoxShape3D_ptgtf")
-debug_color = Color(0.78686124, 0.42805904, 0.16226679, 0.41960785)
-
-[node name="Shirt9" type="Node3D" parent="Inside/Floor0/Interactables" unique_id=580183020]
-transform = Transform3D(-0.99999994, 0, -8.742277e-08, 0, 1, 0, 8.742277e-08, 0, -0.99999994, -1.206517, -0.0373685, 2.212974)
-script = ExtResource("3_0dyhs")
-value = 50
-unique_name = "Shirt"
-loot_mesh = ExtResource("3_50qv1")
-item_type = 1
-object_type = 4
-interaction_point = Vector3(-1, 0, 0)
-metadata/_edit_group_ = true
-
-[node name="LootVisual" parent="Inside/Floor0/Interactables/Shirt9" unique_id=1108644263 instance=ExtResource("3_50qv1")]
-
-[node name="Area3D" type="Area3D" parent="Inside/Floor0/Interactables/Shirt9" unique_id=1009393064]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15, 0)
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Inside/Floor0/Interactables/Shirt9/Area3D" unique_id=1578258096]
-shape = SubResource("BoxShape3D_0dyhs")
-debug_color = Color(0.78686124, 0.42805904, 0.16226679, 0.41960785)
-
-[node name="Clothing Pole10" parent="Inside/Floor0/Interactables" unique_id=1370519660 instance=ExtResource("5_ptgtf")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5015109, 0, 2.212974)
-metadata/_edit_group_ = true
-
-[node name="StaticBody3D" type="StaticBody3D" parent="Inside/Floor0/Interactables/Clothing Pole10/Cube" parent_id_path=PackedInt32Array(1370519660, 1232931629) index="0" unique_id=9478051]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.9999999, 0)
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Inside/Floor0/Interactables/Clothing Pole10/Cube/StaticBody3D" unique_id=959976268]
-shape = SubResource("BoxShape3D_ptgtf")
-debug_color = Color(0.78686124, 0.42805904, 0.16226679, 0.41960785)
-
-[node name="Shirt10" type="Node3D" parent="Inside/Floor0/Interactables" unique_id=904258085]
-transform = Transform3D(-0.99999994, 0, -8.742277e-08, 0, 1, 0, 8.742277e-08, 0, -0.99999994, -1.5015109, -0.0373685, 2.2137945)
-script = ExtResource("3_0dyhs")
-value = 50
-unique_name = "Shirt"
-loot_mesh = ExtResource("3_50qv1")
-item_type = 1
-object_type = 4
-interaction_point = Vector3(-1, 0, 0)
-metadata/_edit_group_ = true
-
-[node name="LootVisual" parent="Inside/Floor0/Interactables/Shirt10" unique_id=1579684121 instance=ExtResource("3_50qv1")]
-
-[node name="Area3D" type="Area3D" parent="Inside/Floor0/Interactables/Shirt10" unique_id=1426884033]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15, 0)
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Inside/Floor0/Interactables/Shirt10/Area3D" unique_id=832008537]
-shape = SubResource("BoxShape3D_0dyhs")
-debug_color = Color(0.78686124, 0.42805904, 0.16226679, 0.41960785)
-
 [node name="Shirt8" type="Node3D" parent="Inside/Floor0/Interactables" unique_id=434213635]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -1.2041066, -0.0086580105, 1.7842518)
 script = ExtResource("3_0dyhs")
-value = 75
+value = 90
+weight = 4.0
 unique_name = "Outfit"
 loot_mesh = ExtResource("5_jinfs")
 item_type = 1
@@ -8448,22 +8464,22 @@ radius = 5.0
 [connection signal="mouse_exited" from="Inside/Floor0/Interactables/Schaukasten9/Diamantcollier_2692/Area3D" to="Inside/Floor0/Interactables/Schaukasten9/Diamantcollier_2692" method="_on_area_3d_mouse_exited"]
 [connection signal="mouse_entered" from="Inside/Floor0/Interactables/Shirt/Area3D" to="Inside/Floor0/Interactables/Shirt" method="_on_area_3d_mouse_entered"]
 [connection signal="mouse_exited" from="Inside/Floor0/Interactables/Shirt/Area3D" to="Inside/Floor0/Interactables/Shirt" method="_on_area_3d_mouse_exited"]
-[connection signal="mouse_entered" from="Inside/Floor0/Interactables/Shirt2/Area3D" to="Inside/Floor0/Interactables/Shirt2" method="_on_area_3d_mouse_entered"]
-[connection signal="mouse_exited" from="Inside/Floor0/Interactables/Shirt2/Area3D" to="Inside/Floor0/Interactables/Shirt2" method="_on_area_3d_mouse_exited"]
 [connection signal="mouse_entered" from="Inside/Floor0/Interactables/Shirt3/Area3D" to="Inside/Floor0/Interactables/Shirt3" method="_on_area_3d_mouse_entered"]
 [connection signal="mouse_exited" from="Inside/Floor0/Interactables/Shirt3/Area3D" to="Inside/Floor0/Interactables/Shirt3" method="_on_area_3d_mouse_exited"]
-[connection signal="mouse_entered" from="Inside/Floor0/Interactables/Shirt4/Area3D" to="Inside/Floor0/Interactables/Shirt4" method="_on_area_3d_mouse_entered"]
-[connection signal="mouse_exited" from="Inside/Floor0/Interactables/Shirt4/Area3D" to="Inside/Floor0/Interactables/Shirt4" method="_on_area_3d_mouse_exited"]
 [connection signal="mouse_entered" from="Inside/Floor0/Interactables/Shirt5/Area3D" to="Inside/Floor0/Interactables/Shirt5" method="_on_area_3d_mouse_entered"]
 [connection signal="mouse_exited" from="Inside/Floor0/Interactables/Shirt5/Area3D" to="Inside/Floor0/Interactables/Shirt5" method="_on_area_3d_mouse_exited"]
-[connection signal="mouse_entered" from="Inside/Floor0/Interactables/Shirt6/Area3D" to="Inside/Floor0/Interactables/Shirt6" method="_on_area_3d_mouse_entered"]
-[connection signal="mouse_exited" from="Inside/Floor0/Interactables/Shirt6/Area3D" to="Inside/Floor0/Interactables/Shirt6" method="_on_area_3d_mouse_exited"]
 [connection signal="mouse_entered" from="Inside/Floor0/Interactables/Shirt7/Area3D" to="Inside/Floor0/Interactables/Shirt7" method="_on_area_3d_mouse_entered"]
 [connection signal="mouse_exited" from="Inside/Floor0/Interactables/Shirt7/Area3D" to="Inside/Floor0/Interactables/Shirt7" method="_on_area_3d_mouse_exited"]
 [connection signal="mouse_entered" from="Inside/Floor0/Interactables/Shirt9/Area3D" to="Inside/Floor0/Interactables/Shirt9" method="_on_area_3d_mouse_entered"]
 [connection signal="mouse_exited" from="Inside/Floor0/Interactables/Shirt9/Area3D" to="Inside/Floor0/Interactables/Shirt9" method="_on_area_3d_mouse_exited"]
 [connection signal="mouse_entered" from="Inside/Floor0/Interactables/Shirt10/Area3D" to="Inside/Floor0/Interactables/Shirt10" method="_on_area_3d_mouse_entered"]
 [connection signal="mouse_exited" from="Inside/Floor0/Interactables/Shirt10/Area3D" to="Inside/Floor0/Interactables/Shirt10" method="_on_area_3d_mouse_exited"]
+[connection signal="mouse_entered" from="Inside/Floor0/Interactables/Shirt2/Area3D" to="Inside/Floor0/Interactables/Shirt2" method="_on_area_3d_mouse_entered"]
+[connection signal="mouse_exited" from="Inside/Floor0/Interactables/Shirt2/Area3D" to="Inside/Floor0/Interactables/Shirt2" method="_on_area_3d_mouse_exited"]
+[connection signal="mouse_entered" from="Inside/Floor0/Interactables/Shirt4/Area3D" to="Inside/Floor0/Interactables/Shirt4" method="_on_area_3d_mouse_entered"]
+[connection signal="mouse_exited" from="Inside/Floor0/Interactables/Shirt4/Area3D" to="Inside/Floor0/Interactables/Shirt4" method="_on_area_3d_mouse_exited"]
+[connection signal="mouse_entered" from="Inside/Floor0/Interactables/Shirt6/Area3D" to="Inside/Floor0/Interactables/Shirt6" method="_on_area_3d_mouse_entered"]
+[connection signal="mouse_exited" from="Inside/Floor0/Interactables/Shirt6/Area3D" to="Inside/Floor0/Interactables/Shirt6" method="_on_area_3d_mouse_exited"]
 [connection signal="mouse_entered" from="Inside/Floor0/Interactables/Shirt8/Area3D" to="Inside/Floor0/Interactables/Shirt8" method="_on_area_3d_mouse_entered"]
 [connection signal="mouse_exited" from="Inside/Floor0/Interactables/Shirt8/Area3D" to="Inside/Floor0/Interactables/Shirt8" method="_on_area_3d_mouse_exited"]
 [connection signal="mouse_entered" from="Inside/Floor1/Interactables/Geldschrank [Grau]_2087/Visual/Z_up_to_Y_up/Geldschrank/group5/group6/pPlane14/pPlaneShape14/Goldbarren/Area3D" to="Inside/Floor1/Interactables/Geldschrank [Grau]_2087/Visual/Z_up_to_Y_up/Geldschrank/group5/group6/pPlane14/pPlaneShape14/Goldbarren" method="_on_area_3d_mouse_entered"]
@@ -8664,13 +8680,13 @@ radius = 5.0
 [editable path="Inside/Floor0/Interactables/Clothing Pole"]
 [editable path="Inside/Floor0/Interactables/Clothing Pole2"]
 [editable path="Inside/Floor0/Interactables/Clothing Pole3"]
-[editable path="Inside/Floor0/Interactables/Clothing Pole4"]
 [editable path="Inside/Floor0/Interactables/Clothing Pole5"]
-[editable path="Inside/Floor0/Interactables/Clothing Pole6"]
 [editable path="Inside/Floor0/Interactables/Clothing Pole7"]
-[editable path="Inside/Floor0/Interactables/Clothing Pole8"]
 [editable path="Inside/Floor0/Interactables/Clothing Pole9"]
 [editable path="Inside/Floor0/Interactables/Clothing Pole10"]
+[editable path="Inside/Floor0/Interactables/Clothing Pole4"]
+[editable path="Inside/Floor0/Interactables/Clothing Pole6"]
+[editable path="Inside/Floor0/Interactables/Clothing Pole8"]
 [editable path="Inside/Floor0/MovingCamera"]
 [editable path="Inside/Floor0/MovingCamera/cone ohne cone_2695"]
 [editable path="Inside/Floor1/Boden/Boden1x1 [GelbesPlastik]_1953"]

@@ -7,7 +7,12 @@ extends EditorScript
 const MODELS := "res://Clou2/Clou2_unpack_new_textures/models/Characters/"
 const MODEL_DIRECTORIES := [
 	MODELS,
-	"res://Clou2/Clou2_unpack_new_textures/animfix/models/Characters/"
+	"res://Clou2/Clou2_unpack_new_textures/animfix/models/Characters/",
+	"res://Clou2/Clou2_unpack_new_textures/animfix/models/Characters_2209/",
+	"res://Clou2/Clou2_unpack_new_textures/models/Characters_2209/",
+	"res://Clou2/Clou2_unpack_new_textures/animfix/models/Characters_NEW_D/",
+	"res://Clou2/Clou2_unpack_new_textures/models/Characters_NEW_D/"
+	
 ]
 const LAST_FRAME := 1383.0  # höchster Frame in character.gd ANIMATIONS
 const FPS := 24.0
@@ -28,7 +33,7 @@ func _run() -> void:
 
 		for file in DirAccess.get_files_at(directory):
 			if file.ends_with(".glb"):
-				var model_path := directory + file
+				var model_path:String = directory + file
 				if _set_position_tracks_never(model_path):
 					files_to_reimport.append(model_path)
 
