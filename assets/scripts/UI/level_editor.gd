@@ -828,6 +828,10 @@ func _make_asset_entry(path: String) -> Dictionary:
 		category = "Containers"
 	elif "/alarm/" in lower_path:
 		category = "Alarms"
+		if lower_path.contains("noise") or lower_path.contains("detector"):
+			kind = "noise_detector"
+		else:
+			kind = "alarm_system"
 	elif "/items/beute/" in lower_path:
 		kind = "loot"
 		category = "Loot"
