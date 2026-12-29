@@ -81,6 +81,30 @@ static func load_plan_file(path: String) -> Dictionary:
 	return result
 
 
+static func get_saved_plan_paths() -> Array[String]:
+	ensure_plan_directory()
+
+	var paths: Array[String] = []
+	var directory := DirAccess.open(PLAN_DIRECTORY)
+	if directory == null:
+		push_warning("Could not open plan directory: " + PLAN_DIRECTORY)
+		return paths
+
+	directory.list_dir_begin()
+	var file_name := directory.get_next()
+	while not file_name.is_empty():
+		if not directory.current_is_dir() and file_name.to_lower().ends_with(".json"):
+			paths.append(PLAN_DIRECTORY.path_join(file_name))
+		file_name = directory.get_next()
+	directory.list_dir_end()
+
+	paths.sort_custom(
+		func(a: String, b: String) -> bool:
+			return FileAccess.get_modified_time(a) > FileAccess.get_modified_time(b)
+	)
+	return paths
+
+
 static func get_replay_file_path(
 	plan_id: String,
 	mission_name: String,
