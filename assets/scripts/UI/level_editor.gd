@@ -951,10 +951,11 @@ func _create_transform_gizmos() -> void:
 
 				var end_mesh := MeshInstance3D.new()
 				if mode == TransformMode.MOVE:
-					var cone := PrismMesh.new()
+					var cone := CylinderMesh.new()
 					cone.top_radius = 0.0
 					cone.bottom_radius = 0.105
 					cone.height = 0.24
+					cone.radial_segments = 8
 					end_mesh.mesh = cone
 					end_mesh.position.y = 1.55
 				else:
