@@ -3483,11 +3483,6 @@ func replay_backwards(actor:Node3D):
 		else:
 			break
 
-	if(!actor.wait_from_to_ticks.is_empty()):
-		var active_wait:Array = actor.wait_from_to_ticks[actor.wait_from_to_ticks.size()-1]
-		if(active_wait[0] <= ticks && active_wait[1] >= ticks):
-			return
-
 	var offset:Vector3
 	var found_door_or_window := false
 	var found_window := false
@@ -3756,6 +3751,13 @@ func replay_backwards(actor:Node3D):
 			actor.progress_bar.visible = false
 			#$GUI/NoiseLevelProgessBar.visible = false
 		
+	# Finish the recorded backward movement before applying the wait interval.
+	# The replay cursor is rewound by the caller after this function returns.
+	if(!actor.wait_from_to_ticks.is_empty()):
+		var active_wait:Array = actor.wait_from_to_ticks[actor.wait_from_to_ticks.size()-1]
+		if(active_wait[0] <= ticks && active_wait[1] >= ticks):
+			return
+
 	if(actor.anim_player):	
 		if(!actor.replay.is_empty()):
 			if(!(ticks != actor.replay[actor.id][0] && actor.replay[actor.id][0] != -1)):
