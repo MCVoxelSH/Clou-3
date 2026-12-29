@@ -134,6 +134,12 @@ static func create_for_mission(target: Node3D, data: VehicleData) -> Node3D:
 			Vector3(0.4, 0.2, 0.8)
 		)
 
+	var cargo := Node3D.new()
+	cargo.name = "Cargo"
+	cargo.position = vehicle_bounds.get_center()
+	cargo.visible = false
+	vehicle.add_child(cargo)
+
 	var box := BoxShape3D.new()
 	box.size = Vector3(
 		maxf(vehicle_bounds.size.x, 0.1),
