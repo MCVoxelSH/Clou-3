@@ -1082,11 +1082,13 @@ func _update_transform_drag(mouse_position: Vector2) -> void:
 		var current_value := (point - _gizmo_start_position).dot(_gizmo_drag_axis)
 		var delta_value := current_value - _gizmo_start_axis_value
 		var new_position := _gizmo_start_position + _gizmo_drag_axis * delta_value
+		var snapped_to_vertex := false
 		if Input.is_key_pressed(KEY_V):
 			var vertex_position := _find_nearest_vertex(mouse_position)
 			if vertex_position != Vector3.INF:
 				new_position = vertex_position
-		if _grid_snap and is_instance_valid(_grid_snap_step_spin):
+				snapped_to_vertex = true
+		if _grid_snap and not snapped_to_vertex and is_instance_valid(_grid_snap_step_spin):
 			var step := maxf(float(_grid_snap_step_spin.value), 0.001)
 			new_position.x = snappedf(new_position.x, step)
 			new_position.y = snappedf(new_position.y, step)
