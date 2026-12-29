@@ -951,7 +951,7 @@ func _create_transform_gizmos() -> void:
 
 				var end_mesh := MeshInstance3D.new()
 				if mode == TransformMode.MOVE:
-					var cone := ConeMesh.new()
+					var cone := PrismMesh.new()
 					cone.top_radius = 0.0
 					cone.bottom_radius = 0.105
 					cone.height = 0.24
@@ -1059,7 +1059,7 @@ func _try_begin_transform_drag(mouse_position: Vector2) -> bool:
 		return false
 
 	_gizmo_drag_axis_index = int(handle.get_meta("axis_index"))
-	var local_axis := [Vector3.RIGHT, Vector3.UP, Vector3(0.0, 0.0, 1.0)][_gizmo_drag_axis_index]
+	var local_axis :Vector3= [Vector3.RIGHT, Vector3.UP, Vector3(0.0, 0.0, 1.0)][_gizmo_drag_axis_index]
 	_gizmo_drag_axis = target.global_basis.orthonormalized() * local_axis
 	_gizmo_drag_mode = _transform_mode
 	_gizmo_start_transform = target.global_transform
@@ -1084,7 +1084,7 @@ func _try_begin_transform_drag(mouse_position: Vector2) -> bool:
 		return false
 
 	if _gizmo_drag_mode == TransformMode.ROTATE:
-		var start_vector := start_point - _gizmo_start_position
+		var start_vector :Vector3= start_point - _gizmo_start_position
 		start_vector -= _gizmo_drag_axis * start_vector.dot(_gizmo_drag_axis)
 		if start_vector.length_squared() < 0.0001:
 			return false
@@ -1109,9 +1109,9 @@ func _update_transform_drag(mouse_position: Vector2) -> void:
 		return
 
 	if _gizmo_drag_mode == TransformMode.MOVE:
-		var current_value := (point - _gizmo_start_position).dot(_gizmo_drag_axis)
-		var delta_value := current_value - _gizmo_start_axis_value
-		var new_position := _gizmo_start_position + _gizmo_drag_axis * delta_value
+		var current_value :float= (point - _gizmo_start_position).dot(_gizmo_drag_axis)
+		var delta_value :float= current_value - _gizmo_start_axis_value
+		var new_position :Vector3= _gizmo_start_position + _gizmo_drag_axis * delta_value
 		var snapped_to_vertex := false
 		if Input.is_key_pressed(KEY_V):
 			var vertex_position := _find_nearest_vertex(mouse_position)
@@ -1130,7 +1130,7 @@ func _update_transform_drag(mouse_position: Vector2) -> void:
 				_placement_preview_offset = target.global_position - _apply_placement_snapping(cursor_position, mouse_position)
 
 	elif _gizmo_drag_mode == TransformMode.ROTATE:
-		var current_vector := point - _gizmo_start_position
+		var current_vector :Vector3= point - _gizmo_start_position
 		current_vector -= _gizmo_drag_axis * current_vector.dot(_gizmo_drag_axis)
 		if current_vector.length_squared() < 0.0001:
 			return
@@ -1146,8 +1146,8 @@ func _update_transform_drag(mouse_position: Vector2) -> void:
 		target.global_transform = transform
 
 	elif _gizmo_drag_mode == TransformMode.SCALE:
-		var current_value := (point - _gizmo_start_position).dot(_gizmo_drag_axis)
-		var delta_value := current_value - _gizmo_start_axis_value
+		var current_value :float= (point - _gizmo_start_position).dot(_gizmo_drag_axis)
+		var delta_value :float= current_value - _gizmo_start_axis_value
 		var parent_scale := maxf(absf(_gizmo_parent_scale[_gizmo_drag_axis_index]), 0.001)
 		var new_component := _gizmo_start_scale[_gizmo_drag_axis_index] + delta_value / parent_scale
 		if _scale_snap and is_instance_valid(_scale_snap_step_spin):
@@ -1723,7 +1723,7 @@ func _find_nearest_vertex(mouse_position: Vector2) -> Vector3:
 		if is_instance_valid(_placement_preview) and _placement_preview.is_ancestor_of(mesh_instance):
 			continue
 
-		var mesh := mesh_instance.mesh
+		var mesh :Mesh= mesh_instance.mesh
 		for surface_index in range(mesh.get_surface_count()):
 			var arrays := mesh.surface_get_arrays(surface_index)
 			var vertices: Variant = arrays[Mesh.ARRAY_VERTEX]
