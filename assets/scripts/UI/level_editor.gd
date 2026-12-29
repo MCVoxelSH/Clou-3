@@ -151,6 +151,7 @@ var _import_dialog: FileDialog
 
 
 func _ready() -> void:
+	Global.control = self
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(CUSTOM_LEVEL_DIRECTORY))
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(CUSTOM_ASSET_DIRECTORY))
 	_create_editor_world()
@@ -161,6 +162,11 @@ func _ready() -> void:
 	_refresh_floor_options()
 	_update_camera()
 	_set_status("Place objects: select an asset, press PLACE, then click in the 3D view.")
+
+
+func _exit_tree() -> void:
+	if Global.control == self:
+		Global.control = null
 
 
 func _create_editor_world() -> void:
