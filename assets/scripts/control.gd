@@ -2057,12 +2057,21 @@ func _on_save_plan_button_up() -> void:
 		plan_id = PlanStorageScript.sanitize_plan_id("Plan_" + timestamp + "_" + str(Time.get_ticks_msec()))
 		Global.current_plan_id = plan_id
 
+	PlanStorageScript.ensure_plan_directory()
 	var plan_path := PlanStorageScript.PLAN_DIRECTORY.path_join(plan_id + ".json")
 	var plan_data := _build_current_plan_snapshot(plan_id)
 	var plan_save_error := PlanStorageScript.save_plan_file(plan_path, plan_data)
 	if plan_save_error != OK:
 		push_error("Could not save plan metadata: " + error_string(plan_save_error))
+		return
 
+	# Verify the JSON file itself before beginning the longer replay-save sequence.
+	var verified_plan := PlanStorageScript.load_plan_file(plan_path)
+	if verified_plan.is_empty():
+		push_error("The plan file was not readable after saving: " + plan_path)
+		return
+
+	print("Clou! plan saved to: " + ProjectSettings.globalize_path(plan_path))
 	recording = false
 	schedule_replay_save = true
 	RenderingServer.render_loop_enabled = false
