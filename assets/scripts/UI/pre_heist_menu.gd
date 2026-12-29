@@ -154,7 +154,6 @@ var _tool_inventory_slide_open := false
 var _selection_overlay: ColorRect
 var _selection_panel: PanelContainer
 var _tooltip: CanvasLayer
-var _pre_heist_music_player: AudioStreamPlayer
 var _music_mute_button: Button
 var _vehicle_preview_data: VehicleData
 var _hovered_inventory_preview: Node3D
@@ -277,14 +276,21 @@ func _start_pre_heist_music() -> void:
 		push_error("Could not load Pre-Heist music: " + PRE_HEIST_MUSIC_PATH)
 		return
 
+	if is_instance_valid(Global.pre_heist_music_player):
+		_pre_heist_music_player = Global.pre_heist_music_player
+		_update_music_mute_button()
+		return
+
 	music_stream.loop = true
-	_pre_heist_music_player = AudioStreamPlayer.new()
-	_pre_heist_music_player.name = "PreHeistMusicPlayer"
-	_pre_heist_music_player.stream = music_stream
-	_pre_heist_music_player.volume_db = -80.0 if Global.music_muted else 0.0
-	_pre_heist_music_player.process_mode = Node.PROCESS_MODE_ALWAYS
-	add_child(_pre_heist_music_player)
-	_pre_heist_music_player.play()
+	var player := AudioStreamPlayer.new()
+	player.name = "PreHeistMusicPlayer"
+	player.stream = music_stream
+	player.volume_db = -80.0 if Global.music_muted else 0.0
+	player.process_mode = Node.PROCESS_MODE_ALWAYS
+	Global.add_child(player)
+	Global.pre_heist_music_player = player
+	_pre_heist_music_player = player
+	player.play()
 	_update_music_mute_button()
 
 
@@ -3370,7 +3376,8 @@ func _start_mission(casing_mode: bool = false) -> void:
 	Global.execute_plan = false
 	Global.load_replay = false
 	if(casing_mode):
-		Global.musicProgress = _pre_heist_music_player.get_playback_position()
+		if is_instance_valid(_pre_heist_music_player):
+			Global.pre_heist_music_player = _pre_heist_music_player
 
 	for slot in range(CREW_SIZE):
 		var burglar := mission.get_node_or_null("Burglar%d" % (slot + 1))
