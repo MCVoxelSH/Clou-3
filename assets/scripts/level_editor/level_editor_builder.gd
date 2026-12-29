@@ -286,7 +286,9 @@ static func create_placed_node(
 			_remove_default_visual(instance, "Tor_Groß_2712")
 		elif kind == "window" and not path.is_empty():
 			_remove_default_visual(instance, "FensterStandard[Beleuchtet]_646")
-		var collision_category := "open" if kind == "gate" else kind
+		# Tür- und Torrahmen müssen ihre Durchgänge behalten; eine einzelne
+		# Convex-Hülle würde die Öffnung für Sicht- und Navigations-Raycasts schließen.
+		var collision_category := "open" if kind in ["door", "gate"] else kind
 		_attach_visual_model(instance, path, scene_owner, collision_category)
 		_configure_interactable(instance, kind, path)
 	elif kind in ["switch", "camera", "alarm", "noise_detector", "alarm_system"]:
