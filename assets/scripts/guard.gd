@@ -1,6 +1,8 @@
 extends "res://assets/scripts/character.gd"
 
 var finalize_guard_replay = false
+# Suffix used by older plan files, where guard replay IDs shared the burglar index range.
+var legacy_plan_filepath_addon := ""
 
 @export var record_guard = false
 
@@ -70,6 +72,38 @@ func _physics_process(_delta):
 		
 	super(_delta)	
 
+func _get_guard_replay_path(is_waiting_positions: bool) -> String:
+	var mission_name := str(control.burglary_target_name)
+	var replay_path := PlanStorageScript.get_replay_file_path(
+		Global.current_plan_id,
+		mission_name,
+		String(filepath_addon),
+		is_waiting_positions,
+		true
+	)
+	if not Global.current_plan_id.is_empty() and not FileAccess.file_exists(replay_path):
+		if not legacy_plan_filepath_addon.is_empty():
+			var legacy_plan_path := PlanStorageScript.get_replay_file_path(
+				Global.current_plan_id,
+				mission_name,
+				legacy_plan_filepath_addon,
+				is_waiting_positions,
+				false
+			)
+			if FileAccess.file_exists(legacy_plan_path):
+				return legacy_plan_path
+
+	if not FileAccess.file_exists(replay_path):
+		replay_path = PlanStorageScript.get_replay_file_path(
+			"",
+			mission_name,
+			String(filepath_addon),
+			is_waiting_positions,
+			true
+		)
+	return replay_path
+
+
 func load_replay():
 		
 	if(get_node("/root/Control").play || Global.load_replay ||  (is_guard && !record_guard)):
@@ -86,22 +120,7 @@ func load_replay():
 				FileAccess.READ
 			)
 		else:
-			var replay_path := PlanStorageScript.get_replay_file_path(
-				Global.current_plan_id,
-				str(control.burglary_target_name),
-				String(filepath_addon),
-				false,
-				is_guard
-			)
-			if is_guard and not Global.current_plan_id.is_empty() and not FileAccess.file_exists(replay_path):
-				replay_path = PlanStorageScript.get_replay_file_path(
-					"",
-					str(control.burglary_target_name),
-					String(filepath_addon),
-					false,
-					true
-				)
-			f = FileAccess.open(replay_path, FileAccess.READ)
+			f = FileAccess.open(_get_guard_replay_path(false), FileAccess.READ)
 		if(f != null):
 			while !f.eof_reached():
 				var line = f.get_line()
@@ -158,22 +177,7 @@ func load_replay():
 				FileAccess.READ
 			)
 		else:
-			var waiting_path := PlanStorageScript.get_replay_file_path(
-				Global.current_plan_id,
-				str(control.burglary_target_name),
-				String(filepath_addon),
-				true,
-				is_guard
-			)
-			if is_guard and not Global.current_plan_id.is_empty() and not FileAccess.file_exists(waiting_path):
-				waiting_path = PlanStorageScript.get_replay_file_path(
-					"",
-					str(control.burglary_target_name),
-					String(filepath_addon),
-					true,
-					true
-				)
-			g = FileAccess.open(waiting_path, FileAccess.READ)
+			g = FileAccess.open(_get_guard_replay_path(true), FileAccess.READ)
 		if(g != null):
 			while !g.eof_reached():
 				var line = g.get_line()
