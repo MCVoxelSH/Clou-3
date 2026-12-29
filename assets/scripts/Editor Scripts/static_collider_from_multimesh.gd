@@ -247,8 +247,8 @@ func _create_group_collider(
 			if multimesh == null or multimesh.mesh == null:
 				continue
 
-			var mesh_triangles := _get_mesh_triangles(multimesh.mesh)
-			if mesh_triangles.is_empty():
+			var multimesh_triangles := _get_mesh_triangles(multimesh.mesh)
+			if multimesh_triangles.is_empty():
 				continue
 
 			var node_to_root := root_inverse * multimesh_node.global_transform
@@ -258,15 +258,15 @@ func _create_group_collider(
 				var instance_transform := multimesh.get_instance_transform(instance_index)
 				var final_transform := node_to_root * instance_transform
 
-				var triangle_count := _append_transformed_triangles(
-					mesh_triangles,
+				var multimesh_triangle_count := _append_transformed_triangles(
+					multimesh_triangles,
 					final_transform,
 					concave_faces
 				)
 
-				if triangle_count > 0:
+				if multimesh_triangle_count > 0:
 					total_mesh_parts += 1
-					total_triangles += triangle_count
+					total_triangles += multimesh_triangle_count
 
 		# ----------------------------------------------------
 		# MeshInstance3D: Das Mesh genau einmal verwenden.
@@ -279,21 +279,21 @@ func _create_group_collider(
 			if mesh_instance.mesh == null:
 				continue
 
-			var mesh_triangles := _get_mesh_triangles(mesh_instance.mesh)
-			if mesh_triangles.is_empty():
+			var mesh_instance_triangles := _get_mesh_triangles(mesh_instance.mesh)
+			if mesh_instance_triangles.is_empty():
 				continue
 
 			var mesh_to_root := root_inverse * mesh_instance.global_transform
 
-			var triangle_count := _append_transformed_triangles(
-				mesh_triangles,
+			var mesh_instance_triangle_count := _append_transformed_triangles(
+				mesh_instance_triangles,
 				mesh_to_root,
 				concave_faces
 			)
 
-			if triangle_count > 0:
+			if mesh_instance_triangle_count > 0:
 				total_mesh_parts += 1
-				total_triangles += triangle_count
+				total_triangles += mesh_instance_triangle_count
 
 	# --------------------------------------------------------
 	# Keine Geometrie?
