@@ -11,7 +11,9 @@ const CUSTOM_LEVEL_DIRECTORY := "user://custom_missions"
 const CUSTOM_ASSET_DIRECTORY := "user://custom_missions/assets"
 const PRE_HEIST_SCENE := "res://assets/Scenes/UI/pre_heist_menu.tscn"
 const FLOOR_HEIGHT := 3.0
-const GRID_SIZE := 0.25
+const DEFAULT_GRID_SIZE := 0.25
+
+enum TransformMode { MOVE, ROTATE, SCALE }
 
 const MODEL_DIRECTORIES := [
 	"res://Clou2/Clou2_unpack_new_textures/models",
@@ -81,6 +83,22 @@ var _marker_gizmo_root: Node3D
 var _marker_gizmos: Array[MeshInstance3D] = []
 var _camera: Camera3D
 var _camera_target := Vector3.ZERO
+var _transform_gizmo_root: Node3D
+var _transform_gizmo_handles: Array[Area3D] = []
+var _transform_mode := TransformMode.MOVE
+var _transform_mode_buttons: Dictionary = {}
+var _gizmo_drag_active := false
+var _gizmo_drag_axis := Vector3.ZERO
+var _gizmo_drag_axis_index := 0
+var _gizmo_drag_plane := Plane(Vector3.UP, 0.0)
+var _gizmo_drag_mode := TransformMode.MOVE
+var _gizmo_start_transform := Transform3D.IDENTITY
+var _gizmo_start_position := Vector3.ZERO
+var _gizmo_start_scale := Vector3.ONE
+var _gizmo_start_axis_value := 0.0
+var _gizmo_start_vector := Vector3.ZERO
+var _gizmo_parent_scale := Vector3.ONE
+var _placement_preview: Node3D
 var _camera_yaw := deg_to_rad(45.0)
 var _camera_pitch := deg_to_rad(28.0)
 var _camera_distance := 19.0
@@ -92,6 +110,12 @@ var _is_inside := true
 var _current_floor := 0
 var _placement_mode := false
 var _grid_snap := true
+var _rotation_snap := true
+var _scale_snap := true
+var _grid_snap_step_spin: SpinBox
+var _rotation_snap_step_spin: SpinBox
+var _scale_snap_step_spin: SpinBox
+var _vertex_snap_distance := 14.0
 var _asset_entries: Array[Dictionary] = []
 var _visible_entry_indices: Array[int] = []
 var _selected_instance: Node3D
@@ -115,7 +139,8 @@ var _category_option: OptionButton
 var _placement_kind_option: OptionButton
 var _asset_search: LineEdit
 var _asset_option: OptionButton
-var _place_button: Button
+var _select_mode_button: Button
+var _transform_toolbar: Control
 
 var _inspector_title: Label
 var _object_name_edit: LineEdit
@@ -161,7 +186,7 @@ func _ready() -> void:
 	_refresh_asset_list()
 	_refresh_floor_options()
 	_update_camera()
-	_set_status("Place objects: select an asset, press PLACE, then click in the 3D view.")
+	_set_status("Select an asset to enter placement mode. Left-click places copies; Q returns to selection.")
 
 
 func _exit_tree() -> void:
@@ -285,9 +310,11 @@ func _create_editor_world() -> void:
 	navigation_mesh.cell_height = 0.1
 	_editor_navigation_region.navigation_mesh = navigation_mesh
 	add_child(_editor_navigation_region)
+	_create_transform_gizmos()
 
 
 func _new_level() -> void:
+	_clear_placement_preview()
 	if is_instance_valid(_building_root):
 		_building_root.free()
 
@@ -297,6 +324,9 @@ func _new_level() -> void:
 	_set_editor_simulation_processing(_building_root, false)
 	_saved_scene_path = ""
 	_selected_instance = null
+	_selected_asset_index = -1
+	_placement_mode = false
+	_marker_placement_mode = false
 	_camera_target = Vector3.ZERO
 
 	if is_instance_valid(_level_name_edit):
@@ -357,37 +387,30 @@ func _build_interface() -> void:
 	_description_edit.placeholder_text = "Mission description"
 	left_layout.add_child(_description_edit)
 
-	var mission_settings := HBoxContainer.new()
-	left_layout.add_child(mission_settings)
-	mission_settings.add_child(_make_label("Minimum loot", 11))
 	_minimum_loot_spin = _make_spin(0, 1000000, 100, 0)
-	mission_settings.add_child(_minimum_loot_spin)
+	_add_labeled_control(left_layout, "Minimum loot required", _minimum_loot_spin,
+		"Minimum total loot value required to complete the mission objective.")
 
 	_clear_getaway_vehicle_button = _make_button("CLEAR CUSTOM GETAWAY MODEL", 30)
 	_clear_getaway_vehicle_button.pressed.connect(_clear_custom_getaway_vehicle)
 	_clear_getaway_vehicle_button.disabled = true
 	left_layout.add_child(_clear_getaway_vehicle_button)
 
-	var getaway_scale_row := HBoxContainer.new()
-	getaway_scale_row.add_child(_make_label("Getaway model scale", 10))
 	_getaway_vehicle_scale_spin = _make_spin(0.01, 10.0, 0.01, 1.0)
 	_getaway_vehicle_scale_spin.value_changed.connect(_on_getaway_vehicle_scale_changed)
-	getaway_scale_row.add_child(_getaway_vehicle_scale_spin)
-	left_layout.add_child(getaway_scale_row)
+	_add_labeled_control(left_layout, "Custom getaway vehicle scale", _getaway_vehicle_scale_spin,
+		"Size multiplier for the optional custom getaway model. It does not change speed or capacity.")
 
-	var getaway_speed_row := HBoxContainer.new()
-	getaway_speed_row.add_child(_make_label("Getaway speed (0 = vehicle data)", 10))
 	_getaway_vehicle_speed_spin = _make_spin(0, 1000, 0.1, 0)
-	getaway_speed_row.add_child(_getaway_vehicle_speed_spin)
 	_getaway_vehicle_speed_spin.value_changed.connect(_on_getaway_vehicle_speed_changed)
-	left_layout.add_child(getaway_speed_row)
+	_add_labeled_control(left_layout, "Speed override (0 = default)", _getaway_vehicle_speed_spin,
+		"Use 0 to keep the speed from the vehicle selected in Pre-Heist.")
 
-	var getaway_capacity_row := HBoxContainer.new()
-	getaway_capacity_row.add_child(_make_label("Getaway capacity kg (0 = vehicle data)", 10))
 	_getaway_vehicle_capacity_spin = _make_spin(0, 100000, 1, 0)
-	getaway_capacity_row.add_child(_getaway_vehicle_capacity_spin)
 	_getaway_vehicle_capacity_spin.value_changed.connect(_on_getaway_vehicle_capacity_changed)
-	left_layout.add_child(getaway_capacity_row)
+	_add_labeled_control(left_layout, "Capacity override in kg (0 = default)", _getaway_vehicle_capacity_spin,
+		"Use 0 to keep the capacity from the vehicle selected in Pre-Heist.")
+
 
 	left_layout.add_child(_make_label(
 		"Choose an asset, set Place as: Getaway Vehicle, then click its spawn point outside.",
@@ -458,13 +481,6 @@ func _build_interface() -> void:
 		Color(0.66, 0.65, 0.59)
 	))
 
-	var snap_row := HBoxContainer.new()
-	left_layout.add_child(snap_row)
-	var snap_check := CheckBox.new()
-	snap_check.text = "Grid snap (0.25 m)"
-	snap_check.button_pressed = true
-	snap_check.toggled.connect(func(enabled: bool) -> void: _grid_snap = enabled)
-	snap_row.add_child(snap_check)
 
 	left_layout.add_child(_make_divider())
 	left_layout.add_child(_make_label("ASSET LIBRARY", 12, Color(0.94, 0.78, 0.36)))
@@ -484,6 +500,7 @@ func _build_interface() -> void:
 	_asset_option = OptionButton.new()
 	_asset_option.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_asset_option.custom_minimum_size.y = 30.0
+	_asset_option.item_selected.connect(_on_asset_selected)
 	left_layout.add_child(_asset_option)
 
 	left_layout.add_child(_make_label("Place as", 10, Color(0.72, 0.68, 0.53)))
@@ -491,11 +508,14 @@ func _build_interface() -> void:
 	for kind_name in PLACEMENT_KINDS:
 		_placement_kind_option.add_item(kind_name)
 	_placement_kind_option.select(0)
+	_placement_kind_option.item_selected.connect(_on_placement_kind_changed)
 	left_layout.add_child(_placement_kind_option)
 
-	_place_button = _make_button("PLACE SELECTED", 38)
-	_place_button.pressed.connect(_begin_placement)
-	left_layout.add_child(_place_button)
+	left_layout.add_child(_make_label(
+		"Selecting an asset starts placement. Left-click places it repeatedly; press Q for object selection.",
+		9,
+		Color(0.66, 0.65, 0.59)
+	))
 
 	var import_button := _make_button("IMPORT 3D MODEL", 34)
 	import_button.pressed.connect(_open_import_dialog)
@@ -555,92 +575,65 @@ func _build_interface() -> void:
 	_breakable_check.toggled.connect(_on_breakable_toggled)
 	right_layout.add_child(_breakable_check)
 
-	var lock_row := HBoxContainer.new()
-	lock_row.add_child(_make_label("Lock type", 10))
 	_lock_option = OptionButton.new()
 	for label in LOCK_TYPES:
 		_lock_option.add_item(label)
 	_lock_option.item_selected.connect(_on_lock_type_selected)
-	lock_row.add_child(_lock_option)
-	right_layout.add_child(lock_row)
+	_add_labeled_control(right_layout, "Lock type", _lock_option)
 
-	var material_row := HBoxContainer.new()
-	material_row.add_child(_make_label("Material", 10))
 	_material_option = OptionButton.new()
 	for label in MATERIAL_TYPES:
 		_material_option.add_item(label)
 	_material_option.item_selected.connect(_on_material_selected)
-	material_row.add_child(_material_option)
-	right_layout.add_child(material_row)
+	_add_labeled_control(right_layout, "Material", _material_option)
 
-	var animation_row := HBoxContainer.new()
-	animation_row.add_child(_make_label("Animation end", 10))
 	_animation_end_spin = _make_spin(0, 10000, 1, 0)
 	_animation_end_spin.value_changed.connect(_on_animation_end_changed)
-	animation_row.add_child(_animation_end_spin)
-	right_layout.add_child(animation_row)
+	_add_labeled_control(right_layout, "Animation end frame", _animation_end_spin)
+
 
 	_loot_name_edit = LineEdit.new()
 	_loot_name_edit.placeholder_text = "Loot display name"
 	_loot_name_edit.text_submitted.connect(_on_loot_name_submitted)
 	right_layout.add_child(_loot_name_edit)
 
-	var loot_value_row := HBoxContainer.new()
-	loot_value_row.add_child(_make_label("Loot value", 10))
 	_loot_value_spin = _make_spin(0, 1000000, 1, 0)
 	_loot_value_spin.value_changed.connect(_on_loot_value_changed)
-	loot_value_row.add_child(_loot_value_spin)
-	right_layout.add_child(loot_value_row)
+	_add_labeled_control(right_layout, "Loot value", _loot_value_spin)
 
-	var loot_weight_row := HBoxContainer.new()
-	loot_weight_row.add_child(_make_label("Loot weight", 10))
 	_loot_weight_spin = _make_spin(0, 10000, 0.1, 1.0)
 	_loot_weight_spin.value_changed.connect(_on_loot_weight_changed)
-	loot_weight_row.add_child(_loot_weight_spin)
-	right_layout.add_child(loot_weight_row)
+	_add_labeled_control(right_layout, "Loot weight", _loot_weight_spin)
 
-	var vehicle_speed_row := HBoxContainer.new()
-	vehicle_speed_row.add_child(_make_label("Vehicle speed", 10))
 	_vehicle_speed_spin = _make_spin(0, 1000, 1, 90)
 	_vehicle_speed_spin.value_changed.connect(_on_vehicle_speed_changed)
-	vehicle_speed_row.add_child(_vehicle_speed_spin)
-	right_layout.add_child(vehicle_speed_row)
+	_add_labeled_control(right_layout, "Vehicle speed", _vehicle_speed_spin)
 
-	var vehicle_capacity_row := HBoxContainer.new()
-	vehicle_capacity_row.add_child(_make_label("Vehicle capacity", 10))
 	_vehicle_capacity_spin = _make_spin(0, 100000, 1, 100)
 	_vehicle_capacity_spin.value_changed.connect(_on_vehicle_capacity_changed)
-	vehicle_capacity_row.add_child(_vehicle_capacity_spin)
-	right_layout.add_child(vehicle_capacity_row)
+	_add_labeled_control(right_layout, "Vehicle capacity (kg)", _vehicle_capacity_spin)
+
 
 	_guard_inside_check = CheckBox.new()
 	_guard_inside_check.text = "Guard starts inside"
 	_guard_inside_check.toggled.connect(_on_guard_inside_toggled)
 	right_layout.add_child(_guard_inside_check)
 
-	var guard_floor_row := HBoxContainer.new()
-	guard_floor_row.add_child(_make_label("Guard start floor", 10))
 	_guard_floor_spin = _make_spin(0, 50, 1, 0)
 	_guard_floor_spin.value_changed.connect(_on_guard_floor_changed)
-	guard_floor_row.add_child(_guard_floor_spin)
-	right_layout.add_child(guard_floor_row)
+	_add_labeled_control(right_layout, "Guard start floor", _guard_floor_spin)
 
-	var guard_hearing_row := HBoxContainer.new()
-	guard_hearing_row.add_child(_make_label("Guard hearing (-1 = data)", 10))
 	_guard_hearing_spin = _make_spin(-1, 1, 0.05, -1)
 	_guard_hearing_spin.value_changed.connect(_on_guard_hearing_changed)
-	guard_hearing_row.add_child(_guard_hearing_spin)
-	right_layout.add_child(guard_hearing_row)
+	_add_labeled_control(right_layout, "Guard hearing (-1 = data)", _guard_hearing_spin)
 
-	var guard_interaction_row := HBoxContainer.new()
-	guard_interaction_row.add_child(_make_label("Guard action", 10))
 	_guard_interaction_option = OptionButton.new()
 	for action_name in ["Talk", "Interact", "Inspect", "None", "Look at", "Break"]:
 		_guard_interaction_option.add_item(action_name)
 	_guard_interaction_option.select(3)
 	_guard_interaction_option.item_selected.connect(_on_guard_interaction_selected)
-	guard_interaction_row.add_child(_guard_interaction_option)
-	right_layout.add_child(guard_interaction_row)
+	_add_labeled_control(right_layout, "Guard action", _guard_interaction_option)
+
 
 	right_layout.add_child(_make_divider())
 	right_layout.add_child(_make_label("RELATED OBJECTS", 10, Color(0.94, 0.78, 0.36)))
@@ -670,8 +663,472 @@ func _build_interface() -> void:
 	object_actions.add_child(delete_button)
 	right_layout.add_child(object_actions)
 
+	_build_transform_toolbar(full_screen)
 	_build_footer(full_screen)
 	_create_file_dialogs()
+
+
+func _build_transform_toolbar(parent: Control) -> void:
+	var panel := _make_panel()
+	panel.anchor_left = 0.5
+	panel.anchor_right = 0.5
+	panel.anchor_top = 0.0
+	panel.anchor_bottom = 0.0
+	panel.offset_left = -450.0
+	panel.offset_right = 450.0
+	panel.offset_top = 10.0
+	panel.offset_bottom = 58.0
+	parent.add_child(panel)
+	_transform_toolbar = panel
+
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 4)
+	panel.add_child(row)
+
+	var group := ButtonGroup.new()
+	_select_mode_button = _make_button("Select (Q)", 30)
+	_select_mode_button.toggle_mode = true
+	_select_mode_button.button_group = group
+	_select_mode_button.button_pressed = true
+	_select_mode_button.pressed.connect(_activate_select_mode)
+	row.add_child(_select_mode_button)
+
+	for mode_data in [
+		{"mode": TransformMode.MOVE, "text": "Move (W)"},
+		{"mode": TransformMode.ROTATE, "text": "Rotate (E)"},
+		{"mode": TransformMode.SCALE, "text": "Scale (R)"}
+	]:
+		var mode: int = int(mode_data["mode"])
+		var button := _make_button(String(mode_data["text"]), 30)
+		button.toggle_mode = true
+		button.button_group = group
+		button.pressed.connect(_set_transform_mode.bind(mode))
+		_transform_mode_buttons[mode] = button
+		row.add_child(button)
+
+	var grid_check := CheckBox.new()
+	grid_check.text = "Grid"
+	grid_check.button_pressed = true
+	grid_check.toggled.connect(func(enabled: bool) -> void: _grid_snap = enabled)
+	row.add_child(grid_check)
+
+	_grid_snap_step_spin = _make_spin(0.01, 10.0, 0.05, DEFAULT_GRID_SIZE)
+	_grid_snap_step_spin.custom_minimum_size.x = 68.0
+	row.add_child(_grid_snap_step_spin)
+
+	var rotation_check := CheckBox.new()
+	rotation_check.text = "Rot"
+	rotation_check.button_pressed = true
+	rotation_check.toggled.connect(func(enabled: bool) -> void: _rotation_snap = enabled)
+	row.add_child(rotation_check)
+
+	_rotation_snap_step_spin = _make_spin(1.0, 90.0, 1.0, 15.0)
+	_rotation_snap_step_spin.custom_minimum_size.x = 58.0
+	row.add_child(_rotation_snap_step_spin)
+
+	var scale_check := CheckBox.new()
+	scale_check.text = "Scale"
+	scale_check.button_pressed = true
+	scale_check.toggled.connect(func(enabled: bool) -> void: _scale_snap = enabled)
+	row.add_child(scale_check)
+
+	_scale_snap_step_spin = _make_spin(0.01, 2.0, 0.01, 0.1)
+	_scale_snap_step_spin.custom_minimum_size.x = 58.0
+	row.add_child(_scale_snap_step_spin)
+
+	var vertex_label := _make_label("V: Vertex", 10, Color(0.94, 0.78, 0.36))
+	vertex_label.tooltip_text = "Hold V while placing to snap to the nearest visible mesh vertex."
+	row.add_child(vertex_label)
+	_set_transform_mode(TransformMode.MOVE)
+
+
+func _create_placement_preview() -> void:
+	_clear_placement_preview()
+	if not _placement_mode or _selected_asset_index < 0 or _selected_asset_index >= _asset_entries.size():
+		return
+
+	var entry: Dictionary = _asset_entries[_selected_asset_index]
+	var placement_kind := _selected_placement_kind()
+	var resolved_kind := String(entry.get("kind", "prop")) if placement_kind == "auto" else placement_kind
+	var preview_node: Node3D
+	var destination: Node3D
+
+	if resolved_kind == "getaway_vehicle":
+		var packed := load(String(entry.get("path", ""))) as PackedScene
+		if packed == null:
+			_set_status("Could not load the custom getaway vehicle preview.")
+			return
+		preview_node = packed.instantiate() as Node3D
+		destination = _building_root
+		if preview_node != null:
+			preview_node.scale = Vector3.ONE * float(_getaway_vehicle_scale_spin.value)
+	else:
+		var floor_node := Builder.get_floor(_building_root, _is_inside, _current_floor)
+		if floor_node == null:
+			_set_status("The selected floor does not exist.")
+			return
+		destination = Builder.get_folder_for_kind(floor_node, resolved_kind)
+		if destination == null:
+			destination = floor_node
+		preview_node = Builder.create_placed_node(
+			entry, placement_kind, _is_inside, Vector3.ZERO, _building_root
+		)
+
+	if preview_node == null:
+		_set_status("Could not create a placement preview for this asset.")
+		return
+
+	_prepare_placement_preview(preview_node)
+	preview_node.name = "__PlacementPreview"
+	preview_node.remove_from_group("LevelEditorPlacedObject")
+	destination.add_child(preview_node)
+	preview_node.owner = null
+	_set_preview_owner_null(preview_node)
+	_placement_preview = preview_node
+	_update_transform_gizmo()
+
+
+func _clear_placement_preview() -> void:
+	if is_instance_valid(_placement_preview):
+		_placement_preview.free()
+	_placement_preview = null
+
+
+func _prepare_placement_preview(node: Node) -> void:
+	for child in node.get_children():
+		if child is CollisionObject3D:
+			node.remove_child(child)
+			child.free()
+		else:
+			_prepare_placement_preview(child)
+
+	node.set_script(null)
+	node.process_mode = Node.PROCESS_MODE_DISABLED
+	node.set_process(false)
+	node.set_physics_process(false)
+
+	if node is MeshInstance3D:
+		var mesh_instance := node as MeshInstance3D
+		mesh_instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		if mesh_instance.mesh != null:
+			for surface_index in range(mesh_instance.mesh.get_surface_count()):
+				var source_material := mesh_instance.get_active_material(surface_index)
+				var ghost_material: StandardMaterial3D
+				if source_material is StandardMaterial3D:
+					ghost_material = (source_material as StandardMaterial3D).duplicate() as StandardMaterial3D
+				else:
+					ghost_material = StandardMaterial3D.new()
+				var tint := ghost_material.albedo_color
+				ghost_material.albedo_color = Color(
+					maxf(tint.r, 0.42), maxf(tint.g, 0.72), maxf(tint.b, 0.88), 0.34
+				)
+				ghost_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+				ghost_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+				mesh_instance.set_surface_override_material(surface_index, ghost_material)
+
+
+func _set_preview_owner_null(node: Node) -> void:
+	node.owner = null
+	for child in node.get_children():
+		_set_preview_owner_null(child)
+
+
+func _process(_delta: float) -> void:
+	if _placement_mode and not _gizmo_drag_active:
+		_update_placement_preview_position(get_viewport().get_mouse_position())
+	_update_transform_gizmo()
+
+
+func _update_placement_preview_position(mouse_position: Vector2) -> void:
+	if not is_instance_valid(_placement_preview):
+		return
+
+	var viewport_size := get_viewport().get_visible_rect().size
+	if (
+		mouse_position.x < 330.0
+		or mouse_position.x > viewport_size.x - 325.0
+		or mouse_position.y < 68.0
+		or mouse_position.y > viewport_size.y - 78.0
+	):
+		_placement_preview.visible = false
+		_update_transform_gizmo()
+		return
+
+	if is_instance_valid(_transform_toolbar) and _transform_toolbar.get_global_rect().has_point(mouse_position):
+		_placement_preview.visible = false
+		_update_transform_gizmo()
+		return
+
+	var placement_position := _get_placement_position(mouse_position)
+	if placement_position == Vector3.INF:
+		_placement_preview.visible = false
+		_update_transform_gizmo()
+		return
+
+	_placement_preview.visible = true
+	_placement_preview.global_position = _apply_placement_snapping(placement_position, mouse_position)
+
+
+func _create_transform_gizmos() -> void:
+	_transform_gizmo_root = Node3D.new()
+	_transform_gizmo_root.name = "EditorTransformGizmo"
+	add_child(_transform_gizmo_root)
+
+	var axis_colors := [
+		Color(0.95, 0.2, 0.18), Color(0.25, 0.9, 0.3), Color(0.2, 0.52, 1.0)
+	]
+	var axis_vectors := [Vector3.RIGHT, Vector3.UP, Vector3(0.0, 0.0, 1.0)]
+
+	for mode in [TransformMode.MOVE, TransformMode.ROTATE, TransformMode.SCALE]:
+		for axis_index in range(3):
+			var area := Area3D.new()
+			area.name = "Gizmo_%d_%d" % [mode, axis_index]
+			area.set_meta("transform_mode", mode)
+			area.set_meta("axis_index", axis_index)
+			area.collision_layer = 0
+			area.collision_mask = 0
+			area.monitoring = false
+			area.monitorable = true
+			area.input_ray_pickable = true
+			area.transform = Transform3D(Basis(Vector3.UP, axis_vectors[axis_index]), Vector3.ZERO)
+			_transform_gizmo_root.add_child(area)
+
+			var material := StandardMaterial3D.new()
+			material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+			material.albedo_color = axis_colors[axis_index]
+			material.emission_enabled = true
+			material.emission = axis_colors[axis_index] * 0.35
+
+			if mode == TransformMode.ROTATE:
+				var ring_instance := MeshInstance3D.new()
+				var ring_mesh := TorusMesh.new()
+				ring_mesh.inner_radius = 0.92
+				ring_mesh.outer_radius = 0.98
+				ring_mesh.rings = 48
+				ring_mesh.ring_segments = 8
+				ring_instance.mesh = ring_mesh
+				ring_instance.material_override = material
+				area.add_child(ring_instance)
+
+				for segment in range(32):
+					var angle := TAU * float(segment) / 32.0
+					var collision := CollisionShape3D.new()
+					var sphere := SphereShape3D.new()
+					sphere.radius = 0.09
+					collision.shape = sphere
+					collision.position = Vector3(cos(angle), 0.0, sin(angle))
+					area.add_child(collision)
+			else:
+				var capsule_collision := CollisionShape3D.new()
+				var capsule := CapsuleShape3D.new()
+				capsule.radius = 0.095
+				capsule.height = 1.55
+				capsule_collision.shape = capsule
+				capsule_collision.position.y = 0.78
+				area.add_child(capsule_collision)
+
+				var shaft := MeshInstance3D.new()
+				var cylinder := CylinderMesh.new()
+				cylinder.top_radius = 0.025
+				cylinder.bottom_radius = 0.025
+				cylinder.height = 1.35
+				shaft.mesh = cylinder
+				shaft.position.y = 0.78
+				shaft.material_override = material
+				area.add_child(shaft)
+
+				var end_mesh := MeshInstance3D.new()
+				if mode == TransformMode.MOVE:
+					var cone := ConeMesh.new()
+					cone.top_radius = 0.0
+					cone.bottom_radius = 0.105
+					cone.height = 0.24
+					end_mesh.mesh = cone
+					end_mesh.position.y = 1.55
+				else:
+					var cube := BoxMesh.new()
+					cube.size = Vector3.ONE * 0.16
+					end_mesh.mesh = cube
+					end_mesh.position.y = 1.5
+				end_mesh.material_override = material
+				area.add_child(end_mesh)
+
+			_transform_gizmo_handles.append(area)
+
+	_update_transform_gizmo()
+
+
+func _get_transform_target() -> Node3D:
+	if _placement_mode and is_instance_valid(_placement_preview):
+		return _placement_preview
+	if is_instance_valid(_selected_instance):
+		return _selected_instance
+	return null
+
+
+func _set_transform_mode(mode: int) -> void:
+	_transform_mode = clampi(mode, TransformMode.MOVE, TransformMode.SCALE)
+	for button_mode in _transform_mode_buttons:
+		var button := _transform_mode_buttons[button_mode] as Button
+		if is_instance_valid(button):
+			button.button_pressed = int(button_mode) == _transform_mode
+	if is_instance_valid(_select_mode_button):
+		_select_mode_button.button_pressed = false
+	_update_transform_gizmo()
+
+
+func _update_transform_gizmo() -> void:
+	if not is_instance_valid(_transform_gizmo_root):
+		return
+
+	var target := _get_transform_target()
+	if target == null or _marker_placement_mode:
+		_transform_gizmo_root.visible = false
+		for handle in _transform_gizmo_handles:
+			handle.collision_layer = 0
+			handle.visible = false
+		return
+
+	var visual_scale := clampf(_camera_distance * 0.045, 0.55, 2.0)
+	var oriented_basis := target.global_basis.orthonormalized().scaled(Vector3.ONE * visual_scale)
+	_transform_gizmo_root.global_transform = Transform3D(oriented_basis, target.global_position)
+	_transform_gizmo_root.visible = true
+
+	for handle in _transform_gizmo_handles:
+		var active := int(handle.get_meta("transform_mode", -1)) == _transform_mode
+		handle.visible = active
+		handle.collision_layer = 2 if active else 0
+		handle.monitorable = active
+
+
+func _try_begin_transform_drag(mouse_position: Vector2) -> bool:
+	if not is_instance_valid(_transform_gizmo_root) or not _transform_gizmo_root.visible:
+		return false
+
+	var origin := _camera.project_ray_origin(mouse_position)
+	var direction := _camera.project_ray_normal(mouse_position)
+	var query := PhysicsRayQueryParameters3D.create(origin, origin + direction * 500.0)
+	query.collision_mask = 2
+	query.collide_with_areas = true
+	query.collide_with_bodies = false
+	var hit := get_world_3d().direct_space_state.intersect_ray(query)
+	if hit.is_empty():
+		return false
+
+	var handle := hit.get("collider") as Area3D
+	if handle == null or not handle.has_meta("axis_index"):
+		return false
+	if int(handle.get_meta("transform_mode", -1)) != _transform_mode:
+		return false
+
+	var target := _get_transform_target()
+	if target == null:
+		return false
+
+	_gizmo_drag_axis_index = int(handle.get_meta("axis_index"))
+	var local_axis := [Vector3.RIGHT, Vector3.UP, Vector3(0.0, 0.0, 1.0)][_gizmo_drag_axis_index]
+	_gizmo_drag_axis = target.global_basis.orthonormalized() * local_axis
+	_gizmo_drag_mode = _transform_mode
+	_gizmo_start_transform = target.global_transform
+	_gizmo_start_position = target.global_position
+	_gizmo_start_scale = target.scale
+	var parent_node := target.get_parent() as Node3D
+	_gizmo_parent_scale = parent_node.global_basis.get_scale() if parent_node != null else Vector3.ONE
+
+	if _gizmo_drag_mode == TransformMode.ROTATE:
+		_gizmo_drag_plane = Plane(_gizmo_drag_axis, _gizmo_drag_axis.dot(_gizmo_start_position))
+	else:
+		var camera_forward := -_camera.global_basis.z
+		var plane_normal := camera_forward - _gizmo_drag_axis * camera_forward.dot(_gizmo_drag_axis)
+		if plane_normal.length_squared() < 0.001:
+			var camera_up := _camera.global_basis.y
+			plane_normal = camera_up - _gizmo_drag_axis * camera_up.dot(_gizmo_drag_axis)
+		plane_normal = plane_normal.normalized()
+		_gizmo_drag_plane = Plane(plane_normal, plane_normal.dot(_gizmo_start_position))
+
+	var start_point: Variant = _gizmo_drag_plane.intersects_ray(origin, direction)
+	if not start_point is Vector3:
+		return false
+
+	if _gizmo_drag_mode == TransformMode.ROTATE:
+		var start_vector := start_point - _gizmo_start_position
+		start_vector -= _gizmo_drag_axis * start_vector.dot(_gizmo_drag_axis)
+		if start_vector.length_squared() < 0.0001:
+			return false
+		_gizmo_start_vector = start_vector.normalized()
+	else:
+		_gizmo_start_axis_value = (start_point - _gizmo_start_position).dot(_gizmo_drag_axis)
+
+	_gizmo_drag_active = true
+	return true
+
+
+func _update_transform_drag(mouse_position: Vector2) -> void:
+	var target := _get_transform_target()
+	if target == null:
+		_cancel_transform_drag()
+		return
+
+	var origin := _camera.project_ray_origin(mouse_position)
+	var direction := _camera.project_ray_normal(mouse_position)
+	var point: Variant = _gizmo_drag_plane.intersects_ray(origin, direction)
+	if not point is Vector3:
+		return
+
+	if _gizmo_drag_mode == TransformMode.MOVE:
+		var current_value := (point - _gizmo_start_position).dot(_gizmo_drag_axis)
+		var delta_value := current_value - _gizmo_start_axis_value
+		var new_position := _gizmo_start_position + _gizmo_drag_axis * delta_value
+		if _grid_snap and is_instance_valid(_grid_snap_step_spin):
+			var step := maxf(float(_grid_snap_step_spin.value), 0.001)
+			new_position.x = snappedf(new_position.x, step)
+			new_position.y = snappedf(new_position.y, step)
+			new_position.z = snappedf(new_position.z, step)
+		target.global_position = new_position
+
+	elif _gizmo_drag_mode == TransformMode.ROTATE:
+		var current_vector := point - _gizmo_start_position
+		current_vector -= _gizmo_drag_axis * current_vector.dot(_gizmo_drag_axis)
+		if current_vector.length_squared() < 0.0001:
+			return
+		current_vector = current_vector.normalized()
+		var angle := atan2(
+			_gizmo_drag_axis.dot(_gizmo_start_vector.cross(current_vector)),
+			_gizmo_start_vector.dot(current_vector)
+		)
+		if _rotation_snap and is_instance_valid(_rotation_snap_step_spin):
+			angle = snappedf(angle, deg_to_rad(maxf(float(_rotation_snap_step_spin.value), 1.0)))
+		var transform := _gizmo_start_transform
+		transform.basis = Basis(_gizmo_drag_axis, angle) * _gizmo_start_transform.basis
+		target.global_transform = transform
+
+	elif _gizmo_drag_mode == TransformMode.SCALE:
+		var current_value := (point - _gizmo_start_position).dot(_gizmo_drag_axis)
+		var delta_value := current_value - _gizmo_start_axis_value
+		var parent_scale := maxf(absf(_gizmo_parent_scale[_gizmo_drag_axis_index]), 0.001)
+		var new_component := _gizmo_start_scale[_gizmo_drag_axis_index] + delta_value / parent_scale
+		if _scale_snap and is_instance_valid(_scale_snap_step_spin):
+			new_component = snappedf(new_component, maxf(float(_scale_snap_step_spin.value), 0.001))
+		var new_scale := _gizmo_start_scale
+		new_scale[_gizmo_drag_axis_index] = maxf(0.01, new_component)
+		target.scale = new_scale
+
+
+func _finish_transform_drag() -> void:
+	_gizmo_drag_active = false
+	_update_inspector()
+	_update_transform_gizmo()
+
+
+func _cancel_transform_drag() -> void:
+	var target := _get_transform_target()
+	if target != null:
+		target.global_transform = _gizmo_start_transform
+		_gizmo_drag_active = false
+		_update_inspector()
+		_update_transform_gizmo()
+
+
 
 
 func _build_footer(parent: Control) -> void:
@@ -879,30 +1336,45 @@ func _refresh_asset_list(_index: int = 0) -> void:
 		_asset_option.add_item(String(entry.get("name", "Unknown")))
 		_asset_option.set_item_metadata(_asset_option.item_count - 1, entry_index)
 
-	if _asset_option.item_count > 0:
-		_asset_option.select(0)
-		_selected_asset_index = int(_asset_option.get_item_metadata(0))
-	else:
-		_selected_asset_index = -1
+	_asset_option.select(-1)
+	_selected_asset_index = -1
+	_placement_mode = false
+	_clear_placement_preview()
 
 
 func _on_asset_search_changed(_text: String) -> void:
 	_refresh_asset_list()
 
 
-func _begin_placement() -> void:
-	if _asset_option.item_count == 0:
-		_set_status("No model is available in this category.")
-		return
-
-	var selected_row := _asset_option.selected
-	if selected_row < 0:
+func _on_asset_selected(selected_row: int) -> void:
+	if selected_row < 0 or selected_row >= _asset_option.item_count:
 		return
 
 	_selected_asset_index = int(_asset_option.get_item_metadata(selected_row))
+	_selected_instance = null
 	_placement_mode = true
-	_place_button.text = "CLICK IN 3D VIEW..."
-	_set_status("Click in the 3D view to place the selected model. Right-click or Escape cancels.")
+	_marker_placement_mode = false
+	_set_transform_mode(TransformMode.MOVE)
+	_create_placement_preview()
+	_set_status(
+		"Placing %s: left-click to place repeatedly. Q switches to Select; W/E/R choose transform gizmos; hold V for vertex snapping."
+		% String(_asset_entries[_selected_asset_index].get("name", "asset"))
+	)
+
+
+func _on_placement_kind_changed(_index: int) -> void:
+	if _placement_mode:
+		_create_placement_preview()
+
+
+func _activate_select_mode() -> void:
+	_placement_mode = false
+	_marker_placement_mode = false
+	_clear_placement_preview()
+	if is_instance_valid(_select_mode_button):
+		_select_mode_button.button_pressed = true
+	_update_transform_gizmo()
+	_set_status("Select mode: click an object, then use W/E/R or the inspector to edit it.")
 
 
 func _begin_marker_placement() -> void:
@@ -910,6 +1382,9 @@ func _begin_marker_placement() -> void:
 		return
 
 	_marker_placement_mode = true
+	_placement_mode = false
+	_clear_placement_preview()
+	_update_transform_gizmo()
 	_place_marker_button.text = "CLICK TO PLACE MARKER..."
 	_set_status("Click in the 3D view to move " + _spawn_marker_option.get_item_text(_spawn_marker_option.selected) + ".")
 
@@ -991,7 +1466,6 @@ func _place_selected_at(position: Vector3) -> void:
 	var entry := _asset_entries[_selected_asset_index]
 	var placement_kind := _selected_placement_kind()
 	var resolved_kind := String(entry.get("kind", "prop")) if placement_kind == "auto" else placement_kind
-
 	if resolved_kind == "getaway_vehicle":
 		_set_custom_getaway_vehicle(entry, position)
 		return
@@ -1023,19 +1497,15 @@ func _place_selected_at(position: Vector3) -> void:
 		instance.set("starting_floor", _current_floor)
 
 	destination.add_child(instance)
+	if is_instance_valid(_placement_preview):
+		instance.global_transform = _placement_preview.global_transform
 	instance.owner = _building_root
+	_assign_unowned_owners(instance)
 	if resolved_kind == "loot":
 		Builder.setup_loot_after_placement(instance, _building_root)
-	_assign_unowned_owners(instance)
 	_set_editor_mouse_pickable(instance, false)
 	_set_editor_simulation_processing(instance, false)
-	_selected_instance = instance
-	_placement_mode = false
-	_marker_placement_mode = false
-	_place_button.text = "PLACE SELECTED"
-	_place_marker_button.text = "MOVE SELECTED MARKER"
-	_update_inspector()
-	_set_status("Placed %s in %s/Floor%d." % [instance.name, "Inside" if _is_inside else "Outside", _current_floor])
+	_set_status("Placed %s. Left-click again to place another copy." % instance.name)
 
 
 func _set_custom_getaway_vehicle(entry: Dictionary, world_position: Vector3) -> void:
@@ -1058,11 +1528,11 @@ func _set_custom_getaway_vehicle(entry: Dictionary, world_position: Vector3) -> 
 		_set_status("The mission has no GetawayVehicleSpawn marker.")
 		return
 
-	spawn_marker.position = _building_root.to_local(world_position)
+	spawn_marker.global_position = world_position
+	if is_instance_valid(_placement_preview):
+		spawn_marker.global_basis = _placement_preview.global_basis.orthonormalized()
 	_update_marker_gizmos()
 	_clear_getaway_vehicle_button.disabled = false
-	_placement_mode = false
-	_place_button.text = "PLACE SELECTED"
 	_set_status(
 		"Set %s as the custom getaway vehicle. The selected vehicle's speed and capacity remain in use."
 		% String(entry.get("name", "Custom vehicle"))
@@ -1107,20 +1577,23 @@ func _selected_placement_kind() -> String:
 
 
 func _handle_world_click(mouse_position: Vector2) -> void:
-	var hit_position := _get_placement_position(mouse_position)
-	if hit_position == Vector3.INF:
-		return
-
-	if _grid_snap:
-		hit_position.x = snappedf(hit_position.x, GRID_SIZE)
-		hit_position.z = snappedf(hit_position.z, GRID_SIZE)
-
 	if _marker_placement_mode:
-		_place_selected_marker_at(hit_position)
+		var marker_position := _get_placement_position(mouse_position)
+		if marker_position != Vector3.INF:
+			_place_selected_marker_at(_apply_placement_snapping(marker_position, mouse_position))
 		return
 
 	if _placement_mode:
-		_place_selected_at(hit_position)
+		if not is_instance_valid(_placement_preview):
+			_create_placement_preview()
+		if not is_instance_valid(_placement_preview):
+			return
+		var placement_position := _get_placement_position(mouse_position)
+		if placement_position == Vector3.INF:
+			return
+		placement_position = _apply_placement_snapping(placement_position, mouse_position)
+		_placement_preview.global_position = placement_position
+		_place_selected_at(placement_position)
 		return
 
 	var hit := _raycast(mouse_position)
@@ -1130,11 +1603,13 @@ func _handle_world_click(mouse_position: Vector2) -> void:
 			if candidate is Node3D and candidate.is_in_group("LevelEditorPlacedObject"):
 				_selected_instance = candidate as Node3D
 				_update_inspector()
+				_update_transform_gizmo()
 				return
 			candidate = candidate.get_parent()
 
 	_selected_instance = null
 	_update_inspector()
+	_update_transform_gizmo()
 
 
 func _get_placement_position(mouse_position: Vector2) -> Vector3:
@@ -1153,6 +1628,51 @@ func _get_placement_position(mouse_position: Vector2) -> Vector3:
 	return Vector3.INF
 
 
+func _apply_placement_snapping(position: Vector3, mouse_position: Vector2) -> Vector3:
+	if Input.is_key_pressed(KEY_V):
+		var vertex_position := _find_nearest_vertex(mouse_position)
+		if vertex_position != Vector3.INF:
+			return vertex_position
+
+	if _grid_snap and is_instance_valid(_grid_snap_step_spin):
+		var step := maxf(float(_grid_snap_step_spin.value), 0.001)
+		position.x = snappedf(position.x, step)
+		position.z = snappedf(position.z, step)
+	return position
+
+
+func _find_nearest_vertex(mouse_position: Vector2) -> Vector3:
+	if not is_instance_valid(_building_root):
+		return Vector3.INF
+
+	var best_position := Vector3.INF
+	var best_distance := _vertex_snap_distance
+	for mesh_instance in _building_root.find_children("*", "MeshInstance3D", true, false):
+		if not mesh_instance.visible or mesh_instance.mesh == null:
+			continue
+		if is_instance_valid(_placement_preview) and _placement_preview.is_ancestor_of(mesh_instance):
+			continue
+
+		var mesh := mesh_instance.mesh
+		for surface_index in range(mesh.get_surface_count()):
+			var arrays := mesh.surface_get_arrays(surface_index)
+			var vertices: Variant = arrays[Mesh.ARRAY_VERTEX]
+			if not vertices is PackedVector3Array:
+				continue
+
+			for vertex in vertices:
+				var world_vertex: Vector3 = mesh_instance.global_transform * vertex
+				if _camera.is_position_behind(world_vertex):
+					continue
+				var screen_position := _camera.unproject_position(world_vertex)
+				var screen_distance := screen_position.distance_to(mouse_position)
+				if screen_distance < best_distance:
+					best_distance = screen_distance
+					best_position = world_vertex
+
+	return best_position
+
+
 func _raycast(mouse_position: Vector2) -> Dictionary:
 	var origin := _camera.project_ray_origin(mouse_position)
 	var direction := _camera.project_ray_normal(mouse_position)
@@ -1168,9 +1688,20 @@ func _active_floor_height() -> float:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton:
+		if event.button_index == MOUSE_BUTTON_LEFT:
+			if event.pressed:
+				if _try_begin_transform_drag(event.position):
+					get_viewport().set_input_as_handled()
+					return
+				_handle_world_click(event.position)
+				get_viewport().set_input_as_handled()
+			elif _gizmo_drag_active:
+				_finish_transform_drag()
+				get_viewport().set_input_as_handled()
+			return
+
 		if event.button_index == MOUSE_BUTTON_RIGHT:
 			_orbit_drag = event.pressed
-			_last_mouse_position = event.position
 			if event.pressed:
 				Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 			else:
@@ -1180,7 +1711,6 @@ func _unhandled_input(event: InputEvent) -> void:
 
 		if event.button_index == MOUSE_BUTTON_MIDDLE:
 			_pan_drag = event.pressed
-			_last_mouse_position = event.position
 			get_viewport().set_input_as_handled()
 			return
 
@@ -1196,23 +1726,20 @@ func _unhandled_input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 			return
 
-		if event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
-			_handle_world_click(event.position)
-			get_viewport().set_input_as_handled()
-			return
-
 	if event is InputEventMouseMotion:
-		if _orbit_drag:
+		if _gizmo_drag_active:
+			_update_transform_drag(event.position)
+			get_viewport().set_input_as_handled()
+		elif _orbit_drag:
 			_camera_yaw -= event.relative.x * 0.004
 			_camera_pitch = clampf(_camera_pitch - event.relative.y * 0.004, deg_to_rad(5.0), deg_to_rad(82.0))
 			_update_camera()
 			get_viewport().set_input_as_handled()
 		elif _pan_drag:
-			var right := _camera.global_basis.x
-			var forward := -_camera.global_basis.z
-			_camera_target += right * -event.relative.x * _camera_distance * 0.0015
-			_camera_target += forward * event.relative.y * _camera_distance * 0.0015
-			_update_camera()
+			var horizontal_right := Vector3(_camera.global_basis.x.x, 0.0, _camera.global_basis.x.z).normalized()
+			if horizontal_right.length_squared() > 0.001:
+				_camera_target += horizontal_right * -event.relative.x * _camera_distance * 0.0015
+				_update_camera()
 			get_viewport().set_input_as_handled()
 		elif Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_A) or Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_D):
 			var movement := Vector3.ZERO
@@ -1225,21 +1752,34 @@ func _unhandled_input(event: InputEvent) -> void:
 			if Input.is_key_pressed(KEY_D):
 				movement += _camera.global_basis.x
 			if movement.length_squared() > 0.0:
+				movement.y = 0.0
 				_camera_target += movement.normalized() * 0.12
 				_update_camera()
 
 	if event is InputEventKey and event.pressed and not event.echo:
 		if event.keycode == KEY_ESCAPE:
-			if _marker_placement_mode:
+			if _gizmo_drag_active:
+				_cancel_transform_drag()
+			elif _marker_placement_mode:
 				_marker_placement_mode = false
 				_place_marker_button.text = "MOVE SELECTED MARKER"
 				_set_status("Marker placement cancelled.")
 			elif _placement_mode:
-				_placement_mode = false
-				_place_button.text = "PLACE SELECTED"
-				_set_status("Placement cancelled.")
+				_activate_select_mode()
 			else:
 				_return_to_pre_heist()
+			get_viewport().set_input_as_handled()
+		elif event.keycode == KEY_Q:
+			_activate_select_mode()
+			get_viewport().set_input_as_handled()
+		elif event.keycode == KEY_W:
+			_set_transform_mode(TransformMode.MOVE)
+			get_viewport().set_input_as_handled()
+		elif event.keycode == KEY_E:
+			_set_transform_mode(TransformMode.ROTATE)
+			get_viewport().set_input_as_handled()
+		elif event.keycode == KEY_R:
+			_set_transform_mode(TransformMode.SCALE)
 			get_viewport().set_input_as_handled()
 		elif event.ctrl_pressed and event.keycode == KEY_S:
 			_save_level()
@@ -1263,6 +1803,7 @@ func _update_camera() -> void:
 	)
 	_camera.global_position = _camera_target + direction * _camera_distance
 	_camera.look_at(_camera_target, Vector3.UP)
+	_update_transform_gizmo()
 
 
 func _on_area_selected(index: int) -> void:
@@ -1271,12 +1812,16 @@ func _on_area_selected(index: int) -> void:
 	_refresh_floor_options()
 	_camera_target.y = _active_floor_height()
 	_update_camera()
+	if _placement_mode:
+		_create_placement_preview()
 
 
 func _on_floor_selected(index: int) -> void:
 	_current_floor = index
 	_camera_target.y = _active_floor_height()
 	_update_camera()
+	if _placement_mode:
+		_create_placement_preview()
 
 
 func _refresh_floor_options() -> void:
@@ -1464,6 +2009,7 @@ func _on_transform_input_changed(_value: float) -> void:
 		float(_scale_inputs["y"].value),
 		float(_scale_inputs["z"].value)
 	)
+	_update_transform_gizmo()
 
 
 func _on_object_name_submitted(new_name: String) -> void:
@@ -1778,6 +2324,7 @@ func _on_open_path_selected(path: String) -> void:
 		_set_status("The selected scene is not a Clou! custom mission.")
 		return
 
+	_clear_placement_preview()
 	if is_instance_valid(_building_root):
 		_building_root.free()
 
@@ -1788,9 +2335,9 @@ func _on_open_path_selected(path: String) -> void:
 	_set_editor_simulation_processing(_building_root, false)
 	_saved_scene_path = path
 	_selected_instance = null
+	_selected_asset_index = -1
 	_placement_mode = false
 	_marker_placement_mode = false
-	_place_button.text = "PLACE SELECTED"
 	_place_marker_button.text = "MOVE SELECTED MARKER"
 
 	_level_name_edit.text = String(_building_root.get("mission_display_name"))
@@ -1886,7 +2433,7 @@ func _on_import_path_selected(path: String) -> void:
 		var entry_index := int(_asset_option.get_item_metadata(i))
 		if String(_asset_entries[entry_index].get("path", "")) == output_path:
 			_asset_option.select(i)
-			_selected_asset_index = entry_index
+			_on_asset_selected(i)
 			break
 
 	_set_status("Imported %s with its model hierarchy and animation tracks." % path.get_file())
@@ -1899,6 +2446,8 @@ func _return_to_pre_heist() -> void:
 
 
 func _set_editor_mouse_pickable(node: Node, enabled: bool) -> void:
+	if node == _placement_preview:
+		return
 	if node is CollisionObject3D:
 		(node as CollisionObject3D).input_ray_pickable = enabled
 	for child in node.get_children():
@@ -1906,6 +2455,8 @@ func _set_editor_mouse_pickable(node: Node, enabled: bool) -> void:
 
 
 func _set_editor_simulation_processing(node: Node, enabled: bool) -> void:
+	if node == _placement_preview:
+		return
 	if node.is_in_group("Actor") or node.is_in_group("LevelEditorPlacedObject"):
 		node.process_mode = Node.PROCESS_MODE_INHERIT if enabled else Node.PROCESS_MODE_DISABLED
 	for child in node.get_children():
@@ -1919,6 +2470,8 @@ func _assign_scene_owners(node: Node, owner_node: Node) -> void:
 
 
 func _assign_unowned_owners(node: Node) -> void:
+	if node == _placement_preview:
+		return
 	for child in node.get_children():
 		if child.owner == null:
 			child.owner = _building_root
@@ -1973,6 +2526,20 @@ func _make_label(value: String, size: int, color: Color = Color(0.88, 0.86, 0.78
 	label.add_theme_color_override("font_color", color)
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	return label
+
+
+func _add_labeled_control(parent: Container, label_text: String, control: Control, tooltip: String = "") -> void:
+	var field := VBoxContainer.new()
+	field.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	field.add_theme_constant_override("separation", 3)
+	var label := _make_label(label_text, 10, Color(0.72, 0.68, 0.53))
+	label.autowrap_mode = TextServer.AUTOWRAP_OFF
+	label.clip_text = true
+	label.tooltip_text = tooltip if not tooltip.is_empty() else label_text
+	field.add_child(label)
+	control.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	field.add_child(control)
+	parent.add_child(field)
 
 
 func _make_button(value: String, minimum_height: float) -> Button:
