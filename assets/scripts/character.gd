@@ -737,8 +737,9 @@ func set_target_position(target_position: Vector3, record: bool):
 							#REMINDER the idea is to not save the window opening steps, instead let the burglar dynamicaly open window and wait if needed
 							parts.append("movethroughwindow")
 							parts.append(str(control.highlighted_object.get_path()))
-							parts.append(true)
+							parts.append(true) # Window reservation / availability.
 							parts.append(inside)
+							parts.append(true) # This point can be rewound until a wait skips it.
 							replay.append(parts.duplicate())
 							ticks_at_position+= 1
 							
@@ -1056,13 +1057,23 @@ func load_replay():
 						temp.append(false)
 					else:
 						temp.append(parts[4])
-				if(parts.size() == 6):						
+				if(parts.size() >= 6):
 					if(parts[5] == "true"):
 						temp.append(true)
 					elif(parts[5] == "false"):
 						temp.append(false)
 					else:
 						temp.append(parts[5])
+				if(parts.size() >= 7):
+					if(parts[6] == "true"):
+						temp.append(true)
+					elif(parts[6] == "false"):
+						temp.append(false)
+					else:
+						temp.append(false)
+				elif(parts[2] == "movethroughwindow"):
+					# Older replay files have no traversal-history field.
+					temp.append(true)
 				replay.append(temp.duplicate())
 			f.close()
 		
@@ -1239,7 +1250,9 @@ func save_replay():
 				#for j in range(i, replay.size()):
 					#replay.pop_back()
 			
-			if(l.size() == 6):
+			if(l.size() == 7):
+				f.store_line(str(l[0]) + "|" + str(l[1])+"|" + str(l[2])+"|" + str(l[3])+"|" + str(l[4]) + "|" + str(l[5]) + "|" + str(l[6]))
+			elif(l.size() == 6):
 				f.store_line(str(l[0]) + "|" + str(l[1])+"|" + str(l[2])+"|" + str(l[3])+"|" + str(l[4]) + "|" + str(l[5]))	
 			elif(l.size() == 5):
 				f.store_line(str(l[0]) + "|" + str(l[1])+"|" + str(l[2])+"|" + str(l[3])+"|" + str(l[4]))

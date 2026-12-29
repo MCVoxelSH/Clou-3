@@ -3731,11 +3731,11 @@ func replay_backwards(actor:Node3D):
 			
 		
 			
-			# Window steps use field [4] like normal move steps use field [3].
-			# A false value marks a replay point consumed while waiting for the window.
+			# Field [4] is the live window reservation state.
+			# Field [6] records whether this window movement step was actually executed.
 			var replay_step_is_available = actor.replay[actor.id][3]
 			if actor.replay[actor.id][2] == "movethroughwindow":
-				replay_step_is_available = actor.replay[actor.id][4]
+				replay_step_is_available = actor.replay[actor.id][6]
 
 			if(move && actor.replay[actor.id][2] != "idle" and replay_step_is_available):
 				if(actor.is_waiting):
@@ -3808,7 +3808,9 @@ func replay_forwards(actor:Node3D):
 		if(actor.wait_from_to_ticks[actor.wait_from_to_ticks.size()-1][1] > ticks):
 			skip_anim = true
 			if(actor.replay[actor.id][2] == "move"):
-				actor.replay[actor.id][3] = false		
+				actor.replay[actor.id][3] = false
+			elif(actor.replay[actor.id][2] == "movethroughwindow"):
+				actor.replay[actor.id][6] = false
 			return
 	
 	if((actor.replay[actor.id][2] != "move" && actor.replay[actor.id][2] != "movethroughwindow" && actor.replay[actor.id][2] != "droplootstart" && actor.replay[actor.id][2] != "droplootend" && actor.replay[actor.id][2] != "idle" && actor.replay[actor.id][2] != "moveinsidecar") && (ticks >= actor.replay[actor.id][0] || actor.replay[actor.id][0] == -1)):
@@ -4311,7 +4313,11 @@ func replay_forwards(actor:Node3D):
 				offset = actor.mesh_root.global_position - found_object.global_position
 
 			
-			if(move):	
+			# A window point blocked on this tick must not be replayed backwards.
+			if(found_window && !move):
+				actor.replay[actor.id][6] = false
+
+			if(move):
 				if(actor.is_waiting):
 					actor.is_waiting = false
 					#REMINDER I disabled this without testing, maybe it is needed
@@ -4335,6 +4341,8 @@ func replay_forwards(actor:Node3D):
 					actor.global_position = actor.replay[actor.id][1]
 					if(actor.replay[actor.id][2] == "move"):
 						actor.replay[actor.id][3] = true
+					elif(actor.replay[actor.id][2] == "movethroughwindow"):
+						actor.replay[actor.id][6] = true
 					if(!debug_mode &&  actor.global_position.distance_squared_to(burglary_target_node.mission_center.global_position if burglary_target_node.mission_center else Vector3.ZERO) > burglary_target_node.max_distance_squared_from_mission):
 						_show_actor_message(actor, "I'm moving too far away from the mission")
 						_on_pause_button_button_up()
