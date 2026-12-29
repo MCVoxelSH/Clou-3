@@ -304,6 +304,13 @@ func _enter_tree() -> void:
 			continue
 
 		burglar.set("slot", slot)
+		var spawn_marker := selected_mission.get_node_or_null(
+			"MissionStart/BurglarSpawns/Burglar%dSpawn" % (slot + 1)
+		) as Node3D
+		if spawn_marker != null:
+			burglar.set("starting_floor", int(spawn_marker.get_meta("starting_floor", 0)))
+			burglar.set("starts_inside", bool(spawn_marker.get_meta("starts_inside", false)))
+
 		if burglar_spawn_transforms.has(slot):
 			var spawn_transform: Transform3D = burglar_spawn_transforms[slot]
 			burglar.transform = spawn_transform
