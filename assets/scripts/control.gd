@@ -4493,7 +4493,7 @@ func create_item_from_interactable(interactable:Node3D, actor:Node3D) -> void:
 	#return	global_endpoints
 
 func set_replay_not_occupied(actor:Node3D, action: String, flag:bool):
-	var start_index := actor.id
+	var start_index :int = actor.id
 	var window_path := ""
 
 	# A window crossing consists of many consecutive replay entries.
