@@ -909,7 +909,8 @@ func _center_door_crossings(
 				cursor,
 				segment_end,
 				excluded_rids,
-				space_state
+				space_state,
+				ignored_door
 			)
 			if crossing_hit.is_empty():
 				break
@@ -1038,7 +1039,8 @@ func _find_door_hit_on_segment(
 	start_position: Vector3,
 	end_position: Vector3,
 	excluded_rids: Array[RID],
-	space_state: PhysicsDirectSpaceState3D
+	space_state: PhysicsDirectSpaceState3D,
+	ignored_door: Node3D = null
 ) -> Dictionary:
 	var segment := end_position - start_position
 	var segment_length_squared := segment.length_squared()
@@ -1051,7 +1053,7 @@ func _find_door_hit_on_segment(
 	var best_geometric_fraction: float = 2.0
 	for interactable in get_tree().get_nodes_in_group("Interactable"):
 		var door := interactable as Node3D
-		if door == null:
+		if door == null or door == ignored_door:
 			continue
 
 		var object_type_value: Variant = door.get("object_type")
@@ -1059,7 +1061,7 @@ func _find_door_hit_on_segment(
 			continue
 
 		var interaction_value: Variant = door.get("interaction_point")
-		if not interaction_value is Vector3:
+		if not (interaction_value is Vector3):
 			continue
 
 		var interaction_point: Vector3 = interaction_value
