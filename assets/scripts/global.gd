@@ -1,6 +1,8 @@
 extends Node
 
 var musicProgress = 0.0
+## Pre-Heist-Musikplayer, der beim Wechsel in den Casing Mode erhalten bleibt.
+var pre_heist_music_player: AudioStreamPlayer
 var music_muted := false
 var sfx_muted := false
 var execute_plan = false
