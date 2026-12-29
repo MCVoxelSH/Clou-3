@@ -9,5 +9,6 @@ extends Node
 ## Optional custom model used by VehicleFactory instead of the selected VehicleData model.
 @export var custom_getaway_vehicle_model: PackedScene
 @export var custom_getaway_vehicle_name := ""
+@export_range(0.01, 10.0, 0.01) var custom_getaway_vehicle_scale := 1.0
 @onready var mission_center = $MissionCenter
 var current_visible_floor = 0 
