@@ -398,6 +398,9 @@ func _ready() -> void:
 		play = true
 		Global.musicProgress = 0.0
 		play_music("res://assets/Clou original files/Audio/Music/Track04.ogg")
+	elif Global.load_replay:
+		# Loading a saved plan also needs to resume the replay loop.
+		play = true
 	elif not casing_mode:
 		play_music(str(get_node(burglary_target).music_track.resource_path))
 	if(play):
@@ -458,13 +461,13 @@ func _ready() -> void:
 			if not actor.is_guard:
 				actor.load_replay()
 
-		# Load guards only after the complete actor setup is known.
-		# Their replay suffixes use guard-only numbering (Guard1, Guard2, ...).
-		for guard in get_tree().get_nodes_in_group("Actor"):
-			if guard.is_guard and guard.get_parent() == self:
-				guard.load_replay()
-
 		
+	# Load guards only after the complete actor setup is known.
+	# Their replay suffixes use guard-only numbering (Guard1, Guard2, ...).
+	for guard in get_tree().get_nodes_in_group("Actor"):
+		if guard.is_guard and guard.get_parent() == self:
+			guard.load_replay()
+
 	#if(play):
 		#$SliderBackground/HSlider.set_min(0.0)
 	var child_node = $CameraBase
