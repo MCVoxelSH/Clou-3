@@ -448,13 +448,25 @@ func _ready() -> void:
 					continue
 				else:
 					number_of_guards += 1
-					actor.filepath_addon = str(number_of_burglars + number_of_guards)
+					# Guard replay files use guard-only numbering (Guard1, Guard2, ...).
+					actor.filepath_addon = str(number_of_guards)
 				actor.reparent(self)
 				
 				if(actor.record_guard):
 					guards_are_recording = true
 			
-			actor.load_replay()
+			if not actor.is_guard:
+				actor.load_replay()
+
+		# Assign guard legacy-plan suffixes only after the total burglar count is known.
+		# New plan files and the bundled guard_replays folder use guard-only indices.
+		for actor in get_tree().get_nodes_in_group("Actor"):
+			if actor.is_guard and actor.get_parent() == self:
+				actor.set(
+					"legacy_plan_filepath_addon",
+					str(number_of_burglars + int(actor.filepath_addon))
+				)
+				actor.load_replay()
 
 		
 	#if(play):
