@@ -95,6 +95,11 @@ static func get_replay_file_path(
 			return "res://guard_replays/" + prefix + mission_name + actor_suffix + ".txt"
 		return "user://" + prefix + mission_name + actor_suffix + ".txt"
 
+	# In plan folders burglars and guards need separate namespaces. Both can
+	# legitimately have replay suffix "1", and must never overwrite/read each other.
+	if is_guard:
+		prefix = "guard_" + prefix
+
 	var safe_plan_id := sanitize_plan_id(plan_id)
 	var plan_directory := PLAN_DIRECTORY.path_join(safe_plan_id)
 	return plan_directory.path_join(prefix + mission_name + actor_suffix + ".txt")
