@@ -3,6 +3,7 @@ class_name LevelEditorBuilder
 
 
 const BUILDING_SCRIPT := preload("res://assets/scripts/building.gd")
+const LEVEL_EDITOR_COLLISION := preload("res://assets/scripts/level_editor/level_editor_collision.gd")
 const DOOR_OUTSIDE_SCENE := "res://Clou2/Scenes/Tür_Außen.tscn"
 const DOOR_INSIDE_SCENE := "res://Clou2/Scenes/Tür_Innen.tscn"
 const WINDOW_SCENE := "res://Clou2/Scenes/window_standard.tscn"
@@ -422,9 +423,9 @@ static func create_placed_node(
 
 		# Die Wrapper-Areas dienen der Bedienung; dieser zusätzliche Collider
 		# stellt sicher, dass Wachen die sichtbaren Geräte auch per Raycast sehen.
-		LevelEditorCollision.rebuild(
+		LEVEL_EDITOR_COLLISION.rebuild(
 			instance,
-			LevelEditorCollision.Mode.AUTO,
+			LEVEL_EDITOR_COLLISION.Mode.AUTO,
 			kind,
 			scene_owner
 		)
@@ -435,24 +436,24 @@ static func create_placed_node(
 		_configure_interactable(instance, kind, path)
 		var container_visual := instance.get_node_or_null("Visual") as Node3D
 		if container_visual != null:
-			LevelEditorCollision.rebuild(
+			LEVEL_EDITOR_COLLISION.rebuild(
 				container_visual,
-				LevelEditorCollision.Mode.AUTO,
+				LEVEL_EDITOR_COLLISION.Mode.AUTO,
 				kind,
 				scene_owner
 			)
 	elif kind == "loot":
 		var visual := instance.get_node_or_null("Visual") as Node3D
 		if visual != null:
-			LevelEditorCollision.rebuild(visual, LevelEditorCollision.Mode.AUTO, "", scene_owner)
+			LEVEL_EDITOR_COLLISION.rebuild(visual, LEVEL_EDITOR_COLLISION.Mode.AUTO, "", scene_owner)
 	elif kind == "vehicle":
 		var visual := instance.get_node_or_null("Visual") as Node3D
 		if visual != null:
-			LevelEditorCollision.rebuild(visual, LevelEditorCollision.Mode.AUTO, "", scene_owner)
+			LEVEL_EDITOR_COLLISION.rebuild(visual, LEVEL_EDITOR_COLLISION.Mode.AUTO, "", scene_owner)
 	else:
-		LevelEditorCollision.rebuild(
+		LEVEL_EDITOR_COLLISION.rebuild(
 			instance,
-			LevelEditorCollision.Mode.AUTO,
+			LEVEL_EDITOR_COLLISION.Mode.AUTO,
 			String(entry.get("collision_category", "")),
 			scene_owner
 		)
@@ -465,7 +466,7 @@ static func create_placed_node(
 	instance.set_meta("level_editor_kind", kind)
 	instance.set_meta("level_editor_asset_path", path)
 	instance.set_meta("level_editor_collision_category", String(entry.get("collision_category", kind)))
-	instance.set_meta("level_editor_collision_mode", LevelEditorCollision.Mode.AUTO)
+	instance.set_meta("level_editor_collision_mode", LEVEL_EDITOR_COLLISION.Mode.AUTO)
 	return instance
 
 
@@ -635,9 +636,9 @@ static func _attach_visual_model(
 
 	model.name = "Visual"
 	root.add_child(model)
-	LevelEditorCollision.rebuild(
+	LEVEL_EDITOR_COLLISION.rebuild(
 		model,
-		LevelEditorCollision.Mode.AUTO,
+		LEVEL_EDITOR_COLLISION.Mode.AUTO,
 		collision_category,
 		scene_owner
 	)
