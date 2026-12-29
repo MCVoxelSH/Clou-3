@@ -173,18 +173,27 @@ static func remove_floor(root: Node3D, index: int) -> bool:
 	if index <= 0:
 		return false
 
-	var floor := root.get_node_or_null("Inside/Floor%d" % index)
-	if floor == null:
+	var inside := root.get_node_or_null("Inside") as Node3D
+	if inside == null:
 		return false
 
-	floor.free()
 	var highest_index := 0
 	for child in inside.get_children():
 		if child.name.begins_with("Floor"):
 			var suffix := child.name.trim_prefix("Floor")
 			if suffix.is_valid_int():
 				highest_index = maxi(highest_index, int(suffix))
-	root.set("number_of_floors", highest_index)
+
+	# Only the top floor can be removed; otherwise Floor indices would have gaps.
+	if index != highest_index:
+		return false
+
+	var floor := inside.get_node_or_null("Floor%d" % index)
+	if floor == null:
+		return false
+
+	floor.free()
+	root.set("number_of_floors", index - 1)
 	return true
 
 
@@ -267,7 +276,8 @@ static func create_placed_node(
 			_remove_default_visual(instance, "Tor_Groß_2712")
 		elif kind == "window" and not path.is_empty():
 			_remove_default_visual(instance, "FensterStandard[Beleuchtet]_646")
-		_attach_visual_model(instance, path, scene_owner, kind)
+		var collision_category := "open" if kind == "gate" else kind
+		_attach_visual_model(instance, path, scene_owner, collision_category)
 		_configure_interactable(instance, kind, path)
 	elif kind in ["switch", "camera", "alarm"]:
 		if kind == "switch" and not path.is_empty():
