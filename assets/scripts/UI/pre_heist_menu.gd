@@ -8,6 +8,7 @@ const CUSTOM_MISSION_DIRECTORY := "user://custom_missions"
 const LEADER_RESOURCE := "res://data/characters/Hero_2777.tres"
 const BagScript = preload("res://assets/scripts/bag.gd")
 const HoverTooltip = preload("res://assets/scripts/UI/hover_tooltip.gd")
+const PlanStorageScript = preload("res://assets/scripts/plan_storage.gd")
 
 const CREW_SIZE := 4
 const MAX_TOOLS_PER_PERSON := 3
@@ -163,6 +164,8 @@ var _hovered_inventory_preview: Node3D
 var _inventory_header: Label
 var _status: Label
 var _start_button: Button
+var _plan_load_dialog: FileDialog
+var _plan_save_dialog: FileDialog
 var _casing_button: Button
 var _target_loot_cache: Dictionary = {}
 
@@ -276,6 +279,7 @@ func _ready() -> void:
 		_restore_previous_setup()
 
 	_build_interface()
+	_create_plan_dialogs()
 	_start_pre_heist_music()
 	_create_held_tool_cursor()
 	_set_inventory_context("tools", -1, true)
@@ -944,6 +948,16 @@ func _build_footer(parent: VBoxContainer) -> void:
 	_status = _label("Select your crew and assign the available tools.", 12, MUTED)
 	_status.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	footer.add_child(_status)
+
+	var load_plan_button := _make_button("LOAD PLAN", 42, PANEL_ALT, GOLD_DARK)
+	load_plan_button.custom_minimum_size.x = 112
+	load_plan_button.pressed.connect(_open_plan_load_dialog)
+	footer.add_child(load_plan_button)
+
+	var save_plan_button := _make_button("SAVE PLAN", 42, PANEL_ALT, GOLD_DARK)
+	save_plan_button.custom_minimum_size.x = 112
+	save_plan_button.pressed.connect(_open_plan_save_dialog)
+	footer.add_child(save_plan_button)
 
 	var cancel_button := _make_button("✕  CANCEL", 42, RED, GOLD_DARK)
 	cancel_button.custom_minimum_size.x = 130
@@ -3510,6 +3524,252 @@ func _open_level_editor() -> void:
 
 	Global.return_to_pre_heist = true
 	get_tree().change_scene_to_file(LEVEL_EDITOR_SCENE)
+
+
+func _create_plan_dialogs() -> void:
+	PlanStorageScript.ensure_plan_directory()
+
+	_plan_load_dialog = FileDialog.new()
+	_plan_load_dialog.title = "Load Clou! Plan"
+	_plan_load_dialog.file_mode = FileDialog.FILE_MODE_OPEN_FILE
+	_plan_load_dialog.access = FileDialog.ACCESS_USERDATA
+	_plan_load_dialog.current_dir = PlanStorageScript.PLAN_DIRECTORY
+	_plan_load_dialog.add_filter("*.json ; Clou! plan")
+	_plan_load_dialog.file_selected.connect(_on_plan_load_path_selected)
+	add_child(_plan_load_dialog)
+
+	_plan_save_dialog = FileDialog.new()
+	_plan_save_dialog.title = "Save Clou! Plan"
+	_plan_save_dialog.file_mode = FileDialog.FILE_MODE_SAVE_FILE
+	_plan_save_dialog.access = FileDialog.ACCESS_USERDATA
+	_plan_save_dialog.current_dir = PlanStorageScript.PLAN_DIRECTORY
+	_plan_save_dialog.add_filter("*.json ; Clou! plan")
+	_plan_save_dialog.file_selected.connect(_on_plan_save_path_selected)
+	add_child(_plan_save_dialog)
+
+
+func _open_plan_load_dialog() -> void:
+	PlanStorageScript.ensure_plan_directory()
+	_plan_load_dialog.current_dir = PlanStorageScript.PLAN_DIRECTORY
+	_plan_load_dialog.popup_centered_ratio(0.72)
+
+
+func _open_plan_save_dialog() -> void:
+	if _held_tool_id != "":
+		_set_status("Place the selected tool first or press Escape to cancel.")
+		return
+
+	PlanStorageScript.ensure_plan_directory()
+	_plan_save_dialog.current_dir = PlanStorageScript.PLAN_DIRECTORY
+	_plan_save_dialog.current_file = "My Heist.json"
+	_plan_save_dialog.popup_centered_ratio(0.72)
+
+
+func _build_plan_snapshot(plan_name: String) -> Dictionary:
+	var crew_resource_paths: Array[String] = []
+	for character_data in _crew_slots:
+		if character_data == null:
+			crew_resource_paths.append("")
+		else:
+			crew_resource_paths.append(character_data.resource_path)
+
+	var target_entry: Dictionary = TARGETS[_selected_target]
+	var vehicle_data: VehicleData = (
+		_available_vehicles[_selected_vehicle_index]
+		if _selected_vehicle_index >= 0 and _selected_vehicle_index < _available_vehicles.size()
+		else null
+	)
+
+	return {
+		"format_version": PlanStorageScript.PLAN_FORMAT_VERSION,
+		"plan_name": plan_name,
+		"mission_target_path": String(target_entry.get("path", "")),
+		"custom_mission_scene_path": String(target_entry.get("custom_scene_path", "")),
+		"custom_mission_node_name": String(target_entry.get("custom_node_name", "")),
+		"vehicle_data_path": vehicle_data.resource_path if vehicle_data != null else "",
+		"crew_resource_paths": crew_resource_paths,
+		"crew_tool_slots": _crew_tool_slots.duplicate(true)
+	}
+
+
+func _on_plan_save_path_selected(path: String) -> void:
+	var save_path := path
+	if not save_path.to_lower().ends_with(".json"):
+		save_path += ".json"
+
+	var plan_name := save_path.get_file().get_basename()
+	var plan_data := _build_plan_snapshot(plan_name)
+	var save_error := PlanStorageScript.save_plan_file(save_path, plan_data)
+	if save_error != OK:
+		_set_status("Could not save plan: " + error_string(save_error))
+		return
+
+	Global.current_plan_id = PlanStorageScript.get_plan_id_from_path(save_path)
+	Global.mission_target_path = String(plan_data.get("mission_target_path", ""))
+	Global.custom_mission_scene_path = String(plan_data.get("custom_mission_scene_path", ""))
+	Global.custom_mission_node_name = String(plan_data.get("custom_mission_node_name", ""))
+	Global.selected_vehicle_data_path = String(plan_data.get("vehicle_data_path", ""))
+	Global.pre_heist_crew_slots = _crew_slots.duplicate()
+	Global.pre_heist_crew_tool_slots = _crew_tool_slots.duplicate(true)
+
+	_set_status("Saved plan '%s' with crew, tools and getaway vehicle." % plan_name)
+
+
+func _on_plan_load_path_selected(path: String) -> void:
+	var plan_data := PlanStorageScript.load_plan_file(path)
+	if plan_data.is_empty():
+		_set_status("Could not read the selected plan.")
+		return
+
+	var saved_target_path := String(plan_data.get("mission_target_path", ""))
+	var saved_custom_scene_path := String(plan_data.get("custom_mission_scene_path", ""))
+	var target_index := -1
+
+	for i in range(TARGETS.size()):
+		var target_entry: Dictionary = TARGETS[i]
+		if String(target_entry.get("path", "")) == saved_target_path:
+			target_index = i
+			break
+		if (
+			not saved_custom_scene_path.is_empty()
+			and String(target_entry.get("custom_scene_path", "")) == saved_custom_scene_path
+		):
+			target_index = i
+			break
+
+	if target_index < 0:
+		_set_status("The plan's mission is no longer available. Restore that mission before loading its plan.")
+		return
+
+	var vehicle_path := String(plan_data.get("vehicle_data_path", ""))
+	var vehicle_index := -1
+	for i in range(_available_vehicles.size()):
+		if _available_vehicles[i].resource_path == vehicle_path:
+			vehicle_index = i
+			break
+
+	if vehicle_index < 0:
+		_set_status("The plan's getaway vehicle is missing or unavailable.")
+		return
+
+	var saved_crew_value: Variant = plan_data.get("crew_resource_paths", [])
+	if not saved_crew_value is Array or saved_crew_value.size() != CREW_SIZE:
+		_set_status("The plan does not contain all four crew slots.")
+		return
+
+	var restored_crew: Array[CharacterData] = []
+	for crew_index in range(CREW_SIZE):
+		var character_path := String(saved_crew_value[crew_index])
+		if character_path.is_empty():
+			restored_crew.append(null)
+			continue
+
+		var character_data := load(character_path) as CharacterData
+		if character_data == null:
+			_set_status("Could not load crew resource: " + character_path)
+			return
+
+		character_data.apply_original_wld_data()
+		var validation_error := _validate_character_data(character_data)
+		if validation_error != "":
+			_set_status(validation_error)
+			return
+
+		if crew_index == 0:
+			if character_data.resource_path != _leader.resource_path:
+				_set_status("This plan uses a different crew leader, which is not supported.")
+				return
+		else:
+			if not _available_accomplices.any(
+				func(candidate: CharacterData) -> bool:
+					return candidate.resource_path == character_data.resource_path
+			):
+				_set_status("This accomplice is not available: " + character_data.display_name)
+				return
+
+			for previous_index in range(1, restored_crew.size()):
+				if restored_crew[previous_index] == character_data:
+					_set_status("The same accomplice is assigned to more than one slot.")
+					return
+
+		restored_crew.append(character_data)
+
+	if restored_crew[0] == null:
+		_set_status("The plan has no crew leader.")
+		return
+
+	var saved_tools_value: Variant = plan_data.get("crew_tool_slots", [])
+	if not saved_tools_value is Array or saved_tools_value.size() != CREW_SIZE:
+		_set_status("The plan does not contain four tool loadout slots.")
+		return
+
+	var restored_tools: Array = []
+	var required_tool_counts: Dictionary = {}
+	for crew_index in range(CREW_SIZE):
+		var source_slots: Variant = saved_tools_value[crew_index]
+		if not source_slots is Array:
+			_set_status("Invalid tool list for crew slot %d." % crew_index)
+			return
+
+		var restored_slots: Array[String] = ["", "", ""]
+		for tool_index in range(mini(MAX_TOOLS_PER_PERSON, source_slots.size())):
+			var tool_id := String(source_slots[tool_index])
+			if tool_id.is_empty():
+				continue
+			if _get_tool_entry(tool_id).is_empty():
+				_set_status("Unknown tool in plan: " + tool_id)
+				return
+			if restored_crew[crew_index] == null:
+				_set_status("The plan assigns a tool to an empty crew slot.")
+				return
+
+			restored_slots[tool_index] = tool_id
+			required_tool_counts[tool_id] = int(required_tool_counts.get(tool_id, 0)) + 1
+
+		restored_tools.append(restored_slots)
+
+	for tool_id in required_tool_counts:
+		var required_count := int(required_tool_counts[tool_id])
+		if PlayerInventory.get_tool_count(String(tool_id)) < required_count:
+			_set_status(
+				"Not enough %s in the player inventory to restore this plan." % _tool_display_name(String(tool_id))
+			)
+			return
+
+	var previous_crew := _crew_slots.duplicate()
+	var previous_tools := _crew_tool_slots.duplicate(true)
+	var previous_vehicle_index := _selected_vehicle_index
+
+	_crew_slots = restored_crew
+	_crew_tool_slots = restored_tools
+	_selected_vehicle_index = vehicle_index
+
+	if not Global.debug_mode:
+		var projected_load := _get_current_vehicle_load()
+		if not is_finite(projected_load) or not _has_selected_vehicle_capacity(projected_load):
+			_crew_slots = previous_crew
+			_crew_tool_slots = previous_tools
+			_selected_vehicle_index = previous_vehicle_index
+			_set_status("The saved crew and tools exceed the selected vehicle's capacity.")
+			return
+
+	_selected_target = target_index
+	_active_crew_index = 0
+	_editing_crew_slot = -1
+	_close_selection_overlay()
+
+	Global.current_plan_id = String(plan_data.get("_plan_id", PlanStorageScript.get_plan_id_from_path(path)))
+	Global.mission_target_path = String(TARGETS[_selected_target].get("path", ""))
+	Global.custom_mission_scene_path = String(TARGETS[_selected_target].get("custom_scene_path", ""))
+	Global.custom_mission_node_name = String(TARGETS[_selected_target].get("custom_node_name", ""))
+	Global.selected_vehicle_data_path = vehicle_path
+	Global.pre_heist_crew_slots = _crew_slots.duplicate()
+	Global.pre_heist_crew_tool_slots = _crew_tool_slots.duplicate(true)
+	Global.crew = _crew_slots.duplicate()
+	Global.crew_tools = _crew_tool_slots.duplicate(true)
+
+	_refresh_all()
+	_set_status("Loaded '%s': crew, tools, mission and getaway vehicle restored." % String(plan_data.get("plan_name", path.get_file().get_basename())))
 
 
 func _abort_plan() -> void:
