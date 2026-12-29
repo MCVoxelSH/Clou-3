@@ -3804,8 +3804,9 @@ func replay_forwards(actor:Node3D):
 	var offset:Vector3
 	var found_door_or_window := false
 	var found_window := false
+	var found_object :Node3D
 	var window_is_occupied := false
-	var is_door_check := (
+	var is_door_check :bool = (
 		actor.replay[actor.id][2] == "move"
 		and actor.replay[actor.id].size() >= 6
 		and actor.replay[actor.id][4] == "doorcheck"
@@ -4135,8 +4136,6 @@ func replay_forwards(actor:Node3D):
 			actor.finished_working = false
 			
 			move = true
-			
-			var found_object:Node3D
 
 			if(is_door_check):
 				found_door_or_window = true

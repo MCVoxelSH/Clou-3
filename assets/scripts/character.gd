@@ -565,7 +565,7 @@ func set_target_position(target_position: Vector3, record: bool):
 						else:	
 							parts.append(-1)
 							
-						var previous_vec := vec
+						var previous_vec :Vector3 = vec
 						parts.append(vec)
 						parts.append("move")
 						parts.append(true)
@@ -901,7 +901,7 @@ func _center_door_crossings(path: PackedVector3Array) -> PackedVector3Array:
 			if hit.is_empty():
 				break
 
-			var door := _find_door_from_collider(hit["collider"])
+			var door :Node3D = _find_door_from_collider(hit["collider"])
 			if door == null:
 				break
 
