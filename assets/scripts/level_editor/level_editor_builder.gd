@@ -426,9 +426,9 @@ static func setup_loot_after_placement(loot: Node3D, scene_owner: Node) -> void:
 	collision.name = "CollisionShape3D"
 	var shape := BoxShape3D.new()
 	shape.size = Vector3(
-		maxf(local_bounds.size.x, 0.05),
-		maxf(local_bounds.size.y, 0.05),
-		maxf(local_bounds.size.z, 0.05)
+		maxf(local_bounds.size.x, 0.01),
+		maxf(local_bounds.size.y, 0.01),
+		maxf(local_bounds.size.z, 0.01)
 	)
 	collision.shape = shape
 	collision.position = local_bounds.get_center()
