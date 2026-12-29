@@ -58,6 +58,7 @@ const PLACEMENT_KINDS := [
 	"Alarm System",
 	"Noise Detector",
 	"Vehicle",
+	"Getaway Vehicle",
 	"Guard"
 ]
 
@@ -125,6 +126,7 @@ var _loot_value_spin: SpinBox
 var _loot_weight_spin: SpinBox
 var _vehicle_speed_spin: SpinBox
 var _vehicle_capacity_spin: SpinBox
+var _clear_getaway_vehicle_button: Button
 var _guard_inside_check: CheckBox
 var _guard_floor_spin: SpinBox
 var _related_target_option: OptionButton
@@ -312,6 +314,16 @@ func _build_interface() -> void:
 	mission_settings.add_child(_make_label("Minimum loot", 11))
 	_minimum_loot_spin = _make_spin(0, 1000000, 100, 0)
 	mission_settings.add_child(_minimum_loot_spin)
+
+	_clear_getaway_vehicle_button = _make_button("CLEAR CUSTOM GETAWAY MODEL", 30)
+	_clear_getaway_vehicle_button.pressed.connect(_clear_custom_getaway_vehicle)
+	_clear_getaway_vehicle_button.disabled = true
+	left_layout.add_child(_clear_getaway_vehicle_button)
+	left_layout.add_child(_make_label(
+		"Choose an asset, set Place as: Getaway Vehicle, then click its spawn point outside.",
+		9,
+		Color(0.66, 0.65, 0.59)
+	))
 
 	var music_row := HBoxContainer.new()
 	left_layout.add_child(music_row)
@@ -776,6 +788,11 @@ func _place_selected_at(position: Vector3) -> void:
 	var entry := _asset_entries[_selected_asset_index]
 	var placement_kind := _selected_placement_kind()
 	var resolved_kind := String(entry.get("kind", "prop")) if placement_kind == "auto" else placement_kind
+
+	if resolved_kind == "getaway_vehicle":
+		_set_custom_getaway_vehicle(entry, position)
+		return
+
 	var floor_node := Builder.get_floor(_building_root, _is_inside, _current_floor)
 	if floor_node == null:
 		_set_status("The selected floor does not exist.")
@@ -813,6 +830,48 @@ func _place_selected_at(position: Vector3) -> void:
 	_place_button.text = "PLACE SELECTED"
 	_update_inspector()
 	_set_status("Placed %s in %s/Floor%d." % [instance.name, "Inside" if _is_inside else "Outside", _current_floor])
+
+
+func _set_custom_getaway_vehicle(entry: Dictionary, world_position: Vector3) -> void:
+	if _is_inside:
+		_set_status("Switch to Outside before placing the getaway vehicle spawn.")
+		return
+
+	var model_path := String(entry.get("path", ""))
+	var model := load(model_path) as PackedScene
+	if model == null:
+		_set_status("The selected vehicle model could not be loaded as a scene.")
+		return
+
+	_building_root.set("custom_getaway_vehicle_model", model)
+	_building_root.set("custom_getaway_vehicle_name", String(entry.get("name", "Custom vehicle")))
+
+	var spawn_marker := _building_root.get_node_or_null("MissionStart/GetawayVehicleSpawn") as Node3D
+	if spawn_marker == null:
+		_set_status("The mission has no GetawayVehicleSpawn marker.")
+		return
+
+	spawn_marker.position = _building_root.to_local(world_position)
+	_clear_getaway_vehicle_button.disabled = false
+	_placement_mode = false
+	_place_button.text = "PLACE SELECTED"
+	_set_status(
+		"Set %s as the custom getaway vehicle. The selected vehicle's speed and capacity remain in use."
+		% String(entry.get("name", "Custom vehicle"))
+	)
+
+
+func _clear_custom_getaway_vehicle() -> void:
+	if not is_instance_valid(_building_root):
+		return
+
+	_building_root.set("custom_getaway_vehicle_model", null)
+	_building_root.set("custom_getaway_vehicle_name", "")
+	var spawn_marker := _building_root.get_node_or_null("MissionStart/GetawayVehicleSpawn") as Node3D
+	if spawn_marker != null:
+		spawn_marker.position = Vector3(0.0, 0.0, 0.6)
+	_clear_getaway_vehicle_button.disabled = true
+	_set_status("Removed the custom getaway model. The selected Pre-Heist vehicle model will be used.")
 
 
 func _selected_placement_kind() -> String:
@@ -1454,6 +1513,7 @@ func _on_open_path_selected(path: String) -> void:
 	_level_name_edit.text = String(_building_root.get("mission_display_name"))
 	_description_edit.text = String(_building_root.get("mission_description"))
 	_minimum_loot_spin.value = int(_building_root.get("min_loot"))
+	_clear_getaway_vehicle_button.disabled = _building_root.get("custom_getaway_vehicle_model") == null
 
 	var track_path := ""
 	var track_value: Variant = _building_root.get("music_track")
