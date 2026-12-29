@@ -868,6 +868,7 @@ func _place_selected_at(position: Vector3) -> void:
 		_set_status("The selected model could not be instantiated.")
 		return
 
+	instance.name = _make_unique_child_name(destination, instance.name)
 	instance.process_mode = Node.PROCESS_MODE_DISABLED
 	if resolved_kind == "guard":
 		instance.set("starts_inside", _is_inside)
@@ -1524,10 +1525,26 @@ func _delete_selected() -> void:
 		return
 
 	var removed_name := _selected_instance.name
-	_selected_instance.queue_free()
+	_remove_deleted_object_references(_selected_instance)
+	_selected_instance.free()
 	_selected_instance = null
 	_update_inspector()
 	_set_status("Deleted " + removed_name + ".")
+
+
+func _remove_deleted_object_references(deleted_node: Node3D) -> void:
+	for candidate in _building_root.find_children("*", "Node3D", true, false):
+		if candidate == deleted_node or not _has_property(candidate, "related_objects"):
+			continue
+
+		var related_value: Variant = candidate.get("related_objects")
+		if not related_value is Array:
+			continue
+
+		var related_objects: Array = related_value
+		if related_objects.has(deleted_node):
+			related_objects.erase(deleted_node)
+			candidate.set("related_objects", related_objects)
 
 
 func _bake_navigation() -> void:
