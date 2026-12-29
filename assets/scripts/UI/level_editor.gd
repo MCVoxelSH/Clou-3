@@ -100,6 +100,7 @@ var _gizmo_start_axis_value := 0.0
 var _gizmo_start_vector := Vector3.ZERO
 var _gizmo_parent_scale := Vector3.ONE
 var _placement_preview: Node3D
+var _placement_preview_offset := Vector3.ZERO
 var _camera_yaw := deg_to_rad(45.0)
 var _camera_pitch := deg_to_rad(28.0)
 var _camera_distance := 19.0
@@ -744,6 +745,7 @@ func _build_transform_toolbar(parent: Control) -> void:
 
 func _create_placement_preview() -> void:
 	_clear_placement_preview()
+	_placement_preview_offset = Vector3.ZERO
 	if not _placement_mode or _selected_asset_index < 0 or _selected_asset_index >= _asset_entries.size():
 		return
 
@@ -788,6 +790,7 @@ func _clear_placement_preview() -> void:
 	if is_instance_valid(_placement_preview):
 		_placement_preview.free()
 	_placement_preview = null
+	_placement_preview_offset = Vector3.ZERO
 
 
 func _prepare_placement_preview(node: Node) -> void:
@@ -862,7 +865,10 @@ func _update_placement_preview_position(mouse_position: Vector2) -> void:
 		return
 
 	_placement_preview.visible = true
-	_placement_preview.global_position = _apply_placement_snapping(placement_position, mouse_position)
+	_placement_preview.global_position = (
+		_apply_placement_snapping(placement_position, mouse_position)
+		+ _placement_preview_offset
+	)
 
 
 func _create_transform_gizmos() -> void:
@@ -1076,12 +1082,20 @@ func _update_transform_drag(mouse_position: Vector2) -> void:
 		var current_value := (point - _gizmo_start_position).dot(_gizmo_drag_axis)
 		var delta_value := current_value - _gizmo_start_axis_value
 		var new_position := _gizmo_start_position + _gizmo_drag_axis * delta_value
+		if Input.is_key_pressed(KEY_V):
+			var vertex_position := _find_nearest_vertex(mouse_position)
+			if vertex_position != Vector3.INF:
+				new_position = vertex_position
 		if _grid_snap and is_instance_valid(_grid_snap_step_spin):
 			var step := maxf(float(_grid_snap_step_spin.value), 0.001)
 			new_position.x = snappedf(new_position.x, step)
 			new_position.y = snappedf(new_position.y, step)
 			new_position.z = snappedf(new_position.z, step)
 		target.global_position = new_position
+		if _placement_mode and target == _placement_preview:
+			var cursor_position := _get_placement_position(mouse_position)
+			if cursor_position != Vector3.INF:
+				_placement_preview_offset = target.global_position - _apply_placement_snapping(cursor_position, mouse_position)
 
 	elif _gizmo_drag_mode == TransformMode.ROTATE:
 		var current_vector := point - _gizmo_start_position
@@ -1599,7 +1613,7 @@ func _handle_world_click(mouse_position: Vector2) -> void:
 		if placement_position == Vector3.INF:
 			return
 		placement_position = _apply_placement_snapping(placement_position, mouse_position)
-		_placement_preview.global_position = placement_position
+		_placement_preview.global_position = placement_position + _placement_preview_offset
 		_place_selected_at(placement_position)
 		return
 
@@ -1660,6 +1674,10 @@ func _find_nearest_vertex(mouse_position: Vector2) -> Vector3:
 	var best_distance := _vertex_snap_distance
 	for mesh_instance in _building_root.find_children("*", "MeshInstance3D", true, false):
 		if not mesh_instance.visible or mesh_instance.mesh == null:
+			continue
+		if is_instance_valid(_selected_instance) and (
+			mesh_instance == _selected_instance or _selected_instance.is_ancestor_of(mesh_instance)
+		):
 			continue
 		if is_instance_valid(_placement_preview) and _placement_preview.is_ancestor_of(mesh_instance):
 			continue
