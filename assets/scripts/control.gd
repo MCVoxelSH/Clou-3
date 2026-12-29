@@ -3438,6 +3438,27 @@ func object_occupied(actor:Node3D, object):
 					return true
 	return false
 
+
+func _is_window_occupied_by_other_burglar(actor: Node3D, window: Node3D) -> bool:
+	if not is_instance_valid(window):
+		return false
+
+	for other in _replay_actor_nodes:
+		if other == actor or other.replay.is_empty():
+			continue
+		if other.id < 0 or other.id >= other.replay.size():
+			continue
+
+		var current_entry: Array = other.replay[other.id]
+		if (
+			current_entry.size() > 3
+			and current_entry[2] == "movethroughwindow"
+			and str(current_entry[3]) == str(window.get_path())
+		):
+			return true
+
+	return false
+
 func replay_backwards(actor:Node3D):
 
 	# Rewinding can leave the Inspect entries without passing through the
@@ -3456,9 +3477,16 @@ func replay_backwards(actor:Node3D):
 				actor.is_inspecting = false
 				_end_active_burglar_inspection(actor)
 
-	if(!actor.wait_from_to_ticks.is_empty()):
+	while(!actor.wait_from_to_ticks.is_empty()):
 		if(actor.wait_from_to_ticks[actor.wait_from_to_ticks.size()-1][0] > ticks):
 			actor.wait_from_to_ticks.pop_back()
+		else:
+			break
+
+	if(!actor.wait_from_to_ticks.is_empty()):
+		var active_wait:Array = actor.wait_from_to_ticks[actor.wait_from_to_ticks.size()-1]
+		if(active_wait[0] <= ticks && active_wait[1] >= ticks):
+			return
 
 	var offset:Vector3
 	var found_door_or_window := false
@@ -3727,10 +3755,6 @@ func replay_backwards(actor:Node3D):
 			rotate_actor(actor,offset)
 			actor.progress_bar.visible = false
 			#$GUI/NoiseLevelProgessBar.visible = false
-		
-	if(!actor.wait_from_to_ticks.is_empty()):
-		if(actor.wait_from_to_ticks[actor.wait_from_to_ticks.size()-1][0] <= ticks &&  actor.wait_from_to_ticks[actor.wait_from_to_ticks.size()-1][1] >= ticks):
-			return
 		
 	if(actor.anim_player):	
 		if(!actor.replay.is_empty()):
@@ -4137,7 +4161,7 @@ func replay_forwards(actor:Node3D):
 					else:
 						enable_spring_arm()
 				
-				window_is_occupied = object_occupied(actor, found_object)
+				window_is_occupied = _is_window_occupied_by_other_burglar(actor, found_object)
 				if(!is_equal_approx(get_node(actor.replay[actor.id][3]).anim_player.current_animation_position,get_node(actor.replay[actor.id][3]).current_animation_clip_length) || window_is_occupied):
 					found_door_or_window = true
 
@@ -4145,9 +4169,8 @@ func replay_forwards(actor:Node3D):
 					actor.object_that_is_being_interacted_with = null
 				elif(actor.replay[actor.id + 1][2] != "movethroughwindow"):
 					actor.object_that_is_being_interacted_with = null
-					window_is_occupied = false
 				else:
-					if(!object_occupied(actor, found_object)):
+					if(!_is_window_occupied_by_other_burglar(actor, found_object)):
 						actor.object_that_is_being_interacted_with = found_object
 						set_replay_not_occupied(actor, "movethroughwindow", true)
 					else:
