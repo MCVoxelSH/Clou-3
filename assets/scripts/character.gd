@@ -95,6 +95,8 @@ var unique_name = ""
 
 #how well the guard can hear
 @export var hearing = 0.0
+## -1 uses CharacterData.hearing; non-negative values override it for this scene instance.
+@export var hearing_override := -1.0
 
 #positions where burglar waited
 var waiting_positions = []
@@ -214,6 +216,8 @@ func _apply_data() -> void:
 	max_capacity = data.max_capacity
 	idle_anim = data.idle_anim
 	hearing = data.hearing
+	if hearing_override >= 0.0:
+		hearing = hearing_override
 
 func _physics_process(_delta):
 	
