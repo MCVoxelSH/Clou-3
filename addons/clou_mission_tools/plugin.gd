@@ -85,7 +85,7 @@ func _prepare_mission_structure() -> void:
 
 	undo_redo.commit_action()
 	EditorInterface.mark_scene_as_unsaved()
-	_set_status("Added %d missing structure nodes. Save the scene to keep the changes." % additions.size())
+	_set_status("Applied %d structure additions. Save the scene to keep the changes." % additions.size())
 
 
 func _add_inside_floor() -> void:
