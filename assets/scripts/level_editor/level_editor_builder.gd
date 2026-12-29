@@ -1,0 +1,437 @@
+extends RefCounted
+class_name LevelEditorBuilder
+
+
+const BUILDING_SCRIPT := preload("res://assets/scripts/building.gd")
+const DOOR_OUTSIDE_SCENE := "res://Clou2/Scenes/Tür_Außen.tscn"
+const DOOR_INSIDE_SCENE := "res://Clou2/Scenes/Tür_Innen.tscn"
+const WINDOW_SCENE := "res://Clou2/Scenes/window_standard.tscn"
+const GATE_SCENE := "res://Clou2/Scenes/Tor [Groß].tscn"
+const LOOT_SCENE := "res://assets/Scenes/Items/Loot/loot.tscn"
+const SWITCH_SCENE := "res://Clou2/Scenes/SwitchRed.tscn"
+const CAMERA_SCENE := "res://Clou2/Scenes/Camera.tscn"
+const NOISE_DETECTOR_SCENE := "res://Clou2/Scenes/noise_detector.tscn"
+const VEHICLE_SCRIPT := preload("res://assets/scripts/Interactable/Vehicle.gd")
+const INTERACTABLE_SCRIPT := preload("res://assets/scripts/Interactable/interactable.gd")
+const GUARD_SCENE := "res://assets/Scenes/guard.tscn"
+const DEFAULT_GUARD_DATA := "res://data/characters/Wachmann_2765.tres"
+
+const FLOOR_HEIGHT := 3.0
+
+
+static func create_level(display_name: String = "New Heist") -> Node3D:
+	var root := Node3D.new()
+	root.name = _make_safe_node_name(display_name)
+	root.set_script(BUILDING_SCRIPT)
+	root.set("mission_display_name", display_name)
+	root.set("mission_description", "")
+	root.set("number_of_floors", 0)
+	root.set("min_loot", 0)
+	root.set("music_track", load("res://assets/Clou original files/Audio/Music/Track07.ogg"))
+
+	var outside := Node3D.new()
+	outside.name = "Outside"
+	root.add_child(outside)
+
+	var inside := Node3D.new()
+	inside.name = "Inside"
+	root.add_child(inside)
+
+	_create_floor_structure(outside, 0, false)
+	_create_floor_structure(inside, 0, true)
+	_create_mission_markers(root)
+
+	var navigation := NavigationRegion3D.new()
+	navigation.name = "NavigationRegion3D"
+	var nav_mesh := NavigationMesh.new()
+	nav_mesh.agent_radius = 0.25
+	nav_mesh.agent_height = 1.7
+	nav_mesh.geometry_source_geometry_mode = NavigationMesh.SOURCE_GEOMETRY_GROUPS_WITH_CHILDREN
+	nav_mesh.geometry_source_group_name = "level_editor_nav_source"
+	nav_mesh.geometry_parsed_geometry_type = NavigationMesh.PARSED_GEOMETRY_STATIC_COLLIDERS
+	nav_mesh.geometry_collision_mask = 1
+	nav_mesh.cell_size = 0.15
+	nav_mesh.cell_height = 0.1
+	navigation.navigation_mesh = nav_mesh
+	root.add_child(navigation)
+
+	root.add_to_group("level_editor_nav_source")
+	return root
+
+
+static func _create_floor_structure(parent: Node3D, index: int, inside: bool) -> Node3D:
+	var floor := Node3D.new()
+	floor.name = "Floor%d" % index
+	floor.position.y = float(index) * FLOOR_HEIGHT
+	parent.add_child(floor)
+
+	var geometry := Node3D.new()
+	geometry.name = "Geometry"
+	floor.add_child(geometry)
+
+	var interactables := Node3D.new()
+	interactables.name = "Interactables"
+	floor.add_child(interactables)
+
+	for folder_name in [
+		"Doors",
+		"Gates",
+		"Windows",
+		"Switches",
+		"Cameras",
+		"Alarms",
+		"Containers",
+		"Vehicles",
+		"Props"
+	]:
+		var folder := Node3D.new()
+		folder.name = folder_name
+		interactables.add_child(folder)
+
+	var loot := Node3D.new()
+	loot.name = "Loot"
+	interactables.add_child(loot)
+
+	var actors := Node3D.new()
+	actors.name = "Actors"
+	floor.add_child(actors)
+
+	_add_floor_surface(geometry, "FloorSurface", Vector2(12.0, 12.0), inside)
+	return floor
+
+
+static func _add_floor_surface(
+	parent: Node3D,
+	node_name: String,
+	size: Vector2,
+	inside: bool
+) -> void:
+	var floor_mesh := MeshInstance3D.new()
+	floor_mesh.name = node_name
+	var plane := PlaneMesh.new()
+	plane.size = size
+	floor_mesh.mesh = plane
+
+	var material := StandardMaterial3D.new()
+	material.albedo_color = Color(0.32, 0.31, 0.27) if inside else Color(0.24, 0.29, 0.24)
+	material.roughness = 1.0
+	floor_mesh.material_override = material
+	parent.add_child(floor_mesh)
+
+	var body := StaticBody3D.new()
+	body.name = "FloorCollision"
+	body.collision_layer = 1
+	body.collision_mask = 1
+	floor_mesh.add_child(body)
+
+	var collision := CollisionShape3D.new()
+	collision.name = "CollisionShape3D"
+	var shape := BoxShape3D.new()
+	shape.size = Vector3(size.x, 0.12, size.y)
+	collision.shape = shape
+	collision.position.y = -0.06
+	body.add_child(collision)
+
+
+static func _create_mission_markers(root: Node3D) -> void:
+	var mission_start := Node3D.new()
+	mission_start.name = "MissionStart"
+	root.add_child(mission_start)
+
+	var spawns := Node3D.new()
+	spawns.name = "BurglarSpawns"
+	mission_start.add_child(spawns)
+
+	for i in range(4):
+		var marker := Marker3D.new()
+		marker.name = "Burglar%dSpawn" % (i + 1)
+		marker.position = Vector3(float(i - 1.5) * 0.9, 0.0, 5.0)
+		spawns.add_child(marker)
+
+	var vehicle_spawn := Marker3D.new()
+	vehicle_spawn.name = "GetawayVehicleSpawn"
+	vehicle_spawn.position = Vector3(0.0, 0.0, 8.0)
+	mission_start.add_child(vehicle_spawn)
+
+	var mission_center := Node3D.new()
+	mission_center.name = "MissionCenter"
+	root.add_child(mission_center)
+
+	var marker := Marker3D.new()
+	marker.name = "Marker3D"
+	mission_center.add_child(marker)
+
+
+static func add_floor(root: Node3D) -> int:
+	var inside := root.get_node_or_null("Inside") as Node3D
+	if inside == null:
+		return -1
+
+	var highest_index := -1
+	for child in inside.get_children():
+		if child.name.begins_with("Floor"):
+			var suffix := child.name.trim_prefix("Floor")
+			if suffix.is_valid_int():
+				highest_index = maxi(highest_index, int(suffix))
+
+	var new_index := highest_index + 1
+	_create_floor_structure(inside, new_index, true)
+	root.set("number_of_floors", new_index)
+	return new_index
+
+
+static func remove_floor(root: Node3D, index: int) -> bool:
+	if index <= 0:
+		return false
+
+	var floor := root.get_node_or_null("Inside/Floor%d" % index)
+	if floor == null:
+		return false
+
+	floor.queue_free()
+	root.set("number_of_floors", maxi(0, index - 1))
+	return true
+
+
+static func get_floor(root: Node3D, inside: bool, index: int) -> Node3D:
+	var branch := "Inside" if inside else "Outside"
+	return root.get_node_or_null("%s/Floor%d" % [branch, index]) as Node3D
+
+
+static func get_folder_for_kind(floor: Node3D, kind: String) -> Node3D:
+	var interactables := floor.get_node_or_null("Interactables") as Node3D
+	if interactables == null:
+		return floor
+
+	match kind:
+		"loot":
+			return interactables.get_node_or_null("Loot") as Node3D
+		"door":
+			return interactables.get_node_or_null("Doors") as Node3D
+		"gate":
+			return interactables.get_node_or_null("Gates") as Node3D
+		"window":
+			return interactables.get_node_or_null("Windows") as Node3D
+		"switch":
+			return interactables.get_node_or_null("Switches") as Node3D
+		"camera":
+			return interactables.get_node_or_null("Cameras") as Node3D
+		"alarm":
+			return interactables.get_node_or_null("Alarms") as Node3D
+		"vehicle":
+			return interactables.get_node_or_null("Vehicles") as Node3D
+		"prop":
+			return interactables.get_node_or_null("Props") as Node3D
+		_:
+			return interactables
+
+
+static func create_placed_node(
+	entry: Dictionary,
+	placement_kind: String,
+	inside: bool,
+	position: Vector3,
+	scene_owner: Node
+) -> Node3D:
+	var kind := placement_kind
+	if kind == "auto":
+		kind = String(entry.get("kind", "prop"))
+
+	var path := String(entry.get("path", ""))
+	var instance: Node3D = null
+
+	match kind:
+		"door":
+			instance = _create_interactable_wrapper(DOOR_INSIDE_SCENE if inside else DOOR_OUTSIDE_SCENE, "Door")
+		"gate":
+			instance = _create_interactable_wrapper(GATE_SCENE, "Gate")
+		"window":
+			instance = _create_interactable_wrapper(WINDOW_SCENE, "Window")
+		"loot":
+			instance = _create_loot(path)
+		"switch":
+			instance = _create_interactable_wrapper(SWITCH_SCENE, "Switch")
+		"camera":
+			instance = _create_interactable_wrapper(CAMERA_SCENE, "Camera")
+		"alarm":
+			instance = _create_interactable_wrapper(NOISE_DETECTOR_SCENE, "NoiseDetector")
+		"vehicle":
+			instance = _create_vehicle(path)
+		"guard":
+			instance = _create_guard()
+		_:
+			instance = _create_model_node(path)
+
+	if instance == null:
+		return null
+
+	if kind in ["door", "gate", "window"]:
+		_attach_visual_model(instance, path, scene_owner)
+		_configure_interactable(instance, kind, path)
+	elif kind in ["switch", "camera", "alarm"]:
+		if kind == "switch" and not path.is_empty():
+			_replace_default_switch_visual(instance, path, scene_owner)
+		elif kind in ["camera", "alarm"] and not path.is_empty():
+			_attach_visual_model(instance, path, scene_owner)
+	elif kind == "loot":
+		pass
+	elif kind == "vehicle":
+		pass
+	elif kind == "guard":
+		pass
+	else:
+		LevelEditorCollision.rebuild(
+			instance,
+			LevelEditorCollision.Mode.AUTO,
+			String(entry.get("collision_category", "")),
+			scene_owner
+		)
+
+	instance.position = position
+	instance.add_to_group("LevelEditorPlacedObject")
+	instance.set_meta("level_editor_kind", kind)
+	instance.set_meta("level_editor_asset_path", path)
+	instance.set_meta("level_editor_collision_mode", LevelEditorCollision.Mode.AUTO)
+	return instance
+
+
+static func _create_model_node(path: String) -> Node3D:
+	if path.is_empty():
+		return null
+
+	var packed := load(path) as PackedScene
+	if packed == null:
+		push_warning("Level Editor could not load model scene: " + path)
+		return null
+
+	var instance := packed.instantiate() as Node3D
+	if instance == null:
+		packed = null
+		return null
+	return instance
+
+
+static func _create_interactable_wrapper(scene_path: String, fallback_name: String) -> Node3D:
+	var packed := load(scene_path) as PackedScene
+	if packed == null:
+		push_warning("Could not load interactable wrapper: " + scene_path)
+		return null
+
+	var instance := packed.instantiate() as Node3D
+	if instance == null:
+		return null
+
+	if instance.name.is_empty():
+		instance.name = fallback_name
+	if not instance.is_in_group("Interactable"):
+		instance.add_to_group("Interactable")
+	return instance
+
+
+static func _create_loot(model_path: String) -> Node3D:
+	var packed := load(LOOT_SCENE) as PackedScene
+	if packed == null:
+		return null
+
+	var loot := packed.instantiate() as Node3D
+	if loot == null:
+		return null
+
+	loot.name = "Loot"
+	loot.set("object_type", 4)
+	loot.set("lock_type", 3)
+	loot.add_to_group("Interactable")
+
+	if not model_path.is_empty():
+		var model := _create_model_node(model_path)
+		if model != null:
+			model.name = "Visual"
+			loot.add_child(model)
+
+	return loot
+
+
+static func _create_vehicle(model_path: String) -> Node3D:
+	var vehicle := Node3D.new()
+	vehicle.name = "Vehicle"
+	vehicle.set_script(VEHICLE_SCRIPT)
+	vehicle.set("object_type", 6)
+	vehicle.add_to_group("Interactable")
+
+	if not model_path.is_empty():
+		var model := _create_model_node(model_path)
+		if model != null:
+			model.name = "Visual"
+			vehicle.add_child(model)
+
+	return vehicle
+
+
+static func _create_guard() -> Node3D:
+	var packed := load(GUARD_SCENE) as PackedScene
+	if packed == null:
+		return null
+
+	var guard := packed.instantiate() as Node3D
+	if guard == null:
+		return null
+
+	guard.name = "Guard"
+	var guard_data := load(DEFAULT_GUARD_DATA) as CharacterData
+	if guard_data != null:
+		guard.set("data", guard_data)
+	guard.set("is_guard", true)
+	guard.set("hearing", 0.5)
+	return guard
+
+
+static func _attach_visual_model(root: Node3D, path: String, scene_owner: Node) -> void:
+	if path.is_empty():
+		return
+
+	var model := _create_model_node(path)
+	if model == null:
+		return
+
+	model.name = "Visual"
+	root.add_child(model)
+	model.owner = scene_owner
+
+
+static func _replace_default_switch_visual(root: Node3D, path: String, scene_owner: Node) -> void:
+	var default_visual := root.get_node_or_null("Schalter_Oben_2604")
+	if default_visual != null:
+		default_visual.free()
+	_attach_visual_model(root, path, scene_owner)
+
+
+static func _configure_interactable(root: Node3D, kind: String, path: String) -> void:
+	if not root.is_in_group("Interactable"):
+		root.add_to_group("Interactable")
+
+	if kind == "window":
+		root.set("object_type", 1)
+		root.set("object_material", 2)
+	elif kind in ["door", "gate"]:
+		root.set("object_type", 0)
+		root.set("object_material", _guess_material(path))
+		root.set("lock_type", 0)
+		root.set("is_breakable", true)
+
+
+static func _guess_material(path: String) -> int:
+	var lower_path := path.to_lower()
+	if lower_path.contains("glas"):
+		return 2
+	if lower_path.contains("metall") or lower_path.contains("stahl") or lower_path.contains("eisen"):
+		return 1
+	return 0
+
+
+static func _make_safe_node_name(value: String) -> String:
+	var safe := value.strip_edges().replace(" ", "_")
+	for character in ["/", "\\", ":", "*", "?", "\"", "<", ">", "|"]:
+		safe = safe.replace(character, "_")
+	if safe.is_empty():
+		safe = "CustomMission"
+	return safe
