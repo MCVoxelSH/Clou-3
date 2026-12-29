@@ -3,7 +3,6 @@ extends Control
 
 const MISSION_SCENE := "res://assets/Scenes/Missions/Test Scene.tscn"
 const PRE_HEIST_MUSIC_PATH := "res://assets/Clou original files/Audio/Music/Track11.ogg"
-const LEVEL_EDITOR_SCENE := "res://assets/Scenes/UI/level_editor.tscn"
 const CUSTOM_MISSION_DIRECTORY := "user://custom_missions"
 const LEADER_RESOURCE := "res://data/characters/Hero_2777.tres"
 const BagScript = preload("res://assets/scripts/bag.gd")
@@ -961,11 +960,6 @@ func _build_footer(parent: VBoxContainer) -> void:
 	_casing_button.custom_minimum_size.x = 155
 	_casing_button.pressed.connect(_start_mission.bind(true))
 	footer.add_child(_casing_button)
-
-	var level_editor_button := _make_button("LEVEL EDITOR", 42, PANEL_ALT, GOLD_DARK)
-	level_editor_button.custom_minimum_size.x = 145
-	level_editor_button.pressed.connect(_open_level_editor)
-	footer.add_child(level_editor_button)
 
 	_start_button = _make_button("✓  START HEIST", 42, GREEN, GOLD)
 	_start_button.custom_minimum_size.x = 165
@@ -3503,22 +3497,6 @@ func _start_mission(casing_mode: bool = false) -> void:
 
 	if previous_scene != null and previous_scene != mission:
 		previous_scene.queue_free()
-
-func _open_level_editor() -> void:
-	if _held_tool_id != "":
-		_set_status("Place the selected tool first or press Escape to cancel.")
-		return
-
-	Global.pre_heist_crew_slots = _crew_slots.duplicate()
-	Global.pre_heist_crew_tool_slots = _crew_tool_slots.duplicate(true)
-	Global.mission_target_path = String(TARGETS[_selected_target].get("path", ""))
-	if _selected_vehicle_index >= 0 and _selected_vehicle_index < _available_vehicles.size():
-		var selected_vehicle := _available_vehicles[_selected_vehicle_index]
-		Global.selected_vehicle_data_path = selected_vehicle.resource_path
-
-	Global.return_to_pre_heist = true
-	get_tree().change_scene_to_file(LEVEL_EDITOR_SCENE)
-
 
 func _create_plan_dialogs() -> void:
 	# Plan-Dateien werden direkt aus user://plans aufgelistet, nicht per FileDialog.
