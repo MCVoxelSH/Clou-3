@@ -3439,7 +3439,9 @@ func replay_backwards(actor:Node3D):
 					#actor.id += 1
 					#actor.currentid = actor.id +1
 				if(actor.replay[actor.id][2] == "break"):
-					var tool = replay_items.get(str(actor.replay[actor.id][5]))
+					var tool = null
+					if not actor.is_guard and actor.replay[actor.id].size() > 5:
+						tool = replay_items.get(str(actor.replay[actor.id][5]))
 					# Guard replays must never execute burglar-only tool actions.
 					if actor.is_guard:
 						tool = null
@@ -3787,7 +3789,9 @@ func replay_forwards(actor:Node3D):
 			rotate_actor(actor, offset)
 			if(true):#object.lock_type != 3):
 				if(actor.replay[actor.id][2] == "break"):
-					var tool = replay_items.get(str(actor.replay[actor.id][5]))
+					var tool = null
+					if not actor.is_guard and actor.replay[actor.id].size() > 5:
+						tool = replay_items.get(str(actor.replay[actor.id][5]))
 					#if tool efficiency is not 0 for this object
 					# A malformed/stale guard replay must not execute a burglar tool action.
 					if actor.is_guard:
