@@ -298,10 +298,31 @@ func _enter_tree() -> void:
 		self
 	)
 
+	var has_saved_crew_setup := Global.crew.size() >= 4
+	var disabled_burglars := get_node_or_null("DisabledBurglars") as Node3D
+
 	for slot in range(4):
-		var burglar := get_node_or_null("Burglar%d" % (slot + 1)) as Node3D
+		var burglar_name := "Burglar%d" % (slot + 1)
+		var burglar := get_node_or_null(burglar_name) as Node3D
+		if burglar == null and disabled_burglars != null:
+			burglar = disabled_burglars.get_node_or_null(burglar_name) as Node3D
 		if burglar == null:
 			continue
+
+		if has_saved_crew_setup:
+			var selected_character: CharacterData = Global.crew[slot]
+			if selected_character == null:
+				if disabled_burglars != null and burglar.get_parent() != disabled_burglars:
+					burglar.reparent(disabled_burglars)
+				burglar.visible = false
+				burglar.process_mode = Node.PROCESS_MODE_DISABLED
+				continue
+
+			if burglar.get_parent() != self:
+				burglar.reparent(self)
+			burglar.visible = true
+			burglar.process_mode = Node.PROCESS_MODE_INHERIT
+			burglar.set("data", selected_character)
 
 		burglar.set("slot", slot)
 		var spawn_marker := selected_mission.get_node_or_null(
