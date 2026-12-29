@@ -4166,6 +4166,10 @@ func replay_forwards(actor:Node3D):
 				elif(found_object.object_type == 1):
 					if(actor.replay[actor.id][5] == true):
 						object_is_passable = true
+
+				# An occupied window must use the same indefinite replay wait as a locked door.
+				if(found_window && window_is_occupied):
+					object_is_passable = false
 					
 				if(object_is_passable && !skip_anim):							
 					if((!found_object.anim_player.is_playing() && !is_equal_approx(found_object.anim_player.current_animation_position,found_object.current_animation_clip_length)) || found_waiting_position):
@@ -4261,43 +4265,14 @@ func replay_forwards(actor:Node3D):
 						#if(actor.change_ticks):
 						pass
 				else:
-					_show_actor_message(actor, "the object is locked!")
-					#push_ticks_forward_while_waiting(actor)
-					move = false
-					
-					#REMINDER dieser Code ist eventuell wichtig, habe ihn vorerst entfernt, da es nicht dem Verhalten aus Clou! 2 entspricht
-					if(actor.replay[actor.id][2] == "movethroughwindow"):
-						var found_specific_tick = false
-						for j in range(actor.id, actor.replay.size()):
-							if(actor.replay[j][0] != -1):
-								found_specific_tick = true
-						
-						if(!found_specific_tick):
-							for i in range(actor.replay.size()-1 - actor.id):
-								actor.replay.pop_back()
-							
-							for i in range(25):
-								var parts = []
-								parts.append(-1)
-								parts.append(actor.global_position)
-								parts.append("idle")
-								actor.replay.append(parts.duplicate())
-					
+					if(found_window && window_is_occupied):
+						_show_actor_message(actor, "Someone else is using that right now!")
 					else:
-						#REMINDER this is probably not optimal, but actors need to be stopped from proceeding in some cases meaning the id (index) should not change
-						#actor.is_waiting = true
-						if(actor.wait_from_to_ticks.is_empty() or (ticks > actor.wait_from_to_ticks[actor.wait_from_to_ticks.size()-1][1])):
-							var from_to:Array[int] = [ticks, INT32_MAX]
-							actor.wait_from_to_ticks.append(from_to)
-						
-					#if(!forwards && !play):
-						##REMINDER this solution is not optimal, if you go press play or fast forward and then rewind the actor will move through doors
-						#if(actor == active_burglar):
-							#pause_recording()
-					#if(actor == active_burglar):
-						#pause = true
-						#pause_animations()
-						
+						_show_actor_message(actor, "the object is locked!")
+					move = false
+					if(actor.wait_from_to_ticks.is_empty() or (ticks > actor.wait_from_to_ticks[actor.wait_from_to_ticks.size()-1][1])):
+						var from_to:Array[int] = [ticks, INT32_MAX]
+						actor.wait_from_to_ticks.append(from_to)
 			
 			if(!found_object or is_equal_approx(found_object.anim_player.current_animation_position,found_object.current_animation_clip_length)):
 				offset = actor.mesh_root.global_position - actor.replay[actor.id][1]
