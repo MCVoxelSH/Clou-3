@@ -299,6 +299,15 @@ static func create_placed_node(
 		elif kind == "alarm_system" and not path.is_empty():
 			_remove_default_visual(instance, "Alarmanlage_169")
 			_attach_visual_model(instance, path, scene_owner, kind)
+
+		# Die Wrapper-Areas dienen der Bedienung; dieser zusätzliche Collider
+		# stellt sicher, dass Wachen die sichtbaren Geräte auch per Raycast sehen.
+		LevelEditorCollision.rebuild(
+			instance,
+			LevelEditorCollision.Mode.AUTO,
+			kind,
+			scene_owner
+		)
 	elif kind == "container":
 		if not path.is_empty():
 			_remove_default_visual(instance, "Safe2")
