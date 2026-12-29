@@ -4,7 +4,7 @@ extends EditorScript
 
 const COLLIDER_NAME := "__GeneratedCollider"
 const FLATNESS_RATIO := 0.02
-const MIN_BOX_THICKNESS := 0.01
+const MIN_BOX_THICKNESS := 0.005
 const MAX_CONVEX_HULLS := 16
 const MAX_CONCAVITY := 0.05
 
@@ -28,9 +28,12 @@ func generate_for_root(root: Node) -> Dictionary:
 		return _empty_result()
 
 	var scene_root := root as Node3D
+	var removed_legacy_count := _remove_legacy_generated_colliders(scene_root)
 	var mesh_nodes: Array[Node3D] = []
 
 	_collect_mesh_nodes(scene_root, mesh_nodes)
+	if removed_legacy_count > 0:
+		print("Entfernte Collider aus der vorherigen Generator-Version: ", removed_legacy_count)
 
 	print("Scene Root: ", scene_root.get_path())
 	print("Gefundene Mesh-Knoten: ", mesh_nodes.size())
@@ -73,6 +76,21 @@ func generate_for_root(root: Node) -> Dictionary:
 		"skipped": skipped_count,
 		"empty": empty_count
 	}
+
+
+func _remove_legacy_generated_colliders(scene_root: Node3D) -> int:
+	var removed_count := 0
+
+	for child in scene_root.get_children():
+		if (
+			child is StaticBody3D
+			and String(child.name).begins_with(COLLIDER_NAME + "_")
+		):
+			scene_root.remove_child(child)
+			child.free()
+			removed_count += 1
+
+	return removed_count
 
 
 func _empty_result() -> Dictionary:
@@ -195,6 +213,15 @@ func _add_box_shapes(
 	var box := BoxShape3D.new()
 	box.size = _make_box_size(mesh_aabb.size)
 
+	var box_center := mesh_aabb.get_center()
+	var thin_axis := _get_thinnest_axis(mesh_aabb.size)
+	var added_thickness := box.size[thin_axis] - mesh_aabb.size[thin_axis]
+
+	# Bei einer echten Plane liegt die Oberseite der Box auf der Plane.
+	# Die zusätzliche Dicke geht nach unten statt die Figur anzuheben.
+	if added_thickness > 0.0:
+		box_center[thin_axis] -= added_thickness * 0.5
+
 	if mesh_node is MultiMeshInstance3D:
 		var multimesh := (mesh_node as MultiMeshInstance3D).multimesh
 		for instance_index in range(instance_count):
@@ -203,14 +230,14 @@ func _add_box_shapes(
 			collision.shape = box
 			collision.transform = (
 				multimesh.get_instance_transform(instance_index)
-				* Transform3D(Basis.IDENTITY, mesh_aabb.get_center())
+				* Transform3D(Basis.IDENTITY, box_center)
 			)
 			body.add_child(collision)
 	else:
 		var collision := CollisionShape3D.new()
 		collision.name = "CollisionShape3D"
 		collision.shape = box
-		collision.position = mesh_aabb.get_center()
+		collision.position = box_center
 		body.add_child(collision)
 
 
