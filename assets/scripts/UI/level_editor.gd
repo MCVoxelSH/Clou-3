@@ -1116,6 +1116,10 @@ func _add_floor() -> void:
 		_set_status("Could not create the next floor.")
 		return
 
+	var new_floor := Builder.get_floor(_building_root, true, new_index)
+	if new_floor != null:
+		_assign_unowned_owners(new_floor)
+
 	_current_floor = new_index
 	_refresh_floor_options()
 	_floor_option.select(new_index)
