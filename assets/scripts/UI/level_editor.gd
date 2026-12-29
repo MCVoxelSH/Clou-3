@@ -127,6 +127,10 @@ var _vehicle_speed_spin: SpinBox
 var _vehicle_capacity_spin: SpinBox
 var _guard_inside_check: CheckBox
 var _guard_floor_spin: SpinBox
+var _related_target_option: OptionButton
+var _related_link_option: OptionButton
+var _add_related_link_button: Button
+var _remove_related_link_button: Button
 
 var _save_dialog: FileDialog
 var _open_dialog: FileDialog
@@ -505,6 +509,25 @@ func _build_interface() -> void:
 	_guard_floor_spin.value_changed.connect(_on_guard_floor_changed)
 	guard_floor_row.add_child(_guard_floor_spin)
 	right_layout.add_child(guard_floor_row)
+
+	right_layout.add_child(_make_divider())
+	right_layout.add_child(_make_label("RELATED OBJECTS", 10, Color(0.94, 0.78, 0.36)))
+
+	_related_target_option = OptionButton.new()
+	_related_target_option.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	right_layout.add_child(_related_target_option)
+
+	_add_related_link_button = _make_button("ADD LINK", 30)
+	_add_related_link_button.pressed.connect(_add_related_object_link)
+	right_layout.add_child(_add_related_link_button)
+
+	_related_link_option = OptionButton.new()
+	_related_link_option.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	right_layout.add_child(_related_link_option)
+
+	_remove_related_link_button = _make_button("REMOVE LINK", 30)
+	_remove_related_link_button.pressed.connect(_remove_related_object_link)
+	right_layout.add_child(_remove_related_link_button)
 
 	var object_actions := HBoxContainer.new()
 	var duplicate_button := _make_button("DUPLICATE", 30)
@@ -1056,7 +1079,11 @@ func _update_inspector() -> void:
 		_vehicle_speed_spin,
 		_vehicle_capacity_spin,
 		_guard_inside_check,
-		_guard_floor_spin
+		_guard_floor_spin,
+		_related_target_option,
+		_related_link_option,
+		_add_related_link_button,
+		_remove_related_link_button
 	]:
 		if not is_instance_valid(control):
 			continue
@@ -1073,6 +1100,7 @@ func _update_inspector() -> void:
 	if not has_selection:
 		_inspector_title.text = "No object selected"
 		_object_name_edit.text = ""
+		_refresh_related_object_options()
 		_updating_inspector = false
 		return
 
@@ -1099,6 +1127,7 @@ func _update_inspector() -> void:
 	_vehicle_capacity_spin.value = float(_selected_instance.get("max_capacity")) if _has_property(_selected_instance, "max_capacity") else 100.0
 	_guard_inside_check.button_pressed = bool(_selected_instance.get("starts_inside")) if _has_property(_selected_instance, "starts_inside") else false
 	_guard_floor_spin.value = float(_selected_instance.get("starting_floor")) if _has_property(_selected_instance, "starting_floor") else 0.0
+	_refresh_related_object_options()
 
 	_updating_inspector = false
 
@@ -1201,6 +1230,95 @@ func _on_guard_inside_toggled(enabled: bool) -> void:
 func _on_guard_floor_changed(value: float) -> void:
 	if not _updating_inspector and is_instance_valid(_selected_instance) and _has_property(_selected_instance, "starting_floor"):
 		_selected_instance.set("starting_floor", int(value))
+
+
+func _refresh_related_object_options() -> void:
+	if not is_instance_valid(_related_target_option) or not is_instance_valid(_related_link_option):
+		return
+
+	_related_target_option.clear()
+	_related_link_option.clear()
+
+	var can_link := (
+		is_instance_valid(_selected_instance)
+		and _has_property(_selected_instance, "related_objects")
+	)
+	_related_target_option.disabled = not can_link
+	_related_link_option.disabled = not can_link
+	_add_related_link_button.disabled = not can_link
+	_remove_related_link_button.disabled = not can_link
+
+	if not can_link:
+		return
+
+	for candidate in _building_root.find_children("*", "Node3D", true, false):
+		if candidate == _selected_instance or not candidate.is_in_group("Interactable"):
+			continue
+
+		_related_target_option.add_item(_get_related_object_label(candidate))
+		_related_target_option.set_item_metadata(
+			_related_target_option.item_count - 1,
+			candidate
+		)
+
+	var related_value: Variant = _selected_instance.get("related_objects")
+	if related_value is Array:
+		for related_node in related_value:
+			if not is_instance_valid(related_node) or not related_node is Node3D:
+				continue
+
+			_related_link_option.add_item(_get_related_object_label(related_node))
+			_related_link_option.set_item_metadata(
+				_related_link_option.item_count - 1,
+				related_node
+			)
+
+	_add_related_link_button.disabled = _related_target_option.item_count == 0
+	_remove_related_link_button.disabled = _related_link_option.item_count == 0
+
+
+func _get_related_object_label(node: Node) -> String:
+	if is_instance_valid(_building_root) and _building_root.is_ancestor_of(node):
+		return String(_building_root.get_path_to(node))
+	return node.name
+
+
+func _add_related_object_link() -> void:
+	if not is_instance_valid(_selected_instance) or not _has_property(_selected_instance, "related_objects"):
+		return
+	if _related_target_option.selected < 0:
+		return
+
+	var target := _related_target_option.get_item_metadata(_related_target_option.selected) as Node3D
+	if not is_instance_valid(target):
+		return
+
+	var links: Array[Node3D] = _selected_instance.get("related_objects")
+	if links.has(target):
+		_set_status("That object is already linked.")
+		return
+
+	links.append(target)
+	_selected_instance.set("related_objects", links)
+	_refresh_related_object_options()
+	_set_status("Linked %s to %s." % [_selected_instance.name, target.name])
+
+
+func _remove_related_object_link() -> void:
+	if not is_instance_valid(_selected_instance) or not _has_property(_selected_instance, "related_objects"):
+		return
+	if _related_link_option.selected < 0:
+		return
+
+	var target := _related_link_option.get_item_metadata(_related_link_option.selected) as Node3D
+	if not is_instance_valid(target):
+		return
+
+	var links: Array[Node3D] = _selected_instance.get("related_objects")
+	links.erase(target)
+	_selected_instance.set("related_objects", links)
+	_refresh_related_object_options()
+	_set_status("Removed link to %s." % target.name)
 
 
 func _get_visual_root(node: Node3D) -> Node3D:
