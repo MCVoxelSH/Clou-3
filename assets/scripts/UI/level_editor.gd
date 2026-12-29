@@ -835,7 +835,7 @@ func _set_preview_owner_null(node: Node) -> void:
 
 
 func _process(_delta: float) -> void:
-	if _placement_mode and not _gizmo_drag_active:
+	if _placement_mode and not _gizmo_drag_active and not _orbit_drag and not _pan_drag:
 		_update_placement_preview_position(get_viewport().get_mouse_position())
 	_update_transform_gizmo()
 
