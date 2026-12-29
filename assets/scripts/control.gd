@@ -1914,11 +1914,7 @@ func _on_load_plan_button_up() -> void:
 			plan_path.get_file().get_basename()
 		))
 		var modified_time := FileAccess.get_modified_time(plan_path)
-		var modified_label := (
-			Time.get_datetime_string_from_unix_time(modified_time)
-			if modified_time > 0
-			else "Date unavailable"
-		)
+		var modified_label := PlanStorageScript.format_modified_time(modified_time)
 
 		plan_list.add_item("%s    —    %s" % [plan_name, modified_label])
 		plan_list.set_item_metadata(plan_list.item_count - 1, plan_path)
@@ -2052,72 +2048,17 @@ func _on_plan_replay_path_selected(path: String) -> void:
 
 	Global.execute_plan = false
 	Global.load_replay = false
-	Global.replay_plan_loaded = false
+	Global.replay_plan_loaded = true
 	Global.casing_mode = false
 	Global.return_to_pre_heist = true
 	Global.musicProgress = audio_player.get_playback_position()
 
-	# Replay files use the selected plan's mission node name, which may differ
-	# from the mission that is currently open in the Heist.
-	var saved_target_node_path := NodePath(saved_target_path)
-	if saved_target_node_path.get_name_count() == 0:
-		push_warning("The selected plan has an invalid mission target path.")
-		return
-	var saved_target_name := String(
-		saved_target_node_path.get_name(saved_target_node_path.get_name_count() - 1)
-	)
-
-	var active_burglar_count := 0
-	for character_data in restored_crew:
-		if character_data != null:
-			active_burglar_count += 1
-
-	var missing_replay_path := ""
-	for actor_suffix in range(1, active_burglar_count + 1):
-		var replay_path := PlanStorageScript.get_replay_file_path(
-			plan_id,
-			saved_target_name,
-			str(actor_suffix),
-			false,
-			false
-		)
-		if not FileAccess.file_exists(replay_path):
-			missing_replay_path = replay_path
-			break
-		var replay_file := FileAccess.open(replay_path, FileAccess.READ)
-		if replay_file == null:
-			missing_replay_path = replay_path + " (could not be opened)"
-			break
-		var replay_contents := replay_file.get_as_text()
-		replay_file.close()
-		if replay_contents.strip_edges().is_empty():
-			missing_replay_path = replay_path + " (empty replay)"
-			break
-
-	if not missing_replay_path.is_empty():
-		push_warning(
-			"The plan loadout was restored, but a burglar replay is missing: "
-			+ missing_replay_path
-			+ ". Use Pre-Heist > Load Plan to start this loadout."
-		)
-		get_tree().paused = false
-		Global.control = null
-		get_tree().change_scene_to_file("res://assets/Scenes/UI/pre_heist_menu.tscn")
-		return
-
-	if saved_target_path != str(burglary_target):
-		# This plan belongs to another mission. Keep the replay pending so the
-		# Pre-Heist Start button enables it after loading the correct mission.
-		Global.replay_plan_loaded = true
-		get_tree().paused = false
-		Global.control = null
-		get_tree().change_scene_to_file("res://assets/Scenes/UI/pre_heist_menu.tscn")
-		return
-
-	Global.return_to_pre_heist = false
-	Global.load_replay = true
+	# Reuse the proven Pre-Heist loading path for every Heist-side plan load.
+	# It selects the saved mission and sets Global.load_replay when Start Heist
+	# is pressed, avoiding a second, slightly different replay-file lookup here.
 	get_tree().paused = false
-	get_tree().reload_current_scene()
+	Global.control = null
+	get_tree().change_scene_to_file("res://assets/Scenes/UI/pre_heist_menu.tscn")
 
 func _on_execute_plan_button_up() -> void:
 	get_tree().paused = false
