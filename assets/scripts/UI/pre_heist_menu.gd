@@ -3,6 +3,8 @@ extends Control
 
 const MISSION_SCENE := "res://assets/Scenes/Missions/Test Scene.tscn"
 const PRE_HEIST_MUSIC_PATH := "res://assets/Clou original files/Audio/Music/Track11.ogg"
+const LEVEL_EDITOR_SCENE := "res://assets/Scenes/UI/level_editor.tscn"
+const CUSTOM_MISSION_DIRECTORY := "user://custom_missions"
 const LEADER_RESOURCE := "res://data/characters/Hero_2777.tres"
 const BagScript = preload("res://assets/scripts/bag.gd")
 const HoverTooltip = preload("res://assets/scripts/UI/hover_tooltip.gd")
@@ -28,7 +30,7 @@ const MOVE_LOOP_START_FRAME := 4.0
 const MOVE_END_FRAME := 19.0
 const PREVIEW_ANIMATION_SPEED := 1.0
 
-const TARGETS := [
+var TARGETS: Array[Dictionary] = [
 	{
 		"name": "The Last Show",
 		"subtitle": "Amusement Park",
@@ -168,6 +170,67 @@ var _modal_overlay: ColorRect
 var _modal_body: VBoxContainer
 var _modal_footer: HBoxContainer
 
+func _load_custom_missions() -> void:
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(CUSTOM_MISSION_DIRECTORY))
+	var directory := DirAccess.open(CUSTOM_MISSION_DIRECTORY)
+	if directory == null:
+		return
+
+	var custom_targets: Array[Dictionary] = []
+	directory.list_dir_begin()
+	var file_name := directory.get_next()
+	while not file_name.is_empty():
+		if not directory.current_is_dir() and file_name.to_lower().ends_with(".tscn"):
+			var scene_path := CUSTOM_MISSION_DIRECTORY.path_join(file_name)
+			var packed := load(scene_path) as PackedScene
+			if packed != null:
+				var level_root := packed.instantiate() as Node3D
+				if level_root != null:
+					var title_value: Variant = level_root.get("mission_display_name")
+					var description_value: Variant = level_root.get("mission_description")
+					if title_value != null:
+						var display_name := String(title_value).strip_edges()
+						if display_name.is_empty():
+							display_name = level_root.name
+
+						var node_name := level_root.name
+						var unique_node_name := node_name
+						var suffix := 2
+						while _custom_target_path_exists("NavigationRegion3D/" + unique_node_name, custom_targets):
+							unique_node_name = "%s_Custom%d" % [node_name, suffix]
+							suffix += 1
+
+						custom_targets.append({
+							"name": display_name,
+							"subtitle": "PLAYER-CREATED HEIST",
+							"path": "NavigationRegion3D/" + unique_node_name,
+							"scene_path": scene_path,
+							"description": String(description_value) if description_value != null else "",
+							"custom_scene_path": scene_path,
+							"custom_node_name": unique_node_name
+						})
+					level_root.free()
+
+		file_name = directory.get_next()
+	directory.list_dir_end()
+
+	custom_targets.sort_custom(
+		func(a: Dictionary, b: Dictionary) -> bool:
+			return String(a.get("name", "")).nocasecmp_to(String(b.get("name", ""))) < 0
+	)
+	TARGETS.append_array(custom_targets)
+
+
+func _custom_target_path_exists(path: String, extra_targets: Array[Dictionary]) -> bool:
+	for target in TARGETS:
+		if String(target.get("path", "")) == path:
+			return true
+	for target in extra_targets:
+		if String(target.get("path", "")) == path:
+			return true
+	return false
+
+
 func _ready() -> void:
 	TOOLS.clear()
 	for tool_data in ToolDataScript.load_all():
@@ -207,6 +270,7 @@ func _ready() -> void:
 				valid_vehicles.append(vehicle_data)
 		_available_vehicles = valid_vehicles
 	_select_default_vehicle()
+	_load_custom_missions()
 
 	if restore_previous_setup:
 		_restore_previous_setup()
@@ -890,6 +954,11 @@ func _build_footer(parent: VBoxContainer) -> void:
 	_casing_button.custom_minimum_size.x = 155
 	_casing_button.pressed.connect(_start_mission.bind(true))
 	footer.add_child(_casing_button)
+
+	var level_editor_button := _make_button("LEVEL EDITOR", 42, PANEL_ALT, GOLD_DARK)
+	level_editor_button.custom_minimum_size.x = 145
+	level_editor_button.pressed.connect(_open_level_editor)
+	footer.add_child(level_editor_button)
 
 	_start_button = _make_button("✓  START HEIST", 42, GREEN, GOLD)
 	_start_button.custom_minimum_size.x = 165
@@ -3320,13 +3389,38 @@ func _start_mission(casing_mode: bool = false) -> void:
 	# Viele vorhandene Skripte suchen den Missions-Root explizit unter /root/Control.
 	mission.name = "Control"
 
-	var target_path: String = TARGETS[_selected_target]["path"]
+	var selected_target_entry: Dictionary = TARGETS[_selected_target]
+	var target_path: String = String(selected_target_entry["path"])
+	var custom_scene_path := String(selected_target_entry.get("custom_scene_path", ""))
+	var custom_node_name := String(selected_target_entry.get("custom_node_name", ""))
+
+	if not custom_scene_path.is_empty():
+		var custom_packed := load(custom_scene_path) as PackedScene
+		if custom_packed == null:
+			mission.free()
+			_set_status("Could not load custom mission: " + custom_scene_path)
+			return
+
+		var custom_root := custom_packed.instantiate() as Node3D
+		var navigation_parent := mission.get_node_or_null("NavigationRegion3D") as Node3D
+		if custom_root == null or navigation_parent == null:
+			if is_instance_valid(custom_root):
+				custom_root.free()
+			mission.free()
+			_set_status("The custom mission or NavigationRegion3D is invalid.")
+			return
+
+		custom_root.name = custom_node_name
+		navigation_parent.add_child(custom_root)
+
 	var target := mission.get_node_or_null(target_path) as Node3D
 	var vehicle_data: VehicleData = _available_vehicles[_selected_vehicle_index] if not _available_vehicles.is_empty() else null
 
 	# Keep the entire planning configuration for Restart and scene reload actions.
 	Global.mission_target_path = target_path
 	Global.selected_vehicle_data_path = vehicle_data.resource_path if vehicle_data != null else ""
+	Global.custom_mission_scene_path = custom_scene_path
+	Global.custom_mission_node_name = custom_node_name
 	Global.pre_heist_crew_slots = _crew_slots.duplicate()
 	Global.pre_heist_crew_tool_slots = _crew_tool_slots.duplicate(true)
 
@@ -3401,6 +3495,22 @@ func _start_mission(casing_mode: bool = false) -> void:
 
 	if previous_scene != null and previous_scene != mission:
 		previous_scene.queue_free()
+
+func _open_level_editor() -> void:
+	if _held_tool_id != "":
+		_set_status("Place the selected tool first or press Escape to cancel.")
+		return
+
+	Global.pre_heist_crew_slots = _crew_slots.duplicate()
+	Global.pre_heist_crew_tool_slots = _crew_tool_slots.duplicate(true)
+	Global.mission_target_path = String(TARGETS[_selected_target].get("path", ""))
+	if _selected_vehicle_index >= 0 and _selected_vehicle_index < _available_vehicles.size():
+		var selected_vehicle := _available_vehicles[_selected_vehicle_index]
+		Global.selected_vehicle_data_path = selected_vehicle.resource_path
+
+	Global.return_to_pre_heist = true
+	get_tree().change_scene_to_file(LEVEL_EDITOR_SCENE)
+
 
 func _abort_plan() -> void:
 	get_tree().quit()
