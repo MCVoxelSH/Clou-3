@@ -631,9 +631,11 @@ func set_target_position(target_position: Vector3, record: bool):
 						if control.selected_tool != null:
 							# Carrying an item changes the car interaction from entering
 							# the vehicle to placing that item in its cargo storage.
-							var drop_position := mesh_root.global_position
-							if not replay.is_empty() and typeof(replay.back()[1]) == TYPE_VECTOR3:
-								drop_position = replay.back()[1]
+							var drop_position := (
+								path[path.size() - 1]
+								if not path.is_empty()
+								else mesh_root.global_position
+							)
 							for j in range(pickup_time):
 								parts.clear()
 								parts.append(-1)
