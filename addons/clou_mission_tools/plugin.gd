@@ -144,6 +144,7 @@ func _register_added_subtree(
 	subtree: Node,
 	scene_root: Node
 ) -> void:
+	undo_redo.add_do_reference(subtree)
 	undo_redo.add_do_method(parent, "add_child", subtree)
 
 	var pending: Array[Node] = [subtree]
