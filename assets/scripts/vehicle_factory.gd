@@ -94,6 +94,10 @@ static func create_for_mission(target: Node3D, data: VehicleData) -> Node3D:
 
 	var visual := model_instance as Node3D
 	visual.name = "LootVisual"
+	if vehicle_model == custom_model_value:
+		var custom_scale_value: Variant = target.get("custom_getaway_vehicle_scale")
+		if custom_scale_value != null:
+			visual.scale *= maxf(float(custom_scale_value), 0.01)
 	vehicle.add_child(visual)
 
 	var bounds_result := _get_combined_bounds(vehicle)
