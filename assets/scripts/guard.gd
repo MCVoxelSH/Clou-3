@@ -1,7 +1,5 @@
 extends "res://assets/scripts/character.gd"
 
-const PlanStorageScript = preload("res://assets/scripts/plan_storage.gd")
-
 var finalize_guard_replay = false
 
 @export var record_guard = false
