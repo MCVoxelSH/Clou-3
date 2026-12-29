@@ -128,6 +128,8 @@ var _vehicle_speed_spin: SpinBox
 var _vehicle_capacity_spin: SpinBox
 var _clear_getaway_vehicle_button: Button
 var _getaway_vehicle_scale_spin: SpinBox
+var _getaway_vehicle_speed_spin: SpinBox
+var _getaway_vehicle_capacity_spin: SpinBox
 var _guard_inside_check: CheckBox
 var _guard_floor_spin: SpinBox
 var _guard_hearing_spin: SpinBox
@@ -266,6 +268,8 @@ func _new_level() -> void:
 		_music_option.select(2)
 		_clear_getaway_vehicle_button.disabled = true
 		_getaway_vehicle_scale_spin.value = 1.0
+		_getaway_vehicle_speed_spin.value = 0.0
+		_getaway_vehicle_capacity_spin.value = 0.0
 
 	_refresh_floor_options()
 	_update_inspector()
@@ -331,6 +335,20 @@ func _build_interface() -> void:
 	_getaway_vehicle_scale_spin.value_changed.connect(_on_getaway_vehicle_scale_changed)
 	getaway_scale_row.add_child(_getaway_vehicle_scale_spin)
 	left_layout.add_child(getaway_scale_row)
+
+	var getaway_speed_row := HBoxContainer.new()
+	getaway_speed_row.add_child(_make_label("Getaway speed (0 = vehicle data)", 10))
+	_getaway_vehicle_speed_spin = _make_spin(0, 1000, 0.1, 0)
+	getaway_speed_row.add_child(_getaway_vehicle_speed_spin)
+	_getaway_vehicle_speed_spin.value_changed.connect(_on_getaway_vehicle_speed_changed)
+	left_layout.add_child(getaway_speed_row)
+
+	var getaway_capacity_row := HBoxContainer.new()
+	getaway_capacity_row.add_child(_make_label("Getaway capacity kg (0 = vehicle data)", 10))
+	_getaway_vehicle_capacity_spin = _make_spin(0, 100000, 1, 0)
+	getaway_capacity_row.add_child(_getaway_vehicle_capacity_spin)
+	_getaway_vehicle_capacity_spin.value_changed.connect(_on_getaway_vehicle_capacity_changed)
+	left_layout.add_child(getaway_capacity_row)
 
 	left_layout.add_child(_make_label(
 		"Choose an asset, set Place as: Getaway Vehicle, then click its spawn point outside.",
@@ -897,6 +915,16 @@ func _on_getaway_vehicle_scale_changed(value: float) -> void:
 		_building_root.set("custom_getaway_vehicle_scale", value)
 
 
+func _on_getaway_vehicle_speed_changed(value: float) -> void:
+	if is_instance_valid(_building_root):
+		_building_root.set("custom_getaway_vehicle_speed", value)
+
+
+func _on_getaway_vehicle_capacity_changed(value: float) -> void:
+	if is_instance_valid(_building_root):
+		_building_root.set("custom_getaway_vehicle_capacity", value)
+
+
 func _clear_custom_getaway_vehicle() -> void:
 	if not is_instance_valid(_building_root):
 		return
@@ -904,7 +932,11 @@ func _clear_custom_getaway_vehicle() -> void:
 	_building_root.set("custom_getaway_vehicle_model", null)
 	_building_root.set("custom_getaway_vehicle_name", "")
 	_building_root.set("custom_getaway_vehicle_scale", 1.0)
+	_building_root.set("custom_getaway_vehicle_speed", 0.0)
+	_building_root.set("custom_getaway_vehicle_capacity", 0.0)
 	_getaway_vehicle_scale_spin.value = 1.0
+	_getaway_vehicle_speed_spin.value = 0.0
+	_getaway_vehicle_capacity_spin.value = 0.0
 	var spawn_marker := _building_root.get_node_or_null("MissionStart/GetawayVehicleSpawn") as Node3D
 	if spawn_marker != null:
 		spawn_marker.position = Vector3(0.0, 0.0, 0.6)
@@ -1576,6 +1608,10 @@ func _on_open_path_selected(path: String) -> void:
 	_clear_getaway_vehicle_button.disabled = _building_root.get("custom_getaway_vehicle_model") == null
 	var custom_vehicle_scale: Variant = _building_root.get("custom_getaway_vehicle_scale")
 	_getaway_vehicle_scale_spin.value = float(custom_vehicle_scale) if custom_vehicle_scale != null else 1.0
+	var custom_vehicle_speed: Variant = _building_root.get("custom_getaway_vehicle_speed")
+	_getaway_vehicle_speed_spin.value = float(custom_vehicle_speed) if custom_vehicle_speed != null else 0.0
+	var custom_vehicle_capacity: Variant = _building_root.get("custom_getaway_vehicle_capacity")
+	_getaway_vehicle_capacity_spin.value = float(custom_vehicle_capacity) if custom_vehicle_capacity != null else 0.0
 
 	var track_path := ""
 	var track_value: Variant = _building_root.get("music_track")
