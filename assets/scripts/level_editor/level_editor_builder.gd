@@ -139,7 +139,7 @@ static func _create_mission_markers(root: Node3D) -> void:
 
 	var vehicle_spawn := Marker3D.new()
 	vehicle_spawn.name = "GetawayVehicleSpawn"
-	vehicle_spawn.position = Vector3(0.0, 0.0, 0.8)
+	vehicle_spawn.position = Vector3(0.0, 0.0, 0.6)
 	mission_start.add_child(vehicle_spawn)
 
 	var mission_center := Node3D.new()
@@ -177,8 +177,14 @@ static func remove_floor(root: Node3D, index: int) -> bool:
 	if floor == null:
 		return false
 
-	floor.queue_free()
-	root.set("number_of_floors", maxi(0, index - 1))
+	floor.free()
+	var highest_index := 0
+	for child in inside.get_children():
+		if child.name.begins_with("Floor"):
+			var suffix := child.name.trim_prefix("Floor")
+			if suffix.is_valid_int():
+				highest_index = maxi(highest_index, int(suffix))
+	root.set("number_of_floors", highest_index)
 	return true
 
 
@@ -286,6 +292,9 @@ static func create_placed_node(
 			String(entry.get("collision_category", "")),
 			scene_owner
 		)
+
+	if not path.is_empty():
+		instance.name = _make_safe_node_name(path.get_file().get_basename())
 
 	instance.position = position
 	instance.add_to_group("LevelEditorPlacedObject")
