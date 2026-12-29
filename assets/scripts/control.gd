@@ -3912,7 +3912,36 @@ func replay_forwards(actor:Node3D):
 				
 		else:
 		#FIXME this needs to be changed for loot as it is can be a child of interactables
-			if(typeof(actor.replay[actor.id][1]) == TYPE_VECTOR3):
+			if(actor.replay[actor.id][2] == "doorcheck"):
+				var door := get_node_or_null(str(actor.replay[actor.id][1])) as Node3D
+				if(door == null):
+					actor.is_waiting = true
+				else:
+					actor.object_that_is_being_interacted_with = door
+					var door_is_open := is_equal_approx(
+						door.anim_player.current_animation_position,
+						door.current_animation_clip_length
+					)
+					var door_can_be_opened := actor.is_guard or door.damage == object_durability
+
+					if(door_is_open):
+						actor.is_waiting = false
+						actor.replay[actor.id][3] = true
+					elif(door_can_be_opened):
+						if(!door.anim_player.is_playing()):
+							door.play_animation(door.animation_name, false, true)
+							if door.object_type == 0:
+								_play_sfx_one_shot("Sfx_Door_Open", door)
+							if(!actor.is_guard):
+								door.was_opened_by_burglar = true
+							else:
+								door.was_opened_by_burglar = false
+						actor.is_waiting = true
+					else:
+						if(!actor.is_waiting):
+							_show_actor_message(actor, "the object is locked!")
+						actor.is_waiting = true
+			elif(typeof(actor.replay[actor.id][1]) == TYPE_VECTOR3):
 				offset = actor.global_position - actor.replay[actor.id][1]
 			else:
 				var pos: Vector3
@@ -4392,6 +4421,14 @@ func replay_forwards(actor:Node3D):
 										actor.play_animation("idle", false, true)
 							elif(is_door_check):
 								actor.play_animation("move" if move else "idle", false, true)
+							elif(actor.replay[actor.id][2] == "doorcheck"):
+								var door := get_node_or_null(str(actor.replay[actor.id][1])) as Node3D
+								if(door != null and door.anim_player.is_playing()):
+									actor.play_animation("open", false, true)
+								elif(actor.is_waiting):
+									actor.play_animation("idle", false, true)
+								else:
+									actor.play_animation("move", false, true)
 							else:
 								actor.play_animation(actor.replay[actor.id][2], false, true)
 								
