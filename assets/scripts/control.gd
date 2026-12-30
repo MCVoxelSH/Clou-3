@@ -838,7 +838,7 @@ func _physics_process(delta: float) -> void:
 				pause_recording()
 				# Fast replay can jump over the small stair trigger Area3D.
 				# Determine the final floor from the geometry below the burglar first.
-				_update_active_burglar_floor_from_position()
+				_update_burglar_floors_from_positions()
 				floor_visibility_check.change_visibility(active_burglar, null, false)
 				RenderingServer.render_loop_enabled = true
 				break
@@ -1969,92 +1969,85 @@ func switch_to_actor(index: int):
 		enable_spring_arm()		
 
 
-func _update_active_burglar_floor_from_position() -> void:
+func _update_burglar_floors_from_positions() -> void:
 	if not is_instance_valid(active_burglar):
 		return
 
-	# The skip may have hidden upper floors again while replaying. Restore all
-	# floor collision layers before probing the final position.
+	# Restore the floor collision layers before probing any burglar. The skip
+	# may have hidden upper floors again while replaying.
 	floor_visibility_check.enable_floor()
 
-	var world :World3D= active_burglar.get_world_3d()
-	if world == null:
-		return
+	for actor in get_tree().get_nodes_in_group("Actor"):
+		if actor.is_guard or actor.get_parent() != self:
+			continue
+		if actor.replay.is_empty():
+			continue
 
-	var from :Vector3= active_burglar.global_position + Vector3.UP * 0.5
-	var to :Vector3= active_burglar.global_position + Vector3.DOWN * 20.0
-	var query := PhysicsRayQueryParameters3D.create(from, to)
-	query.collision_mask = 1
-	query.collide_with_areas = false
-	query.collide_with_bodies = true
+		var world: World3D = actor.get_world_3d()
+		if world == null:
+			continue
 
-	var excluded_rids: Array[RID] = []
-	var resolved_floor := -1
-	var hit_descriptions := PackedStringArray()
+		var from: Vector3 = actor.global_position + Vector3.UP * 0.5
+		var to: Vector3 = actor.global_position + Vector3.DOWN * 20.0
+		var query := PhysicsRayQueryParameters3D.create(from, to)
+		query.collision_mask = 1
+		query.collide_with_areas = false
+		query.collide_with_bodies = true
 
-	for _attempt in range(8):
-		query.exclude = excluded_rids
-		var hit := world.direct_space_state.intersect_ray(query)
-		if hit.is_empty():
-			break
+		var excluded_rids: Array[RID] = []
+		var resolved_floor := -1
+		var hit_descriptions := PackedStringArray()
 
-		var collider := hit.get("collider") as Node
-		if collider == null:
-			break
-
-		var current: Node = collider
-		var ancestor_chain := PackedStringArray()
-		while current != null:
-			ancestor_chain.append(str(current.get_path()))
-			if current.get_parent() != null and current.get_parent().name == "Inside":
-				var floor_name := str(current.name)
-				if floor_name.begins_with("Floor"):
-					var floor_suffix := floor_name.trim_prefix("Floor")
-					if floor_suffix.is_valid_int():
-						resolved_floor = int(floor_suffix)
-					break
+		for _attempt in range(8):
+			query.exclude = excluded_rids
+			var hit := world.direct_space_state.intersect_ray(query)
+			if hit.is_empty():
 				break
-			current = current.get_parent()
 
-		hit_descriptions.append(
-			"collider=%s position=%s chain=%s"
-			% [str(collider.get_path()), str(hit.get("position", Vector3.ZERO)), " -> ".join(ancestor_chain)]
-		)
+			var collider := hit.get("collider") as Node
+			if collider == null:
+				break
+
+			var current: Node = collider
+			var ancestor_chain := PackedStringArray()
+			while current != null:
+				ancestor_chain.append(str(current.get_path()))
+				if current.get_parent() != null and current.get_parent().name == "Inside":
+					var floor_name := str(current.name)
+					if floor_name.begins_with("Floor"):
+						var floor_suffix := floor_name.trim_prefix("Floor")
+						if floor_suffix.is_valid_int():
+							resolved_floor = int(floor_suffix)
+					break
+					break
+				current = current.get_parent()
+
+			hit_descriptions.append(
+				"collider=%s position=%s chain=%s"
+				% [str(collider.get_path()), str(hit.get("position", Vector3.ZERO)), " -> ".join(ancestor_chain)]
+			)
+
+			if resolved_floor >= 0:
+				break
+
+			if collider is CollisionObject3D:
+				excluded_rids.append(collider.get_rid())
+			else:
+				break
 
 		if resolved_floor >= 0:
-			break
+			actor.current_floor = resolved_floor
 
-		if collider is CollisionObject3D:
-			excluded_rids.append(collider.get_rid())
-		else:
-			break
-
-	if resolved_floor >= 0:
-		active_burglar.current_floor = resolved_floor
-
-	var floor_states := PackedStringArray()
-	if burglary_target_node != null:
-		for i in range(int(burglary_target_node.number_of_floors) + 1):
-			var floor_node := get_node_or_null(
-				"NavigationRegion3D/" + burglary_target_name + "/Inside/Floor" + str(i)
-			) as Node
-			if floor_node != null:
-				floor_states.append(
-					"Floor%d pos_y=%s process_mode=%d"
-					% [i, str((floor_node as Node3D).global_position.y), floor_node.process_mode]
-				)
-
-	print(
-		"[SKIP FLOOR DEBUG] burglar=%s position=%s resolved_floor=%d current_floor=%d hits=%s floors=%s"
-		% [
-			str(active_burglar.get_path()),
-			str(active_burglar.global_position),
-			resolved_floor,
-			int(active_burglar.current_floor),
-			" | ".join(hit_descriptions),
-			" | ".join(floor_states)
-		]
-	)
+		print(
+			"[SKIP FLOOR DEBUG] burglar=%s position=%s resolved_floor=%d current_floor=%d hits=%s"
+			% [
+				str(actor.get_path()),
+				str(actor.global_position),
+				resolved_floor,
+				int(actor.current_floor),
+				" | ".join(hit_descriptions)
+			]
+		)
 
 
 func _on_skip_to_start_button_button_up() -> void:
