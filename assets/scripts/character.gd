@@ -84,6 +84,11 @@ var previous_animation_dir = 1.0
 var previous_animation_speed = 1.0
 var animation_name = ""
 
+var is_exiting_animation_loop := false
+var pending_animation_request := ""
+var pending_animation_clip := ""
+var pending_animation_save_direction := true
+
 #is there a door so the move commands should be pushed forward?
 var change_ticks = false
 
@@ -235,28 +240,38 @@ func _physics_process(_delta):
 	if current_animation_clip == "":
 		return
 	
-	var clip = ANIMATIONS[current_animation_clip]
+	var clip: Dictionary = ANIMATIONS[current_animation_clip]
 	
-	var clip_end := float(clip.end)
-	var clip_start := float(clip.start)
-	var is_idle_animation := current_animation_clip.begins_with("idle")
-
-	# Other looping animations use their configured loop section. Idle animations
-	# deliberately use the full clip boundaries so a new idle can be chosen each cycle.
-	if clip.loop and not is_idle_animation:
+	var clip_end: float = float(clip.end)
+	var clip_start: float = float(clip.start)
+	var is_idle_animation: bool = current_animation_clip.begins_with("idle")
+	
+	# During normal playback, stay inside the loop section. When the requested
+	# action changes, let the current animation finish at its outer clip boundary.
+	if clip.loop and not is_idle_animation and not is_exiting_animation_loop:
 		clip_end = float(clip.loop_end)
 		clip_start = float(clip.loop_start)
-
-	var animation_position_frames:float = anim_player.current_animation_position * control.FPS
-	var reached_clip_boundary:bool = (
+	
+	var animation_position_frames: float = anim_player.current_animation_position * control.FPS
+	var reached_clip_boundary: bool = (
 		animation_position_frames >= clip_end and not control.backwards
 	) or (
 		animation_position_frames <= clip_start and control.backwards
 	)
-
+	
 	if reached_clip_boundary:
 		if is_idle_animation:
 			_play_random_idle_animation(control.backwards)
+		elif clip.loop and is_exiting_animation_loop:
+			var next_animation: String = pending_animation_clip
+			var next_save_direction: bool = pending_animation_save_direction
+			_clear_pending_animation_transition()
+			if ANIMATIONS.has(next_animation):
+				var next_clip: Dictionary = ANIMATIONS[next_animation]
+				_start_animation_clip(next_animation, next_clip, control.backwards, next_save_direction)
+			else:
+				anim_player.pause()
+				current_animation_clip = ""
 		elif clip.loop:
 			if not control.backwards:
 				anim_player.seek(clip_start / control.FPS, true)
@@ -264,7 +279,8 @@ func _physics_process(_delta):
 				anim_player.seek(clip_end / control.FPS, true)
 		else:
 			anim_player.pause()
-			current_animation_clip = ""	
+			current_animation_clip = ""
+			_clear_pending_animation_transition()
 	
 	if(progress_bar.visible):
 		progress_bar.global_position = get_viewport().get_camera_3d().unproject_position(global_transform.origin)
@@ -1568,40 +1584,94 @@ func _play_random_idle_animation(backwards: bool) -> void:
 	anim_player.seek(start_frame / control.FPS, true)
 
 
-func play_animation(name:String, backwards:bool, save_anim_direction:bool):
+func _clear_pending_animation_transition() -> void:
+	is_exiting_animation_loop = false
+	pending_animation_request = ""
+	pending_animation_clip = ""
+	pending_animation_save_direction = true
+
+
+func _start_animation_clip(name: String, clip: Dictionary, backwards: bool, save_anim_direction: bool) -> void:
+	previous_animation_clip = current_animation_clip
+	current_animation_clip = name
+	current_animation_clip_length = float(clip.end) * control.FPS
 	
-	if(name.left(4) == "idle" && previous_animation_clip.left(4) != "idle"):
-		if(idle_anim == "" || idle_anim == null):
+	if not backwards:
+		anim_player.play(animation_name)
+		if previous_animation_clip != current_animation_clip:
+			anim_player.seek(float(clip.start) / control.FPS, true)
+		if save_anim_direction:
+			previous_animation_dir = 1.0
+	else:
+		anim_player.play_backwards(animation_name)
+		if previous_animation_clip != current_animation_clip:
+			anim_player.seek(float(clip.end) / control.FPS, true)
+		if save_anim_direction:
+			previous_animation_dir = -1.0
+
+
+func play_animation(name:String, backwards:bool, save_anim_direction:bool):
+	var requested_animation_name: String = name
+	
+	# Keep the already chosen idle variation while its previous animation exits.
+	if is_exiting_animation_loop and requested_animation_name == pending_animation_request:
+		name = pending_animation_clip
+	elif name.left(4) == "idle" and previous_animation_clip.left(4) != "idle":
+		if idle_anim == "" || idle_anim == null:
 			var random_number = idle_anim_rng.randi_range(1,number_of_idle_animations)
 			name = "idle" + str(random_number)
 		else:
 			name = "idle" + idle_anim
 	
-	var clip = ANIMATIONS.get(name)
-	
-	if(name == "break"):
-		if(object_that_is_being_interacted_with and object_that_is_being_interacted_with.global_position.y - global_position.y > 2.0):
+	if name == "break":
+		if object_that_is_being_interacted_with and object_that_is_being_interacted_with.global_position.y - global_position.y > 2.0:
 			name += "high"
 	
+	var clip = ANIMATIONS.get(name)
 	if clip == null:
-		if(!current_animation_clip):
+		if current_animation_clip == "":
 			return
 		clip = ANIMATIONS.get(current_animation_clip)
 		name = current_animation_clip
 	
-	previous_animation_clip = current_animation_clip	
-	current_animation_clip = name
-	current_animation_clip_length = ANIMATIONS[current_animation_clip].end * control.FPS
+	if name == current_animation_clip:
+		_clear_pending_animation_transition()
+		if not backwards:
+			anim_player.play(animation_name)
+			if save_anim_direction:
+				previous_animation_dir = 1.0
+		else:
+			anim_player.play_backwards(animation_name)
+			if save_anim_direction:
+				previous_animation_dir = -1.0
+		return
 	
-	if(!backwards):
-		anim_player.play(animation_name)
-		if(previous_animation_clip != current_animation_clip):
-			anim_player.seek(clip.start / control.FPS, true)
-		if(save_anim_direction):	
-			previous_animation_dir = 1
-	else:
-		anim_player.play_backwards(animation_name)
-		if(previous_animation_clip != current_animation_clip):
-			anim_player.seek(clip.end / control.FPS, true)
-		if(save_anim_direction):
-			previous_animation_dir = -1
+	# Looping clips with a separate intro or outro must reach the outer clip
+	# boundary before the next requested animation can start.
+	if current_animation_clip != "":
+		var current_clip: Dictionary = ANIMATIONS.get(current_animation_clip, {})
+		var current_clip_start: float = float(current_clip.get("start", 0.0))
+		var current_clip_end: float = float(current_clip.get("end", 0.0))
+		var current_loop_start: float = float(current_clip.get("loop_start", current_clip_start))
+		var current_loop_end: float = float(current_clip.get("loop_end", current_clip_end))
+		var has_intro_or_outro: bool = (
+			bool(current_clip.get("loop", false))
+			and not current_animation_clip.begins_with("idle")
+			and (
+				current_loop_start > current_clip_start
+				or current_loop_end < current_clip_end
+			)
+		)
+		if has_intro_or_outro:
+			is_exiting_animation_loop = true
+			pending_animation_request = requested_animation_name
+			pending_animation_clip = name
+			pending_animation_save_direction = save_anim_direction
+			# Keep the current frame but change direction if the replay direction changed.
+			anim_player.play(animation_name, -1.0, -1.0 if backwards else 1.0, false)
+			if save_anim_direction:
+				previous_animation_dir = -1.0 if backwards else 1.0
+			return
+	
+	_clear_pending_animation_transition()
+	_start_animation_clip(name, clip, backwards, save_anim_direction)
