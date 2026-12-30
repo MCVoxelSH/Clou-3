@@ -3790,14 +3790,18 @@ func replay_backwards(actor:Node3D):
 					get_node(str(actor.replay[actor.id][1])).play_animation(get_node(str(actor.replay[actor.id][1])).animation_name, false, true)
 				if(actor.replay[actor.id][3] == "last"):
 					if(actor.replay[actor.id][0] == ticks + 1 or actor.replay[actor.id][0] == -1):
-						get_node(str(actor.replay[actor.id][1])).erase_switch_timer()
-						for related_object in get_node(str(actor.replay[actor.id][1])).related_objects:
-							#is camera or light barrier
-							if(related_object.object_type == 7):
-								related_object.toggle_power_state()
-							#is alarm
-							if(related_object.object_type == 8 || related_object.object_type == 9):
-								related_object.is_off = false	
+						var switch_object: Node = get_node(str(actor.replay[actor.id][1]))
+						var restored_timed_switch: bool = false
+						if switch_object.has_method("erase_switch_timer"):
+							restored_timed_switch = bool(switch_object.call("erase_switch_timer"))
+						if not restored_timed_switch:
+							for related_object in switch_object.related_objects:
+								#is camera or light barrier
+								if related_object.object_type == 7:
+									related_object.toggle_power_state()
+								#is alarm
+								if related_object.object_type == 8 or related_object.object_type == 9:
+									related_object.is_off = false
 		if(actor.replay[actor.id][2]== "takeend" and actor.replay[actor.id][3]):
 			found_object = replay_items.get(str(actor.replay[actor.id][4]))
 			if(is_instance_valid(found_object) && !is_item_in_world(found_object)):
@@ -4193,7 +4197,11 @@ func replay_forwards(actor:Node3D):
 						object.play_animation(object.animation_name, true, true)
 				if(actor.replay[actor.id][3]== "last"):
 					if(actor.replay[actor.id][0] == ticks or actor.replay[actor.id][0] == -1):
-						object.append_switch_timer(ticks)
+						var timed_switch_handled_targets: bool = false
+						if object.has_method("append_switch_timer"):
+							timed_switch_handled_targets = bool(
+								object.call("append_switch_timer", ticks)
+							)
 						for related_object in object.related_objects:
 							#is door
 							if(related_object.object_type == 0):
@@ -4207,10 +4215,10 @@ func replay_forwards(actor:Node3D):
 										parts.append("idle")
 										actor.replay.append(parts.duplicate())
 							#is camera or light barrier
-							if(related_object.object_type == 7):
+							if related_object.object_type == 7 and not timed_switch_handled_targets:
 								related_object.toggle_power_state()
 							#is alarm 
-							if(related_object.object_type == 8 || related_object.object_type == 9):
+							if (related_object.object_type == 8 or related_object.object_type == 9) and not timed_switch_handled_targets:
 								related_object.is_off = true	
 						#get_node(str(actor.replay[actor.id][1])).append_door_opening("backwards")		
 		if(actor.replay[actor.id][2] == "takeend"):
