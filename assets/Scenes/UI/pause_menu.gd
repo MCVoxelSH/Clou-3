@@ -94,4 +94,3 @@ func _process(_delta: float) -> void:
 			owner.stop_tool_work_sfx()
 		get_tree().paused = visible
 		owner.active_burglar.bag.visible = false
-		get_node("/root/Control/GUI/CaughtMessage").visible = false
