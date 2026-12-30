@@ -3492,9 +3492,8 @@ func _show_actor_message(actor, message: String) -> void:
 	if actor == null or not is_instance_valid(actor):
 		return
 
-	# The active burglar gets the same styled tooltip used by Inspect.
 	# Guards retain their existing speech bubbles and never get burglar tooltips.
-	if actor == active_burglar && !actor.is_guard:
+	if !actor.is_guard:
 		var tooltip = get_node_or_null("GUI/HoverTooltip")
 		if tooltip != null:
 			tooltip.show_tooltip("Information", message, false, actor)
