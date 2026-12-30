@@ -1411,6 +1411,14 @@ func _refresh_assigned_tool_preview(slot: ToolDropSlot, tool_id: String) -> void
 	_register_inventory_preview_rotation(model, 0.0)
 
 func _refresh_crew_cards() -> void:
+	var crew_shares: Array[float] = CharacterData.calculate_loot_shares(_crew_slots)
+	var previous_result: Dictionary = Global.last_heist_result
+	var previous_scores: Dictionary = {}
+	var previous_scores_value: Variant = previous_result.get("crew_scores", {})
+	if previous_scores_value is Dictionary:
+		previous_scores = previous_scores_value
+	var previous_total_loot: int = int(previous_result.get("total_loot", 0))
+
 	for crew_index in range(CREW_SIZE):
 		var data: CharacterData = _crew_slots[crew_index]
 		var card: PanelContainer = _crew_card_panels[crew_index]
@@ -1454,11 +1462,32 @@ func _refresh_crew_cards() -> void:
 				else "unknown WLD weight"
 			)
 			_crew_name_labels[crew_index].text = data.display_name
-			_crew_stats_labels[crew_index].text = "Tempo %.1f  ·  Traglast %.0f  ·  Gewicht %s" % [
+			var share_percent: float = (
+				crew_shares[crew_index]
+				if crew_index < crew_shares.size()
+				else 0.0
+			)
+			var stats_text := "Tempo %.1f  ·  Traglast %.0f  ·  Gewicht %s\nBeuteanteil: %.1f%%" % [
 				data.speed,
 				data.max_capacity,
-				body_weight_text
+				body_weight_text,
+				share_percent
 			]
+
+			var previous_score_value: Variant = previous_scores.get(data.resource_path)
+			if previous_score_value is Dictionary:
+				var previous_score_data: Dictionary = previous_score_value
+				var previous_share_percent: float = float(
+					previous_score_data.get("share_percent", share_percent)
+				)
+				var previous_score: int = int(previous_score_data.get("score", 0))
+				stats_text += "\nLetzter Score: $%d × %.1f%% = $%d" % [
+					previous_total_loot,
+					previous_share_percent,
+					previous_score
+				]
+
+			_crew_stats_labels[crew_index].text = stats_text
 		elif crew_index == 0:
 			_crew_name_labels[crew_index].text = "Matt Tucker missing"
 			_crew_stats_labels[crew_index].text = "Leader could not be loaded"
