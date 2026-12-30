@@ -1150,7 +1150,14 @@ func do_replay():
 						if(actor == active_burglar && !forwards):
 							burglar_moved = true
 						#print("id: " + str(active_burglar.id))
-						if(!actor.is_opening && !actor.is_waiting):
+						var replay_entry_can_advance: bool = true
+						if actor.replay[actor.id][2] == "doorcheck":
+							replay_entry_can_advance = (
+								actor.replay[actor.id].size() > 3
+								and bool(actor.replay[actor.id][3])
+							)
+
+						if(!actor.is_opening && !actor.is_waiting && replay_entry_can_advance):
 							actor.id += 1
 							actor.last_ticks = ticks	
 							#if(!actor.last_ticks.is_empty()):
