@@ -274,6 +274,11 @@ func register_initial_replay_items() -> void:
 		replay_items[item.replay_id] = item
 
 func _enter_tree() -> void:
+	# Each mission starts from the project's configured physics rate.
+	# Replay speed changes are temporary and must not leak into the next scene.
+	Engine.physics_ticks_per_second = int(ProjectSettings.get_setting("physics/common/physics_ticks_per_second", 60))
+	Engine.time_scale = 1.0
+
 	# reload_current_scene() restores the packed scene, not the runtime NodePath
 	# selected in the Pre-Heist menu. Apply it before @onready references resolve.
 	if not Global.custom_mission_scene_path.is_empty():
@@ -3537,6 +3542,9 @@ func _initialize_replay_telemetry() -> void:
 
 
 func _exit_tree() -> void:
+	Engine.physics_ticks_per_second = int(ProjectSettings.get_setting("physics/common/physics_ticks_per_second", 60))
+	Engine.time_scale = 1.0
+
 	if _replay_telemetry_file != null:
 		_write_replay_telemetry("session_end")
 		_replay_telemetry_file.flush()
