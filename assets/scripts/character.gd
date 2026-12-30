@@ -315,6 +315,15 @@ func set_target_position(target_position: Vector3, record: bool):
 	
 	#_nav_agent.set_target_position(target_position)
 	is_waiting = false
+	# A new recorded command replaces the pending replay wait. Close an
+	# indefinite wait left by a blocked door/window before adding the new path.
+	if record and not wait_from_to_ticks.is_empty():
+		var last_wait_index: int = wait_from_to_ticks.size() - 1
+		if (
+			wait_from_to_ticks[last_wait_index].size() > 1
+			and wait_from_to_ticks[last_wait_index][1] == INT32_MAX
+		):
+			wait_from_to_ticks[last_wait_index][1] = control.ticks
 	$TextBubble.visible = false
 	
 	control.was_backwards = false
