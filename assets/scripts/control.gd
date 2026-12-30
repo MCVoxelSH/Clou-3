@@ -277,6 +277,7 @@ func _enter_tree() -> void:
 	# Each mission starts from the project's configured physics rate.
 	# Replay speed changes are temporary and must not leak into the next scene.
 	Engine.physics_ticks_per_second = int(ProjectSettings.get_setting("physics/common/physics_ticks_per_second", 60))
+	Engine.max_physics_steps_per_frame = int(ProjectSettings.get_setting("physics/common/max_physics_steps_per_frame", 8))
 	Engine.time_scale = 1.0
 
 	# reload_current_scene() restores the packed scene, not the runtime NodePath
@@ -3543,6 +3544,7 @@ func _initialize_replay_telemetry() -> void:
 
 func _exit_tree() -> void:
 	Engine.physics_ticks_per_second = int(ProjectSettings.get_setting("physics/common/physics_ticks_per_second", 60))
+	Engine.max_physics_steps_per_frame = int(ProjectSettings.get_setting("physics/common/max_physics_steps_per_frame", 8))
 	Engine.time_scale = 1.0
 
 	if _replay_telemetry_file != null:
