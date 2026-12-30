@@ -4733,7 +4733,11 @@ func replay_forwards(actor:Node3D):
 					{
 						"movement_performed": move,
 						"actor_is_waiting": actor.is_waiting,
-						"traversal_executed": bool(actor.replay[actor.id][6]) if actor.replay[actor.id].size() > 6 else null,
+						"traversal_executed": (
+							bool(actor.replay[actor.id][6])
+							if actor.id >= 0 and actor.id < actor.replay.size() and actor.replay[actor.id].size() > 6
+							else null
+						),
 						"wait_from_to_ticks": str(actor.wait_from_to_ticks)
 					}
 				)
