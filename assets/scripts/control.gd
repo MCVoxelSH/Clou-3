@@ -34,6 +34,7 @@ const Character = preload("res://assets/scripts/character.gd")
 const VehicleFactory = preload("res://assets/scripts/vehicle_factory.gd")
 const ToolDataScript = preload("res://assets/scripts/tool_data.gd")
 const PlanStorageScript = preload("res://assets/scripts/plan_storage.gd")
+const PlanLoadDialogScript = preload("res://assets/scripts/UI/plan_load_dialog.gd")
 
 const SFX_LOOP_DIRECTORY := "res://assets/Clou original files/Audio/SFX/SFX_Loop/"
 const SFX_ONESHOT_DIRECTORY := "res://assets/Clou original files/Audio/SFX/SFX_OneShot/"
@@ -66,7 +67,7 @@ var _looping_sfx_stream_cache: Dictionary = {}
 var _one_shot_sfx_stream_cache: Dictionary = {}
 var _one_shot_sfx_players: Array[Node] = []
 var _alarm_sfx_player: AudioStreamPlayer
-var _plan_load_window: Window
+var _plan_load_dialog
 
 @onready var burglar_switcher = $GUI/BurglarSwitcher
 #@onready var _robot := $RobotBase as Character
@@ -2024,104 +2025,20 @@ func find_changed_ticks_at_current_id(actor:Node3D):
 	return not actor.replay.is_empty() and actor.changed_replay_ids.has(actor.id)
 
 
-func _close_plan_load_window() -> void:
-	if is_instance_valid(_plan_load_window):
-		_plan_load_window.hide()
-		_plan_load_window.queue_free()
-	_plan_load_window = null
+func _close_plan_load_dialog() -> void:
+	if is_instance_valid(_plan_load_dialog):
+		_plan_load_dialog.queue_free()
+	_plan_load_dialog = null
 
 
 func _on_load_plan_button_up() -> void:
-	_close_plan_load_window()
+	_close_plan_load_dialog()
 	PlanStorageScript.ensure_plan_directory()
 
-	_plan_load_window = Window.new()
-	_plan_load_window.title = "LOAD SAVED PLAN"
-	_plan_load_window.size = Vector2i(720, 520)
-	_plan_load_window.min_size = Vector2i(520, 360)
-	_plan_load_window.unresizable = false
-	_plan_load_window.process_mode = Node.PROCESS_MODE_ALWAYS
-	_plan_load_window.close_requested.connect(_close_plan_load_window)
-	add_child(_plan_load_window)
-
-	var margin := MarginContainer.new()
-	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	margin.add_theme_constant_override("margin_left", 14)
-	margin.add_theme_constant_override("margin_top", 14)
-	margin.add_theme_constant_override("margin_right", 14)
-	margin.add_theme_constant_override("margin_bottom", 14)
-	_plan_load_window.add_child(margin)
-
-	var layout := VBoxContainer.new()
-	layout.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	layout.add_theme_constant_override("separation", 10)
-	margin.add_child(layout)
-
-	var heading := Label.new()
-	heading.text = "Saved heist plans"
-	heading.add_theme_font_size_override("font_size", 18)
-	layout.add_child(heading)
-
-	var plan_list := ItemList.new()
-	plan_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	plan_list.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	plan_list.select_mode = ItemList.SELECT_SINGLE
-	plan_list.allow_reselect = true
-	plan_list.auto_height = false
-	layout.add_child(plan_list)
-
-	for plan_path in PlanStorageScript.get_saved_plan_paths():
-		var plan_data := PlanStorageScript.load_plan_file(plan_path)
-		if plan_data.is_empty():
-			continue
-
-		var plan_name := String(plan_data.get(
-			"plan_name",
-			plan_path.get_file().get_basename()
-		))
-		var modified_time := FileAccess.get_modified_time(plan_path)
-		var modified_label := PlanStorageScript.format_modified_time(modified_time)
-
-		plan_list.add_item("%s    —    %s" % [plan_name, modified_label])
-		plan_list.set_item_metadata(plan_list.item_count - 1, plan_path)
-
-	if plan_list.item_count > 0:
-		plan_list.select(0)
-	else:
-		var empty_label := Label.new()
-		empty_label.text = (
-			"No saved plans found in user://plans.\n\n"
-			+ "Save a plan from the Heist pause menu first."
-		)
-		empty_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		layout.add_child(empty_label)
-
-	var footer := HBoxContainer.new()
-	footer.add_theme_constant_override("separation", 8)
-	layout.add_child(footer)
-
-	var load_button := Button.new()
-	load_button.text = "LOAD SELECTED"
-	load_button.custom_minimum_size = Vector2(170, 38)
-	load_button.disabled = plan_list.item_count == 0
-	load_button.pressed.connect(func() -> void:
-		var selected_items := plan_list.get_selected_items()
-		if selected_items.is_empty():
-			return
-
-		var selected_path := String(plan_list.get_item_metadata(selected_items[0]))
-		_close_plan_load_window()
-		_on_plan_replay_path_selected(selected_path)
-	)
-	footer.add_child(load_button)
-
-	var cancel_button := Button.new()
-	cancel_button.text = "CANCEL"
-	cancel_button.custom_minimum_size = Vector2(110, 38)
-	cancel_button.pressed.connect(_close_plan_load_window)
-	footer.add_child(cancel_button)
-
-	_plan_load_window.popup_centered(Vector2i(720, 520))
+	var dialog = PlanLoadDialogScript.new()
+	dialog.plan_selected.connect(_on_plan_replay_path_selected)
+	_plan_load_dialog = dialog
+	add_child(dialog)
 
 
 func _on_plan_replay_path_selected(path: String) -> void:
