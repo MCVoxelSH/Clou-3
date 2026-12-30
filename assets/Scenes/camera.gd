@@ -126,7 +126,7 @@ func _is_replay_telemetry_active(control: Node) -> bool:
 func _get_replay_telemetry_details(control: Node) -> Dictionary:
 	var camera_root_forward := -global_transform.basis.z.normalized()
 	# The cone's convex shape extends along its local +Z axis.
-	var area_forward := area.global_transform.basis.z.normalized()
+	var area_forward :Vector3 = area.global_transform.basis.z.normalized()
 	var visible_object_paths: Array[String] = []
 	for visible_object in objects_in_sight_of_camera:
 		if is_instance_valid(visible_object):

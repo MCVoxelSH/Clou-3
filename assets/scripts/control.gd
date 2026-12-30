@@ -3903,7 +3903,7 @@ func _write_replay_telemetry(
 			record["object_animation_speed"] = animation_player.get_playing_speed()
 			record["object_animation_playing"] = animation_player.is_playing()
 			record["object_animation_clip"] = str(object.get("current_animation_clip"))
-			record["object_animation_clip_length"] = float(object.get("current_animation_clip_length"))
+			record["object_animation_clip_length"] = object.get("current_animation_clip_length")
 
 	if not details.is_empty():
 		record["details"] = details
