@@ -66,6 +66,8 @@ var area:Node3D
 func _ready() -> void:
 	if Engine.is_editor_hint():
 		return
+
+	_update_vision_blocker()
 	
 	setup()
 	
@@ -337,6 +339,18 @@ func update_interactable(_delta):
 		if(!control.pause):
 			previous_animation_position = anim_position	
 	
+func _update_vision_blocker() -> void:
+	var vision_blocker := get_node_or_null("VisionBlocker") as Area3D
+	if vision_blocker == null:
+		return
+
+	var door_is_open := false
+	if anim_player != null and current_animation_clip_length > 0.0:
+		door_is_open = anim_player.current_animation_position >= current_animation_clip_length * 0.8
+
+	vision_blocker.collision_layer = 0 if door_is_open else 8
+
+
 func _on_area_3d_mouse_entered() -> void:
 	if !control.active_burglar.bag.shown:
 		if self != control.selected_tool:
