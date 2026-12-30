@@ -812,6 +812,7 @@ func set_target_position(target_position: Vector3, record: bool):
 								parts.append(true)
 								parts.append(control.selected_tool.replay_id)
 								parts.append(false) # This break tick has not applied damage yet.
+								parts.append(0) # Actual damage added by this tick, set during playback.
 								replay.append(parts.duplicate())
 								ticks_at_position+= 1
 									
@@ -1360,6 +1361,9 @@ func load_replay():
 				elif parts[2] == "break":
 					# Older break entries have no applied-damage field.
 					temp.append(false)
+				if parts[2] == "break":
+					# The exact damage amount is calculated when this tick is played.
+					temp.append(int(parts[7]) if parts.size() >= 8 else 0)
 				replay.append(temp.duplicate())
 			f.close()
 		
@@ -1536,7 +1540,11 @@ func save_replay():
 				#for j in range(i, replay.size()):
 					#replay.pop_back()
 			
-			if(l.size() == 7):
+			if(l.size() == 8):
+				var seventh_value: String = "false" if l[2] == "break" else str(l[6])
+				var eighth_value: String = "0" if l[2] == "break" else str(l[7])
+				f.store_line(str(l[0]) + "|" + str(l[1])+"|" + str(l[2])+"|" + str(l[3])+"|" + str(l[4]) + "|" + str(l[5]) + "|" + seventh_value + "|" + eighth_value)
+			elif(l.size() == 7):
 				var seventh_value: String = "false" if l[2] == "break" else str(l[6])
 				f.store_line(str(l[0]) + "|" + str(l[1])+"|" + str(l[2])+"|" + str(l[3])+"|" + str(l[4]) + "|" + str(l[5]) + "|" + seventh_value)
 			elif(l.size() == 6):

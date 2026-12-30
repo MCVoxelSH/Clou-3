@@ -3599,6 +3599,7 @@ func replay_backwards(actor:Node3D):
 					if is_instance_valid(tool) and tool.tool_efficencies[found_object.lock_type] && tool.material_efficencies[found_object.object_material] != 0 and found_object.is_breakable and actor.skills[found_object.lock_type] != 0:
 						if(found_object.damage == 0):
 							actor.replay[actor.id][6] = false
+							actor.replay[actor.id][7] = 0
 							actor.finished_working = true
 							actor.progress_bar.visible = false
 						else:
@@ -3627,8 +3628,9 @@ func replay_backwards(actor:Node3D):
 								#TODO do this stuff
 								#var guard_that_hears_the_most:Node3D
 								actor.progress_bar.value = found_object.damage
-								found_object.damage -= actor.replay[actor.id][3]
+								found_object.damage -= int(actor.replay[actor.id][7])
 								actor.replay[actor.id][6] = false
+								actor.replay[actor.id][7] = 0
 								if(found_object.damage <= 0):
 									found_object.damage = 0
 									found_object.damaged = false
@@ -4027,10 +4029,11 @@ func replay_forwards(actor:Node3D):
 										print_caught_message("caught by " +alarm.name)
 						if actor.replay[actor.id].size() <= 6:
 							actor.replay[actor.id].append(false)
+						if actor.replay[actor.id].size() <= 7:
+							actor.replay[actor.id].append(0)
 						if(!object_occupied(actor, object) && object.damage != object_durability):
-							# [4] controls availability; [6] records whether this tick applied damage.
+							# [4] controls availability; [6] and [7] track the damage applied by this tick.
 							actor.replay[actor.id][4] = true
-							actor.replay[actor.id][6] = true
 							actor.finished_working = false
 							if(!actor.finished_working):
 								actor.object_that_is_being_interacted_with = object
@@ -4065,6 +4068,8 @@ func replay_forwards(actor:Node3D):
 								object.damaged = tool.damaging
 								if(object.damage > object_durability):
 									object.damage = object_durability
+								actor.replay[actor.id][7] = object.damage - damage_before_hit
+								actor.replay[actor.id][6] = actor.replay[actor.id][7] > 0
 								actor.progress_bar.value = object.damage
 								#print("forwards, actor.progress_bar.value: " +str(actor.progress_bar.value)+" at id" + str(actor.id) + " at ticks" + str(ticks))
 								if(actor.progress_bar.value == object_durability):
