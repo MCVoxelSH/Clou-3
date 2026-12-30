@@ -3430,12 +3430,45 @@ func _find_interactable_ancestor(collider: Object, requested_type: int) -> Node3
 	return null
 
 
+func _actor_replay_targets_object(actor: Node3D, object: Node3D) -> bool:
+	if not is_instance_valid(actor) or not is_instance_valid(object):
+		return false
+	if actor.replay.is_empty() or actor.id < 0 or actor.id >= actor.replay.size():
+		return false
+
+	var replay_entry: Array = actor.replay[actor.id]
+	if replay_entry.size() < 3:
+		return false
+
+	var object_path: String = str(object.get_path())
+	var action_name: String = str(replay_entry[2])
+
+	if action_name == "break" or action_name == "open" or action_name == "use":
+		return str(replay_entry[1]) == object_path
+	if action_name == "movethroughwindow":
+		return replay_entry.size() > 3 and str(replay_entry[3]) == object_path
+	if action_name == "doorcheck":
+		return str(replay_entry[1]) == object_path
+	if (
+		action_name == "move"
+		and replay_entry.size() > 5
+		and str(replay_entry[4]) == "doorcheck"
+	):
+		return str(replay_entry[5]) == object_path
+
+	return false
+
+
 func object_occupied(actor:Node3D, object):
-	if(object):
-		for other in _replay_actor_nodes:
-			if(other != actor):
-				if(other.object_that_is_being_interacted_with == object):
-					return true
+	if not is_instance_valid(object):
+		return false
+
+	for other in _replay_actor_nodes:
+		if other == actor or other.object_that_is_being_interacted_with != object:
+			continue
+		if _actor_replay_targets_object(other, object):
+			return true
+
 	return false
 
 
