@@ -3459,7 +3459,7 @@ func _actor_replay_targets_object(actor: Node3D, object: Node3D) -> bool:
 	return false
 
 
-func object_occupied(actor:Node3D, object):
+func object_occupied(actor:Node3D, object:Node3D):
 	if not is_instance_valid(object):
 		return false
 
