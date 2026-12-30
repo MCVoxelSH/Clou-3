@@ -8,6 +8,7 @@ const LEADER_RESOURCE := "res://data/characters/Hero_2777.tres"
 const BagScript = preload("res://assets/scripts/bag.gd")
 const HoverTooltip = preload("res://assets/scripts/UI/hover_tooltip.gd")
 const PlanStorageScript = preload("res://assets/scripts/plan_storage.gd")
+const PlanLoadDialogScript = preload("res://assets/scripts/UI/plan_load_dialog.gd")
 
 const CREW_SIZE := 4
 const MAX_TOOLS_PER_PERSON := 3
@@ -3534,54 +3535,9 @@ func _create_plan_dialogs() -> void:
 
 func _open_plan_load_dialog() -> void:
 	PlanStorageScript.ensure_plan_directory()
-	_show_modal("LOAD SAVED PLAN", Vector2(620.0, 500.0))
-
-	if not is_instance_valid(_modal_body) or not is_instance_valid(_modal_footer):
-		return
-
-	var plan_list := ItemList.new()
-	plan_list.custom_minimum_size.y = 300.0
-	plan_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	plan_list.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	plan_list.select_mode = ItemList.SELECT_SINGLE
-	_modal_body.add_child(plan_list)
-
-	var plan_paths := PlanStorageScript.get_saved_plan_paths()
-
-	for plan_path in plan_paths:
-		var plan_data := PlanStorageScript.load_plan_file(plan_path)
-		if plan_data.is_empty():
-			continue
-		var plan_name := String(plan_data.get("plan_name", plan_path.get_file().get_basename()))
-		var modified_time := FileAccess.get_modified_time(plan_path)
-		var modified_label := PlanStorageScript.format_modified_time(modified_time)
-		plan_list.add_item("%s    —    %s" % [plan_name, modified_label])
-		plan_list.set_item_metadata(plan_list.item_count - 1, plan_path)
-
-	if plan_list.item_count > 0:
-		plan_list.select(0)
-	else:
-		var empty_label := _label(
-			"No saved plans found in user://plans.\n\nSave a plan from the Heist pause menu first.",
-			13,
-			MUTED
-		)
-		empty_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		_modal_body.add_child(empty_label)
-
-	var load_button := _make_button("LOAD SELECTED", 38, GREEN, GOLD_DARK)
-	load_button.custom_minimum_size.x = 170
-	load_button.disabled = plan_list.item_count == 0
-	load_button.pressed.connect(func() -> void:
-		var selected_items := plan_list.get_selected_items()
-		if selected_items.is_empty():
-			return
-		var selected_path := String(plan_list.get_item_metadata(selected_items[0]))
-		_close_modal()
-		_on_plan_load_path_selected(selected_path)
-	)
-	_modal_footer.add_child(load_button)
-	_add_modal_close_button()
+	var dialog = PlanLoadDialogScript.new()
+	dialog.plan_selected.connect(_on_plan_load_path_selected)
+	add_child(dialog)
 
 
 func _on_plan_load_path_selected(path: String) -> void:
