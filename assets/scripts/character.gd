@@ -1387,9 +1387,8 @@ func load_replay():
 		
 		last_ticks = max_ticks			
 		
-		#REMINDME I added a return here, because waiting positions were causing issues and I don't even know why I was saving them			
-		return
-		
+		# Load the saved door/window wait states as well as the replay entries.
+		# replay_forwards() still uses these snapshots to reproduce recorded waits.
 		var g:FileAccess
 		if(!is_guard):
 			g = FileAccess.open(
