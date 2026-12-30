@@ -66,6 +66,8 @@ func _process(delta: float) -> void:
 func _on_area_3d_area_entered(area: Area3D) -> void:
 	
 	var control = get_node("/root/Control")
+	if not get_power_state():
+		return
 	
 	if(objects_in_sight_of_camera.find(area.get_parent())== -1 && (area.get_parent().is_in_group("Interactable")|| area.get_parent().is_in_group("Actor"))): #|| body_area.get_parent().is_in_group("Actor"))):
 		objects_in_sight_of_camera.append(area.get_parent())
@@ -120,11 +122,15 @@ func _physics_process(delta: float) -> void:
 		#anim_player.seek(float(get_node("/root/Control").ticks % int(anim_player.current_animation_length * 60)) / 60.0, true)
 		rotation_degrees.y =  base_rotation_y + acos(sin(get_node("/root/Control").ticks /range))/(PI/2.0) * range
 		
+	if not get_power_state():
+		objects_in_sight_of_camera.clear()
+		return
+
 	if(!control.backwards):
 		
 		for object in objects_in_sight_of_camera:
-			if(object.get_parent().is_in_group("Actor")):
-				if(!object.get_parent().is_guard):
+			if(object.is_in_group("Actor")):
+				if(!object.is_guard):
 					var space_state = get_world_3d().direct_space_state
 										
 					var query = PhysicsRayQueryParameters3D.create(self.area.global_position,object.global_position)
@@ -181,6 +187,7 @@ func turn_on_power() -> void:
 	
 func turn_off_power() -> void:
 	area.process_mode = Node.PROCESS_MODE_DISABLED
+	objects_in_sight_of_camera.clear()
 	spotlight.visible = false	
 	
 func draw_ray_to_caught_burglar(target: Vector3):
