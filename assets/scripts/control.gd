@@ -4013,6 +4013,8 @@ func replay_forwards(actor:Node3D):
 									if(obj == get_node(str(actor.replay[actor.id][1]))):
 										print_caught_message("caught by " +alarm.name)
 						if(!object_occupied(actor, object) && object.damage != object_durability):
+							# Keep the replay flag in sync with damage actually applied.
+							actor.replay[actor.id][4] = true
 							actor.finished_working = false
 							if(!actor.finished_working):
 								actor.object_that_is_being_interacted_with = object
