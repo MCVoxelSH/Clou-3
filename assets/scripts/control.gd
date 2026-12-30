@@ -3518,9 +3518,7 @@ func replay_backwards(actor:Node3D):
 				found_object.visible = true
 				cash -= found_object.value
 				actor.current_carrying_weight -= found_object.weight
-				var item_parent := found_object.get_parent()
-				if item_parent != null:
-					item_parent.remove_child(found_object)
+				actor.bag.get_child(0).get_child(0).remove_child(found_object)
 				get_node("NavigationRegion3D/" + burglary_target_name + ("/Outside" if !actor.inside else ("/Inside" + "/Floor" + str(actor.current_floor)))).add_child(found_object)
 				selected_car.current_load -= found_object.weight
 				found_object.remove_from_group("Item")
@@ -3664,11 +3662,9 @@ func replay_backwards(actor:Node3D):
 			actor.finished_working = false
 			#actor.is_opening = false
 			
-			if(actor.replay[actor.id][2] == "takeend"):
-				for i in range(actor.id - 1, -1, -1):
-					if(actor.replay[i][2] == "move" && typeof(actor.replay[i][1]) == TYPE_VECTOR3):
-						offset = actor.replay[i][1] - actor.mesh_root.global_position
-						break
+			if(actor.replay[actor.id][2] == "takeend" && is_instance_valid(found_object)):
+				offset = actor.global_position - found_object.global_position
+			elif(!found_object or is_equal_approx(found_object.anim_player.current_animation_position,found_object.current_animation_clip_length)):
 			elif(!found_object or is_equal_approx(found_object.anim_player.current_animation_position,found_object.current_animation_clip_length)):
 				for i in range(actor.id, 0, -1):
 					if(typeof(actor.replay[i][1]) == TYPE_VECTOR3):
