@@ -189,9 +189,13 @@ func append_switch_timer(ticks: int, activation_id: String = "") -> Dictionary:
 		var existing_activation_index: int = activation_ids_at.find(activation_id)
 		if existing_activation_index >= 0:
 			var existing_start_tick: int = ticks_to_reset_at[existing_activation_index]
+			var existing_reset_tick: int = existing_start_tick + ticks_to_reset
+			var activation_was_rescheduled := false
 			# The same replay entry can be reached again after rewinding or
-			# restarting playback. Move its event to the new timeline position.
-			if ticks != existing_start_tick:
+			# restarting playback. Only reschedule it outside its active interval;
+			# dynamic replay entries with tick -1 can be visited on several ticks.
+			if ticks < existing_start_tick or ticks >= existing_reset_tick:
+				activation_was_rescheduled = true
 				ticks_to_reset_at[existing_activation_index] = ticks
 				if initial_related_object_states_complete:
 					related_object_states_at[existing_activation_index] = (
@@ -220,7 +224,7 @@ func append_switch_timer(ticks: int, activation_id: String = "") -> Dictionary:
 
 			return {
 				"handled": existing_state_is_complete,
-				"new": false
+				"new": activation_was_rescheduled
 			}
 
 	var previous_active_timer_index: int = _get_active_timer_index(ticks)
