@@ -3394,7 +3394,7 @@ func _restore_inspect_window_floor() -> void:
 	_inspect_disabled_floor = false
 
 func _end_active_burglar_inspection(actor: Node3D) -> void:
-	if actor != active_burglar:
+	if actor != active_burglar: 
 		return
 
 	var tooltip = get_node_or_null("GUI/HoverTooltip")
@@ -4082,9 +4082,6 @@ func replay_forwards(actor:Node3D):
 							actor.object_that_is_being_interacted_with = inspected_object
 						if(!play && !Global.load_replay && !forwards && !actor.is_guard):
 							if(actor == active_burglar):
-								var inspection_tooltip = get_node_or_null("GUI/HoverTooltip")
-								if inspection_tooltip != null:
-									inspection_tooltip.show_node_tooltip(inspected_object, true, actor)
 								# From outside, inspecting a window temporarily hides upper floors.
 								# This does not move or zoom the camera.
 								if(inspected_object.object_type == 1 && !actor.inside && !Global.floor_disabled):
@@ -4110,6 +4107,10 @@ func replay_forwards(actor:Node3D):
 									camera_base.global_rotation = inspected_object.zoom_in_position.global_rotation
 									active_burglar.mesh_root.visible = false
 								active_burglar.object_that_is_being_interacted_with = inspected_object
+							else:
+								var inspection_tooltip = get_node_or_null("GUI/HoverTooltip")
+								if inspection_tooltip != null:
+									inspection_tooltip.show_node_tooltip(inspected_object, true, actor)
 						elif(actor.is_guard):
 							# Guard inspection is used for detecting missing or damaged items.
 							if(!is_item_in_world(inspected_object) || !inspected_object.global_position.is_equal_approx(inspected_object.original_position)):

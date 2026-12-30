@@ -312,7 +312,7 @@ func _update_anchor_position() -> void:
 		if mesh_root != null:
 			anchor_position = mesh_root.global_position
 
-	anchor_position += Vector3.UP * PLAYER_TOOLTIP_HEIGHT
+	anchor_position += Vector3.UP * 1.5 * PLAYER_TOOLTIP_HEIGHT
 	if camera.is_position_behind(anchor_position):
 		return
 
