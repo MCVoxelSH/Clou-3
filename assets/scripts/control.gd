@@ -3751,6 +3751,22 @@ func _is_window_occupied_by_other_burglar(actor: Node3D, window: Node3D) -> bool
 
 func replay_backwards(actor:Node3D):
 
+	# A blocked door check holds the replay cursor in place during forward
+	# playback. Releasing this wait while rewinding lets the cursor leave it.
+	if actor.is_waiting and actor.id >= 0 and actor.id < actor.replay.size():
+		var replay_entry: Array = actor.replay[actor.id]
+		var is_door_check_wait: bool = (
+			(replay_entry.size() >= 3 and replay_entry[2] == "doorcheck")
+			or (
+				replay_entry.size() >= 6
+				and replay_entry[2] == "move"
+				and replay_entry[4] == "doorcheck"
+			)
+		)
+		if is_door_check_wait:
+			actor.is_waiting = false
+			actor.object_that_is_being_interacted_with = null
+
 	# Rewinding can leave the Inspect entries without passing through the
 	# forward-only cleanup below. End the inspection as soon as the replay
 	# cursor has moved back to an earlier, non-Inspect action.
