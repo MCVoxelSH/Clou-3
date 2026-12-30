@@ -836,9 +836,9 @@ func _physics_process(delta: float) -> void:
 				play_until_ticks = -1
 				_on_h_slider_value_changed(0.0)
 				pause_recording()
-				# Reapply floor visibility after a fast replay skip. During the skip,
-				# upper floors may have been temporarily enabled so floor triggers can
-				# update the burglar's current floor correctly.
+				# Fast replay can jump over the small stair trigger Area3D.
+				# Determine the final floor from the geometry below the burglar first.
+				_update_active_burglar_floor_from_position()
 				floor_visibility_check.change_visibility(active_burglar, null, false)
 				RenderingServer.render_loop_enabled = true
 				break
@@ -1967,6 +1967,50 @@ func switch_to_actor(index: int):
 		disable_spring_arm()
 	else:
 		enable_spring_arm()		
+
+
+func _update_active_burglar_floor_from_position() -> void:
+	if not is_instance_valid(active_burglar):
+		return
+
+	var world := active_burglar.get_world_3d()
+	if world == null:
+		return
+
+	var from := active_burglar.global_position + Vector3.UP * 0.5
+	var to := active_burglar.global_position + Vector3.DOWN * 20.0
+	var query := PhysicsRayQueryParameters3D.create(from, to)
+	query.collision_mask = 1
+	query.collide_with_areas = false
+	query.collide_with_bodies = true
+
+	var excluded_rids: Array[RID] = []
+	for _attempt in range(8):
+		query.exclude = excluded_rids
+		var hit := world.direct_space_state.intersect_ray(query)
+		if hit.is_empty():
+			return
+
+		var collider := hit.get("collider") as Node
+		if collider == null:
+			return
+
+		var current: Node = collider
+		while current != null:
+			if current.get_parent() != null and current.get_parent().name == "Inside":
+				var floor_name := str(current.name)
+				if floor_name.begins_with("Floor"):
+					var floor_suffix := floor_name.trim_prefix("Floor")
+					if floor_suffix.is_valid_int():
+						active_burglar.current_floor = int(floor_suffix)
+						return
+				break
+			current = current.get_parent()
+
+		if collider is CollisionObject3D:
+			excluded_rids.append(collider.get_rid())
+		else:
+			return
 
 
 func _on_skip_to_start_button_button_up() -> void:
