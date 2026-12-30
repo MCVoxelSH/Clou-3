@@ -811,6 +811,7 @@ func set_target_position(target_position: Vector3, record: bool):
 								#object is not occupied?
 								parts.append(true)
 								parts.append(control.selected_tool.replay_id)
+								parts.append(false) # This break tick has not applied damage yet.
 								replay.append(parts.duplicate())
 								ticks_at_position+= 1
 									
@@ -1356,6 +1357,9 @@ func load_replay():
 				):
 					# Older door-check entries have no execution-history field.
 					temp.append(true)
+				elif parts[2] == "break":
+					# Older break entries have no applied-damage field.
+					temp.append(false)
 				replay.append(temp.duplicate())
 			f.close()
 		
@@ -1533,7 +1537,8 @@ func save_replay():
 					#replay.pop_back()
 			
 			if(l.size() == 7):
-				f.store_line(str(l[0]) + "|" + str(l[1])+"|" + str(l[2])+"|" + str(l[3])+"|" + str(l[4]) + "|" + str(l[5]) + "|" + str(l[6]))
+				var seventh_value: String = "false" if l[2] == "break" else str(l[6])
+				f.store_line(str(l[0]) + "|" + str(l[1])+"|" + str(l[2])+"|" + str(l[3])+"|" + str(l[4]) + "|" + str(l[5]) + "|" + seventh_value)
 			elif(l.size() == 6):
 				f.store_line(str(l[0]) + "|" + str(l[1])+"|" + str(l[2])+"|" + str(l[3])+"|" + str(l[4]) + "|" + str(l[5]))	
 			elif(l.size() == 5):

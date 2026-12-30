@@ -3464,7 +3464,12 @@ func object_occupied(actor:Node3D, object:Node3D):
 		return false
 
 	for other in _replay_actor_nodes:
-		if other == actor or other.object_that_is_being_interacted_with != object:
+		if (
+			other == actor
+			or other.is_guard
+			or other.get_parent() != self
+			or other.object_that_is_being_interacted_with != object
+		):
 			continue
 		if _actor_replay_targets_object(other, object):
 			return true
@@ -3477,7 +3482,7 @@ func _is_window_occupied_by_other_burglar(actor: Node3D, window: Node3D) -> bool
 		return false
 
 	for other in _replay_actor_nodes:
-		if other == actor or other.replay.is_empty():
+		if other == actor or other.is_guard or other.get_parent() != self or other.replay.is_empty():
 			continue
 		if other.id < 0 or other.id >= other.replay.size():
 			continue
@@ -3572,7 +3577,13 @@ func replay_backwards(actor:Node3D):
 			offset = actor.global_position - found_object.global_position
 			rotate_actor(actor,offset)
 			#if(found_object.lock_type != 3):
-			if(actor.replay[actor.id][4]):
+			var replay_action_was_applied: bool = bool(actor.replay[actor.id][4])
+			if actor.replay[actor.id][2] == "break":
+				replay_action_was_applied = (
+					actor.replay[actor.id].size() > 6
+					and bool(actor.replay[actor.id][6])
+				)
+			if replay_action_was_applied:
 				if(actor.is_waiting):
 					actor.is_waiting = false
 					#REMINDER I disabled this without testing, maybe it is needed
@@ -3587,12 +3598,13 @@ func replay_backwards(actor:Node3D):
 						tool = null
 					if is_instance_valid(tool) and tool.tool_efficencies[found_object.lock_type] && tool.material_efficencies[found_object.object_material] != 0 and found_object.is_breakable and actor.skills[found_object.lock_type] != 0:
 						if(found_object.damage == 0):
+							actor.replay[actor.id][6] = false
 							actor.finished_working = true
 							actor.progress_bar.visible = false
 						else:
 							actor.finished_working = false
 						if(!actor.finished_working):
-							if(!actor.replay[actor.id][4]):
+							if(!bool(actor.replay[actor.id][6])):
 								actor.object_that_is_being_interacted_with = null
 							else:
 								actor.object_that_is_being_interacted_with = found_object
@@ -3616,6 +3628,7 @@ func replay_backwards(actor:Node3D):
 								#var guard_that_hears_the_most:Node3D
 								actor.progress_bar.value = found_object.damage
 								found_object.damage -= actor.replay[actor.id][3]
+								actor.replay[actor.id][6] = false
 								if(found_object.damage <= 0):
 									found_object.damage = 0
 									found_object.damaged = false
@@ -4012,9 +4025,12 @@ func replay_forwards(actor:Node3D):
 								for obj in alarm.related_objects:
 									if(obj == get_node(str(actor.replay[actor.id][1]))):
 										print_caught_message("caught by " +alarm.name)
+						if actor.replay[actor.id].size() <= 6:
+							actor.replay[actor.id].append(false)
 						if(!object_occupied(actor, object) && object.damage != object_durability):
-							# Keep the replay flag in sync with damage actually applied.
+							# [4] controls availability; [6] records whether this tick applied damage.
 							actor.replay[actor.id][4] = true
+							actor.replay[actor.id][6] = true
 							actor.finished_working = false
 							if(!actor.finished_working):
 								actor.object_that_is_being_interacted_with = object
