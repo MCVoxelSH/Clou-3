@@ -3827,7 +3827,7 @@ func replay_backwards(actor:Node3D):
 				if(actor.replay[actor.id][3] == "last"):
 					if(actor.replay[actor.id][0] == ticks + 1 or actor.replay[actor.id][0] == -1):
 						var switch_object: Node = get_node(str(actor.replay[actor.id][1]))
-						var switch_activation_id: String = str(actor.get_instance_id()) + ":" + str(actor.id)
+						var switch_activation_id: String = _get_switch_replay_activation_id(actor)
 						var restored_timed_switch: bool = false
 						if switch_object.has_method("erase_switch_timer"):
 							restored_timed_switch = bool(
@@ -4182,6 +4182,23 @@ func replay_backwards(actor:Node3D):
 								actor.play_animation("idle", true, true)
 						else:
 							actor.play_animation(actor.replay[actor.id][2], true, true)
+func _get_switch_replay_activation_id(actor: Node3D) -> String:
+	if actor.replay.is_empty() or actor.id < 0 or actor.id >= actor.replay.size():
+		return str(actor.get_instance_id()) + ":" + str(actor.id)
+
+	var start_id: int = actor.id
+	var object_path: String = str(actor.replay[actor.id][1])
+	while start_id > 0:
+		var previous_entry: Array = actor.replay[start_id - 1]
+		if previous_entry.size() < 3 or previous_entry[2] != "use":
+			break
+		if str(previous_entry[1]) != object_path:
+			break
+		start_id -= 1
+
+	return str(actor.get_instance_id()) + ":" + str(start_id)
+
+
 func replay_forwards(actor:Node3D):
 	
 	var move = true
@@ -4232,17 +4249,17 @@ func replay_forwards(actor:Node3D):
 					_play_sfx_one_shot("Sfx_ClickClack", object)
 				set_replay_not_occupied(actor, "use", true)
 				actor.object_that_is_being_interacted_with = object
-				if(actor.replay[actor.id][3]== "first" && object.anim_player.current_animation_position == 0.0):
+				if(actor.replay[actor.id][3] == "first" && object.anim_player.current_animation_position == 0.0):
 					object.play_animation(object.animation_name, false, true)
 					#get_node(str(actor.replay[actor.id][1])).append_door_opening("forwards")
-				if(actor.replay[actor.id][3]== "first" && is_equal_approx(object.anim_player.current_animation_position,object.current_animation_clip_length)):
-						object.play_animation(object.animation_name, true, true)
-				if(actor.replay[actor.id][3]== "last"):
+				if(actor.replay[actor.id][3] == "first" && is_equal_approx(object.anim_player.current_animation_position,object.current_animation_clip_length)):
+					object.play_animation(object.animation_name, true, true)
+				if(actor.replay[actor.id][3] == "first"):
 					if(actor.replay[actor.id][0] == ticks or actor.replay[actor.id][0] == -1):
 						var timed_switch_handled_targets: bool = false
 						var switch_activation_is_new: bool = true
 						if object.has_method("append_switch_timer"):
-							var switch_activation_id: String = str(actor.get_instance_id()) + ":" + str(actor.id)
+							var switch_activation_id: String = _get_switch_replay_activation_id(actor)
 							var switch_result: Variant = object.call(
 								"append_switch_timer",
 								ticks,
