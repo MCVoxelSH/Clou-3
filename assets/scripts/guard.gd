@@ -30,7 +30,9 @@ func _physics_process(_delta):
 				if(!object.is_guard):
 					var space_state = get_world_3d().direct_space_state
 								
-					var query = PhysicsRayQueryParameters3D.create($Robot/Area3D2/CollisionShape3D.global_position,object.burglar_area.global_position)
+					var sight_ray_start: Vector3 = $Robot/Area3D2/CollisionShape3D.global_position
+					var sight_ray_end: Vector3 = object.burglar_area.global_position
+					var query = PhysicsRayQueryParameters3D.create(sight_ray_start, sight_ray_end)
 					query.collision_mask = guard_sight_check_collision_mask | 8
 					query.collide_with_areas = true
 					query.exclude = [burglar_area, sight_cone_area]
@@ -41,6 +43,7 @@ func _physics_process(_delta):
 						if(control.debug_mode):
 							draw_ray_to_caught_burglar(result.position)
 						if(result.collider.get_parent().is_in_group("Actor")):
+							_log_guard_sight_ray("physics_process", object, result, sight_ray_start, sight_ray_end)
 							control.print_caught_message(object.unique_name + " caught at " + get_node("/root/Control/GUI/TimerLabel").get_time_as_string() +  " ("+str(get_node("/root/Control").ticks)+" ticks)" + " by " + unique_name)
 							print("burglar position: " + str(result.collider.get_parent().global_position)+ ",id: " + str(result.collider.get_parent().id) + ", own position: " + str(global_position) + ", id: " + str(id))
 							objects_in_sight_of_guard.remove_at(objects_in_sight_of_guard.find(object))
@@ -68,6 +71,42 @@ func _physics_process(_delta):
 							objects_in_sight_of_guard.remove_at(objects_in_sight_of_guard.find(object))
 		
 	super(_delta)	
+
+func _log_guard_sight_ray(source: String, target: Node3D, result: Dictionary, ray_start: Vector3, ray_end: Vector3) -> void:
+	var collider := result.get("collider") as CollisionObject3D
+	var collider_path := "<unknown>"
+	var collider_class := "<unknown>"
+	var collider_parent_path := "<none>"
+	var collider_layer := 0
+	var collider_mask := 0
+
+	if collider != null:
+		collider_path = str(collider.get_path())
+		collider_class = collider.get_class()
+		collider_layer = collider.collision_layer
+		collider_mask = collider.collision_mask
+		if collider.get_parent() != null:
+			collider_parent_path = str(collider.get_parent().get_path())
+
+	var hit_position: Vector3 = result.get("position", Vector3.ZERO)
+	var hit_normal: Vector3 = result.get("normal", Vector3.ZERO)
+	print(
+		"[GUARD SIGHT RAY] source=%s guard=%s target=%s collider=%s class=%s parent=%s layer=%d mask=%d hit=%s normal=%s from=%s to=%s" % [
+			source,
+			str(get_path()),
+			str(target.get_path()),
+			collider_path,
+			collider_class,
+			collider_parent_path,
+			collider_layer,
+			collider_mask,
+			str(hit_position),
+			str(hit_normal),
+			str(ray_start),
+			str(ray_end)
+		]
+	)
+
 
 func _get_guard_replay_path(is_waiting_positions: bool) -> String:
 	var mission_name := str(control.burglary_target_name)
@@ -274,7 +313,9 @@ func _on_body_or_area_entered(body_area):
 			if(!body_area.get_parent().is_guard):
 				var space_state = get_world_3d().direct_space_state
 							
-				var query = PhysicsRayQueryParameters3D.create($Robot/Area3D2/CollisionShape3D.global_position,body_area.global_position)
+				var sight_ray_start: Vector3 = $Robot/Area3D2/CollisionShape3D.global_position
+				var sight_ray_end: Vector3 = body_area.global_position
+				var query = PhysicsRayQueryParameters3D.create(sight_ray_start, sight_ray_end)
 				query.collision_mask = guard_sight_check_collision_mask | 8
 				query.collide_with_areas = true
 				query.exclude = [burglar_area, sight_cone_area]
@@ -284,6 +325,7 @@ func _on_body_or_area_entered(body_area):
 					if(control.debug_mode):
 							draw_ray_to_caught_burglar(result.position)		
 					if(result.collider.get_parent().is_in_group("Actor")):
+						_log_guard_sight_ray("area_entered", body_area.get_parent(), result, sight_ray_start, sight_ray_end)
 						#get_parent().print_caught_message(body_area.get_parent().name,str(get_node("/root/Control").ticks),unique_name)
 						control.print_caught_message(body_area.get_parent().unique_name + " caught at " +str(get_node("/root/Control").ticks) + " by " + unique_name)
 				
