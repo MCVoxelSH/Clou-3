@@ -79,7 +79,7 @@ func _get_active_timer_index(current_tick: int) -> int:
 	for timer_index in range(ticks_to_reset_at.size()):
 		var start_tick: int = ticks_to_reset_at[timer_index]
 		var reset_tick: int = start_tick + ticks_to_reset
-		if current_tick >= start_tick and current_tick < reset_tick:
+		if current_tick >= start_tick and current_tick <= reset_tick:
 			active_timer_index = timer_index
 	return active_timer_index
 
