@@ -74,6 +74,16 @@ func _capture_related_object_states() -> Array:
 	return states
 
 
+func _get_active_timer_index(current_tick: int) -> int:
+	var active_timer_index: int = -1
+	for timer_index in range(ticks_to_reset_at.size()):
+		var start_tick: int = ticks_to_reset_at[timer_index]
+		var reset_tick: int = start_tick + ticks_to_reset
+		if current_tick >= start_tick and current_tick < reset_tick:
+			active_timer_index = timer_index
+	return active_timer_index
+
+
 func _apply_related_object_states(states: Array, use_switched_state: bool) -> void:
 	for state_value in states:
 		if not state_value is Dictionary:
@@ -102,8 +112,23 @@ func append_switch_timer(ticks: int) -> bool:
 		return false
 
 	if ticks_to_reset_at.is_empty() or ticks_to_reset_at.back() != ticks:
-		var states: Array = _capture_related_object_states()
-		var states_are_complete: bool = states.size() == related_objects.size()
+		var previous_active_timer_index: int = _get_active_timer_index(ticks)
+		var states: Array = []
+		var states_are_complete: bool = false
+
+		if (
+			previous_active_timer_index >= 0
+			and previous_active_timer_index < related_object_states_at.size()
+			and previous_active_timer_index < related_object_states_complete_at.size()
+			and related_object_states_complete_at[previous_active_timer_index]
+		):
+			# Refreshing an active timer must keep the original pre-switch state.
+			states = related_object_states_at[previous_active_timer_index].duplicate(true)
+			states_are_complete = true
+		else:
+			states = _capture_related_object_states()
+			states_are_complete = states.size() == related_objects.size()
+
 		ticks_to_reset_at.append(ticks)
 		related_object_states_at.append(states)
 		related_object_states_complete_at.append(states_are_complete)
@@ -126,14 +151,15 @@ func erase_switch_timer() -> bool:
 		return false
 
 	var timer_index: int = ticks_to_reset_at.size() - 1
-	var restored_state := false
-	if (
-		timer_index < related_object_states_at.size()
-		and timer_index < related_object_states_complete_at.size()
+	var removed_states: Array = (
+		related_object_states_at[timer_index]
+		if timer_index < related_object_states_at.size()
+		else []
+	)
+	var removed_state_is_complete: bool = (
+		timer_index < related_object_states_complete_at.size()
 		and related_object_states_complete_at[timer_index]
-	):
-		_apply_related_object_states(related_object_states_at[timer_index], false)
-		restored_state = true
+	)
 
 	ticks_to_reset_at.pop_back()
 	if not related_object_states_at.is_empty():
@@ -141,4 +167,20 @@ func erase_switch_timer() -> bool:
 	if not related_object_states_complete_at.is_empty():
 		related_object_states_complete_at.pop_back()
 
-	return restored_state
+	var control = get_node("/root/Control")
+	var active_timer_index: int = _get_active_timer_index(int(control.ticks))
+	if (
+		active_timer_index >= 0
+		and active_timer_index < related_object_states_at.size()
+		and active_timer_index < related_object_states_complete_at.size()
+		and related_object_states_complete_at[active_timer_index]
+	):
+		# An earlier overlapping timer is still active.
+		_apply_related_object_states(related_object_states_at[active_timer_index], true)
+		return true
+
+	if removed_state_is_complete:
+		_apply_related_object_states(removed_states, false)
+		return true
+
+	return false
