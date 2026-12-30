@@ -189,11 +189,9 @@ func append_switch_timer(ticks: int, activation_id: String = "") -> Dictionary:
 		var existing_activation_index: int = activation_ids_at.find(activation_id)
 		if existing_activation_index >= 0:
 			var existing_start_tick: int = ticks_to_reset_at[existing_activation_index]
-			var existing_reset_tick: int = existing_start_tick + ticks_to_reset
-
 			# The same replay entry can be reached again after rewinding or
 			# restarting playback. Move its event to the new timeline position.
-			if ticks < existing_start_tick or ticks >= existing_reset_tick:
+			if ticks != existing_start_tick:
 				ticks_to_reset_at[existing_activation_index] = ticks
 				if initial_related_object_states_complete:
 					related_object_states_at[existing_activation_index] = (
@@ -251,7 +249,6 @@ func append_switch_timer(ticks: int, activation_id: String = "") -> Dictionary:
 	related_object_states_complete_at.append(states_are_complete)
 	activation_ids_at.append(activation_id)
 
-	var timer_index: int = ticks_to_reset_at.size() - 1
 	if states_are_complete:
 		# Explicitly set the switched state. Never toggle on a repeated activation.
 		_apply_related_object_states(states, true)
