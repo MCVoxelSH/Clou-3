@@ -321,7 +321,7 @@ func update_interactable(_delta):
 	var clip = ANIMATIONS[current_animation_clip]
 	#if(name == "Tür [Schwarzes Glas]"):
 		#print(anim_position * get_node("/root/Control/").FPS)
-	if (is_equal_approx(anim_position, current_animation_clip_length) && previous_animation_dir == 1) || (previous_animation_dir == -1 && is_equal_approx(anim_position, clip.end)):
+	if (is_equal_approx(anim_position, current_animation_clip_length) && previous_animation_dir == 1) || (previous_animation_dir == -1 && is_equal_approx(anim_position, clip.start / control.FPS)):
 		if clip.loop:
 			if(!control.backwards):
 				anim_player.seek(clip.start / control.FPS, true)
