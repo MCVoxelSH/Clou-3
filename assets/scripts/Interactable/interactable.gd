@@ -101,7 +101,6 @@ func setup() -> void:
 
 	match object_type:
 		1: animation_end = 8
-		2: animation_end = 8
 		
 	ANIMATIONS = {
 	"open": {"start": 0, "end": animation_end, "loop": false},

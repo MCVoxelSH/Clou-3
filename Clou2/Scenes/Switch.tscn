@@ -13,6 +13,7 @@ radius = 0.040039063
 [node name="Switch" type="Node3D" unique_id=1353067391 groups=["Interactable"]]
 script = ExtResource("1_rk7hw")
 object_type = 2
+animation_end = 8
 interaction_point = Vector3(0, 0, 1)
 
 [node name="Area3D" type="Area3D" parent="." unique_id=1304582401]
