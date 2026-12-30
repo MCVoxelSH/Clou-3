@@ -1567,7 +1567,8 @@ func _on_h_slider_value_changed(value: float) -> void:
 
 
 func _on_play_button_button_up() -> void:
-	if Global.execute_plan and was_success:
+	
+	if Global.execute_plan:
 		return
 
 	if(!burglar_switcher.shown):
@@ -1600,6 +1601,10 @@ func _on_play_button_button_up() -> void:
 
 
 func _on_pause_button_button_up() -> void:
+	
+	if Global.execute_plan:
+		return
+
 	
 	if(!burglar_switcher.shown):
 		recording = !recording
