@@ -241,7 +241,7 @@ func _write_opened_object_detection_telemetry(
 			tracked_object.global_position.z
 		]
 	details["ray_origin"] = [area.global_position.x, area.global_position.y, area.global_position.z]
-	details["ray_target"] = [tray_target.x, tray_target.y, tray_target.z]
+	details["ray_target"] = [ray_target.x, ray_target.y, ray_target.z]
 	var ray_hit_position: Vector3 = ray_result.get("position", Vector3.ZERO)
 	details["ray_hit_position"] = [ray_hit_position.x, ray_hit_position.y, ray_hit_position.z]
 	var ray_collider: Variant = ray_result.get("collider")
