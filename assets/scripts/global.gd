@@ -31,3 +31,5 @@ var custom_mission_node_name := ""
 var return_to_pre_heist := false
 var pre_heist_crew_slots: Array[CharacterData] = []
 var pre_heist_crew_tool_slots: Array = []
+## Result of the most recently completed heist, shown on matching crew cards.
+var last_heist_result: Dictionary = {}
