@@ -127,10 +127,10 @@ func show_node_tooltip(
 			"Lockpicking", "Safecracking", "Alarm systems"
 		])
 		_append_efficiencies(lines, "Material efficiency", object.get("material_efficencies"), [
-			"Wood", "Metal", "Glass"
+			"Wood", "Metal", "Glass", "Alarm systems"
 		])
 		_append_efficiencies(lines, "Noise", object.get("loudness"), [
-			"Wood", "Metal", "Glass"
+			"Wood", "Metal", "Glass", "Alarm systems"
 		])
 		if _has_property(object, "weight"):
 			lines.append("Weight: %s kg" % _format_number(float(object.get("weight"))))
@@ -185,7 +185,7 @@ func show_node_tooltip(
 			lines.append(object_types[object_type])
 
 	if _has_property(object, "object_material"):
-		var materials := ["Wood", "Metal", "Glass"]
+		var materials := ["Wood", "Metal", "Glass", "Alarm systems"]
 		var material_index := _get_int_property(object, "object_material", -1)
 		if material_index >= 0 and material_index < materials.size():
 			lines.append("Material: " + materials[material_index])
@@ -242,7 +242,7 @@ func _append_efficiencies(
 
 	if not entries.is_empty():
 		lines.append(label + ":")
-		lines.append("  " + " · ".join(entries) + "  (0% = not applicable)")
+		lines.append("  " + " · ".join(entries))
 
 
 func _has_property(object: Object, property_name: String) -> bool:
@@ -312,7 +312,7 @@ func _update_anchor_position() -> void:
 		if mesh_root != null:
 			anchor_position = mesh_root.global_position
 
-	anchor_position += Vector3.UP * PLAYER_TOOLTIP_HEIGHT
+	anchor_position += Vector3.UP * 1.5 * PLAYER_TOOLTIP_HEIGHT
 	if camera.is_position_behind(anchor_position):
 		return
 

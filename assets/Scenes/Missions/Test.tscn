@@ -1,0 +1,133 @@
+[gd_scene format=3 uid="uid://dyvqsp2qs7ko"]
+
+[ext_resource type="PackedScene" uid="uid://vjggkdqh26sr" path="res://Clou2/Clou2_unpack_new_textures/models/Böden/Boden1x1 [BunteStreifen]_679.glb" id="1_lx0pb"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_lx0pb"]
+size = Vector3(0.25, 0.25, 0.005)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_wk7fi"]
+size = Vector3(0.25, 0.25, 0.005)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ien1x"]
+size = Vector3(0.25, 0.25, 0.005)
+
+[node name="Test" type="Node3D" unique_id=1910833444]
+
+[node name="Outside" type="Node3D" parent="." unique_id=980190761]
+
+[node name="Floor0" type="Node3D" parent="Outside" unique_id=1146127847]
+
+[node name="Geometry" type="Node3D" parent="Outside/Floor0" unique_id=363094188]
+
+[node name="Interactables" type="Node3D" parent="Outside/Floor0" unique_id=327522612]
+
+[node name="Doors" type="Node3D" parent="Outside/Floor0/Interactables" unique_id=1535074062]
+
+[node name="Gates" type="Node3D" parent="Outside/Floor0/Interactables" unique_id=1277487791]
+
+[node name="Windows" type="Node3D" parent="Outside/Floor0/Interactables" unique_id=1866308095]
+
+[node name="Switches" type="Node3D" parent="Outside/Floor0/Interactables" unique_id=2040633798]
+
+[node name="Cameras" type="Node3D" parent="Outside/Floor0/Interactables" unique_id=798700058]
+
+[node name="Alarms" type="Node3D" parent="Outside/Floor0/Interactables" unique_id=146423231]
+
+[node name="Containers" type="Node3D" parent="Outside/Floor0/Interactables" unique_id=1216450302]
+
+[node name="Vehicles" type="Node3D" parent="Outside/Floor0/Interactables" unique_id=1928672947]
+
+[node name="Props" type="Node3D" parent="Outside/Floor0/Interactables" unique_id=1148892027]
+
+[node name="Loot" type="Node3D" parent="Outside/Floor0/Interactables" unique_id=205897241]
+
+[node name="Actors" type="Node3D" parent="Outside/Floor0" unique_id=1952507916]
+
+[node name="Inside" type="Node3D" parent="." unique_id=1077090086]
+
+[node name="Floor0" type="Node3D" parent="Inside" unique_id=95436839]
+
+[node name="Geometry" type="Node3D" parent="Inside/Floor0" unique_id=1477097985]
+
+[node name="Interactables" type="Node3D" parent="Inside/Floor0" unique_id=1584555904]
+
+[node name="Doors" type="Node3D" parent="Inside/Floor0/Interactables" unique_id=414211944]
+
+[node name="Gates" type="Node3D" parent="Inside/Floor0/Interactables" unique_id=1621589042]
+
+[node name="Windows" type="Node3D" parent="Inside/Floor0/Interactables" unique_id=204786886]
+
+[node name="Switches" type="Node3D" parent="Inside/Floor0/Interactables" unique_id=156150300]
+
+[node name="Cameras" type="Node3D" parent="Inside/Floor0/Interactables" unique_id=2053351582]
+
+[node name="Alarms" type="Node3D" parent="Inside/Floor0/Interactables" unique_id=1316186196]
+
+[node name="Containers" type="Node3D" parent="Inside/Floor0/Interactables" unique_id=993382479]
+
+[node name="Vehicles" type="Node3D" parent="Inside/Floor0/Interactables" unique_id=934905184]
+
+[node name="Props" type="Node3D" parent="Inside/Floor0/Interactables" unique_id=604256759]
+
+[node name="Loot" type="Node3D" parent="Inside/Floor0/Interactables" unique_id=673678028]
+
+[node name="Actors" type="Node3D" parent="Inside/Floor0" unique_id=723278752]
+
+[node name="Floor1" type="Node3D" parent="Inside" unique_id=1497081032]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
+
+[node name="Geometry" type="Node3D" parent="Inside/Floor1" unique_id=664889370]
+
+[node name="Interactables" type="Node3D" parent="Inside/Floor1" unique_id=569009527]
+
+[node name="Doors" type="Node3D" parent="Inside/Floor1/Interactables" unique_id=718039610]
+
+[node name="Gates" type="Node3D" parent="Inside/Floor1/Interactables" unique_id=448456398]
+
+[node name="Windows" type="Node3D" parent="Inside/Floor1/Interactables" unique_id=1795463565]
+
+[node name="Switches" type="Node3D" parent="Inside/Floor1/Interactables" unique_id=2076141946]
+
+[node name="Cameras" type="Node3D" parent="Inside/Floor1/Interactables" unique_id=1300189887]
+
+[node name="Alarms" type="Node3D" parent="Inside/Floor1/Interactables" unique_id=1302790895]
+
+[node name="Containers" type="Node3D" parent="Inside/Floor1/Interactables" unique_id=1966388786]
+
+[node name="Vehicles" type="Node3D" parent="Inside/Floor1/Interactables" unique_id=714660581]
+
+[node name="Props" type="Node3D" parent="Inside/Floor1/Interactables" unique_id=1462663676]
+
+[node name="Loot" type="Node3D" parent="Inside/Floor1/Interactables" unique_id=2127643999]
+
+[node name="Actors" type="Node3D" parent="Inside/Floor1" unique_id=2063626549]
+
+[node name="Boden1x1 [BunteStreifen]_679" parent="Inside" unique_id=44844205 instance=ExtResource("1_lx0pb")]
+
+[node name="__GeneratedCollider" type="StaticBody3D" parent="Inside/Boden1x1 [BunteStreifen]_679/Z_up_to_Y_up/bodenel_1x1/bodenel_4/polySurface748/polySurfaceShape1018" parent_id_path=PackedInt32Array(44844205, 510896420) index="0" unique_id=1896510251]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Inside/Boden1x1 [BunteStreifen]_679/Z_up_to_Y_up/bodenel_1x1/bodenel_4/polySurface748/polySurfaceShape1018/__GeneratedCollider" unique_id=1252128417]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.125, -1.625, -0.0024899999)
+shape = SubResource("BoxShape3D_lx0pb")
+
+[node name="Boden1x1 [BunteStreifen]_680" parent="Inside" unique_id=2066798160 instance=ExtResource("1_lx0pb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.25)
+
+[node name="__GeneratedCollider" type="StaticBody3D" parent="Inside/Boden1x1 [BunteStreifen]_680/Z_up_to_Y_up/bodenel_1x1/bodenel_4/polySurface748/polySurfaceShape1018" parent_id_path=PackedInt32Array(2066798160, 510896420) index="0" unique_id=58208270]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Inside/Boden1x1 [BunteStreifen]_680/Z_up_to_Y_up/bodenel_1x1/bodenel_4/polySurface748/polySurfaceShape1018/__GeneratedCollider" unique_id=993043849]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.125, -1.625, -0.0024899999)
+shape = SubResource("BoxShape3D_wk7fi")
+
+[node name="Boden1x1 [BunteStreifen]_681" parent="Inside" unique_id=1944106358 instance=ExtResource("1_lx0pb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.5)
+
+[node name="__GeneratedCollider" type="StaticBody3D" parent="Inside/Boden1x1 [BunteStreifen]_681/Z_up_to_Y_up/bodenel_1x1/bodenel_4/polySurface748/polySurfaceShape1018" parent_id_path=PackedInt32Array(1944106358, 510896420) index="0" unique_id=1402965313]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Inside/Boden1x1 [BunteStreifen]_681/Z_up_to_Y_up/bodenel_1x1/bodenel_4/polySurface748/polySurfaceShape1018/__GeneratedCollider" unique_id=1120556701]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.125, -1.625, -0.0024899999)
+shape = SubResource("BoxShape3D_ien1x")
+
+[editable path="Inside/Boden1x1 [BunteStreifen]_679"]
+[editable path="Inside/Boden1x1 [BunteStreifen]_680"]
+[editable path="Inside/Boden1x1 [BunteStreifen]_681"]

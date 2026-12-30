@@ -2,6 +2,7 @@ extends Marker3D
 
 
 const Line3D = preload("res://assets/scripts/line3d.gd")
+const PlanStorageScript = preload("res://assets/scripts/plan_storage.gd")
 
 ##Which interaction was selected while interacting with an object (For guards "Inspect" means "is the object physically damaged?", "Look at" means "is the lock unlocked?")
 @export_enum("Talk", "Interact", "Inspect", "none", "Look at", "Break") var selected_interaction
@@ -36,6 +37,7 @@ var current_carrying_weight = 0.0
 var filepath_addon = ""
 var replay:Array = []
 var parts:Array = []
+var _door_crossing_replay_checks:Array = []
 
 var previous_animation_clip := ""
 var current_animation_clip := ""
@@ -82,6 +84,14 @@ var previous_animation_dir = 1.0
 var previous_animation_speed = 1.0
 var animation_name = ""
 
+var is_exiting_animation_loop := false
+var pending_animation_request := ""
+var pending_animation_clip := ""
+var pending_animation_save_direction := true
+var animation_exit_direction := 0
+var has_played_open_interaction_animation := false
+var open_interaction_animation_direction := 0
+
 #is there a door so the move commands should be pushed forward?
 var change_ticks = false
 
@@ -95,6 +105,8 @@ var unique_name = ""
 
 #how well the guard can hear
 @export var hearing = 0.0
+## -1 uses CharacterData.hearing; non-negative values override it for this scene instance.
+@export var hearing_override := -1.0
 
 #positions where burglar waited
 var waiting_positions = []
@@ -214,6 +226,8 @@ func _apply_data() -> void:
 	max_capacity = data.max_capacity
 	idle_anim = data.idle_anim
 	hearing = data.hearing
+	if hearing_override >= 0.0:
+		hearing = hearing_override
 
 func _physics_process(_delta):
 	
@@ -228,28 +242,52 @@ func _physics_process(_delta):
 	
 	if current_animation_clip == "":
 		return
+
+	var playback_direction: int = -1 if control.backwards else 1
+	if is_exiting_animation_loop and animation_exit_direction != playback_direction:
+		_clear_pending_animation_transition()
+
+	var clip: Dictionary = ANIMATIONS[current_animation_clip]
 	
-	var clip = ANIMATIONS[current_animation_clip]
+	var clip_end: float = float(clip.end)
+	var clip_start: float = float(clip.start)
+	var is_idle_animation: bool = current_animation_clip.begins_with("idle")
 	
-	var clip_end := 0.0
-	var clip_start := 0.0
+	# During normal playback, stay inside the loop section. When the requested
+	# action changes, let the current animation finish at its outer clip boundary.
+	if clip.loop and not is_idle_animation and not is_exiting_animation_loop:
+		clip_end = float(clip.loop_end)
+		clip_start = float(clip.loop_start)
 	
-	if(clip.loop):
-		clip_end = clip.loop_end
-		clip_start = clip.loop_start
-	else:
-		clip_end = clip.end
-		clip_start = clip.start
+	var animation_position_frames: float = anim_player.current_animation_position * control.FPS
+	var reached_clip_boundary: bool = (
+		animation_position_frames >= clip_end and not control.backwards
+	) or (
+		animation_position_frames <= clip_start and control.backwards
+	)
 	
-	if (anim_player.current_animation_position * control.FPS >= clip_end && !control.backwards) || (control.backwards && anim_player.current_animation_position * control.FPS <= clip_start):
-		if clip.loop:
-			if(!control.backwards):
+	if reached_clip_boundary:
+		if is_idle_animation:
+			_play_random_idle_animation(control.backwards)
+		elif clip.loop and is_exiting_animation_loop:
+			var next_animation: String = pending_animation_clip
+			var next_save_direction: bool = pending_animation_save_direction
+			_clear_pending_animation_transition()
+			if ANIMATIONS.has(next_animation):
+				var next_clip: Dictionary = ANIMATIONS[next_animation]
+				_start_animation_clip(next_animation, next_clip, control.backwards, next_save_direction)
+			else:
+				anim_player.pause()
+				current_animation_clip = ""
+		elif clip.loop:
+			if not control.backwards:
 				anim_player.seek(clip_start / control.FPS, true)
 			else:
-				anim_player.seek(clip_end/ control.FPS, true)
+				anim_player.seek(clip_end / control.FPS, true)
 		else:
 			anim_player.pause()
-			current_animation_clip = ""	
+			current_animation_clip = ""
+			_clear_pending_animation_transition()
 	
 	if(progress_bar.visible):
 		progress_bar.global_position = get_viewport().get_camera_3d().unproject_position(global_transform.origin)
@@ -277,6 +315,15 @@ func set_target_position(target_position: Vector3, record: bool):
 	
 	#_nav_agent.set_target_position(target_position)
 	is_waiting = false
+	# A new recorded command replaces the pending replay wait. Close an
+	# indefinite wait left by a blocked door/window before adding the new path.
+	if record and not wait_from_to_ticks.is_empty():
+		var last_wait_index: int = wait_from_to_ticks.size() - 1
+		if (
+			wait_from_to_ticks[last_wait_index].size() > 1
+			and wait_from_to_ticks[last_wait_index][1] == INT32_MAX
+		):
+			wait_from_to_ticks[last_wait_index][1] = control.ticks
 	$TextBubble.visible = false
 	
 	control.was_backwards = false
@@ -292,8 +339,11 @@ func set_target_position(target_position: Vector3, record: bool):
 				start_position,
 				target_position,
 				optimize)
-		
-		
+
+		# Keep every detected door crossing centered in the recorded route.
+		_door_crossing_replay_checks.clear()
+		path = _center_door_crossings(path)
+
 		if(record):		
 			
 			var vec = mesh_root.global_position
@@ -497,7 +547,15 @@ func set_target_position(target_position: Vector3, record: bool):
 				comparision_position.y = mesh_root.global_position.y
 				
 			#if(!is_zoomed_onto_object):
-			if(mesh_root.global_position.distance_squared_to(comparision_position)>2 && !is_zoomed_onto_object):
+			var depositing_item_in_car :bool = (
+				control.highlighted_object != null
+				and control.highlighted_object.object_type == 6
+				and control.selected_tool != null
+			)
+			if(
+				(mesh_root.global_position.distance_squared_to(comparision_position) > 2 or depositing_item_in_car)
+				and !is_zoomed_onto_object
+			):
 			
 				var first_vec = true
 				for v in path:
@@ -519,16 +577,19 @@ func set_target_position(target_position: Vector3, record: bool):
 							#
 							#break
 						
-						if((v-vec).length()< character_speed):
-							#vec +=((v-vec).normalized())*character_speed
+						var previous_vec :Vector3 = vec
+						var is_door_path_point := _is_door_path_point(v)
+						if((v-vec).length() < character_speed and !is_door_path_point):
+							# Keep the existing smoothing for normal navigation points.
 							if(i != path.size()-1):
 								vec = vec.move_toward(path[i+1], character_speed)
 							else:
 								vec = v
-							#vec.y = v.y
 							last_vec = true
-							
-					
+						elif((v-vec).length() < character_speed):
+							# Door entry, center and exit points must be recorded explicitly.
+							vec = v
+							last_vec = true
 						else:
 							vec = vec.move_toward(v, character_speed)
 					
@@ -541,11 +602,19 @@ func set_target_position(target_position: Vector3, record: bool):
 							
 						parts.append(vec)
 						parts.append("move")
-							
 						parts.append(true)
-						
 						replay.append(parts.duplicate())
 						ticks_at_position+= 1
+
+						var door_path := _get_door_crossing_replay_path(previous_vec, vec)
+						if not door_path.is_empty():
+							parts.clear()
+							parts.append(-1)
+							parts.append(door_path)
+							parts.append("doorcheck")
+							parts.append(false)
+							replay.append(parts.duplicate())
+							ticks_at_position+= 1
 						
 						
 				
@@ -592,27 +661,41 @@ func set_target_position(target_position: Vector3, record: bool):
 									#
 									#break
 								#
-			else:
-				parts.clear()
-				parts.append(ticks_at_position)		
-				parts.append(mesh_root.global_position)
-				parts.append("move")
-				parts.append(true)
-				replay.append(parts.duplicate())
-				ticks_at_position+= 1
-				
+			
 	
 			if(control.highlighted_object != null):
 				if(selected_interaction == 1):		
 					#if is car
 					if(control.highlighted_object.object_type == 6):
+						if control.selected_tool != null:
+							# Carrying an item changes the car interaction from entering
+							# the vehicle to placing that item in its cargo storage.
+							var drop_position :Vector3= (
+								path[path.size() - 1]
+								if not path.is_empty()
+								else mesh_root.global_position
+							)
+							for j in range(pickup_time):
+								parts.clear()
+								parts.append(-1)
+								parts.append(drop_position)
+								if j < pickup_time - 1:
+									parts.append("droplootstart")
+								else:
+									parts.append("droplootend")
+								parts.append(true)
+								parts.append(control.selected_tool.replay_id)
+								parts.append(str(control.highlighted_object.get_path()))
+								replay.append(parts.duplicate())
+								ticks_at_position += 1
+						else:
 							parts.clear()
 							parts.append(-1)
 							parts.append(control.highlighted_object.global_position)
 							parts.append("moveinsidecar")
 							parts.append(str(control.highlighted_object.get_path()))
 							replay.append(parts.duplicate())
-							ticks_at_position+= 1
+							ticks_at_position += 1
 							
 					
 					#if is loot or tool
@@ -691,8 +774,9 @@ func set_target_position(target_position: Vector3, record: bool):
 							#REMINDER the idea is to not save the window opening steps, instead let the burglar dynamicaly open window and wait if needed
 							parts.append("movethroughwindow")
 							parts.append(str(control.highlighted_object.get_path()))
-							parts.append(true)
+							parts.append(true) # Window reservation / availability.
 							parts.append(inside)
+							parts.append(true) # This point can be rewound until a wait skips it.
 							replay.append(parts.duplicate())
 							ticks_at_position+= 1
 							
@@ -736,6 +820,8 @@ func set_target_position(target_position: Vector3, record: bool):
 								#object is not occupied?
 								parts.append(true)
 								parts.append(control.selected_tool.replay_id)
+								parts.append(false) # This break tick has not applied damage yet.
+								parts.append(0) # Actual damage added by this tick, set during playback.
 								replay.append(parts.duplicate())
 								ticks_at_position+= 1
 									
@@ -814,6 +900,374 @@ func set_target_position(target_position: Vector3, record: bool):
 		if(show_path):
 			_nav_path_line.draw_path(path)
 
+func _center_door_crossings(
+	path: PackedVector3Array,
+	ignored_door: Node3D = null
+) -> PackedVector3Array:
+	if path.size() < 2:
+		return path
+
+	var centered_path := PackedVector3Array()
+	centered_path.append(path[0])
+	var navigation_map := get_world_3d().get_navigation_map()
+	var space_state := get_world_3d().direct_space_state
+
+	for segment_index in range(path.size() - 1):
+		var segment_end: Vector3 = path[segment_index + 1]
+		var cursor: Vector3 = path[segment_index]
+		var excluded_rids: Array[RID] = []
+
+		# Other burglars and the door we just exited must not hide another door.
+		for actor in get_tree().get_nodes_in_group("Actor"):
+			var actor_area := actor.get("burglar_area") as CollisionObject3D
+			if actor_area != null:
+				excluded_rids.append(actor_area.get_rid())
+		if is_instance_valid(ignored_door):
+			_exclude_collision_children(ignored_door, excluded_rids)
+
+		# A single straight navigation segment can pass through more than one door.
+		for crossing_attempt in range(8):
+			var remaining := segment_end - cursor
+			if remaining.length_squared() < 0.0001:
+				break
+
+			var crossing_hit: Dictionary = _find_door_hit_on_segment(
+				cursor,
+				segment_end,
+				excluded_rids,
+				space_state,
+				ignored_door
+			)
+			if crossing_hit.is_empty():
+				break
+
+			var door := crossing_hit["door"] as Node3D
+			if door == null:
+				break
+
+			var hit_fraction: float = float(crossing_hit["fraction"])
+
+			# Exclude every collider belonging to this door for the rest of this segment.
+			_exclude_collision_children(door, excluded_rids)
+
+			var interaction_point: Vector3 = door.get("interaction_point")
+			var door_forward := door.global_transform.basis * interaction_point
+			door_forward.y = 0.0
+			if door_forward.length_squared() < 0.0001:
+				door_forward = door.global_transform.basis.z
+				door_forward.y = 0.0
+			if door_forward.length_squared() < 0.0001:
+				cursor = cursor.move_toward(segment_end, hit_fraction * remaining.length() + 0.05)
+				continue
+
+			var door_normal := door_forward.normalized()
+			var start_side := (cursor - door.global_position).dot(door_normal)
+			var end_side := (segment_end - door.global_position).dot(door_normal)
+
+			# Only center routes that actually cross the door plane.
+			if start_side * end_side >= 0.0:
+				cursor = cursor.move_toward(segment_end, hit_fraction * remaining.length() + 0.05)
+				continue
+
+			var denominator := remaining.dot(door_normal)
+			if absf(denominator) < 0.0001:
+				cursor = cursor.move_toward(segment_end, hit_fraction * remaining.length() + 0.05)
+				continue
+
+			var crossing_fraction := clampf(
+				(door.global_position - cursor).dot(door_normal) / denominator,
+				0.0,
+				1.0
+			)
+			var crossing_center := door.global_position
+			crossing_center.y = lerpf(cursor.y, segment_end.y, crossing_fraction)
+
+			# Use the horizontal interaction-point direction as the exact offset.
+			var interaction_offset: Vector3 = door.global_transform.basis * interaction_point
+			interaction_offset.y = 0.0
+			if interaction_offset.length_squared() < 0.0001:
+				interaction_offset = door.global_transform.basis.z
+				interaction_offset.y = 0.0
+			if interaction_offset.length_squared() < 0.0001:
+				cursor = cursor.move_toward(segment_end, hit_fraction * remaining.length() + 0.05)
+				continue
+			interaction_offset = interaction_offset.normalized()
+
+			# Remove the last two ordinary navigation points before approaching
+			# the door. They can otherwise make the burglar walk away and turn
+			# back toward the entry point. Keep previous door-crossing points.
+			var removed_navigation_points: int = 0
+			while centered_path.size() > 1 and removed_navigation_points < 2:
+				var previous_point: Vector3 = centered_path[centered_path.size() - 1]
+				if _is_door_path_point(previous_point):
+					break
+				centered_path.remove_at(centered_path.size() - 1)
+				removed_navigation_points += 1
+
+			var entry_position: Vector3
+			var exit_position: Vector3
+			if start_side >= 0.0:
+				entry_position = crossing_center + interaction_offset
+				exit_position = crossing_center - interaction_offset
+			else:
+				entry_position = crossing_center - interaction_offset
+				exit_position = crossing_center + interaction_offset
+
+			if centered_path[centered_path.size() - 1].distance_squared_to(entry_position) > 0.0001:
+				centered_path.append(entry_position)
+			if centered_path[centered_path.size() - 1].distance_squared_to(crossing_center) > 0.0001:
+				centered_path.append(crossing_center)
+			if centered_path[centered_path.size() - 1].distance_squared_to(exit_position) > 0.0001:
+				centered_path.append(exit_position)
+
+			_door_crossing_replay_checks.append({
+				"entry_position": entry_position,
+				"crossing_center": crossing_center,
+				"exit_position": exit_position,
+				"door_path": str(door.get_path()),
+				"used": false
+			})
+
+			# Rebuild the remaining route from beyond the exit point.
+			# The old navigation route may bend back toward the door.
+			var exit_direction := (exit_position - crossing_center).normalized()
+			var new_start := exit_position + exit_direction * 0.05
+			var destination: Vector3 = path[path.size() - 1]
+			var remaining_path: PackedVector3Array = NavigationServer3D.map_get_path(
+				navigation_map,
+				new_start,
+				destination,
+				true
+			)
+
+			if not remaining_path.is_empty():
+				var rebuilt_path := _center_door_crossings(remaining_path, door)
+				for point_index in range(1, rebuilt_path.size()):
+					var rebuilt_point: Vector3 = rebuilt_path[point_index]
+					if centered_path[centered_path.size() - 1].distance_squared_to(rebuilt_point) > 0.0001:
+						centered_path.append(rebuilt_point)
+				if rebuilt_path.size() == 1:
+					var only_point: Vector3 = rebuilt_path[0]
+					if centered_path[centered_path.size() - 1].distance_squared_to(only_point) > 0.0001:
+						centered_path.append(only_point)
+				return centered_path
+
+			# If navigation cannot produce a new route, keep the known valid remainder.
+			cursor = cursor.move_toward(segment_end, hit_fraction * remaining.length() + 0.05)
+
+		if centered_path[centered_path.size() - 1].distance_squared_to(segment_end) > 0.0001:
+			centered_path.append(segment_end)
+
+	return centered_path
+
+
+func _find_door_hit_on_segment(
+	start_position: Vector3,
+	end_position: Vector3,
+	excluded_rids: Array[RID],
+	space_state: PhysicsDirectSpaceState3D,
+	ignored_door: Node3D = null
+) -> Dictionary:
+	var segment := end_position - start_position
+	var segment_length_squared := segment.length_squared()
+	if segment_length_squared < 0.0001:
+		return {}
+
+	# Check door planes against their visual bounds first. Some original doors
+	# have collision shapes that are much narrower than the visible doorway.
+	var best_geometric_result: Dictionary = {}
+	var best_geometric_fraction: float = 2.0
+	for interactable in get_tree().get_nodes_in_group("Interactable"):
+		var door := interactable as Node3D
+		if door == null or door == ignored_door:
+			continue
+
+		var object_type_value: Variant = door.get("object_type")
+		if object_type_value == null or int(object_type_value) != 0:
+			continue
+
+		var interaction_value: Variant = door.get("interaction_point")
+		if not (interaction_value is Vector3):
+			continue
+
+		var interaction_point: Vector3 = interaction_value
+		var door_normal := door.global_transform.basis * interaction_point
+		door_normal.y = 0.0
+		if door_normal.length_squared() < 0.0001:
+			door_normal = door.global_transform.basis.z
+			door_normal.y = 0.0
+		if door_normal.length_squared() < 0.0001:
+			continue
+		door_normal = door_normal.normalized()
+
+		var start_side := (start_position - door.global_position).dot(door_normal)
+		var end_side := (end_position - door.global_position).dot(door_normal)
+		if start_side * end_side >= 0.0:
+			continue
+
+		var denominator := segment.dot(door_normal)
+		if absf(denominator) < 0.0001:
+			continue
+
+		var crossing_fraction := clampf(
+			(door.global_position - start_position).dot(door_normal) / denominator,
+			0.0,
+			1.0
+		)
+		if crossing_fraction >= best_geometric_fraction:
+			continue
+
+		var crossing_position := start_position + segment * crossing_fraction
+		var bounds_found: bool = false
+		var door_bounds: AABB
+		var pending_nodes: Array[Node] = [door]
+
+		while not pending_nodes.is_empty():
+			var current_node: Node = pending_nodes.pop_back()
+			if current_node is MeshInstance3D:
+				var mesh_instance := current_node as MeshInstance3D
+				if mesh_instance.mesh != null:
+					var mesh_bounds: AABB = mesh_instance.global_transform * mesh_instance.get_aabb()
+					if bounds_found:
+						door_bounds = door_bounds.merge(mesh_bounds)
+					else:
+						door_bounds = mesh_bounds
+						bounds_found = true
+
+			for child in current_node.get_children():
+				pending_nodes.append(child)
+
+		if bounds_found:
+			var expanded_bounds: AABB = door_bounds.grow(0.15)
+			if not expanded_bounds.has_point(crossing_position):
+				continue
+		else:
+			var lateral_offset := crossing_position - door.global_position
+			lateral_offset -= door_normal * lateral_offset.dot(door_normal)
+			if lateral_offset.length() > 0.9 or absf(lateral_offset.y) > 1.5:
+				continue
+
+		best_geometric_fraction = crossing_fraction
+		best_geometric_result = {
+			"door": door,
+			"fraction": crossing_fraction
+		}
+
+	if not best_geometric_result.is_empty():
+		return best_geometric_result
+
+	var horizontal_direction := Vector3(segment.x, 0.0, segment.z)
+	var side_direction := Vector3.ZERO
+	if horizontal_direction.length_squared() > 0.0001:
+		horizontal_direction = horizontal_direction.normalized()
+		side_direction = Vector3(-horizontal_direction.z, 0.0, horizontal_direction.x)
+
+	# Sweep a fine ray fan across the burglar's width and height.
+	# Original Clou door colliders can be unusually narrow and low.
+	var lateral_offsets: Array[float] = [0.0, 0.075, -0.075, 0.15, -0.15, 0.225, -0.225]
+	var height_offsets: Array[float] = [0.0, 0.025, -0.025, 0.05, -0.05, 0.1, -0.1, 0.2, 0.35]
+	var best_result: Dictionary = {}
+	var best_fraction: float = 2.0
+
+	for height_offset in height_offsets:
+		for lateral_offset in lateral_offsets:
+			var ray_offset := side_direction * lateral_offset + Vector3.UP * height_offset
+			var ray_excluded: Array[RID] = excluded_rids.duplicate()
+
+			# Ignore unrelated layer-2 colliders instead of letting the first
+			# object on the ray prevent a door behind it from being detected.
+			for ignored_hit in range(16):
+				var query := PhysicsRayQueryParameters3D.create(
+					start_position + ray_offset,
+					end_position + ray_offset
+				)
+				query.collide_with_areas = true
+				query.collision_mask = 2
+				query.hit_from_inside = true
+				query.exclude = ray_excluded
+
+				var hit: Dictionary = space_state.intersect_ray(query)
+				if hit.is_empty():
+					break
+
+				var door := _find_door_from_collider(hit["collider"]) as Node3D
+				if door != null:
+					var centerline_hit: Vector3 = hit["position"] - ray_offset
+					var hit_fraction := clampf(
+						(centerline_hit - start_position).dot(segment) / segment_length_squared,
+						0.0,
+						1.0
+					)
+					if hit_fraction < best_fraction:
+						best_fraction = hit_fraction
+						best_result = {
+							"door": door,
+							"fraction": hit_fraction
+						}
+					break
+
+				var collider := hit["collider"] as CollisionObject3D
+				if collider == null:
+					break
+
+				var collider_rid := collider.get_rid()
+				if ray_excluded.has(collider_rid):
+					break
+				ray_excluded.append(collider_rid)
+
+	return best_result
+
+
+func _is_door_path_point(position: Vector3) -> bool:
+	for crossing in _door_crossing_replay_checks:
+		if position.distance_squared_to(crossing["entry_position"]) < 0.0001:
+			return true
+		if position.distance_squared_to(crossing["crossing_center"]) < 0.0001:
+			return true
+		if position.distance_squared_to(crossing["exit_position"]) < 0.0001:
+			return true
+
+	return false
+
+
+func _get_door_crossing_replay_path(_from_position: Vector3, to_position: Vector3) -> String:
+	for crossing in _door_crossing_replay_checks:
+		if crossing["used"]:
+			continue
+
+		var entry_position: Vector3 = crossing["entry_position"]
+		if to_position.distance_squared_to(entry_position) > 0.0001:
+			continue
+
+		crossing["used"] = true
+		return str(crossing["door_path"])
+
+	return ""
+
+
+func _find_door_from_collider(collider: Object):
+	var current := collider as Node
+	while current != null:
+		if current is Node3D and current.is_in_group("Interactable"):
+			var object_type: Variant = current.get("object_type")
+			if object_type != null and int(object_type) == 0:
+				return current as Node3D
+		current = current.get_parent()
+	return null
+
+
+func _exclude_collision_children(root: Node, excluded_rids: Array[RID]) -> void:
+	var pending: Array[Node] = [root]
+	while not pending.is_empty():
+		var current: Node = pending.pop_back()
+		if current is CollisionObject3D:
+			var collider_rid := (current as CollisionObject3D).get_rid()
+			if not excluded_rids.has(collider_rid):
+				excluded_rids.append(collider_rid)
+		for child in current.get_children():
+			pending.append(child)
+
+
 static func string_to_vector3(string := "") -> Vector3:
 	if string:
 		var new_string: String = string
@@ -830,9 +1284,27 @@ func load_replay():
 	if(control.play || Global.load_replay ||  (is_guard)):
 		var f:FileAccess
 		if(!is_guard):
-			f = FileAccess.open("user://replay" + control.burglary_target_name + filepath_addon+".txt", FileAccess.READ)
+			f = FileAccess.open(
+				PlanStorageScript.get_replay_file_path(
+					Global.current_plan_id,
+					str(control.burglary_target_name),
+					String(filepath_addon),
+					false,
+					false
+				),
+				FileAccess.READ
+			)
 		else:
-			f = FileAccess.open("res://guard_replays/replay" + control.burglary_target_name + filepath_addon+ ".txt", FileAccess.READ)
+			f = FileAccess.open(
+				PlanStorageScript.get_replay_file_path(
+					Global.current_plan_id,
+					str(control.burglary_target_name),
+					String(filepath_addon),
+					false,
+					true
+				),
+				FileAccess.READ
+			)
 		if(f != null):
 			while !f.eof_reached():
 				var line = f.get_line()
@@ -864,6 +1336,11 @@ func load_replay():
 						temp.append(false)
 					else:
 						temp.append(int(parts[3]))
+				if(parts[2] == "doorcheck"):
+					if temp.size() < 4:
+						temp.append(false)
+					else:
+						temp[3] = false
 				if(parts.size() >= 5):
 					if(parts[4] == "true"):
 						temp.append(true)
@@ -871,13 +1348,36 @@ func load_replay():
 						temp.append(false)
 					else:
 						temp.append(parts[4])
-				if(parts.size() == 6):						
+				if(parts.size() >= 6):
 					if(parts[5] == "true"):
 						temp.append(true)
 					elif(parts[5] == "false"):
 						temp.append(false)
 					else:
 						temp.append(parts[5])
+				if(parts.size() >= 7):
+					if(parts[6] == "true"):
+						temp.append(true)
+					elif(parts[6] == "false"):
+						temp.append(false)
+					else:
+						temp.append(false)
+				elif(parts[2] == "movethroughwindow"):
+					# Older replay files have no traversal-history field.
+					temp.append(true)
+				elif(
+					parts[2] == "move"
+					and parts.size() >= 6
+					and parts[4] == "doorcheck"
+				):
+					# Older door-check entries have no execution-history field.
+					temp.append(true)
+				elif parts[2] == "break":
+					# Older break entries have no applied-damage field.
+					temp.append(false)
+				if parts[2] == "break":
+					# The exact damage amount is calculated when this tick is played.
+					temp.append(int(parts[7]) if parts.size() >= 8 else 0)
 				replay.append(temp.duplicate())
 			f.close()
 		
@@ -892,14 +1392,32 @@ func load_replay():
 		
 		last_ticks = max_ticks			
 		
-		#REMINDME I added a return here, because waiting positions were causing issues and I don't even know why I was saving them			
+		# waiting_positions are generated dynamically during replay and are not part of the saved replay state.
 		return
-		
+
 		var g:FileAccess
 		if(!is_guard):
-			g = FileAccess.open("user://waiting_positions" + control.burglary_target_name + filepath_addon+".txt", FileAccess.READ)
+			g = FileAccess.open(
+				PlanStorageScript.get_replay_file_path(
+					Global.current_plan_id,
+					str(control.burglary_target_name),
+					String(filepath_addon),
+					true,
+					false
+				),
+				FileAccess.READ
+			)
 		else:
-			g = FileAccess.open("res://guard_replays/waiting_positions" + control.burglary_target_name + filepath_addon+".txt", FileAccess.READ)
+			g = FileAccess.open(
+				PlanStorageScript.get_replay_file_path(
+					Global.current_plan_id,
+					str(control.burglary_target_name),
+					String(filepath_addon),
+					true,
+					true
+				),
+				FileAccess.READ
+			)
 		if(g != null):
 			while !g.eof_reached():
 				var line = g.get_line()
@@ -921,20 +1439,36 @@ func load_replay():
 
 		
 
-func calculate_breaking_time()->float:
-	
-	#type 3 is "none"
-	if(control.selected_tool != null && control.highlighted_object.lock_type != 3):
-		if(control.selected_tool.item_type == 0):
-			var time = 0.0
-			if(control.selected_tool.tool_efficencies[control.highlighted_object.lock_type] && control.selected_tool.material_efficencies[control.highlighted_object.object_material]):
-				time = floor(float(control.object_durability)/ (float(control.selected_tool.tool_efficencies[control.highlighted_object.lock_type])+float(control.selected_tool.material_efficencies[control.highlighted_object.object_material])+float(skills[control.highlighted_object.lock_type])))
-			else:
-				time = 30.0
-			return time
-			#(300 - control.highlighted_object.damage - control.selected_tool.tool_efficencies[control.highlighted_object.lock_type])
+func calculate_breaking_time() -> float:
+	if control.selected_tool == null or control.highlighted_object == null:
+		return 0.0
 
-	return 0
+	var lock_index: int = int(control.highlighted_object.lock_type)
+	if lock_index == 3 or control.selected_tool.item_type != 0:
+		return 0.0
+
+	var material_index: int = int(control.highlighted_object.object_material)
+	var tool_efficiencies: Array = control.selected_tool.tool_efficencies
+	var material_efficiencies: Array = control.selected_tool.material_efficencies
+
+	if (
+		lock_index < 0
+		or lock_index >= tool_efficiencies.size()
+		or lock_index >= skills.size()
+		or material_index < 0
+		or material_index >= material_efficiencies.size()
+	):
+		return 30.0
+
+	var tool_efficiency := float(tool_efficiencies[lock_index])
+	var material_efficiency := float(material_efficiencies[material_index])
+	if tool_efficiency == 0.0 or material_efficiency == 0.0:
+		return 30.0
+
+	return floor(
+		float(control.object_durability)
+		/ (tool_efficiency + material_efficiency + float(skills[lock_index]))
+	)
 			
 
 func show_text_bubble(text:String):
@@ -984,11 +1518,30 @@ func add_wait_ticks(ticks_at_position):
 func save_replay():
 	
 	if(!Global.execute_plan && (!is_guard)):
+		PlanStorageScript.ensure_replay_directory(Global.current_plan_id)
 		var f:FileAccess
 		if(!is_guard):
-			f = FileAccess.open("user://replay" + control.burglary_target_name + filepath_addon+".txt", FileAccess.WRITE)
+			f = FileAccess.open(
+				PlanStorageScript.get_replay_file_path(
+					Global.current_plan_id,
+					str(control.burglary_target_name),
+					String(filepath_addon),
+					false,
+					false
+				),
+				FileAccess.WRITE
+			)
 		else:
-			f = FileAccess.open("res://guard_replays/replay" + control.burglary_target_name + filepath_addon + ".txt", FileAccess.WRITE)
+			f = FileAccess.open(
+				PlanStorageScript.get_replay_file_path(
+					Global.current_plan_id,
+					str(control.burglary_target_name),
+					String(filepath_addon),
+					false,
+					true
+				),
+				FileAccess.WRITE
+			)
 		
 		#for e in replay:
 		#	f.store_line("%d %s" % [e.tick, e.action])
@@ -1001,7 +1554,14 @@ func save_replay():
 				#for j in range(i, replay.size()):
 					#replay.pop_back()
 			
-			if(l.size() == 6):
+			if(l.size() == 8):
+				var seventh_value: String = "false" if l[2] == "break" else str(l[6])
+				var eighth_value: String = "0" if l[2] == "break" else str(l[7])
+				f.store_line(str(l[0]) + "|" + str(l[1])+"|" + str(l[2])+"|" + str(l[3])+"|" + str(l[4]) + "|" + str(l[5]) + "|" + seventh_value + "|" + eighth_value)
+			elif(l.size() == 7):
+				var seventh_value: String = "false" if l[2] == "break" else str(l[6])
+				f.store_line(str(l[0]) + "|" + str(l[1])+"|" + str(l[2])+"|" + str(l[3])+"|" + str(l[4]) + "|" + str(l[5]) + "|" + seventh_value)
+			elif(l.size() == 6):
 				f.store_line(str(l[0]) + "|" + str(l[1])+"|" + str(l[2])+"|" + str(l[3])+"|" + str(l[4]) + "|" + str(l[5]))	
 			elif(l.size() == 5):
 				f.store_line(str(l[0]) + "|" + str(l[1])+"|" + str(l[2])+"|" + str(l[3])+"|" + str(l[4]))
@@ -1019,49 +1579,200 @@ func save_replay():
 		f.close()
 		var g:FileAccess
 		if(!is_guard):
-			g = FileAccess.open("user://waiting_positions" + control.burglary_target_name + filepath_addon+".txt", FileAccess.WRITE)
+			g = FileAccess.open(
+				PlanStorageScript.get_replay_file_path(
+					Global.current_plan_id,
+					str(control.burglary_target_name),
+					String(filepath_addon),
+					true,
+					false
+				),
+				FileAccess.WRITE
+			)
 		else:
-			g = FileAccess.open("res://guard_replays/waiting_positions" + control.burglary_target_name + filepath_addon+".txt", FileAccess.WRITE)
+			g = FileAccess.open(
+				PlanStorageScript.get_replay_file_path(
+					Global.current_plan_id,
+					str(control.burglary_target_name),
+					String(filepath_addon),
+					true,
+					true
+				),
+				FileAccess.WRITE
+			)
 		for l in waiting_positions:
 			g.store_line(str(l[0]) + "|" + str(l[1])+"|" + str(l[2]))
 		g.close()
 			
 	#if(int(filepath_addon) == control.number_of_burglars):
 
-func play_animation(name:String, backwards:bool, save_anim_direction:bool):
+func _play_random_idle_animation(backwards: bool) -> void:
+	# Independent random selection: the same idle may be chosen again.
+	var next_idle := "idle%d" % idle_anim_rng.randi_range(1, number_of_idle_animations)
+	play_animation(next_idle, backwards, true)
+
+	# play_animation() only seeks when the clip changes. Always reset the
+	# position here as the random choice may be the same clip as before.
+	var next_clip: Dictionary = ANIMATIONS[next_idle]
+	var start_frame := float(next_clip.end if backwards else next_clip.start)
+	anim_player.seek(start_frame / control.FPS, true)
+
+
+func _clear_pending_animation_transition() -> void:
+	is_exiting_animation_loop = false
+	pending_animation_request = ""
+	pending_animation_clip = ""
+	pending_animation_save_direction = true
+	animation_exit_direction = 0
+
+
+func _get_remaining_replay_action_steps(action_name: String, backwards: bool) -> int:
+	if replay.is_empty() or id < 0 or id >= replay.size():
+		return 0
+
+	var replay_step_direction: int = -1 if backwards else 1
+	var replay_index: int = id
+	var remaining_steps: int = 0
+
+	while replay_index >= 0 and replay_index < replay.size():
+		if replay[replay_index].size() < 3:
+			break
+		if str(replay[replay_index][2]) != action_name:
+			break
+
+		remaining_steps += 1
+		replay_index += replay_step_direction
+
+	return remaining_steps
+
+
+func _prepare_animation_loop_exit(backwards: bool) -> void:
+	if current_animation_clip == "" or is_exiting_animation_loop:
+		return
+
+	var clip: Dictionary = ANIMATIONS.get(current_animation_clip, {})
+	if clip.is_empty() or not bool(clip.get("loop", false)):
+		return
+	if current_animation_clip.begins_with("idle"):
+		return
+
+	var clip_start: float = float(clip.get("start", 0.0))
+	var clip_end: float = float(clip.get("end", 0.0))
+	var loop_start: float = float(clip.get("loop_start", clip_start))
+	var loop_end: float = float(clip.get("loop_end", clip_end))
+
+	var exit_section_frames: float = loop_start - clip_start if backwards else clip_end - loop_end
+	if exit_section_frames <= 0.0:
+		return
+
+	# "breakhigh" is selected visually, but its replay records are named "break".
+	var replay_action_name: String = current_animation_clip
+	if current_animation_clip == "breakhigh":
+		replay_action_name = "break"
+
+	var remaining_action_steps: int = _get_remaining_replay_action_steps(replay_action_name, backwards)
+	if remaining_action_steps <= 0:
+		return
+
+	# Replay actions advance by one fixed logical tick. Animation clip frames
+	# are authored at FPS, so convert the intro/outro duration into replay ticks.
+	var replay_tick_duration: float = 1.0 / maxf(float(control.engine_speed), 1.0)
+	var exit_section_duration: float = exit_section_frames / control.FPS
+	var required_replay_steps: int = ceili(exit_section_duration / replay_tick_duration)
+
+	if remaining_action_steps <= required_replay_steps:
+		is_exiting_animation_loop = true
+		animation_exit_direction = -1 if backwards else 1
+		var exit_frame: float = loop_start if backwards else loop_end
+		anim_player.seek(exit_frame / control.FPS, true)
+
+
+func _start_animation_clip(name: String, clip: Dictionary, backwards: bool, save_anim_direction: bool) -> void:
+	previous_animation_clip = current_animation_clip
+	current_animation_clip = name
+	current_animation_clip_length = float(clip.end) * control.FPS
 	
-	if(name.left(4) == "idle" && previous_animation_clip.left(4) != "idle"):
-		if(idle_anim == "" || idle_anim == null):
+	if not backwards:
+		anim_player.play(animation_name)
+		if previous_animation_clip != current_animation_clip:
+			anim_player.seek(float(clip.start) / control.FPS, true)
+		if save_anim_direction:
+			previous_animation_dir = 1.0
+	else:
+		anim_player.play_backwards(animation_name)
+		if previous_animation_clip != current_animation_clip:
+			anim_player.seek(float(clip.end) / control.FPS, true)
+		if save_anim_direction:
+			previous_animation_dir = -1.0
+
+
+func play_animation(name:String, backwards:bool, save_anim_direction:bool):
+	var requested_animation_name: String = name
+	var playback_direction: int = -1 if backwards else 1
+	if is_exiting_animation_loop and animation_exit_direction != playback_direction:
+		_clear_pending_animation_transition()
+
+	# Keep the already chosen idle variation while its previous animation exits.
+	if is_exiting_animation_loop and requested_animation_name == pending_animation_request:
+		name = pending_animation_clip
+	elif name.left(4) == "idle" and not current_animation_clip.begins_with("idle"):
+		if idle_anim == "" || idle_anim == null:
 			var random_number = idle_anim_rng.randi_range(1,number_of_idle_animations)
 			name = "idle" + str(random_number)
 		else:
 			name = "idle" + idle_anim
 	
-	var clip = ANIMATIONS.get(name)
-	
-	if(name == "break"):
-		if(object_that_is_being_interacted_with and object_that_is_being_interacted_with.global_position.y - global_position.y > 2.0):
+	if name == "break":
+		if object_that_is_being_interacted_with and object_that_is_being_interacted_with.global_position.y - global_position.y > 2.0:
 			name += "high"
 	
-	if clip == null:
-		if(!current_animation_clip):
+	var clip: Dictionary = ANIMATIONS.get(name, {})
+	if clip.is_empty():
+		if current_animation_clip == "":
 			return
-		clip = ANIMATIONS.get(current_animation_clip)
 		name = current_animation_clip
+		clip = ANIMATIONS[current_animation_clip]
 	
-	previous_animation_clip = current_animation_clip	
-	current_animation_clip = name
-	current_animation_clip_length = ANIMATIONS[current_animation_clip].end * control.FPS
+	_prepare_animation_loop_exit(backwards)
+
+	if name == current_animation_clip:
+		if not is_exiting_animation_loop:
+			_clear_pending_animation_transition()
+		if not backwards:
+			anim_player.play(animation_name)
+			if save_anim_direction:
+				previous_animation_dir = 1.0
+		else:
+			anim_player.play_backwards(animation_name)
+			if save_anim_direction:
+				previous_animation_dir = -1.0
+		return
 	
-	if(!backwards):
-		anim_player.play(animation_name)
-		if(previous_animation_clip != current_animation_clip):
-			anim_player.seek(clip.start / control.FPS, true)
-		if(save_anim_direction):	
-			previous_animation_dir = 1
-	else:
-		anim_player.play_backwards(animation_name)
-		if(previous_animation_clip != current_animation_clip):
-			anim_player.seek(clip.end / control.FPS, true)
-		if(save_anim_direction):
-			previous_animation_dir = -1
+	# Looping clips with a separate intro or outro must reach the outer clip
+	# boundary before the next requested animation can start.
+	if current_animation_clip != "":
+		var current_clip: Dictionary = ANIMATIONS.get(current_animation_clip, {})
+		var current_clip_start: float = float(current_clip.get("start", 0.0))
+		var current_clip_end: float = float(current_clip.get("end", 0.0))
+		var current_loop_start: float = float(current_clip.get("loop_start", current_clip_start))
+		var current_loop_end: float = float(current_clip.get("loop_end", current_clip_end))
+		var has_intro_or_outro: bool = (
+			bool(current_clip.get("loop", false))
+			and not current_animation_clip.begins_with("idle")
+			and (
+				current_loop_start > current_clip_start
+				or current_loop_end < current_clip_end
+			)
+		)
+		if has_intro_or_outro and is_exiting_animation_loop:
+			pending_animation_request = requested_animation_name
+			pending_animation_clip = name
+			pending_animation_save_direction = save_anim_direction
+			# Keep the current frame and let the already scheduled outro/intro finish.
+			anim_player.play(animation_name, -1.0, -1.0 if backwards else 1.0, false)
+			if save_anim_direction:
+				previous_animation_dir = -1.0 if backwards else 1.0
+			return
+	
+	_clear_pending_animation_transition()
+	_start_animation_clip(name, clip, backwards, save_anim_direction)

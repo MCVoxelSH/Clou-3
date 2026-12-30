@@ -40,7 +40,7 @@ script = ExtResource("2_xl00a")
 is_breakable = true
 lock_type = 2
 object_type = 8
-object_material = 1
+object_material = 3
 
 [node name="CollisionShape3D" parent="Area3D" parent_id_path=PackedInt32Array(698272675) index="0" unique_id=949089932]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0059723407, -0.022406962, 0.016195774)

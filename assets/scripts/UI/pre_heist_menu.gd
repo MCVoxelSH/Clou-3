@@ -3,9 +3,12 @@ extends Control
 
 const MISSION_SCENE := "res://assets/Scenes/Missions/Test Scene.tscn"
 const PRE_HEIST_MUSIC_PATH := "res://assets/Clou original files/Audio/Music/Track11.ogg"
+const CUSTOM_MISSION_DIRECTORY := "user://custom_missions"
 const LEADER_RESOURCE := "res://data/characters/Hero_2777.tres"
 const BagScript = preload("res://assets/scripts/bag.gd")
 const HoverTooltip = preload("res://assets/scripts/UI/hover_tooltip.gd")
+const PlanStorageScript = preload("res://assets/scripts/plan_storage.gd")
+const PlanLoadDialogScript = preload("res://assets/scripts/UI/plan_load_dialog.gd")
 
 const CREW_SIZE := 4
 const MAX_TOOLS_PER_PERSON := 3
@@ -26,62 +29,35 @@ const ANIMATION_FPS := 24.0
 const MOVE_START_FRAME := 6.0
 const MOVE_LOOP_START_FRAME := 4.0
 const MOVE_END_FRAME := 19.0
-const PREVIEW_ANIMATION_SPEED := 0.8
+const PREVIEW_ANIMATION_SPEED := 1.0
 
-const TARGETS := [
+var TARGETS: Array[Dictionary] = [
 	{
 		"name": "The Last Show",
 		"subtitle": "Amusement Park",
 		"path": "NavigationRegion3D/TheLastShow",
+		"scene_path": "res://assets/Scenes/Missions/TheLastShow.tscn",
 		"description": "The amusement park was once the loudest place in the district. These days the curfew empties the streets long before the lights go out, and the owner, Silas Merriweather, is preparing to sell the grounds. He claims the park has nothing left to offer, yet the carousel still turns after closing and a few workers are paid to keep visitors away. A former mechanic says the last season's takings were never deposited; the money is supposedly hidden somewhere among the attractions, together with the owner's private accounts. This may be the final night the gates remain unattended — but the park is not quite as deserted as it looks."
 	},
 	{
 		"name": "Clothing Store",
 		"subtitle": "Tailored Goods & Private Orders",
 		"path": "NavigationRegion3D/ClothingStore",
+		"scene_path": "res://assets/Scenes/Missions/Clothing Store.tscn",
 		"description": "The boutique on Mercer Street caters to the city's wealthiest residents. Since the night curfew was introduced, its owner, Evelyn Threadwell, has kept the doors shut after dusk — but the shop's back rooms are still busy. A private collection of imported evening clothes has just arrived, and several regular customers have paid in cash to keep their purchases out of the public eye. The delivery was recorded in a ledger that is said to be more valuable than the garments themselves: it lists names, sums, and a few orders that were never meant to be written down. Getting inside should be straightforward; leaving without attracting attention is another matter."
 	},
 	{
 		"name": "Harbor Warehouse",
 		"subtitle": "The Docks",
 		"path": "NavigationRegion3D/Clou2CustomMission",
+		"scene_path": "res://assets/Scenes/Missions/Docks.tscn",
 		"description": "The harbor is the city's lifeline, and the curfew has done little to quiet it. Ships still arrive from distant ports, while tired sailors trade rumours in the old waterfront bar. Daisy has heard that the prisms she is looking for were unloaded here, but the official cargo lists show no such shipment. One warehouse has been taking deliveries after midnight under the name of a transport company that rarely appears in public records. The foreman insists every crate is accounted for. Someone is lying — and the missing cargo may be worth far more than the ordinary stock surrounding it. The night crew knows the building well, so don't mistake the empty loading bays for an easy entrance."
 	}
 ]
 
 
-const TOOLS := [
-	{
-		"id": "Crowbar",
-		"name": "Brecheisen",
-		"scene": "res://assets/Scenes/Items/Tools/Inventory Item/Crowbar.tscn"
-	},
-	{
-		"id": "SolderingIron",
-		"name": "Lötkolben",
-		"scene": "res://assets/Scenes/Items/Tools/Inventory Item/soldering_iron.tscn"
-	},
-	{
-		"id": "Axe",
-		"name": "Axt",
-		"scene": "res://assets/Scenes/Items/Tools/Inventory Item/Axe.tscn"
-	},
-	{
-		"id": "Drill",
-		"name": "Bohrmaschine",
-		"scene": "res://assets/Scenes/Items/Tools/Inventory Item/drill.tscn"
-	},
-	{
-		"id": "Lockpick",
-		"name": "Dietrich",
-		"scene": "res://assets/Scenes/Items/Tools/Inventory Item/lockpick.tscn"
-	},
-	{
-		"id": "HandDrill",
-		"name": "Handbohrer",
-		"scene": "res://assets/Scenes/Items/Tools/Inventory Item/hand_drill.tscn"
-	}
-]
+const ToolDataScript = preload("res://assets/scripts/tool_data.gd")
+var TOOLS: Array[Dictionary] = []
 
 const BG := Color(0.018, 0.025, 0.027, 1.0)
 const PANEL := Color(0.035, 0.043, 0.037, 0.98)
@@ -121,6 +97,7 @@ var _selected_target := 0
 var _selected_vehicle_index := 0
 
 var _available_vehicles: Array[VehicleData] = []
+var _tool_weight_cache: Dictionary = {}
 var _animated_previews: Array[Dictionary] = []
 var _rotating_preview_models: Array[WeakRef] = []
 var _preview_rotation := 0.0
@@ -161,6 +138,8 @@ var _target_button: Button
 var _vehicle_panel: PanelContainer
 var _vehicle_preview_holder: Control
 var _vehicle_info_label: Label
+var _vehicle_load_label: Label
+var _vehicle_load_bar: ProgressBar
 var _inventory_panel: PanelContainer
 var _inventory_panel_parent: Node
 var _inventory_panel_index := -1
@@ -179,17 +158,94 @@ var _selection_overlay: ColorRect
 var _selection_panel: PanelContainer
 var _tooltip: CanvasLayer
 var _pre_heist_music_player: AudioStreamPlayer
+var _music_mute_button: Button
 var _vehicle_preview_data: VehicleData
 var _hovered_inventory_preview: Node3D
 var _inventory_header: Label
 var _status: Label
 var _start_button: Button
+var _casing_button: Button
+var _target_loot_cache: Dictionary = {}
 
 var _modal_overlay: ColorRect
 var _modal_body: VBoxContainer
 var _modal_footer: HBoxContainer
 
+func _load_custom_missions() -> void:
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(CUSTOM_MISSION_DIRECTORY))
+	var directory := DirAccess.open(CUSTOM_MISSION_DIRECTORY)
+	if directory == null:
+		return
+
+	var custom_targets: Array[Dictionary] = []
+	directory.list_dir_begin()
+	var file_name := directory.get_next()
+	while not file_name.is_empty():
+		if not directory.current_is_dir() and file_name.to_lower().ends_with(".tscn"):
+			var scene_path := CUSTOM_MISSION_DIRECTORY.path_join(file_name)
+			var packed := load(scene_path) as PackedScene
+			if packed != null:
+				var level_root := packed.instantiate() as Node3D
+				if level_root != null:
+					var title_value: Variant = level_root.get("mission_display_name")
+					var description_value: Variant = level_root.get("mission_description")
+					if title_value != null:
+						var display_name := String(title_value).strip_edges()
+						if display_name.is_empty():
+							display_name = level_root.name
+
+						var node_name := level_root.name
+						var unique_node_name := node_name
+						var suffix := 2
+						while _custom_target_path_exists("NavigationRegion3D/" + unique_node_name, custom_targets):
+							unique_node_name = "%s_Custom%d" % [node_name, suffix]
+							suffix += 1
+
+						custom_targets.append({
+							"name": display_name,
+							"subtitle": "PLAYER-CREATED HEIST",
+							"path": "NavigationRegion3D/" + unique_node_name,
+							"scene_path": scene_path,
+							"description": String(description_value) if description_value != null else "",
+							"custom_scene_path": scene_path,
+							"custom_node_name": unique_node_name
+						})
+					level_root.free()
+
+		file_name = directory.get_next()
+	directory.list_dir_end()
+
+	custom_targets.sort_custom(
+		func(a: Dictionary, b: Dictionary) -> bool:
+			return String(a.get("name", "")).nocasecmp_to(String(b.get("name", ""))) < 0
+	)
+	TARGETS.append_array(custom_targets)
+
+
+func _custom_target_path_exists(path: String, extra_targets: Array[Dictionary]) -> bool:
+	for target in TARGETS:
+		if String(target.get("path", "")) == path:
+			return true
+	for target in extra_targets:
+		if String(target.get("path", "")) == path:
+			return true
+	return false
+
+
 func _ready() -> void:
+	TOOLS.clear()
+	for tool_data in ToolDataScript.load_all():
+		if tool_data.scene == null:
+			push_warning("Tool has no item scene assigned: " + tool_data.tool_id)
+			continue
+		TOOLS.append({
+			"id": tool_data.tool_id,
+			"name": tool_data.display_name,
+			"scene": tool_data.scene.resource_path
+		})
+	if TOOLS.is_empty():
+		push_error("No tools were loaded from " + ToolDataScript.DATA_FOLDER)
+
 	var restore_previous_setup := Global.return_to_pre_heist
 	Global.return_to_pre_heist = false
 
@@ -215,11 +271,13 @@ func _ready() -> void:
 				valid_vehicles.append(vehicle_data)
 		_available_vehicles = valid_vehicles
 	_select_default_vehicle()
+	_load_custom_missions()
 
 	if restore_previous_setup:
 		_restore_previous_setup()
 
 	_build_interface()
+	_create_plan_dialogs()
 	_start_pre_heist_music()
 	_create_held_tool_cursor()
 	_set_inventory_context("tools", -1, true)
@@ -231,7 +289,10 @@ func _restore_previous_setup() -> void:
 	for crew_index in range(1, CREW_SIZE):
 		if crew_index < Global.pre_heist_crew_slots.size():
 			var restored_character := Global.pre_heist_crew_slots[crew_index] as CharacterData
-			if restored_character != null and (Global.debug_mode or restored_character.playable):
+			if restored_character == null:
+				continue
+			restored_character.apply_original_wld_data()
+			if Global.debug_mode or (restored_character.playable and _has_required_original_character_data(restored_character)):
 				_crew_slots[crew_index] = restored_character
 
 	for crew_index in range(CREW_SIZE):
@@ -264,18 +325,40 @@ func _restore_previous_setup() -> void:
 			break
 
 
+func _toggle_music_mute() -> void:
+	Global.sound_muted = not Global.sound_muted
+	if is_instance_valid(_pre_heist_music_player):
+		_pre_heist_music_player.volume_db = -80.0 if Global.sound_muted else 0.0
+	_update_music_mute_button()
+
+
+func _update_music_mute_button() -> void:
+	if is_instance_valid(_music_mute_button):
+		_music_mute_button.text = "MUSIC: OFF" if Global.sound_muted else "MUSIC: ON"
+
+
 func _start_pre_heist_music() -> void:
 	var music_stream := load(PRE_HEIST_MUSIC_PATH) as AudioStreamOggVorbis
 	if music_stream == null:
 		push_error("Could not load Pre-Heist music: " + PRE_HEIST_MUSIC_PATH)
 		return
 
+	if is_instance_valid(Global.pre_heist_music_player):
+		_pre_heist_music_player = Global.pre_heist_music_player
+		_update_music_mute_button()
+		return
+
 	music_stream.loop = true
-	_pre_heist_music_player = AudioStreamPlayer.new()
-	_pre_heist_music_player.name = "PreHeistMusicPlayer"
-	_pre_heist_music_player.stream = music_stream
-	add_child(_pre_heist_music_player)
-	_pre_heist_music_player.play()
+	var player := AudioStreamPlayer.new()
+	player.name = "PreHeistMusicPlayer"
+	player.stream = music_stream
+	player.volume_db = -80.0 if Global.sound_muted else 0.0
+	player.process_mode = Node.PROCESS_MODE_ALWAYS
+	Global.add_child(player)
+	Global.pre_heist_music_player = player
+	_pre_heist_music_player = player
+	player.play()
+	_update_music_mute_button()
 
 
 func _process(delta: float) -> void:
@@ -339,8 +422,12 @@ func _process(delta: float) -> void:
 		if player == null:
 			_animated_previews.remove_at(i)
 			continue
-
-		player.advance(delta * PREVIEW_ANIMATION_SPEED)
+		
+		player.advance(
+			delta
+			* PREVIEW_ANIMATION_SPEED
+			* float(preview.get("speed", 1.0))
+		)
 
 		var end_position := MOVE_END_FRAME / ANIMATION_FPS
 		if player.current_animation_position >= end_position:
@@ -419,8 +506,9 @@ func _load_accomplices() -> void:
 	for data in CharacterData.load_all():
 		if data == null:
 			continue
-		if not Global.debug_mode and not data.playable:
-			continue
+		if not Global.debug_mode:
+			if not data.playable or not _has_required_original_character_data(data):
+				continue
 
 		# Matt ist der feste Anführer und darf auch dann nicht als Komplize
 		# auftauchen, wenn eine zweite CharacterData-Datei dasselbe Modell nutzt.
@@ -445,6 +533,10 @@ func _load_accomplices() -> void:
 		func(a: CharacterData, b: CharacterData) -> bool:
 			return a.display_name.naturalnocasecmp_to(b.display_name) < 0
 	)
+
+
+func _has_required_original_character_data(data: CharacterData) -> bool:
+	return data != null and data.has_original_body_weight and data.has_original_carry_capacity
 
 
 func _build_interface() -> void:
@@ -538,6 +630,16 @@ func _build_header(parent: VBoxContainer) -> void:
 	subtitle.clip_text = true
 	header.add_child(subtitle)
 
+	_music_mute_button = _make_button(
+		"MUSIC: OFF" if Global.sound_muted else "MUSIC: ON",
+		30,
+		PANEL_ALT,
+		GOLD_DARK
+	)
+	_music_mute_button.custom_minimum_size.x = 112
+	_music_mute_button.pressed.connect(_toggle_music_mute)
+	header.add_child(_music_mute_button)
+
 	parent.add_child(_divider(2))
 
 
@@ -584,6 +686,24 @@ func _build_target_and_vehicle_row(parent: VBoxContainer) -> void:
 	_vehicle_info_label.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	vehicle_info_layout.add_child(_vehicle_info_label)
 
+	_vehicle_load_label = _label("LOAD 0 / 0 kg", 11, TEXT)
+	_vehicle_load_label.clip_text = true
+	vehicle_info_layout.add_child(_vehicle_load_label)
+
+	_vehicle_load_bar = ProgressBar.new()
+	_vehicle_load_bar.custom_minimum_size = Vector2(0, 10)
+	_vehicle_load_bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_vehicle_load_bar.show_percentage = false
+	var load_background := StyleBoxFlat.new()
+	load_background.bg_color = PANEL
+	load_background.border_color = GOLD_DARK
+	load_background.set_border_width_all(1)
+	var load_fill := StyleBoxFlat.new()
+	load_fill.bg_color = GREEN
+	_vehicle_load_bar.add_theme_stylebox_override("background", load_background)
+	_vehicle_load_bar.add_theme_stylebox_override("fill", load_fill)
+	vehicle_info_layout.add_child(_vehicle_load_bar)
+
 	var choose_vehicle_button := _make_button("SELECT VEHICLE", 30, PANEL, GOLD_DARK)
 	choose_vehicle_button.pressed.connect(_open_vehicle_inventory)
 	vehicle_info_layout.add_child(choose_vehicle_button)
@@ -611,13 +731,18 @@ func _build_crew_row(parent: VBoxContainer) -> void:
 
 	var row := HBoxContainer.new()
 	row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	row.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	row.size_flags_vertical = Control.SIZE_FILL
 	row.add_theme_constant_override("separation", 10)
 	parent.add_child(row)
 
+	# Keep the crew section compact enough that the Assign Tools header remains
+	# visible across different window aspect ratios.
+	var viewport_height := get_viewport_rect().size.y
+	var crew_card_height := clampf(viewport_height * 0.24, 220.0, 300.0)
+
 	for crew_index in range(CREW_SIZE):
 		var card := PanelContainer.new()
-		card.custom_minimum_size = Vector2(0, 300)
+		card.custom_minimum_size = Vector2(0, crew_card_height)
 		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		card.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		card.mouse_filter = Control.MOUSE_FILTER_PASS
@@ -700,7 +825,7 @@ func _build_assignment_grid(parent: VBoxContainer) -> void:
 	heading.add_child(title)
 
 	_tool_inventory_open_button = _make_button("TOOLS v", 28, PANEL_ALT, GOLD_DARK)
-	_tool_inventory_open_button.custom_minimum_size.x = 112
+	_tool_inventory_open_button.custom_minimum_size.x = 120
 	_tool_inventory_open_button.pressed.connect(_toggle_tool_inventory_slide)
 	heading.add_child(_tool_inventory_open_button)
 
@@ -822,10 +947,20 @@ func _build_footer(parent: VBoxContainer) -> void:
 	_status.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	footer.add_child(_status)
 
+	var load_plan_button := _make_button("LOAD PLAN", 42, PANEL_ALT, GOLD_DARK)
+	load_plan_button.custom_minimum_size.x = 112
+	load_plan_button.pressed.connect(_open_plan_load_dialog)
+	footer.add_child(load_plan_button)
+
 	var cancel_button := _make_button("✕  CANCEL", 42, RED, GOLD_DARK)
-	cancel_button.custom_minimum_size.x = 150
+	cancel_button.custom_minimum_size.x = 130
 	cancel_button.pressed.connect(_abort_plan)
 	footer.add_child(cancel_button)
+
+	_casing_button = _make_button("CASE TARGET", 42, PANEL_ALT, GOLD_DARK)
+	_casing_button.custom_minimum_size.x = 155
+	_casing_button.pressed.connect(_start_mission.bind(true))
+	footer.add_child(_casing_button)
 
 	_start_button = _make_button("✓  START HEIST", 42, GREEN, GOLD)
 	_start_button.custom_minimum_size.x = 165
@@ -965,35 +1100,163 @@ func _refresh_all() -> void:
 
 
 
+func _get_target_loot_summary(target_index: int) -> Dictionary:
+	if target_index < 0 or target_index >= TARGETS.size():
+		return {"goal": 0, "value": 0, "weight": 0.0, "count": 0}
+
+	var scene_path := String(TARGETS[target_index].get("scene_path", ""))
+	if scene_path.is_empty():
+		return {"goal": 0, "value": 0, "weight": 0.0, "count": 0}
+
+	if _target_loot_cache.has(scene_path):
+		var cached_summary: Variant = _target_loot_cache[scene_path]
+		if cached_summary is Dictionary:
+			return cached_summary.duplicate(true)
+
+	var packed := load(scene_path) as PackedScene
+	if packed == null:
+		push_warning("Could not load mission target for loot summary: " + scene_path)
+		return {"goal": 0, "value": 0, "weight": 0.0, "count": 0}
+
+	var target_root := packed.instantiate()
+	if target_root == null:
+		push_warning("Could not instantiate mission target for loot summary: " + scene_path)
+		return {"goal": 0, "value": 0, "weight": 0.0, "count": 0}
+
+	var totals := {
+		"goal": int(target_root.get("min_loot")) if target_root.get("min_loot") != null else 0,
+		"value": 0,
+		"weight": 0.0,
+		"count": 0
+	}
+	_collect_target_loot(target_root, totals)
+	target_root.free()
+
+	_target_loot_cache[scene_path] = totals.duplicate(true)
+	return totals
+
+
+func _collect_target_loot(node: Node, totals: Dictionary) -> void:
+	var node_script := node.get_script() as Script
+	if (
+		node_script != null
+		and node_script.resource_path == "res://assets/Scenes/Items/Loot/loot.gd"
+		and int(node.get("object_type")) == 4
+	):
+		totals["value"] = int(totals.get("value", 0)) + int(node.get("value"))
+		totals["weight"] = float(totals.get("weight", 0.0)) + float(node.get("weight"))
+		totals["count"] = int(totals.get("count", 0)) + 1
+
+	for child in node.get_children():
+		_collect_target_loot(child, totals)
+
+
 func _refresh_target_and_vehicle() -> void:
 	if is_instance_valid(_target_button):
-		_target_button.text = "HEIST TARGET\n" + TARGETS[_selected_target]["name"]
+		var loot_summary := _get_target_loot_summary(_selected_target)
+		var objective_text := (
+			"TARGET: $%d" % int(loot_summary["goal"])
+			if int(loot_summary["goal"]) > 0
+			else "TARGET: collect valuables"
+		)
+		var available_text := "AVAILABLE: $%d / %.1f kg" % [
+			int(loot_summary["value"]),
+			float(loot_summary["weight"])
+		]
+		_target_button.text = "HEIST TARGET\n%s\n%s\n%s · %d items" % [
+			TARGETS[_selected_target]["name"],
+			objective_text,
+			available_text,
+			int(loot_summary["count"])
+		]
 
 	if not is_instance_valid(_vehicle_info_label):
 		return
 
 	if _available_vehicles.is_empty():
 		_vehicle_info_label.text = "No vehicle loaded."
+		if is_instance_valid(_vehicle_load_label):
+			_vehicle_load_label.text = "LOAD unavailable"
+		if is_instance_valid(_vehicle_load_bar):
+			_vehicle_load_bar.visible = false
 		_refresh_selected_vehicle_preview(null)
+		_refresh_start_button()
 		return
 
 	var data: VehicleData = _available_vehicles[_selected_vehicle_index]
 	if data.has_original_wld_data:
-		_vehicle_info_label.text = "%s\nWLD capacity %.2f · Max speed %.2f · Accel %.2f\nClick the 3D vehicle to change it." % [
+		_vehicle_info_label.text = "%s\nCargo capacity %.0f kg · WLD space %.2f\nMax speed %.2f · Accel %.2f" % [
 			data.display_name,
-			data.original_transport_space,
+			data.max_capacity,
+			data.original_transport_space_raw,
 			data.original_max_speed,
 			data.original_acceleration
 		]
 	else:
-		_vehicle_info_label.text = "%s\nCargo %.0f kg · Speed %.0f\nClick the 3D vehicle to change it." % [
+		_vehicle_info_label.text = "%s\nCargo capacity %.0f kg · Speed %.0f" % [
 			data.display_name,
 			data.max_capacity,
 			data.speed
 		]
+
+	_refresh_vehicle_load_display(data)
 	_refresh_selected_vehicle_preview(data)
+	_refresh_start_button()
 
 
+func _refresh_vehicle_load_display(data: VehicleData) -> void:
+	if not is_instance_valid(_vehicle_load_label) or not is_instance_valid(_vehicle_load_bar):
+		return
+
+	if data == null:
+		_vehicle_load_label.text = "LOAD unavailable"
+		_vehicle_load_bar.visible = false
+		return
+
+	var crew_weight := _get_selected_crew_weight()
+	var tools_weight := _get_assigned_tools_weight()
+	var capacity := maxf(data.max_capacity, 0.0)
+	var weights_are_known := is_finite(crew_weight) and is_finite(tools_weight)
+
+	if not weights_are_known:
+		_vehicle_load_label.text = "LOAD unknown · original WLD weight missing"
+		_vehicle_load_label.tooltip_text = "At least one selected character or tool has no original WLD weight."
+		_vehicle_load_label.add_theme_color_override("font_color", RED)
+		_vehicle_load_bar.visible = capacity > 0.0
+		_vehicle_load_bar.max_value = maxf(capacity, 1.0)
+		_vehicle_load_bar.value = capacity
+		_vehicle_load_bar.tooltip_text = _vehicle_load_label.tooltip_text
+		var unknown_fill := StyleBoxFlat.new()
+		unknown_fill.bg_color = RED
+		_vehicle_load_bar.add_theme_stylebox_override("fill", unknown_fill)
+		return
+
+	var total_weight := crew_weight + tools_weight
+	var percentage := total_weight / capacity * 100.0 if capacity > 0.0 else 0.0
+	var over_capacity := total_weight > capacity + 0.001
+
+	_vehicle_load_label.text = "LOAD %.1f / %.1f kg (%.0f%%)" % [
+		total_weight,
+		capacity,
+		percentage
+	]
+	_vehicle_load_label.tooltip_text = "Crew: %.1f kg\nTools: %.1f kg" % [
+		crew_weight,
+		tools_weight
+	]
+	_vehicle_load_label.add_theme_color_override(
+		"font_color",
+		RED if over_capacity else TEXT
+	)
+
+	_vehicle_load_bar.visible = capacity > 0.0
+	_vehicle_load_bar.max_value = maxf(capacity, 1.0)
+	_vehicle_load_bar.value = clampf(total_weight, 0.0, capacity)
+	_vehicle_load_bar.tooltip_text = _vehicle_load_label.tooltip_text
+
+	var fill_style := StyleBoxFlat.new()
+	fill_style.bg_color = RED if over_capacity else GREEN
+	_vehicle_load_bar.add_theme_stylebox_override("fill", fill_style)
 
 func _refresh_selected_vehicle_preview(data: VehicleData) -> void:
 	if not is_instance_valid(_vehicle_preview_holder):
@@ -1149,6 +1412,14 @@ func _refresh_assigned_tool_preview(slot: ToolDropSlot, tool_id: String) -> void
 	_register_inventory_preview_rotation(model, 0.0)
 
 func _refresh_crew_cards() -> void:
+	var crew_shares: Array[float] = CharacterData.calculate_loot_shares(_crew_slots)
+	var previous_result: Dictionary = Global.last_heist_result
+	var previous_scores: Dictionary = {}
+	var previous_scores_value: Variant = previous_result.get("crew_scores", {})
+	if previous_scores_value is Dictionary:
+		previous_scores = previous_scores_value
+	var previous_total_loot: int = int(previous_result.get("total_loot", 0))
+
 	for crew_index in range(CREW_SIZE):
 		var data: CharacterData = _crew_slots[crew_index]
 		var card: PanelContainer = _crew_card_panels[crew_index]
@@ -1186,12 +1457,38 @@ func _refresh_crew_cards() -> void:
 			_crew_preview_data[crew_index] = data
 
 		if data != null:
+			var body_weight_text := (
+				"%.0f kg" % data.body_weight
+				if data.has_original_body_weight
+				else "unknown WLD weight"
+			)
 			_crew_name_labels[crew_index].text = data.display_name
-			_crew_stats_labels[crew_index].text = "Tempo %.1f  ·  Traglast %.0f%s" % [
+			var share_percent: float = (
+				crew_shares[crew_index]
+				if crew_index < crew_shares.size()
+				else 0.0
+			)
+			var stats_text := "Speed %.1f  ·  Carrying capacity %.0f  ·  Weight %s\nShare: %.1f%%" % [
 				data.speed,
 				data.max_capacity,
-				("  ·  Gewicht %.0f kg" % data.body_weight) if data.body_weight > 0.0 else ""
+				body_weight_text,
+				share_percent
 			]
+
+			var previous_score_value: Variant = previous_scores.get(data.resource_path)
+			if previous_score_value is Dictionary:
+				var previous_score_data: Dictionary = previous_score_value
+				var previous_share_percent: float = float(
+					previous_score_data.get("share_percent", share_percent)
+				)
+				var previous_score: int = int(previous_score_data.get("score", 0))
+				stats_text += "\nLast Score: $%d × %.1f%% = $%d" % [
+					previous_total_loot,
+					previous_share_percent,
+					previous_score
+				]
+
+			_crew_stats_labels[crew_index].text = stats_text
 		elif crew_index == 0:
 			_crew_name_labels[crew_index].text = "Matt Tucker missing"
 			_crew_stats_labels[crew_index].text = "Leader could not be loaded"
@@ -1200,7 +1497,6 @@ func _refresh_crew_cards() -> void:
 			_crew_stats_labels[crew_index].text = "Empty crew slot"
 
 		_crew_remove_buttons[crew_index].visible = crew_index > 0 and data != null
-
 
 func _refresh_tool_slots() -> void:
 	for crew_index in range(CREW_SIZE):
@@ -1242,9 +1538,22 @@ func _refresh_tool_inventory() -> void:
 		_refresh_inventory_header()
 
 func _refresh_start_button() -> void:
-	if _start_button != null:
-		_start_button.disabled = _leader == null or _crew_slots[0] == null
+	if _start_button == null:
+		return
 
+	var has_vehicle := not _available_vehicles.is_empty()
+	var within_capacity := true
+	if has_vehicle:
+		within_capacity = _has_selected_vehicle_capacity(_get_current_vehicle_load())
+
+	_start_button.disabled = (
+		_leader == null
+		or _crew_slots[0] == null
+		or not has_vehicle
+		or not within_capacity
+	)
+	if is_instance_valid(_casing_button):
+		_casing_button.disabled = _start_button.disabled
 
 func _on_crew_card_pressed(crew_index: int) -> void:
 	if crew_index < 0 or crew_index >= CREW_SIZE:
@@ -1402,6 +1711,25 @@ func _choose_accomplice(data: CharacterData) -> void:
 		return
 	if data == null or _is_character_in_other_slot(data, _editing_crew_slot):
 		return
+
+	if not Global.debug_mode:
+		var projected_load := _get_load_after_character_change(_editing_crew_slot, data)
+		if not is_finite(projected_load):
+			var missing_weight_message := "Cannot calculate the load: an assigned character or tool has no original WLD weight."
+			_set_status(missing_weight_message)
+			if is_instance_valid(_inventory_hint):
+				_inventory_hint.text = missing_weight_message
+			return
+
+		if not _has_selected_vehicle_capacity(projected_load):
+			var capacity_message := (
+				"%s would exceed the vehicle capacity (%.1f / %.1f kg)."
+				% [data.display_name, projected_load, _get_selected_vehicle_capacity()]
+			)
+			_set_status(capacity_message)
+			if is_instance_valid(_inventory_hint):
+				_inventory_hint.text = capacity_message
+			return
 
 	_crew_slots[_editing_crew_slot] = data
 	_crew_tool_slots[_editing_crew_slot] = ["", "", ""]
@@ -1683,6 +2011,21 @@ func _on_inventory_tool_pressed(entry: Dictionary) -> void:
 		_set_status("A tool is already held. Place it first or press Escape to cancel.")
 		return
 
+	var can_fit_in_any_slot := false
+	for crew_index in range(CREW_SIZE):
+		if _crew_slots[crew_index] == null:
+			continue
+		for tool_index in range(MAX_TOOLS_PER_PERSON):
+			if _get_tool_assignment_error(crew_index, tool_index, tool_id) == "":
+				can_fit_in_any_slot = true
+				break
+		if can_fit_in_any_slot:
+			break
+
+	if not can_fit_in_any_slot:
+		_set_status("No crew tool slot can accept this tool with the current vehicle load.")
+		return
+
 	_held_tool_id = tool_id
 	_show_held_tool_cursor(tool_id)
 	if not is_instance_valid(_held_tool_preview_model):
@@ -1691,19 +2034,16 @@ func _on_inventory_tool_pressed(entry: Dictionary) -> void:
 		return
 
 	_set_inventory_context("tools", -1, false)
-	_set_status("%s picked up. Click an empty tool slot." % _tool_display_name(tool_id))
-
+	_set_status("%s picked up. Click the desired crew slot." % _tool_display_name(tool_id))
 
 func _drop_held_tool(crew_index: int, tool_index: int) -> void:
 	if _held_tool_id == "":
 		return
 
 	var tool_id := _held_tool_id
-	if not _can_assign_tool(crew_index, tool_index, tool_id):
-		if crew_index >= 0 and crew_index < CREW_SIZE and _crew_slots[crew_index] == null:
-			_set_status("No burglar is assigned to this slot.")
-		else:
-			_set_status("This tool slot cannot accept the tool.")
+	var assignment_error := _get_tool_assignment_error(crew_index, tool_index, tool_id)
+	if assignment_error != "":
+		_set_status(assignment_error)
 		return
 
 	# Erst nach erfolgreicher Prüfung aus dem Mauszeiger lösen. _assign_tool()
@@ -1715,8 +2055,6 @@ func _drop_held_tool(crew_index: int, tool_index: int) -> void:
 		_tool_display_name(tool_id),
 		_crew_slots[crew_index].display_name
 	])
-
-
 
 func _update_shared_inventory_layout() -> void:
 	if not is_instance_valid(_shared_inventory_wrapper):
@@ -1874,7 +2212,11 @@ func _create_inventory_preview(entry: Dictionary) -> Node3D:
 				"character",
 				entry
 			)
-			call_deferred("_register_character_animation_when_ready", model)
+			call_deferred(
+				"_register_character_animation_when_ready",
+				model,
+				character_data.speed
+			)
 			return wrapper
 
 		"vehicle":
@@ -2283,12 +2625,18 @@ func _register_preview_model(model: Node3D, base_rotation: float) -> void:
 	_rotating_preview_models.append(weakref(model))
 
 
-func _register_character_animation_when_ready(model: Node3D) -> void:
+func _register_character_animation_when_ready(
+	model: Node3D,
+	character_speed: float
+) -> void:
 	if is_instance_valid(model) and model.is_inside_tree():
-		_register_character_animation(model)
+		_register_character_animation(model, character_speed)
 
 
-func _register_character_animation(model: Node3D) -> void:
+func _register_character_animation(
+	model: Node3D,
+	character_speed: float
+) -> void:
 	if not is_instance_valid(model) or not model.is_inside_tree():
 		return
 
@@ -2299,10 +2647,11 @@ func _register_character_animation(model: Node3D) -> void:
 	animation_player.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
 	animation_player.play("Take 001")
 	animation_player.seek(MOVE_START_FRAME / ANIMATION_FPS, true)
-	_animated_previews.append({
-		"player_ref": weakref(animation_player)
-	})
 
+	_animated_previews.append({
+		"player_ref": weakref(animation_player),
+		"speed": character_speed
+	})
 
 func _get_preview_model_bounds(model: Node3D) -> AABB:
 	var state := {
@@ -2437,7 +2786,7 @@ func _create_character_preview(
 		{"kind": "character", "data": data, "crew_index": crew_index}
 	)
 	_register_preview_model(preview_root, base_rotation)
-	_register_character_animation(model)
+	_register_character_animation(model, data.speed)
 
 func _find_character_animation_player(model: Node3D) -> AnimationPlayer:
 	if model.get_child_count() > 1 and model.get_child(1) is AnimationPlayer:
@@ -2509,44 +2858,184 @@ func _has_available_tool(tool_id: String) -> bool:
 	return _get_available_tool_count(tool_id) > 0
 
 
+func _get_tool_weight(tool_id: String) -> float:
+	if _tool_weight_cache.has(tool_id):
+		return float(_tool_weight_cache[tool_id])
+
+	var entry := _get_tool_entry(tool_id)
+	if entry.is_empty():
+		return INF
+
+	var packed := load(String(entry.get("scene", ""))) as PackedScene
+	if packed == null:
+		push_warning("Could not load tool scene to read its original WLD weight: " + tool_id)
+		_tool_weight_cache[tool_id] = INF
+		return INF
+
+	var instance := packed.instantiate() as Node
+	if instance == null:
+		push_warning("Could not instantiate tool scene to read its original WLD weight: " + tool_id)
+		_tool_weight_cache[tool_id] = INF
+		return INF
+
+	if not instance.has_method("apply_tool_data"):
+		instance.free()
+		push_warning("Tool has no ToolData loader: " + tool_id)
+		_tool_weight_cache[tool_id] = INF
+		return INF
+
+	instance.call("apply_tool_data")
+	var has_original: Variant = instance.get("has_original_wld_data")
+	var weight_value: Variant = instance.get("weight")
+	instance.free()
+
+	if has_original == null or not bool(has_original) or weight_value == null:
+		push_warning("No original WLD weight found for tool: " + tool_id)
+		_tool_weight_cache[tool_id] = INF
+		return INF
+
+	var weight := maxf(float(weight_value), 0.0)
+	_tool_weight_cache[tool_id] = weight
+	return weight
+
+func _get_selected_crew_weight(exclude_crew_index: int = -1) -> float:
+	var total := 0.0
+	for crew_index in range(CREW_SIZE):
+		if crew_index == exclude_crew_index:
+			continue
+
+		var data: CharacterData = _crew_slots[crew_index]
+		if data == null:
+			continue
+		if not data.has_original_body_weight:
+			return INF
+
+		total += maxf(data.body_weight, 0.0)
+	return total
+
+func _get_assigned_tools_weight(
+	exclude_crew_index: int = -1,
+	exclude_tool_index: int = -1
+) -> float:
+	var total := 0.0
+	for crew_index in range(CREW_SIZE):
+		for tool_index in range(MAX_TOOLS_PER_PERSON):
+			if crew_index == exclude_crew_index and (
+				exclude_tool_index == -1 or tool_index == exclude_tool_index
+			):
+				continue
+
+			var tool_id := String(_crew_tool_slots[crew_index][tool_index])
+			if tool_id != "":
+				total += _get_tool_weight(tool_id)
+	return total
+
+
+func _get_current_vehicle_load() -> float:
+	return _get_selected_crew_weight() + _get_assigned_tools_weight()
+
+
+func _get_load_after_character_change(
+	crew_index: int,
+	new_character: CharacterData
+) -> float:
+	if new_character == null or not new_character.has_original_body_weight:
+		return INF
+
+	var remaining_crew_weight := _get_selected_crew_weight(crew_index)
+	var remaining_tools_weight := _get_assigned_tools_weight(crew_index)
+	if not is_finite(remaining_crew_weight) or not is_finite(remaining_tools_weight):
+		return INF
+
+	# Selecting another burglar clears all tools in this crew slot.
+	return (
+		remaining_crew_weight
+		+ remaining_tools_weight
+		+ maxf(new_character.body_weight, 0.0)
+	)
+
+func _get_load_after_tool_change(
+	crew_index: int,
+	tool_index: int,
+	new_tool_id: String
+) -> float:
+	var projected_load := _get_current_vehicle_load()
+	if not is_finite(projected_load):
+		return INF
+
+	var current_tool_id := String(_crew_tool_slots[crew_index][tool_index])
+	if current_tool_id != "":
+		var current_tool_weight := _get_tool_weight(current_tool_id)
+		if not is_finite(current_tool_weight):
+			return INF
+		projected_load -= current_tool_weight
+
+	var new_tool_weight := _get_tool_weight(new_tool_id)
+	if not is_finite(new_tool_weight):
+		return INF
+
+	return projected_load + new_tool_weight
+
+func _get_selected_vehicle_capacity() -> float:
+	if _available_vehicles.is_empty():
+		return 0.0
+	var index := clampi(_selected_vehicle_index, 0, _available_vehicles.size() - 1)
+	return maxf(_available_vehicles[index].max_capacity, 0.0)
+
+
+func _has_selected_vehicle_capacity(projected_load: float) -> bool:
+	if _available_vehicles.is_empty() or not is_finite(projected_load):
+		return false
+	return projected_load <= _get_selected_vehicle_capacity() + 0.001
+
+func _get_tool_assignment_error(
+	crew_index: int,
+	tool_index: int,
+	tool_id: String
+) -> String:
+	if crew_index < 0 or crew_index >= CREW_SIZE:
+		return "This tool slot cannot accept the tool."
+	if tool_index < 0 or tool_index >= MAX_TOOLS_PER_PERSON:
+		return "This tool slot cannot accept the tool."
+	if _crew_slots[crew_index] == null:
+		return "No burglar is assigned to this slot."
+	if _get_tool_entry(tool_id).is_empty():
+		return "This tool is not available."
+
+	if _get_available_tool_count(
+		tool_id,
+		crew_index,
+		tool_index
+	) <= 0:
+		return "This tool is fully assigned or is not in the player inventory."
+
+	var projected_load := _get_load_after_tool_change(crew_index, tool_index, tool_id)
+	if not _has_selected_vehicle_capacity(projected_load):
+		return "Not enough vehicle capacity (%.1f / %.1f kg)." % [
+			projected_load,
+			_get_selected_vehicle_capacity()
+		]
+
+	return ""
+
+
 func _can_assign_tool(
 	crew_index: int,
 	tool_index: int,
 	tool_id: String
 ) -> bool:
-	if crew_index < 0 or crew_index >= CREW_SIZE:
-		return false
-	if tool_index < 0 or tool_index >= MAX_TOOLS_PER_PERSON:
-		return false
-	if _crew_slots[crew_index] == null:
-		return false
-	if _get_tool_entry(tool_id).is_empty():
-		return false
-
-	return _get_available_tool_count(
-		tool_id,
-		crew_index,
-		tool_index
-	) > 0
+	return _get_tool_assignment_error(crew_index, tool_index, tool_id) == ""
 
 func _assign_tool(crew_index: int, tool_index: int, tool_id: String) -> void:
-	if crew_index < 0 or crew_index >= CREW_SIZE:
-		return
-	if tool_index < 0 or tool_index >= MAX_TOOLS_PER_PERSON:
-		return
-	if _crew_slots[crew_index] == null:
-		return
-	if _get_tool_entry(tool_id).is_empty():
-		return
-
-	if not _can_assign_tool(crew_index, tool_index, tool_id):
-		_set_status("This tool is fully assigned or is not in the player inventory.")
+	var assignment_error := _get_tool_assignment_error(crew_index, tool_index, tool_id)
+	if assignment_error != "":
+		_set_status(assignment_error)
 		return
 
 	_crew_tool_slots[crew_index][tool_index] = tool_id
 	_refresh_tool_slots()
 	_refresh_tool_inventory()
-
+	_refresh_target_and_vehicle()
 
 func _remove_assigned_tool(crew_index: int, tool_index: int) -> void:
 	if crew_index < 0 or crew_index >= CREW_SIZE:
@@ -2557,7 +3046,7 @@ func _remove_assigned_tool(crew_index: int, tool_index: int) -> void:
 	_crew_tool_slots[crew_index][tool_index] = ""
 	_refresh_tool_slots()
 	_refresh_tool_inventory()
-
+	_refresh_target_and_vehicle()
 
 func _on_player_inventory_changed() -> void:
 	# Wenn ein anderes System den Bestand reduziert, bleiben nie mehr
@@ -2729,6 +3218,12 @@ func _show_pre_heist_tooltip_for_entry(entry: Dictionary) -> void:
 			var tool := packed.instantiate() as Node
 			if tool == null:
 				return
+			# This preview instance is not added to the SceneTree, so _ready() will not run.
+			# Load its ToolData explicitly before reading its properties in the tooltip.
+			if tool.has_method("apply_tool_data"):
+				tool.call("apply_tool_data")
+			else:
+				push_warning("Tool has no ToolData loader: " + tool_id)
 			_tooltip.call("show_node_tooltip", tool)
 			tool.free()
 		"character":
@@ -2742,23 +3237,7 @@ func _show_pre_heist_tooltip_for_entry(entry: Dictionary) -> void:
 
 
 func _character_tooltip_text(data: CharacterData) -> String:
-	var skills := _get_character_skills(data)
-	var lines := PackedStringArray([
-		"Crew member",
-		"Speed: %s" % String.num(data.speed, 1)
-	])
-	if not data.original_wld_occupation.is_empty():
-		lines.append("Occupation: " + data.original_wld_occupation)
-	if data.body_weight > 0.0:
-		lines.append("Body weight: %s kg" % String.num(data.body_weight, 1))
-	lines.append("Carry capacity: %s kg" % String.num(data.max_capacity, 1))
-	lines.append("Skills — Lockpicking: %d%% · Safecracking: %d%% · Alarm systems: %d%%" % [
-		skills[0],
-		skills[1],
-		skills[2]
-	])
-	return "\n".join(lines)
-
+	return data.get_info_text()
 
 func _vehicle_tooltip_text(data: VehicleData) -> String:
 	if data.has_original_wld_data:
@@ -2869,6 +3348,8 @@ func _validate_character_data(data: CharacterData) -> String:
 		return "No 3D model is assigned to %s." % data.display_name
 	if data.skills.size() < 3:
 		return "Skill values are missing for %s." % data.display_name
+	if not Global.debug_mode and not _has_required_original_character_data(data):
+		return "Original WLD body weight or carry capacity is missing for %s." % data.display_name
 
 	var model_instance := data.model.instantiate()
 	if model_instance == null:
@@ -2882,7 +3363,7 @@ func _validate_character_data(data: CharacterData) -> String:
 	return ""
 
 
-func _start_mission() -> void:
+func _start_mission(casing_mode: bool = false) -> void:
 	if _held_tool_id != "":
 		_set_status("Place the selected tool first or press Escape to cancel.")
 		return
@@ -2890,6 +3371,23 @@ func _start_mission() -> void:
 	if _leader == null:
 		_set_status("Die Leader could not be loaded.")
 		return
+
+	if _available_vehicles.is_empty():
+		_set_status("No getaway vehicle is available.")
+		return
+
+	if not Global.debug_mode:
+		var selected_capacity := _get_selected_vehicle_capacity()
+		var planned_load := _get_current_vehicle_load()
+		if not is_finite(planned_load):
+			_set_status("Mission cannot start: a selected character or tool has no original WLD weight.")
+			return
+		if planned_load > selected_capacity + 0.001:
+			_set_status(
+				"The selected crew and tools exceed vehicle capacity (%.1f / %.1f kg)."
+				% [planned_load, selected_capacity]
+			)
+			return
 
 	for crew_index in range(CREW_SIZE):
 		var data: CharacterData = _crew_slots[crew_index]
@@ -2922,13 +3420,38 @@ func _start_mission() -> void:
 	# Viele vorhandene Skripte suchen den Missions-Root explizit unter /root/Control.
 	mission.name = "Control"
 
-	var target_path: String = TARGETS[_selected_target]["path"]
+	var selected_target_entry: Dictionary = TARGETS[_selected_target]
+	var target_path: String = String(selected_target_entry["path"])
+	var custom_scene_path := String(selected_target_entry.get("custom_scene_path", ""))
+	var custom_node_name := String(selected_target_entry.get("custom_node_name", ""))
+
+	if not custom_scene_path.is_empty():
+		var custom_packed := load(custom_scene_path) as PackedScene
+		if custom_packed == null:
+			mission.free()
+			_set_status("Could not load custom mission: " + custom_scene_path)
+			return
+
+		var custom_root := custom_packed.instantiate() as Node3D
+		var navigation_parent := mission.get_node_or_null("NavigationRegion3D") as Node3D
+		if custom_root == null or navigation_parent == null:
+			if is_instance_valid(custom_root):
+				custom_root.free()
+			mission.free()
+			_set_status("The custom mission or NavigationRegion3D is invalid.")
+			return
+
+		custom_root.name = custom_node_name
+		navigation_parent.add_child(custom_root)
+
 	var target := mission.get_node_or_null(target_path) as Node3D
 	var vehicle_data: VehicleData = _available_vehicles[_selected_vehicle_index] if not _available_vehicles.is_empty() else null
 
 	# Keep the entire planning configuration for Restart and scene reload actions.
 	Global.mission_target_path = target_path
 	Global.selected_vehicle_data_path = vehicle_data.resource_path if vehicle_data != null else ""
+	Global.custom_mission_scene_path = custom_scene_path
+	Global.custom_mission_node_name = custom_node_name
 	Global.pre_heist_crew_slots = _crew_slots.duplicate()
 	Global.pre_heist_crew_tool_slots = _crew_tool_slots.duplicate(true)
 
@@ -2937,7 +3460,7 @@ func _start_mission() -> void:
 		_set_status("The selected mission has no valid getaway vehicle.")
 		return
 
-	if not Global.debug_mode and not vehicle_data.is_valid_for_getaway():
+	if not vehicle_data.has_original_wld_data or not vehicle_data.is_valid_for_getaway():
 		mission.free()
 		_set_status("The selected vehicle has no valid original WLD transport capacity.")
 		return
@@ -2950,7 +3473,7 @@ func _start_mission() -> void:
 	var burglar_spawns := target.get_node_or_null("MissionStart/BurglarSpawns") as Node3D
 	if burglar_spawns == null:
 		mission.free()
-		_set_status("The selected mission has no BurglarSpawns node.")
+		_set_status("The selected mission has no MissionStart/BurglarSpawns node.")
 		return
 
 	for slot in range(CREW_SIZE):
@@ -2975,8 +3498,13 @@ func _start_mission() -> void:
 	Global.crew.append_array(_crew_slots)
 	Global.crew_tools = _crew_tool_slots.duplicate(true)
 
+	Global.casing_mode = casing_mode
 	Global.execute_plan = false
-	Global.load_replay = false
+	Global.load_replay = (Global.replay_plan_loaded and not casing_mode)
+	Global.replay_plan_loaded = false
+	if(casing_mode):
+		if is_instance_valid(_pre_heist_music_player):
+			Global.pre_heist_music_player = _pre_heist_music_player
 
 	for slot in range(CREW_SIZE):
 		var burglar := mission.get_node_or_null("Burglar%d" % (slot + 1))
@@ -3000,6 +3528,174 @@ func _start_mission() -> void:
 	if previous_scene != null and previous_scene != mission:
 		previous_scene.queue_free()
 
+func _create_plan_dialogs() -> void:
+	# Plan-Dateien werden direkt aus user://plans aufgelistet, nicht per FileDialog.
+	PlanStorageScript.ensure_plan_directory()
+
+
+func _open_plan_load_dialog() -> void:
+	PlanStorageScript.ensure_plan_directory()
+	var dialog = PlanLoadDialogScript.new()
+	dialog.plan_selected.connect(_on_plan_load_path_selected)
+	add_child(dialog)
+
+
+func _on_plan_load_path_selected(path: String) -> void:
+	var plan_data := PlanStorageScript.load_plan_file(path)
+	if plan_data.is_empty():
+		_set_status("Could not read the selected plan.")
+		return
+
+	var saved_target_path := String(plan_data.get("mission_target_path", ""))
+	var saved_custom_scene_path := String(plan_data.get("custom_mission_scene_path", ""))
+	var target_index := -1
+
+	for i in range(TARGETS.size()):
+		var target_entry: Dictionary = TARGETS[i]
+		if String(target_entry.get("path", "")) == saved_target_path:
+			target_index = i
+			break
+		if (
+			not saved_custom_scene_path.is_empty()
+			and String(target_entry.get("custom_scene_path", "")) == saved_custom_scene_path
+		):
+			target_index = i
+			break
+
+	if target_index < 0:
+		_set_status("The plan's mission is no longer available. Restore that mission before loading its plan.")
+		return
+
+	var vehicle_path := String(plan_data.get("vehicle_data_path", ""))
+	var vehicle_index := -1
+	for i in range(_available_vehicles.size()):
+		if _available_vehicles[i].resource_path == vehicle_path:
+			vehicle_index = i
+			break
+
+	if vehicle_index < 0:
+		_set_status("The plan's getaway vehicle is missing or unavailable.")
+		return
+
+	var saved_crew_value: Variant = plan_data.get("crew_resource_paths", [])
+	if not saved_crew_value is Array or saved_crew_value.size() != CREW_SIZE:
+		_set_status("The plan does not contain all four crew slots.")
+		return
+
+	var restored_crew: Array[CharacterData] = []
+	for crew_index in range(CREW_SIZE):
+		var character_path := String(saved_crew_value[crew_index])
+		if character_path.is_empty():
+			restored_crew.append(null)
+			continue
+
+		var character_data := load(character_path) as CharacterData
+		if character_data == null:
+			_set_status("Could not load crew resource: " + character_path)
+			return
+
+		character_data.apply_original_wld_data()
+		var validation_error := _validate_character_data(character_data)
+		if validation_error != "":
+			_set_status(validation_error)
+			return
+
+		if crew_index == 0:
+			if character_data.resource_path != _leader.resource_path:
+				_set_status("This plan uses a different crew leader, which is not supported.")
+				return
+		else:
+			if not _available_accomplices.any(
+				func(candidate: CharacterData) -> bool:
+					return candidate.resource_path == character_data.resource_path
+			):
+				_set_status("This accomplice is not available: " + character_data.display_name)
+				return
+
+			for previous_index in range(1, restored_crew.size()):
+				if restored_crew[previous_index] == character_data:
+					_set_status("The same accomplice is assigned to more than one slot.")
+					return
+
+		restored_crew.append(character_data)
+
+	if restored_crew[0] == null:
+		_set_status("The plan has no crew leader.")
+		return
+
+	var saved_tools_value: Variant = plan_data.get("crew_tool_slots", [])
+	if not saved_tools_value is Array or saved_tools_value.size() != CREW_SIZE:
+		_set_status("The plan does not contain four tool loadout slots.")
+		return
+
+	var restored_tools: Array = []
+	var required_tool_counts: Dictionary = {}
+	for crew_index in range(CREW_SIZE):
+		var source_slots: Variant = saved_tools_value[crew_index]
+		if not source_slots is Array:
+			_set_status("Invalid tool list for crew slot %d." % crew_index)
+			return
+
+		var restored_slots: Array[String] = ["", "", ""]
+		for tool_index in range(mini(MAX_TOOLS_PER_PERSON, source_slots.size())):
+			var tool_id := String(source_slots[tool_index])
+			if tool_id.is_empty():
+				continue
+			if _get_tool_entry(tool_id).is_empty():
+				_set_status("Unknown tool in plan: " + tool_id)
+				return
+			if restored_crew[crew_index] == null:
+				_set_status("The plan assigns a tool to an empty crew slot.")
+				return
+
+			restored_slots[tool_index] = tool_id
+			required_tool_counts[tool_id] = int(required_tool_counts.get(tool_id, 0)) + 1
+
+		restored_tools.append(restored_slots)
+
+	for tool_id in required_tool_counts:
+		var required_count := int(required_tool_counts[tool_id])
+		if PlayerInventory.get_tool_count(String(tool_id)) < required_count:
+			_set_status(
+				"Not enough %s in the player inventory to restore this plan." % _tool_display_name(String(tool_id))
+			)
+			return
+
+	var previous_crew := _crew_slots.duplicate()
+	var previous_tools := _crew_tool_slots.duplicate(true)
+	var previous_vehicle_index := _selected_vehicle_index
+
+	_crew_slots = restored_crew
+	_crew_tool_slots = restored_tools
+	_selected_vehicle_index = vehicle_index
+
+	if not Global.debug_mode:
+		var projected_load := _get_current_vehicle_load()
+		if not is_finite(projected_load) or not _has_selected_vehicle_capacity(projected_load):
+			_crew_slots = previous_crew
+			_crew_tool_slots = previous_tools
+			_selected_vehicle_index = previous_vehicle_index
+			_set_status("The saved crew and tools exceed the selected vehicle's capacity.")
+			return
+
+	_selected_target = target_index
+	_active_crew_index = 0
+	_editing_crew_slot = -1
+	_close_selection_overlay()
+
+	Global.current_plan_id = String(plan_data.get("_plan_id", PlanStorageScript.get_plan_id_from_path(path)))
+	Global.mission_target_path = String(TARGETS[_selected_target].get("path", ""))
+	Global.custom_mission_scene_path = String(TARGETS[_selected_target].get("custom_scene_path", ""))
+	Global.custom_mission_node_name = String(TARGETS[_selected_target].get("custom_node_name", ""))
+	Global.selected_vehicle_data_path = vehicle_path
+	Global.pre_heist_crew_slots = _crew_slots.duplicate()
+	Global.pre_heist_crew_tool_slots = _crew_tool_slots.duplicate(true)
+	Global.crew = _crew_slots.duplicate()
+	Global.crew_tools = _crew_tool_slots.duplicate(true)
+	Global.replay_plan_loaded = true
+
+	_refresh_all()
+	_set_status("Loaded '%s': crew, tools, mission and getaway vehicle restored." % String(plan_data.get("plan_name", path.get_file().get_basename())))
 
 
 func _abort_plan() -> void:

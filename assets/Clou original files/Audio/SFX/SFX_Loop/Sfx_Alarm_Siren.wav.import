@@ -3,12 +3,12 @@
 importer="wav"
 type="AudioStreamWAV"
 uid="uid://d3ak08bmajryj"
-path="res://.godot/imported/Sfx_Alarm_Siren.wav-48d09c55639991bb7a1a8a21fb83b6c1.sample"
+path="res://.godot/imported/Sfx_Alarm_Siren.wav-8ce1fe0a7468eeaffb444bdbb69f5fb1.sample"
 
 [deps]
 
-source_file="res://assets/Clou original files/Audio/SFX/Sfx_Alarm_Siren.wav"
-dest_files=["res://.godot/imported/Sfx_Alarm_Siren.wav-48d09c55639991bb7a1a8a21fb83b6c1.sample"]
+source_file="res://assets/Clou original files/Audio/SFX/SFX_Loop/Sfx_Alarm_Siren.wav"
+dest_files=["res://.godot/imported/Sfx_Alarm_Siren.wav-8ce1fe0a7468eeaffb444bdbb69f5fb1.sample"]
 
 [params]
 

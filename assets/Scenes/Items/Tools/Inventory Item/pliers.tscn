@@ -11,7 +11,7 @@ height = 0.21679688
 process_mode = 1
 script = ExtResource("1_g0yh6")
 tool_efficencies = Array[float]([0.0, 0.0, 50.0])
-loudness = Array[float]([0.0, 10.0, 0.0])
+loudness = Array[float]([0.0, 10.0, 0.0, 0.0])
 item_type = 0
 
 [node name="SM_Pliers" parent="." unique_id=1139612194 instance=ExtResource("2_lyfgc")]

@@ -16,9 +16,13 @@ static func get_burglar_spawn_transforms(
 		push_warning("The selected mission has no MissionStart/BurglarSpawns node.")
 		return result
 
-	var vehicle_spawn_marker := target.get_node_or_null(
-		"MissionStart/GetawayVehicleSpawn"
-	) as Node3D
+	var first_spawn_marker := spawn_parent.get_node_or_null("Burglar1Spawn") as Node3D
+	var has_custom_spawn_layout := (
+		first_spawn_marker != null
+		and first_spawn_marker.has_meta("starting_floor")
+		and first_spawn_marker.has_meta("starts_inside")
+	)
+	var vehicle_spawn_marker := target.get_node_or_null("MissionStart/GetawayVehicleSpawn") as Node3D
 	var vehicle_spawn_y := 0.0
 	var has_vehicle_spawn_y := vehicle_spawn_marker != null
 	if has_vehicle_spawn_y:
@@ -39,8 +43,12 @@ static func get_burglar_spawn_transforms(
 			spawn_marker,
 			mission_root
 		).orthonormalized()
-		if has_vehicle_spawn_y:
+
+		# Original missions retain their historical shared spawn height.
+		# Custom levels set marker metadata and keep each marker's own floor.
+		if not has_custom_spawn_layout and has_vehicle_spawn_y:
 			spawn_transform.origin.y = vehicle_spawn_y
+
 		result[slot] = spawn_transform
 
 	return result
@@ -53,7 +61,12 @@ static func create_for_mission(target: Node3D, data: VehicleData) -> Node3D:
 	if data == null:
 		push_error("Cannot create getaway vehicle: selected VehicleData is null.")
 		return null
-	if data.model == null:
+	var vehicle_model := data.model
+	var custom_model_value: Variant = target.get("custom_getaway_vehicle_model")
+	if custom_model_value is PackedScene:
+		vehicle_model = custom_model_value
+
+	if vehicle_model == null:
 		push_error("Cannot create getaway vehicle: model is missing for " + data.display_name)
 		return null
 
@@ -72,14 +85,24 @@ static func create_for_mission(target: Node3D, data: VehicleData) -> Node3D:
 	vehicle.name = "GetawayVehicle"
 	vehicle.set_script(VehicleScript)
 	vehicle.set("object_type", 6)
-	vehicle.set("max_capacity", data.max_capacity)
-	vehicle.set("speed", data.speed)
+
+	var custom_speed: Variant = target.get("custom_getaway_vehicle_speed")
+	var custom_capacity: Variant = target.get("custom_getaway_vehicle_capacity")
+	var vehicle_speed := data.speed
+	var vehicle_capacity := data.max_capacity
+	if custom_speed != null and float(custom_speed) > 0.0:
+		vehicle_speed = float(custom_speed)
+	if custom_capacity != null and float(custom_capacity) > 0.0:
+		vehicle_capacity = float(custom_capacity)
+
+	vehicle.set("max_capacity", vehicle_capacity)
+	vehicle.set("speed", vehicle_speed)
 	vehicle.set("current_load", 0.0)
 	vehicle.set_meta("selected_vehicle_data_path", data.resource_path)
 	vehicle.add_to_group("Interactable")
 	vehicle.add_to_group("GetawayVehicle")
 
-	var model_instance := data.model.instantiate()
+	var model_instance := vehicle_model.instantiate()
 	if model_instance == null or not model_instance is Node3D:
 		if model_instance != null:
 			model_instance.free()
@@ -89,6 +112,10 @@ static func create_for_mission(target: Node3D, data: VehicleData) -> Node3D:
 
 	var visual := model_instance as Node3D
 	visual.name = "LootVisual"
+	if vehicle_model == custom_model_value:
+		var custom_scale_value: Variant = target.get("custom_getaway_vehicle_scale")
+		if custom_scale_value != null:
+			visual.scale *= maxf(float(custom_scale_value), 0.01)
 	vehicle.add_child(visual)
 
 	var bounds_result := _get_combined_bounds(vehicle)
@@ -106,6 +133,12 @@ static func create_for_mission(target: Node3D, data: VehicleData) -> Node3D:
 			Vector3(-0.2, -0.1, -0.4),
 			Vector3(0.4, 0.2, 0.8)
 		)
+
+	var cargo := Node3D.new()
+	cargo.name = "Cargo"
+	cargo.position = vehicle_bounds.get_center()
+	cargo.visible = false
+	vehicle.add_child(cargo)
 
 	var box := BoxShape3D.new()
 	box.size = Vector3(
@@ -135,13 +168,17 @@ static func create_for_mission(target: Node3D, data: VehicleData) -> Node3D:
 
 	var obstacle := NavigationObstacle3D.new()
 	obstacle.name = "NavigationObstacle3D"
+	obstacle.position.y = vehicle_bounds.position.y - 0.05
+	obstacle.height = maxf(vehicle_bounds.size.y + 0.1, 0.1)
 	obstacle.vertices = PackedVector3Array([
 		Vector3(vehicle_bounds.end.x, 0.0, vehicle_bounds.position.z),
 		Vector3(vehicle_bounds.position.x, 0.0, vehicle_bounds.position.z),
 		Vector3(vehicle_bounds.position.x, 0.0, vehicle_bounds.end.z),
 		Vector3(vehicle_bounds.end.x, 0.0, vehicle_bounds.end.z)
 	])
+	obstacle.affect_navigation_mesh = true
 	obstacle.carve_navigation_mesh = true
+	obstacle.avoidance_enabled = false
 	vehicle.add_child(obstacle)
 
 	outside.add_child(vehicle)

@@ -7,4 +7,10 @@
 script = ExtResource("2_nhhu6")
 display_name = "CopDanRoy"
 model = ExtResource("1_4716m")
+speed = 1.10000002
 playable = true
+has_original_wld_data = true
+source_model_id = 90
+original_wld_source_name = "DanRoy"
+original_wld_character_type = 5
+original_wld_speed = 1.10000002

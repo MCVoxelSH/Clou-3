@@ -7,7 +7,16 @@
 script = ExtResource("2_data")
 display_name = "LKW Planwagen (Copy 2)"
 model = ExtResource("1_model")
-max_capacity = 100.0
+max_capacity = 309.99999
 speed = 90.0
 source_path = "res://Clou2/Clou2_unpack_new_textures/models/cars/LKW_Planwagen [Copy 2]_2829.glb"
 source_folder = "cars"
+has_original_wld_data = true
+source_model_id = 321
+original_wld_source_name = "LKW_Planwagen [Copy 2]"
+original_transport_space = 309.99999
+original_transport_space_raw = 3.0999999
+original_max_speed = 100.0
+original_acceleration = 32.0
+original_value = 1400.0
+original_handling = 0.0

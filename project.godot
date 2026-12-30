@@ -24,15 +24,15 @@ config/name="Clou! 2.2"
 config/tags=PackedStringArray("3d")
 run/main_scene="res://assets/Scenes/UI/pre_heist_menu.tscn"
 config/features=PackedStringArray("4.8", "C#")
-config/icon="uid://drx4ber2f6hft"
+config/icon="res://Thumbnail.png"
 
 [autoload]
 
 floor_visibility_check="*uid://dco4d5u57b37y"
 Global="*uid://13be7ph1pe8n"
 GlobalFunctions="*uid://byhjf7td1ch75"
-DebugMenu="*res://addons/debug_menu/debug_menu.tscn"
 PlayerInventory="*res://assets/scripts/player_inventory.gd"
+DebugMenu="*res://addons/debug_menu/debug_menu.tscn"
 
 [debug]
 
@@ -49,7 +49,7 @@ project/assembly_name="Clou! 2.2"
 
 [editor_plugins]
 
-enabled=PackedStringArray("res://addons/Todo_Manager/plugin.cfg", "res://addons/debug_menu/plugin.cfg", "res://addons/snappy/plugin.cfg")
+enabled=PackedStringArray("res://addons/Todo_Manager/plugin.cfg", "res://addons/clou_mission_tools/plugin.cfg", "res://addons/debug_menu/plugin.cfg", "res://addons/snappy/plugin.cfg")
 
 [global_group]
 

@@ -10,24 +10,17 @@ height = 0.92578125
 [node name="Axe" type="Node3D" unique_id=830975763 groups=["Item"]]
 process_mode = 1
 script = ExtResource("1_pceov")
-tool_efficencies = Array[float]([20, 0, 0])
-material_efficencies = Array[float]([100, 3, 80])
-loudness = Array[float]([80, 90, 100])
-damaging = true
-weight = 5
+tool_data_id = "Axe"
 item_type = 0
 object_type = 10
 
-value = 15
-wld_source_model_id = 2021
-wld_strength = 0
 [node name="Axt_2021" parent="." unique_id=234583805 instance=ExtResource("2_7vlh0")]
 transform = Transform3D(-2.0478785e-07, 4.685, 0, -4.685, -2.0478785e-07, 0, 0, 0, 4.685, -0.05668239, 2.477666e-09, 0)
 
-[node name="pCylinderShape122" parent="Axt_2021/Z_up_to_Y_up/loc_6_axt/group65/pCylinder122" parent_id_path=PackedInt32Array(234583805, 459185526) index="0" unique_id=1120321346]
+[node name="pCylinderShape122" parent="Axt_2021/Z_up_to_Y_up/loc_6_axt/group65/pCylinder122" parent_id_path=PackedInt32Array(234583805, 132007276) index="0" unique_id=422602281]
 layers = 5
 
-[node name="pCylinderShape123" parent="Axt_2021/Z_up_to_Y_up/loc_6_axt/group65/pCylinder123" parent_id_path=PackedInt32Array(234583805, 1579632036) index="0" unique_id=85803223]
+[node name="pCylinderShape123" parent="Axt_2021/Z_up_to_Y_up/loc_6_axt/group65/pCylinder123" parent_id_path=PackedInt32Array(234583805, 436661741) index="0" unique_id=1140090898]
 layers = 5
 
 [node name="Area3D" type="Area3D" parent="." unique_id=1196545777]

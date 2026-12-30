@@ -20,6 +20,7 @@ script = ExtResource("2_f2xg0")
 record_guard = false
 show_path = false
 is_guard = true
+guard_sight_check_collision_mask = 3
 
 [node name="Area3D2" type="Area3D" parent="Robot" parent_id_path=PackedInt32Array(2137937786) index="0" unique_id=2106648720]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.0458031e-07, 0.33758223, 0.69260406)

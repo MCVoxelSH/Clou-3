@@ -29,6 +29,7 @@ var _preview_mode := false
 var _preview_factory: Callable
 var _preview_items: Array[Node3D] = []
 var _preview_rotation := 0.0
+var _hovered_inventory_item: Node3D
 
 
 func _ready() -> void:
@@ -52,6 +53,11 @@ func _process(_delta: float) -> void:
 	if current_items != paged_grid.items:
 		paged_grid.set_items(current_items)
 		_apply_current_page()
+
+	# Hover und Klick verwenden dieselbe zuverlässige Inventar-Abfrage.
+	var hovered_item := _get_inventory_item_under_mouse()
+	if hovered_item != _hovered_inventory_item:
+		_set_inventory_hover(hovered_item)
 
 
 func set_preview_entries(entries: Array, factory: Callable, reset_page: bool = true) -> void:
@@ -129,6 +135,7 @@ func show_inventory() -> void:
 
 
 func hide_inventory() -> void:
+	_clear_inventory_hover()
 	shown = false
 	_hide_inventory_items()
 	_set_background_visible(false)
@@ -178,6 +185,7 @@ func _get_inventory_items() -> Array:
 
 
 func _apply_current_page() -> void:
+	_clear_inventory_hover()
 	_hide_inventory_items()
 
 	if !shown:
@@ -240,7 +248,15 @@ func _apply_current_page() -> void:
 			if control:
 				item.rotation.y = control.inventory_item_rotation
 
+		if not _preview_mode:
+			var item_area := item.get("area") as CollisionObject3D
+			if item_area != null:
+				item_area.process_mode = ProcessMode.PROCESS_MODE_INHERIT
+
 		item.visible = true
+
+		if not _preview_mode:
+			_fit_inventory_item_pick_area(item)
 
 
 func _hide_inventory_items() -> void:
@@ -270,6 +286,127 @@ func _set_background_visible(make_visible: bool) -> void:
 		inventory_background.global_position = Vector3(0.0, 0.0, -3.5)
 
 	inventory_background.visible = make_visible
+
+
+func _get_inventory_item_under_mouse() -> Node3D:
+	if not is_instance_valid(inventory_camera) or size.x <= 0.0 or size.y <= 0.0:
+		return null
+
+	var local_mouse_position: Vector2 = get_local_mouse_position()
+	if (
+		local_mouse_position.x < 0.0
+		or local_mouse_position.y < 0.0
+		or local_mouse_position.x > size.x
+		or local_mouse_position.y > size.y
+	):
+		return null
+
+	var item_viewport := inventory_camera.get_viewport()
+	var viewport_size: Vector2 = item_viewport.get_visible_rect().size
+	var viewport_position := Vector2(
+		local_mouse_position.x / size.x * viewport_size.x,
+		local_mouse_position.y / size.y * viewport_size.y
+	)
+	var ray_origin := inventory_camera.project_ray_origin(viewport_position)
+	var ray_end := ray_origin + inventory_camera.project_ray_normal(viewport_position) * 100.0
+	var query := PhysicsRayQueryParameters3D.create(ray_origin, ray_end)
+	query.collide_with_areas = true
+
+	var excluded_rids: Array[RID] = []
+	var space_state := inventory_camera.get_world_3d().direct_space_state
+	for ray_attempt in range(8):
+		query.exclude = excluded_rids
+		var hit: Dictionary = space_state.intersect_ray(query)
+		if hit.is_empty():
+			return null
+
+		var current := hit["collider"] as Node
+		while current != null:
+			if (
+				current is Node3D
+				and current.is_in_group("Item")
+				and current.is_visible_in_tree()
+				and inventory_camera.is_ancestor_of(current)
+			):
+				return current as Node3D
+			current = current.get_parent()
+
+		var collider := hit["collider"] as CollisionObject3D
+		if collider == null:
+			return null
+
+		var collider_rid := collider.get_rid()
+		if excluded_rids.has(collider_rid):
+			return null
+		excluded_rids.append(collider_rid)
+
+	return null
+
+
+func _set_inventory_hover(item: Node3D) -> void:
+	if _hovered_inventory_item == item:
+		return
+
+	if is_instance_valid(_hovered_inventory_item):
+		if _hovered_inventory_item.has_method("_on_area_3d_mouse_exited"):
+			_hovered_inventory_item.call("_on_area_3d_mouse_exited")
+
+	_hovered_inventory_item = item
+
+	if is_instance_valid(_hovered_inventory_item):
+		if _hovered_inventory_item.has_method("_on_area_3d_mouse_entered"):
+			_hovered_inventory_item.call("_on_area_3d_mouse_entered")
+
+
+func _clear_inventory_hover() -> void:
+	_set_inventory_hover(null)
+
+
+func _fit_inventory_item_pick_area(item: Node3D) -> void:
+	var item_area := item.get("area") as Area3D
+	if item_area == null:
+		return
+
+	var collision_shape := item_area.get_node_or_null("CollisionShape3D") as CollisionShape3D
+	if collision_shape == null:
+		return
+
+	var bounds := AABB()
+	var has_bounds := false
+	var pending: Array[Node] = [item]
+
+	while not pending.is_empty():
+		var current: Node = pending.pop_back()
+
+		if current is MeshInstance3D:
+			var mesh_instance: MeshInstance3D = current as MeshInstance3D
+			if mesh_instance.mesh != null and mesh_instance.is_visible_in_tree():
+				var area_local_transform: Transform3D = (
+					item_area.global_transform.affine_inverse()
+					* mesh_instance.global_transform
+				)
+				var mesh_bounds: AABB = area_local_transform * mesh_instance.get_aabb()
+
+				if has_bounds:
+					bounds = bounds.merge(mesh_bounds)
+				else:
+					bounds = mesh_bounds
+					has_bounds = true
+
+		for child in current.get_children():
+			pending.append(child)
+
+	if not has_bounds:
+		return
+
+	# Kleine Zusatzfläche macht auch dünne Werkzeuge zuverlässig anklickbar.
+	bounds = bounds.grow(0.06)
+
+	var pick_shape := BoxShape3D.new()
+	pick_shape.size = bounds.size
+	collision_shape.shape = pick_shape
+	collision_shape.position = bounds.get_center()
+	collision_shape.rotation = Vector3.ZERO
 
 
 func _input(event: InputEvent) -> void:
@@ -324,22 +461,30 @@ func _input(event: InputEvent) -> void:
 
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.is_released():
 		var control = get_node("/root/Control")
+		var clicked_item := _get_inventory_item_under_mouse()
+
+		if clicked_item != null:
+			if control.selected_tool != clicked_item:
+				control.selected_tool = clicked_item
+				control.highlighted_object = null
+				get_viewport().set_input_as_handled()
+				control._on_bag_button_up()
+
+				var selected_area := control.selected_tool.get("area") as CollisionObject3D
+				if selected_area != null:
+					selected_area.process_mode = ProcessMode.PROCESS_MODE_DISABLED
+			else:
+				get_viewport().set_input_as_handled()
+			return
 
 		if control.highlighted_object != null:
-			if control.highlighted_object.is_in_group("Item"):
-				if control.selected_tool != control.highlighted_object:
-					control.selected_tool = control.highlighted_object
-					control.highlighted_object = null
-					control._on_bag_button_up()
-					control.selected_tool.area.process_mode = ProcessMode.PROCESS_MODE_DISABLED
-					return
-
-			elif control.highlighted_object.is_in_group("burglar_in_burglar_switcher"):
+			if control.highlighted_object.is_in_group("burglar_in_burglar_switcher"):
 				var index := 0
 				for child in control.burglar_switcher.get_child(0).get_child(0).get_children():
 					if child == control.highlighted_object:
 						control.switch_to_actor(index)
 						control._on_burglar_switcher_button_up()
 						control.highlighted_object = null
+						get_viewport().set_input_as_handled()
 						return
 					index += 1

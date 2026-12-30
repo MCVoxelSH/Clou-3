@@ -9,7 +9,7 @@ size = Vector3(0.091796875, 0.19335938, 0.13049316)
 
 [node name="Noise Detector" unique_id=467983730 groups=["Alarm"] instance=ExtResource("1_mj1dv")]
 script = ExtResource("2_mj1dv")
-hearing = 0.5
+hearing = 0.15
 is_breakable = true
 lock_type = 2
 object_type = 9

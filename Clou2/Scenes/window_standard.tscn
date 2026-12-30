@@ -6,7 +6,7 @@
 [sub_resource type="BoxShape3D" id="BoxShape3D_di2n1"]
 size = Vector3(0.095703125, 0.08650099, 1.9161377)
 
-[node name="WindowClou2Standard" type="Node3D" unique_id=612355611 groups=["Interactable"]]
+[node name="Window Standard" type="Node3D" unique_id=612355611 groups=["Interactable"]]
 script = ExtResource("1_di2n1")
 is_breakable = true
 lock_type = 0

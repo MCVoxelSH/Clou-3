@@ -4,7 +4,7 @@ extends Node3D
 
 @export_enum("Lock", "Safe", "Alarm", "none") var lock_type
 @export_enum("Door", "Window", "Switch", "Container","Loot","other", "Car", "Camera", "Alarm", "Noise Detector", "Item", "Dropped Item") var object_type
-@export_enum("Wood", "Metal", "Glass") var object_material
+@export_enum("Wood", "Metal", "Glass", "Alarm systems") var object_material
 
 
 var ANIMATIONS :Dictionary
@@ -66,9 +66,30 @@ var area:Node3D
 func _ready() -> void:
 	if Engine.is_editor_hint():
 		return
-	
+
 	setup()
 	
+func _is_inside_spotlight(node: Node) -> bool:
+	var current: Node = node
+	while current != null and current != self:
+		if current.name == "Spotlight":
+			return true
+		current = current.get_parent()
+	return false
+
+
+func _is_inside_vehicle_cargo(node: Node) -> bool:
+	if object_type != 6:
+		return false
+
+	var current: Node = node
+	while current != null and current != self:
+		if current.name == "Cargo":
+			return true
+		current = current.get_parent()
+	return false
+
+
 func setup() -> void:
 	
 	if(object_type == 1):
@@ -88,7 +109,7 @@ func setup() -> void:
 	}
 	
 	for c in get_all_children(self):
-		if(c is MeshInstance3D):
+		if(c is MeshInstance3D and not _is_inside_spotlight(c) and not _is_inside_vehicle_cargo(c)):
 			var array = []
 			var count = c.get_surface_override_material_count()
 			for i in range(count):
@@ -159,6 +180,8 @@ func _physics_process(delta: float) -> void:
 	if Engine.is_editor_hint():
 		return
 
+	_update_vision_blocker()
+
 	#REMINDER this was a quick fix, maybe I should make it more efficient, since right now it double checks this
 	if(anim_player):
 		if anim_player.current_animation_position != 0.0 && was_opened_by_burglar:
@@ -177,19 +200,19 @@ func _physics_process(delta: float) -> void:
 		if(previous_index != index):
 			var i := 0
 			for c in get_all_children(related_objects[previous_index]):
-				if((c.owner != null and c.owner.name != "Spotlight") && c.name != "Spotlight"):
+				if(c is MeshInstance3D and c.owner != null and not _is_inside_spotlight(c)):
 					if(c is MeshInstance3D):
 						var count = c.get_surface_override_material_count()
 						for j in range(count):
 							var mesh_material = c.get_active_material(j).duplicate()
 							c.set_surface_override_material(j, mesh_material)
-							mesh_material.albedo_color = related_objects[index].base_albedos[i][j]
+							mesh_material.albedo_color = related_objects[previous_index].base_albedos[i][j]
 						i += 1	
 		
 		previous_index = index
 		var i := 0
 		for c in get_all_children(related_objects[index]):
-			if((c.owner != null and c.owner.name != "Spotlight") && c.name != "Spotlight"):
+			if(c is MeshInstance3D and c.owner != null and not _is_inside_spotlight(c)):
 				if(c is MeshInstance3D):
 					var count = c.get_surface_override_material_count()
 					for j in range(count):
@@ -217,7 +240,7 @@ func _physics_process(delta: float) -> void:
 			var i := 0	
 			for c in get_all_children(obj):
 				
-				if((c.owner != null and c.owner.name != "Spotlight") && c.name != "Spotlight"):
+				if(c is MeshInstance3D and c.owner != null and not _is_inside_spotlight(c)):
 					if(c is MeshInstance3D):
 						var count = c.get_surface_override_material_count()
 						for j in range(count):
@@ -280,14 +303,14 @@ func update_interactable(_delta):
 	
 	
 				
-	if(anim_player && (object_type == 0 ||  object_type == 1)):	
+	if(anim_player && (object_type == 0 ||  object_type == 1 ||  object_type == 3)):	
 		if(previous_animation_position != 0.0 && anim_position == 0.0  && !control.pause && !control.backwards): #&& append): #REMINDER: append
 			append_door_opening("backwards")
 			append = false
 	
 	
 			
-	if(anim_player && (object_type == 0 ||  object_type == 1)):	
+	if(anim_player && (object_type == 0 ||  object_type == 1 ||  object_type == 3)):	
 		if(!is_equal_approx(previous_animation_position,current_animation_clip_length)  && is_equal_approx(anim_position,current_animation_clip_length)  && !control.pause && !control.backwards):
 			append_door_opening("forwards")
 			
@@ -300,7 +323,7 @@ func update_interactable(_delta):
 	var clip = ANIMATIONS[current_animation_clip]
 	#if(name == "Tür [Schwarzes Glas]"):
 		#print(anim_position * get_node("/root/Control/").FPS)
-	if (is_equal_approx(anim_position, current_animation_clip_length) && previous_animation_dir == 1) || (previous_animation_dir == -1 && is_equal_approx(anim_position, clip.end)):
+	if (is_equal_approx(anim_position, current_animation_clip_length) && previous_animation_dir == 1) || (previous_animation_dir == -1 && is_equal_approx(anim_position, clip.start / control.FPS)):
 		if clip.loop:
 			if(!control.backwards):
 				anim_player.seek(clip.start / control.FPS, true)
@@ -316,13 +339,25 @@ func update_interactable(_delta):
 		if(!control.pause):
 			previous_animation_position = anim_position	
 	
+func _update_vision_blocker() -> void:
+	var vision_blocker := get_node_or_null("VisionBlocker") as Area3D
+	if vision_blocker == null:
+		return
+
+	var door_is_open := false
+	if anim_player != null and current_animation_clip_length > 0.0:
+		door_is_open = anim_player.current_animation_position >= current_animation_clip_length * 0.8
+
+	vision_blocker.collision_layer = 0 if door_is_open else 8
+
+
 func _on_area_3d_mouse_entered() -> void:
 	if !control.active_burglar.bag.shown:
 		if self != control.selected_tool:
 			var i := 0
 
 			for c in get_all_children(self):
-				if c is MeshInstance3D:
+				if c is MeshInstance3D and not _is_inside_spotlight(c) and not _is_inside_vehicle_cargo(c):
 					var count = c.get_surface_override_material_count()
 
 					for j in range(count):
@@ -361,7 +396,7 @@ func _on_area_3d_mouse_exited() -> void:
 	if(!control.active_burglar.bag.shown):
 		var i = 0
 		for c in get_all_children(self):
-			if(c is MeshInstance3D):
+			if(c is MeshInstance3D and not _is_inside_spotlight(c) and not _is_inside_vehicle_cargo(c)):
 				var count = c.get_surface_override_material_count()
 				for j in range(count):
 					var mesh_material = c.get_active_material(j).duplicate()
@@ -401,6 +436,9 @@ func append_door_opening(direction:String):
 
 
 func _on_inside_check_area_entered(area: Area3D) -> void:
+	if object_type != 0 and object_type != 1:
+		return
+
 	if(area.get_parent().is_in_group("Actor")):
 		if(object_type != 1 || is_ground_floor_window):
 			area.get_parent().inside = true
@@ -412,6 +450,9 @@ func _on_inside_check_area_entered(area: Area3D) -> void:
 					Global.floor_disabled = true
 	
 func _on_outside_check_area_entered(area: Area3D) -> void:
+	if object_type != 0 and object_type != 1:
+		return
+
 	if(object_type != 1 || is_ground_floor_window):
 		if(area.get_parent().is_in_group("Actor")):
 			area.get_parent().inside = false
@@ -425,7 +466,7 @@ func _on_outside_check_area_entered(area: Area3D) -> void:
 func replay_door_animation():	
 	#TODO this whole thing doesnt work yet	
 	if(control.backwards): 
-		if(door_closed_at_ticks.size() > 0 && (object_type == 0 ||  object_type == 1)):	
+		if(door_closed_at_ticks.size() > 0 && (object_type == 0 ||  object_type == 1 || object_type == 3)):	
 			#if(get_node("/root/Control").ticks == door_closed_at_ticks[door_closed_at_ticks.size()-1][0]):
 				#print("backwards? " + str(owner.backwards))	
 			if(control.ticks == door_closed_at_ticks[door_closed_at_ticks.size()-1][0] && door_closed_at_ticks[door_closed_at_ticks.size()-1][1] == "backwards"):
@@ -450,6 +491,9 @@ func replay_door_animation():
 				
 	
 func enable_floor():
+	if object_type != 0 and object_type != 1:
+		return
+
 	for i in range (control.active_burglar.current_floor, related_objects[0].number_of_floors +1):
 		#get_node(str(related_objects[0])+"/Inside/Floor"+str(i)).cast_shadow = MeshInstance3D.SHADOW_CASTING_SETTING_ON
 		for c in get_all_children(get_node(str(related_objects[0].get_path())+"/Inside/Floor"+str(i))):
@@ -464,7 +508,8 @@ func enable_floor():
 						c.set_layer_mask_value(4, true)
 				
 				if(c is CollisionObject3D):
-					c.collision_layer = 1
+					# Switch the normal floor layers without overwriting custom layers (e.g. guard vision).
+					c.collision_layer = (c.collision_layer & ~3) | 1
 		
 		get_node("/root/Control/"+str(get_node("/root/Control").burglary_target)+"/Inside/Floor"+str(i)).process_mode = Node.PROCESS_MODE_INHERIT
 
@@ -480,6 +525,9 @@ func enable_floor():
 		#
 	
 func disable_floor():
+	if object_type != 0 and object_type != 1:
+		return
+
 	for i in range (control.active_burglar.current_floor +1, related_objects[0].number_of_floors +1):
 		#get_node(str(related_objects[0])+"/Inside/Floor"+str(i)).cast_shadow = MeshInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
 		for c in get_all_children(get_node(str(related_objects[0].get_path())+"/Inside/Floor"+str(i))):
@@ -493,7 +541,8 @@ func disable_floor():
 					c.set_layer_mask_value(4, true)
 		
 				if(c is CollisionObject3D):
-					c.collision_layer = 2
+					# Keep custom layers while switching this floor to its hidden state.
+					c.collision_layer = (c.collision_layer & ~3) | 2
 		
 		get_node("/root/Control/"+str(get_node("/root/Control").burglary_target)+"/Inside/Floor"+str(i)).process_mode = Node.PROCESS_MODE_DISABLED
 

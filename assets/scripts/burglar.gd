@@ -1,4 +1,6 @@
 extends "res://assets/scripts/character.gd"
+
+const ToolDataScript = preload("res://assets/scripts/tool_data.gd")
  
 @onready var bag= $Bag
  
@@ -32,14 +34,8 @@ func _ready() -> void:
 			c.visible = false
 
 
-const TOOL_IDS: Array[String] = [
-	"Crowbar",
-	"SolderingIron",
-	"Axe",
-	"Drill",
-	"Lockpick",
-	"HandDrill"
-]
+func _get_tool_ids() -> Array[String]:
+	return ToolDataScript.get_ids()
 
 
 func _apply_selected_tools(selected_tools: Array) -> void:
@@ -59,7 +55,7 @@ func _apply_selected_tools(selected_tools: Array) -> void:
 	var remaining_by_tool: Dictionary = {}
 	for tool_id in selected_tools:
 		var id := String(tool_id)
-		if TOOL_IDS.has(id):
+		if _get_tool_ids().has(id):
 			remaining_by_tool[id] = int(remaining_by_tool.get(id, 0)) + 1
 
 	for item in camera.get_children():
@@ -77,7 +73,7 @@ func _apply_selected_tools(selected_tools: Array) -> void:
 
 
 func _get_tool_id_from_item_name(item_name: String) -> String:
-	for tool_id in TOOL_IDS:
+	for tool_id in _get_tool_ids():
 		if item_name == tool_id:
 			return tool_id
 

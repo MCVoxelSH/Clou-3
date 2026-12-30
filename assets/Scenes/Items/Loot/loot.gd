@@ -26,6 +26,12 @@ var is_in_container = false
 func _ready() -> void:
 	if Engine.is_editor_hint():
 		return
+
+	# Loot placed directly in a mission scene can be authored with object_type = 4
+	# without passing through the editor setup toggle. It is still an interactable
+	# world object at runtime, so make sure it is in the canonical group.
+	if object_type == 4 and not is_in_group("Interactable"):
+		add_to_group("Interactable")
 	
 	if(object_type == 4):	
 		var parents = GlobalFunctions.get_all_parents(self)

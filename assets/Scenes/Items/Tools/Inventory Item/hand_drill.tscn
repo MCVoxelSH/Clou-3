@@ -8,15 +8,8 @@ radius = 0.095703125
 height = 0.40429688
 
 [node name="HandDrill" unique_id=430073392 instance=ExtResource("1_350fg")]
-tool_efficencies = Array[float]([2, 20, 0])
-material_efficencies = Array[float]([50, 2, 0])
-loudness = Array[float]([5, 8, 0])
-damaging = true
+tool_data_id = "HandDrill"
 
-weight = 0.4
-value = 70
-wld_source_model_id = 2019
-wld_strength = 0
 [node name="CollisionShape3D" parent="Area3D" parent_id_path=PackedInt32Array(261024409) index="0" unique_id=287201691]
 shape = SubResource("CapsuleShape3D_vxufe")
 

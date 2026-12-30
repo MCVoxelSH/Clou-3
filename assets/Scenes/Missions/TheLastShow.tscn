@@ -1014,7 +1014,7 @@ size = Vector3(0.031499073, 0.036371976, 0.87846476)
 [node name="TheLastShow" type="Node3D" unique_id=1230668556]
 script = ExtResource("e1")
 number_of_floors = 1
-min_loot = 560
+min_loot = 1000
 music_track = ExtResource("2_rg53f")
 max_distance_squared_from_mission = 3500.0
 
@@ -1075,35 +1075,35 @@ transform = Transform3D(0.272, 0, 0, 0, 0.272, 0, 0, 0, 0.272, -0.13404632, -0.1
 [node name="Windows" type="Node3D" parent="Inside/Floor0/Schuppen/Interactables" unique_id=1588537969]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.0007622242, -0.032501936, 0)
 
-[node name="WindowClou2Standard" parent="Inside/Floor0/Schuppen/Interactables/Windows" unique_id=612355611 node_paths=PackedStringArray("related_objects") instance=ExtResource("16_rycg0")]
+[node name="Window Standard" parent="Inside/Floor0/Schuppen/Interactables/Windows" unique_id=612355611 node_paths=PackedStringArray("related_objects") instance=ExtResource("16_rycg0")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0069773197, 0.02240315, -0.3869877)
 related_objects = [NodePath("../../../../../..")]
 
-[node name="WindowClou2Standard2" parent="Inside/Floor0/Schuppen/Interactables/Windows" unique_id=252023416 node_paths=PackedStringArray("related_objects") instance=ExtResource("16_rycg0")]
+[node name="Window Standard2" parent="Inside/Floor0/Schuppen/Interactables/Windows" unique_id=252023416 node_paths=PackedStringArray("related_objects") instance=ExtResource("16_rycg0")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0069773197, 0.02240315, -0.6217289)
 related_objects = [NodePath("../../../../../..")]
 
-[node name="WindowClou2Standard3" parent="Inside/Floor0/Schuppen/Interactables/Windows" unique_id=834100480 node_paths=PackedStringArray("related_objects") instance=ExtResource("16_rycg0")]
+[node name="Window Standard3" parent="Inside/Floor0/Schuppen/Interactables/Windows" unique_id=834100480 node_paths=PackedStringArray("related_objects") instance=ExtResource("16_rycg0")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -0.6014929, 0.0346072, 0.23537064)
 related_objects = [NodePath("../../../../../..")]
 
-[node name="WindowClou2Standard4" parent="Inside/Floor0/Schuppen/Interactables/Windows" unique_id=86632905 node_paths=PackedStringArray("related_objects") instance=ExtResource("16_rycg0")]
+[node name="Window Standard4" parent="Inside/Floor0/Schuppen/Interactables/Windows" unique_id=86632905 node_paths=PackedStringArray("related_objects") instance=ExtResource("16_rycg0")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -0.36675167, 0.0346072, 0.23537064)
 related_objects = [NodePath("../../../../../..")]
 
-[node name="WindowClou2Standard5" parent="Inside/Floor0/Schuppen/Interactables/Windows" unique_id=615797493 node_paths=PackedStringArray("related_objects") instance=ExtResource("16_rycg0")]
+[node name="Window Standard5" parent="Inside/Floor0/Schuppen/Interactables/Windows" unique_id=615797493 node_paths=PackedStringArray("related_objects") instance=ExtResource("16_rycg0")]
 transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, -0.75822735, 0.031882823, -0.14569092)
 related_objects = [NodePath("../../../../../..")]
 
-[node name="WindowClou2Standard6" parent="Inside/Floor0/Schuppen/Interactables/Windows" unique_id=1808117135 node_paths=PackedStringArray("related_objects") instance=ExtResource("16_rycg0")]
+[node name="Window Standard6" parent="Inside/Floor0/Schuppen/Interactables/Windows" unique_id=1808117135 node_paths=PackedStringArray("related_objects") instance=ExtResource("16_rycg0")]
 transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, -0.75822735, 0.031882823, 0.08905029)
 related_objects = [NodePath("../../../../../..")]
 
-[node name="WindowClou2Standard7" parent="Inside/Floor0/Schuppen/Interactables/Windows" unique_id=793136051 node_paths=PackedStringArray("related_objects") instance=ExtResource("16_rycg0")]
+[node name="Window Standard7" parent="Inside/Floor0/Schuppen/Interactables/Windows" unique_id=793136051 node_paths=PackedStringArray("related_objects") instance=ExtResource("16_rycg0")]
 transform = Transform3D(1.3113416e-07, 0, 1, 0, 1, 0, -1, 0, 1.3113416e-07, -0.1424061, 0.026303828, -0.75834465)
 related_objects = [NodePath("../../../../../..")]
 
-[node name="WindowClou2Standard8" parent="Inside/Floor0/Schuppen/Interactables/Windows" unique_id=1735811345 node_paths=PackedStringArray("related_objects") instance=ExtResource("16_rycg0")]
+[node name="Window Standard8" parent="Inside/Floor0/Schuppen/Interactables/Windows" unique_id=1735811345 node_paths=PackedStringArray("related_objects") instance=ExtResource("16_rycg0")]
 transform = Transform3D(1.3113416e-07, 0, 1, 0, 1, 0, -1, 0, 1.3113416e-07, -0.37714732, 0.026303828, -0.75834465)
 related_objects = [NodePath("../../../../../..")]
 
@@ -2205,19 +2205,19 @@ debug_color = Color(0.78686124, 0.42805904, 0.16226679, 0.41960785)
 [node name="Windows" type="Node3D" parent="Inside/Floor0/Schuppen2" unique_id=1848264678]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.04222548, 0)
 
-[node name="WindowClou2Standard3" parent="Inside/Floor0/Schuppen2/Windows" unique_id=260212127 node_paths=PackedStringArray("related_objects") instance=ExtResource("16_rycg0")]
+[node name="Window Standard3" parent="Inside/Floor0/Schuppen2/Windows" unique_id=260212127 node_paths=PackedStringArray("related_objects") instance=ExtResource("16_rycg0")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -0.6014929, 0.0346072, 0.23537064)
 related_objects = [NodePath("../../../../..")]
 
-[node name="WindowClou2Standard4" parent="Inside/Floor0/Schuppen2/Windows" unique_id=1368225100 node_paths=PackedStringArray("related_objects") instance=ExtResource("16_rycg0")]
+[node name="Window Standard4" parent="Inside/Floor0/Schuppen2/Windows" unique_id=1368225100 node_paths=PackedStringArray("related_objects") instance=ExtResource("16_rycg0")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -0.36675167, 0.0346072, 0.23537064)
 related_objects = [NodePath("../../../../..")]
 
-[node name="WindowClou2Standard5" parent="Inside/Floor0/Schuppen2/Windows" unique_id=1162956042 node_paths=PackedStringArray("related_objects") instance=ExtResource("16_rycg0")]
+[node name="Window Standard5" parent="Inside/Floor0/Schuppen2/Windows" unique_id=1162956042 node_paths=PackedStringArray("related_objects") instance=ExtResource("16_rycg0")]
 transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, -0.75822735, 0.031882823, -0.14569092)
 related_objects = [NodePath("../../../../..")]
 
-[node name="WindowClou2Standard6" parent="Inside/Floor0/Schuppen2/Windows" unique_id=865332168 node_paths=PackedStringArray("related_objects") instance=ExtResource("16_rycg0")]
+[node name="Window Standard6" parent="Inside/Floor0/Schuppen2/Windows" unique_id=865332168 node_paths=PackedStringArray("related_objects") instance=ExtResource("16_rycg0")]
 transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, -0.75822735, 0.031882823, 0.08905029)
 related_objects = [NodePath("../../../../..")]
 
@@ -3124,7 +3124,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.6259613, 0.19471645, 20.87
 transform = Transform3D(0.75, 0, 0, 0, 0.75, 0, 0, 0, 0.75, -2.0949667, -0.14503044, -1.5852184)
 script = ExtResource("e16")
 value = 250
-weight = 30.0
+weight = 20.0
 unique_name = "Teddybear stuffed with gold "
 loot_mesh = ExtResource("6_ytuy6")
 generate_colliders = true
@@ -3153,7 +3153,7 @@ debug_color = Color(0.78686124, 0.42805904, 0.16226679, 0.41960785)
 transform = Transform3D(0.75, 0, 0, 0, 0.75, 0, 0, 0, 0.75, -2.2390432, -0.14503044, -1.5852184)
 script = ExtResource("e16")
 value = 250
-weight = 30.0
+weight = 20.0
 unique_name = "Teddybear stuffed with gold "
 loot_mesh = ExtResource("6_ytuy6")
 generate_colliders = true
@@ -3182,7 +3182,7 @@ debug_color = Color(0.78686124, 0.42805904, 0.16226679, 0.41960785)
 transform = Transform3D(0.75, 0, 0, 0, 0.75, 0, 0, 0, 0.75, -2.379033, -0.14503044, -1.5852184)
 script = ExtResource("e16")
 value = 250
-weight = 30.0
+weight = 20.0
 unique_name = "Teddybear stuffed with gold "
 loot_mesh = ExtResource("6_ytuy6")
 generate_colliders = true
@@ -3211,7 +3211,7 @@ debug_color = Color(0.78686124, 0.42805904, 0.16226679, 0.41960785)
 transform = Transform3D(0.75, 0, 0, 0, 0.75, 0, 0, 0, 0.75, -2.2390432, 0.009526908, -1.5852184)
 script = ExtResource("e16")
 value = 250
-weight = 30.0
+weight = 20.0
 unique_name = "Teddybear stuffed with gold "
 loot_mesh = ExtResource("6_ytuy6")
 generate_colliders = true
@@ -3239,11 +3239,11 @@ debug_color = Color(0.78686124, 0.42805904, 0.16226679, 0.41960785)
 [node name="Windows" type="Node3D" parent="Inside/Floor0/Preisaufbewahrung" unique_id=482459296]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5189614, 0.15249097, 20.195066)
 
-[node name="WindowClou2Standard" parent="Inside/Floor0/Preisaufbewahrung/Windows" unique_id=969280812 node_paths=PackedStringArray("related_objects") instance=ExtResource("16_rycg0")]
+[node name="Window Standard" parent="Inside/Floor0/Preisaufbewahrung/Windows" unique_id=969280812 node_paths=PackedStringArray("related_objects") instance=ExtResource("16_rycg0")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.008685589, 0.0484083, -0.6369934)
 related_objects = [NodePath("../../../../..")]
 
-[node name="WindowClou2Standard2" parent="Inside/Floor0/Preisaufbewahrung/Windows" unique_id=961506841 node_paths=PackedStringArray("related_objects") instance=ExtResource("16_rycg0")]
+[node name="Window Standard2" parent="Inside/Floor0/Preisaufbewahrung/Windows" unique_id=961506841 node_paths=PackedStringArray("related_objects") instance=ExtResource("16_rycg0")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0024085045, 0.04370831, -0.8637104)
 related_objects = [NodePath("../../../../..")]
 

@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="CharacterData" format=3 uid="uid://dh6w467cl2ynn"]
+
+[ext_resource type="PackedScene" uid="uid://bnmuqreibg6bw" path="res://Clou2/Clou2_unpack_new_textures/animfix/models/Characters/frankenstein_2662.glb" id="1_frank"]
+[ext_resource type="Script" uid="uid://vgiafgjab6pn" path="res://assets/scripts/character_data.gd" id="2_character_data"]
+
+[resource]
+script = ExtResource("2_character_data")
+display_name = "Frank Stein"
+model = ExtResource("1_frank")
+skills = Array[int]([75, 3, 2])
+speed = 0.400000006
+max_capacity = 85.0
+has_original_wld_data = true
+source_model_id = 278
+original_wld_source_name = "FrankStein"
+original_wld_character_type = 4
+original_wld_speed = 0.400000006
+body_weight = 110.0
+has_original_body_weight = true
+has_original_carry_capacity = true
+original_wld_custom_values = Array[float]([0.0199999996, 110.0, 0.75, 0.0299999993, 0.0, 85.0, 0.119999997, 0.0])
+original_wld_occupation = ""

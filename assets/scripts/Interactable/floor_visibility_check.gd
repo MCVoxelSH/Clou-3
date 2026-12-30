@@ -25,6 +25,32 @@ func _ensure_mission_setup() -> bool:
 
 	return not related_objects.is_empty()
 
+## Casing Mode uses the existing floor cutaway without changing the burglar's
+## actual current_floor. A negative index restores the full interior view.
+func set_casing_floor_visibility(floor_index: int) -> void:
+	if not _ensure_mission_setup():
+		return
+
+	if not is_instance_valid(Global.control.active_burglar):
+		return
+
+	var burglar = Global.control.active_burglar
+	var previous_floor: int = burglar.current_floor
+
+	# First undo the previous cutaway, then apply the newly selected floor.
+	enable_floor()
+
+	if floor_index >= 0:
+		var mission_root := Global.control.get_node_or_null(related_objects[0])
+		if mission_root != null:
+			var floor_count_value: Variant = mission_root.get("number_of_floors")
+			if floor_count_value != null:
+				burglar.current_floor = clampi(floor_index, 0, int(floor_count_value))
+				disable_floor(true)
+
+	burglar.current_floor = previous_floor
+
+
 func enable_floor():
 	if not _ensure_mission_setup():
 		return
@@ -57,11 +83,11 @@ func enable_floor():
 				#ch.set_deferred("disabled", false)
 		get_node("/root/Control/"+str(Global.control.burglary_target)+"/Inside/Floor"+str(i)).process_mode = Node.PROCESS_MODE_INHERIT
 	
-func disable_floor():
+func disable_floor(force: bool = false):
 	if not _ensure_mission_setup():
 		return
 
-	if not Global.control.active_burglar.inside:
+	if not force and not Global.control.active_burglar.inside:
 		return
 	for i in range (Global.control.active_burglar.current_floor + 1, Global.control.get_node(str(related_objects[0])).number_of_floors + 1):
 		#get_node("/root/Global.control/NavigationRegion3D/"+Global.control.burglary_target.name+"Inside/Floor"+str(i)).cast_shadow = MeshInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY

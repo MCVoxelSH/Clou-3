@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="ToolData" format=3 uid="uid://d1cqux7xs4vbk"]
+
+[ext_resource type="Script" uid="uid://du0e1oiycr4nk" path="res://assets/scripts/tool_data.gd" id="1_script"]
+[ext_resource type="PackedScene" uid="uid://bnfrbr7j8bilv" path="res://assets/Scenes/Items/Tools/Inventory Item/soldering_iron.tscn" id="2_scene"]
+
+[resource]
+script = ExtResource("1_script")
+tool_id = "SolderingIron"
+display_name = "Soldering iron"
+scene = ExtResource("2_scene")
+sort_order = 1
+weight = 0.499999989
+value = 900
+tool_efficencies = Array[float]([0.0, 0.0, 100.0])
+material_efficencies = Array[float]([0.0, 0.0, 0.0, 100.0])
+damaging = true
+has_original_wld_data = true
+wld_source_model_id = 184
+original_wld_source_name = "Electric_Kit"
+original_weight = 0.00499999989
+wld_strength = 1.0

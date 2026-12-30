@@ -7,6 +7,16 @@
 script = ExtResource("2_t601d")
 display_name = "MattMagoo"
 model = ExtResource("1_glc7m")
-speed = 1.2
+skills = Array[int]([29, 3, 9])
+speed = 1.20000005
 max_capacity = 45.0
 playable = true
+has_original_wld_data = true
+source_model_id = 115
+original_wld_source_name = "MattMagoo"
+original_wld_character_type = 4
+original_wld_speed = 1.20000005
+body_weight = 63.0
+has_original_body_weight = true
+has_original_carry_capacity = true
+original_wld_custom_values = Array[float]([0.0900000036, 63.0, 0.289999992, 0.0299999993, 0.0, 45.0, 0.25, 0.0])

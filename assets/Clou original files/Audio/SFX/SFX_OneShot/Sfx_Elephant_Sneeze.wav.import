@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://evsmm8tg72wc"
+path="res://.godot/imported/Sfx_Elephant_Sneeze.wav-3317111544c4cd3115d3a40cb497a95a.sample"
+
+[deps]
+
+source_file="res://assets/Clou original files/Audio/SFX/SFX_OneShot/Sfx_Elephant_Sneeze.wav"
+dest_files=["res://.godot/imported/Sfx_Elephant_Sneeze.wav-3317111544c4cd3115d3a40cb497a95a.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

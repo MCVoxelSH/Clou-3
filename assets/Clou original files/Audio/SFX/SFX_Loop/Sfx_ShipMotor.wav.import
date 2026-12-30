@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://do1dv2n63c6dq"
+path="res://.godot/imported/Sfx_ShipMotor.wav-939b49335a57cf557b5458ebb3632839.sample"
+
+[deps]
+
+source_file="res://assets/Clou original files/Audio/SFX/SFX_Loop/Sfx_ShipMotor.wav"
+dest_files=["res://.godot/imported/Sfx_ShipMotor.wav-939b49335a57cf557b5458ebb3632839.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2
