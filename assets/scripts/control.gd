@@ -1879,24 +1879,22 @@ func switch_to_actor(index: int):
 	if(active_burglar.bag.shown):
 		return
 	
-	if(recording):
-		_on_pause_button_button_up()
-	
 	if(index > number_of_burglars + number_of_guards):
 		return
 	
 	if(active_burglar.is_zoomed_onto_object || active_burglar.bag.shown):
 		return
 	
+	# Switching actors during replay playback must not pause the simulation
+	# or toggle recording. Only stop an active manual recording.
+	if recording and not Global.execute_plan:
+		_on_pause_button_button_up()
+	
 	if(selected_tool):
 		selected_tool.visible = false
 		selected_tool.area.process_mode = ProcessMode.PROCESS_MODE_INHERIT
 		selected_tool = null
 	
-	if(!Global.execute_plan):
-		play = false
-		pause = true
-		pause_animations()
 	var child_node = get_node(active_burglar.name + "/CameraBase")
 	active_burglar.remove_child(child_node)
 	active_burglar_index = index
