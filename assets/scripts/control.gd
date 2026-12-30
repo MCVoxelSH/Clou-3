@@ -3486,6 +3486,7 @@ func replay_backwards(actor:Node3D):
 	var offset:Vector3
 	var found_door_or_window := false
 	var found_window := false
+	var found_object:Node3D
 	var window_is_occupied := false
 	var found_waiting_position := false
 	if((actor.replay[actor.id][2] != "move" && actor.replay[actor.id][2] != "movethroughwindow" && actor.replay[actor.id][2] != "droplootstart" && actor.replay[actor.id][2] != "droplootend" && actor.replay[actor.id][2] != "moveinsidecar") && (ticks <= actor.replay[actor.id][0] || actor.replay[actor.id][0] == -1)): 
@@ -3511,32 +3512,31 @@ func replay_backwards(actor:Node3D):
 							if(related_object.object_type == 8 || related_object.object_type == 9):
 								related_object.is_off = false	
 		if(actor.replay[actor.id][2]== "takeend" and actor.replay[actor.id][3]):
-			var object = replay_items.get(str(actor.replay[actor.id][4]))
-			if(is_instance_valid(object) && !is_item_in_world(object)):
-				object.process_mode = Node.PROCESS_MODE_ALWAYS
-				object.visible = true
-				cash -= object.value
-				actor.current_carrying_weight -= object.weight
-				actor.bag.get_child(0).get_child(0).remove_child(object)
-				get_node("NavigationRegion3D/" + burglary_target_name + ("/Outside" if !actor.inside else ("/Inside" + "/Floor" + str(actor.current_floor)))).add_child(object)
-				selected_car.current_load -= object.weight
-				object.remove_from_group("Item")
-				object.add_to_group("Interactable")
-				object.global_position = actor.replay[actor.id][1]
-				if(object.global_position.is_equal_approx(object.original_position)):
-					object.object_type = 4
-					object.global_rotation = object.base_rotation
+			found_object = replay_items.get(str(actor.replay[actor.id][4]))
+			if(is_instance_valid(found_object) && !is_item_in_world(found_object)):
+				found_object.process_mode = Node.PROCESS_MODE_ALWAYS
+				found_object.visible = true
+				cash -= found_object.value
+				actor.current_carrying_weight -= found_object.weight
+				actor.bag.get_child(0).get_child(0).remove_child(found_object)
+				get_node("NavigationRegion3D/" + burglary_target_name + ("/Outside" if !actor.inside else ("/Inside" + "/Floor" + str(actor.current_floor)))).add_child(found_object)
+				selected_car.current_load -= found_object.weight
+				found_object.remove_from_group("Item")
+				found_object.add_to_group("Interactable")
+				found_object.global_position = actor.replay[actor.id][1]
+				if(found_object.global_position.is_equal_approx(found_object.original_position)):
+					found_object.object_type = 4
+					found_object.global_rotation = found_object.base_rotation
 				else:
-					object.object_type = 11
-				object.scale /= 4
-				object.base_scale /= 4
+					found_object.found_object_type = 11
+				found_object.scale /= 4
+				found_object.base_scale /= 4
 				actor.update_bag()
 		elif(actor.replay[actor.id][2] == "break" or actor.replay[actor.id][2] == "open"):
-			var object:Node3D
-			object = get_node(str(actor.replay[actor.id][1]))
-			offset = actor.global_position - object.global_position
+			found_object = get_node(str(actor.replay[actor.id][1]))
+			offset = actor.global_position - found_object.global_position
 			rotate_actor(actor,offset)
-			#if(object.lock_type != 3):
+			#if(found_object.lock_type != 3):
 			if(actor.replay[actor.id][4]):
 				if(actor.is_waiting):
 					actor.is_waiting = false
@@ -3550,8 +3550,8 @@ func replay_backwards(actor:Node3D):
 					# Guard replays must never execute burglar-only tool actions.
 					if actor.is_guard:
 						tool = null
-					if is_instance_valid(tool) and tool.tool_efficencies[object.lock_type] && tool.material_efficencies[object.object_material] != 0 and object.is_breakable and actor.skills[object.lock_type] != 0:
-						if(object.damage == 0):
+					if is_instance_valid(tool) and tool.tool_efficencies[found_object.lock_type] && tool.material_efficencies[found_object.object_material] != 0 and found_object.is_breakable and actor.skills[found_object.lock_type] != 0:
+						if(found_object.damage == 0):
 							actor.finished_working = true
 							actor.progress_bar.visible = false
 						else:
@@ -3560,14 +3560,14 @@ func replay_backwards(actor:Node3D):
 							if(!actor.replay[actor.id][4]):
 								actor.object_that_is_being_interacted_with = null
 							else:
-								actor.object_that_is_being_interacted_with = object
+								actor.object_that_is_being_interacted_with = found_object
 								
 								actor.progress_bar.visible = true
 								var guard_that_hears_the_most:Node3D
 								for listener in _replay_noise_listener_nodes:
 									if not listener.is_in_group("Actor") and (listener.damage == object_durability or listener.is_off):
 										continue
-									var loudness = (hearing_base_line/((listener.global_position.distance_to(object.global_position))* (1.0/listener.hearing)))* (tool.loudness[object.object_material]/100.0)
+									var loudness = (hearing_base_line/((listener.global_position.distance_to(found_object.global_position))* (1.0/listener.hearing)))* (tool.loudness[found_object.object_material]/100.0)
 									if(loudness > max_loudness):
 										max_loudness = loudness
 										guard_that_hears_the_most = listener				
@@ -3579,22 +3579,22 @@ func replay_backwards(actor:Node3D):
 									$GUI/NoiseLevelProgessBar.get("theme_override_styles/fill").bg_color = Color(0,1,0)
 								#TODO do this stuff
 								#var guard_that_hears_the_most:Node3D
-								actor.progress_bar.value = object.damage
-								object.damage -= actor.replay[actor.id][3]
-								if(object.damage <= 0):
-									object.damage = 0
-									object.damaged = false
-								actor.progress_bar.value = object.damage
+								actor.progress_bar.value = found_object.damage
+								found_object.damage -= actor.replay[actor.id][3]
+								if(found_object.damage <= 0):
+									found_object.damage = 0
+									found_object.damaged = false
+								actor.progress_bar.value = found_object.damage
 								#print("backwards, actor.progress_bar.value: " +str(actor.progress_bar.value)+" at id" + str(actor.id) + " at ticks" + str(ticks))
 					else: 
 						_show_actor_message(actor, "That won't work")
 				elif(actor.replay[actor.id][2] == "open"):
 					#TODO I disabled most of this, is this a good idea?
-					if(!actor.replay[actor.id][4]): #&& (object.anim_player.current_animation_position != 0.0 && !is_equal_approx(object.anim_player.current_animation_position,object.current_animation_clip_length))):
+					if(!actor.replay[actor.id][4]): #&& (found_object.anim_player.current_animation_position != 0.0 && !is_equal_approx(found_object.anim_player.current_animation_position,found_object.current_animation_clip_length))):
 						actor.object_that_is_being_interacted_with = null
 						_show_actor_message(actor, "someone is already working here!")
 					else:
-						actor.object_that_is_being_interacted_with = object
+						actor.object_that_is_being_interacted_with = found_object
 					#get_node(str(actor.replay[actor.id][1])).anim_player.current_animation = "Action"
 					#TODO ??? why does it check for object type 1 and 2, I added to allow it when going through windows from the inside, does it work?
 						if(get_node(str(actor.replay[actor.id][1])).damage == object_durability || actor.is_guard): #&& get_node(str(actor.replay[actor.id][1])).object_type != 0 &&get_node(str(actor.replay[actor.id][1])).object_type != 1):
@@ -3622,8 +3622,6 @@ func replay_backwards(actor:Node3D):
 				create_item_from_interactable(dropped_loot, actor)
 		elif(actor.replay[actor.id][2] != "droplootstart"):
 			actor.is_zoomed_onto_object = false
-			
-			var found_object: Node3D
 			
 			#if(actor.replay[actor.id][2] != "idle"):
 				#actor.text_bubble.visible = false
@@ -3788,7 +3786,7 @@ func replay_backwards(actor:Node3D):
 						if(found_waiting_position || (found_window and (window_is_occupied or !get_node(actor.replay[actor.id][3]).is_ground_floor_window))):
 							actor.play_animation("idle", true, true)
 						elif(actor.replay[actor.id][2] == "open"):
-							var found_object = get_node(str(actor.replay[actor.id][3])) if found_window else get_node(str(actor.replay[actor.id][1]))
+							found_object = get_node(str(actor.replay[actor.id][3])) if found_window else get_node(str(actor.replay[actor.id][1]))
 							if(found_object.anim_player.current_animation_position == 0.0 || is_equal_approx(found_object.anim_player.current_animation_position,found_object.current_animation_clip_length)):
 								actor.play_animation("open", true, true)	
 							else:

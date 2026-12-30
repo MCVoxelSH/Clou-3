@@ -301,14 +301,14 @@ func update_interactable(_delta):
 	
 	
 				
-	if(anim_player && (object_type == 0 ||  object_type == 1)):	
+	if(anim_player && (object_type == 0 ||  object_type == 1 ||  object_type == 3)):	
 		if(previous_animation_position != 0.0 && anim_position == 0.0  && !control.pause && !control.backwards): #&& append): #REMINDER: append
 			append_door_opening("backwards")
 			append = false
 	
 	
 			
-	if(anim_player && (object_type == 0 ||  object_type == 1)):	
+	if(anim_player && (object_type == 0 ||  object_type == 1 ||  object_type == 3)):	
 		if(!is_equal_approx(previous_animation_position,current_animation_clip_length)  && is_equal_approx(anim_position,current_animation_clip_length)  && !control.pause && !control.backwards):
 			append_door_opening("forwards")
 			
@@ -446,7 +446,7 @@ func _on_outside_check_area_entered(area: Area3D) -> void:
 func replay_door_animation():	
 	#TODO this whole thing doesnt work yet	
 	if(control.backwards): 
-		if(door_closed_at_ticks.size() > 0 && (object_type == 0 ||  object_type == 1)):	
+		if(door_closed_at_ticks.size() > 0 && (object_type == 0 ||  object_type == 1 || object_type == 3)):	
 			#if(get_node("/root/Control").ticks == door_closed_at_ticks[door_closed_at_ticks.size()-1][0]):
 				#print("backwards? " + str(owner.backwards))	
 			if(control.ticks == door_closed_at_ticks[door_closed_at_ticks.size()-1][0] && door_closed_at_ticks[door_closed_at_ticks.size()-1][1] == "backwards"):
