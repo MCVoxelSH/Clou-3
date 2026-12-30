@@ -167,6 +167,8 @@ static func _remove_directory_recursive(path: String) -> bool:
 				succeeded = false
 		entry_name = directory.get_next()
 	directory.list_dir_end()
+	# Release the directory handle before removing the now-empty directory.
+	directory = null
 
 	if not succeeded:
 		return false
