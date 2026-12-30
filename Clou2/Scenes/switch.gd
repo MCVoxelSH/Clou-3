@@ -29,6 +29,11 @@ func _capture_initial_related_object_states() -> void:
 func update_interactable(delta):
 	super(delta)
 
+	# Non-timed switches keep their target state until the replay is rewound.
+	# Restoring the initial snapshot every tick would immediately undo their toggle.
+	if ticks_to_reset == 0:
+		return
+
 	var control = get_node("/root/Control")
 	if ticks_to_reset_at.is_empty():
 		if initial_related_object_states_complete:
