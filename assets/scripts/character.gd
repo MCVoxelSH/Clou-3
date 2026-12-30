@@ -612,7 +612,7 @@ func set_target_position(target_position: Vector3, record: bool):
 							parts.append(-1)
 							parts.append(door_path)
 							parts.append("doorcheck")
-							parts.append(true)
+							parts.append(false)
 							replay.append(parts.duplicate())
 							ticks_at_position+= 1
 						
@@ -1336,6 +1336,11 @@ func load_replay():
 						temp.append(false)
 					else:
 						temp.append(int(parts[3]))
+				if(parts[2] == "doorcheck"):
+					if temp.size() < 4:
+						temp.append(false)
+					else:
+						temp[3] = false
 				if(parts.size() >= 5):
 					if(parts[4] == "true"):
 						temp.append(true)
@@ -1387,8 +1392,9 @@ func load_replay():
 		
 		last_ticks = max_ticks			
 		
-		# Load the saved door/window wait states as well as the replay entries.
-		# replay_forwards() still uses these snapshots to reproduce recorded waits.
+		# waiting_positions are generated dynamically during replay and are not part of the saved replay state.
+		return
+
 		var g:FileAccess
 		if(!is_guard):
 			g = FileAccess.open(
