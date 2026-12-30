@@ -1112,6 +1112,8 @@ func do_replay():
 	
 	_refresh_replay_node_cache()
 	check_success()
+	if was_success:
+		return
 	
 	#for interactable in _replay_interactable_nodes:
 		#interactable.process_interactable()
@@ -1396,7 +1398,10 @@ func check_and_fix_id():
 
 
 func _on_h_slider_value_changed(value: float) -> void:
-		
+	if Global.execute_plan and was_success:
+		$GUI/SliderBackground/HSlider.set_value_no_signal(0.0)
+		return
+
 	if(burglar_switcher.shown || active_burglar.bag.shown):
 		$GUI/SliderBackground/HSlider.set_value_no_signal(previous_slider_value)
 		return
@@ -1541,7 +1546,9 @@ func _on_h_slider_value_changed(value: float) -> void:
 
 
 func _on_play_button_button_up() -> void:
-		
+	if Global.execute_plan and was_success:
+		return
+
 	if(!burglar_switcher.shown):
 		#REMINDER I just changed this first line an kept the rest the same, so didn't think this through yet
 		play = !play
@@ -1656,6 +1663,28 @@ func caught(message:String):
 		_play_sfx_one_shot("Sfx_Burglary_Failure", null, false, 0.0)
 		_play_alarm_sfx()
 
+func _store_last_heist_result() -> void:
+	var crew_shares: Array[float] = CharacterData.calculate_loot_shares(Global.crew)
+	var crew_scores: Dictionary = {}
+
+	for crew_index in range(Global.crew.size()):
+		var data: CharacterData = Global.crew[crew_index]
+		if data == null or crew_index >= crew_shares.size():
+			continue
+
+		var share_percent: float = crew_shares[crew_index]
+		var score: int = roundi(float(cash) * share_percent / 100.0)
+		crew_scores[data.resource_path] = {
+			"share_percent": share_percent,
+			"score": score
+		}
+
+	Global.last_heist_result = {
+		"total_loot": int(cash),
+		"crew_scores": crew_scores
+	}
+
+
 func check_success():
 	if not Global.execute_plan or was_success:
 		return
@@ -1671,10 +1700,27 @@ func check_success():
 					
 	if(all_burglars_are_in_car && cash >= min_loot && Global.execute_plan):
 		was_success = true
+		_store_last_heist_result()
 		print_caught_message("you won!")
 		Global.musicProgress = 0.0
 		audio_player.stop()
 		_play_sfx_one_shot("Sfx_Burglary_Success", null, false, 0.0)
+
+		# A successful heist is the end of the replay: keep the result visible.
+		play = false
+		pause = true
+		recording = false
+		forwards = false
+		backwards = false
+		was_forwards = false
+		was_backwards = false
+		previous_slider_value = 0
+		var replay_slider := get_node_or_null("GUI/SliderBackground/HSlider") as HSlider
+		if replay_slider != null:
+			replay_slider.set_value_no_signal(0.0)
+		change_game_speed(0.0)
+		pause_animations()
+		_stop_all_tool_work_sfx()
 		
 func enable_spring_arm():
 	spring_arm.collision_mask = 1|2
