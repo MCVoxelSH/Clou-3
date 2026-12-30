@@ -107,7 +107,7 @@ var closest_point_on_navmesh_for_query = Vector3.ZERO
 var timescale = 1.0
 var actual_timescale = 1.0
 
-# Keep global physics callbacks bounded while replay can process multiple logical ticks.
+# Keep physics callbacks in lockstep with logical replay ticks through the 4x playback limit.
 const MAX_REPLAY_PHYSICS_MULTIPLIER := 4.0
 var _replay_steps_per_physics_frame := 1.0
 var _replay_step_accumulator := 0.0
