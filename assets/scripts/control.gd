@@ -4435,7 +4435,7 @@ func replay_forwards(actor:Node3D):
 						else:
 							if actor.replay[actor.id][2] != "open" and actor.replay[actor.id][2] != "doorcheck":
 								actor.has_played_open_interaction_animation = false
-								if(found_window and (window_is_occupied or !get_node(actor.replay[actor.id][3]).is_ground_floor_window)):
+							if(found_window and (window_is_occupied or !get_node(actor.replay[actor.id][3]).is_ground_floor_window)):
 								actor.play_animation("idle", false, true)
 							elif(actor.replay[actor.id][2] == "open"):
 								var found_open_object = get_node(str(actor.replay[actor.id][3])) if found_window else get_node(str(actor.replay[actor.id][1]))
