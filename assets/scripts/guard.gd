@@ -107,6 +107,56 @@ func _log_guard_sight_ray(source: String, target: Node3D, result: Dictionary, ra
 		]
 	)
 
+	# Test the dedicated vision-blocker layer independently of the normal sight query.
+	var vision_query := PhysicsRayQueryParameters3D.create(ray_start, ray_end, 8)
+	vision_query.collide_with_areas = true
+	vision_query.exclude = [burglar_area, sight_cone_area]
+	var vision_hit := get_world_3d().direct_space_state.intersect_ray(vision_query)
+	var vision_hit_path := "<none>"
+	var vision_hit_position := Vector3.ZERO
+	if not vision_hit.is_empty():
+		var vision_collider := vision_hit.get("collider") as CollisionObject3D
+		if vision_collider != null:
+			vision_hit_path = str(vision_collider.get_path())
+		vision_hit_position = vision_hit.get("position", Vector3.ZERO)
+
+	print(
+		"[GUARD VISION PROBE] guard=%s target=%s layer_mask=8 hit=%s position=%s" % [
+			str(get_path()),
+			str(target.get_path()),
+			vision_hit_path,
+			str(vision_hit_position)
+		]
+	)
+
+	# Print the configured blockers so a missed ray can be distinguished from a missing/disabled shape.
+	for interactable in get_tree().get_nodes_in_group("Interactable"):
+		var blocker := interactable.get_node_or_null("VisionBlocker") as Area3D
+		if blocker == null:
+			continue
+
+		var shape_node := blocker.get_node_or_null("CollisionShape3D") as CollisionShape3D
+		var shape_description := "<missing>"
+		var shape_disabled := true
+		if shape_node != null:
+			shape_disabled = shape_node.disabled
+			if shape_node.shape is BoxShape3D:
+				shape_description = str((shape_node.shape as BoxShape3D).size)
+			elif shape_node.shape != null:
+				shape_description = shape_node.shape.get_class()
+
+		print(
+			"[GUARD VISION BLOCKER] node=%s layer=%d monitoring=%s monitorable=%s global_transform=%s shape=%s shape_disabled=%s" % [
+				str(blocker.get_path()),
+				blocker.collision_layer,
+				str(blocker.monitoring),
+				str(blocker.monitorable),
+				str(blocker.global_transform),
+				shape_description,
+				str(shape_disabled)
+			]
+		)
+
 
 func _get_guard_replay_path(is_waiting_positions: bool) -> String:
 	var mission_name := str(control.burglary_target_name)
