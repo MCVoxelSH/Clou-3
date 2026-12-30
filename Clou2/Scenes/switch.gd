@@ -5,6 +5,7 @@ extends "res://assets/scripts/Interactable/interactable.gd"
 var ticks_to_reset_at: Array [int] = []
 var related_object_states_at: Array = []
 var related_object_states_complete_at: Array[bool] = []
+var activation_ids_at: Array[String] = []
 
 func update_interactable(delta):
 	super(delta)
@@ -29,7 +30,16 @@ func update_interactable(delta):
 		else:
 			# Keep legacy behavior for timed switches with unsupported targets.
 			for related_object in related_objects:
-				related_object.toggle_power_state()
+				if not is_instance_valid(related_object):
+					continue
+				var object_type_value: Variant = related_object.get("object_type")
+				if object_type_value == null:
+					continue
+				var object_type: int = int(object_type_value)
+				if object_type == 7 and related_object.has_method("toggle_power_state"):
+					related_object.call("toggle_power_state")
+				elif object_type == 8 or object_type == 9:
+					related_object.set("is_off", false)
 
 	if not control.backwards:
 		if control.ticks == reset_tick:
@@ -74,6 +84,24 @@ func _capture_related_object_states() -> Array:
 	return states
 
 
+func _get_timed_state_target_count() -> int:
+	var count: int = 0
+
+	for related_object in related_objects:
+		if not is_instance_valid(related_object):
+			continue
+
+		var object_type_value: Variant = related_object.get("object_type")
+		if object_type_value == null:
+			continue
+
+		var object_type: int = int(object_type_value)
+		if object_type == 7 or object_type == 8 or object_type == 9:
+			count += 1
+
+	return count
+
+
 func _get_active_timer_index(current_tick: int) -> int:
 	var active_timer_index: int = -1
 	for timer_index in range(ticks_to_reset_at.size()):
@@ -107,50 +135,76 @@ func _apply_related_object_states(states: Array, use_switched_state: bool) -> vo
 			related_object.set("is_off", desired_state)
 
 
-func append_switch_timer(ticks: int) -> bool:
+func append_switch_timer(ticks: int, activation_id: String = "") -> Dictionary:
 	if ticks_to_reset == 0:
-		return false
+		return {
+			"handled": false,
+			"new": true
+		}
 
-	if ticks_to_reset_at.is_empty() or ticks_to_reset_at.back() != ticks:
-		var previous_active_timer_index: int = _get_active_timer_index(ticks)
-		var states: Array = []
-		var states_are_complete: bool = false
+	# A replay action can remain current for multiple simulation steps.
+	# Identify it by actor instance and replay index so its side effects run once.
+	if not activation_id.is_empty():
+		var existing_activation_index: int = activation_ids_at.find(activation_id)
+		if existing_activation_index >= 0:
+			var existing_state_is_complete: bool = (
+				existing_activation_index < related_object_states_complete_at.size()
+				and related_object_states_complete_at[existing_activation_index]
+			)
+			return {
+				"handled": existing_state_is_complete,
+				"new": false
+			}
 
-		if (
-			previous_active_timer_index >= 0
-			and previous_active_timer_index < related_object_states_at.size()
-			and previous_active_timer_index < related_object_states_complete_at.size()
-			and related_object_states_complete_at[previous_active_timer_index]
-		):
-			# Refreshing an active timer must keep the original pre-switch state.
-			states = related_object_states_at[previous_active_timer_index].duplicate(true)
-			states_are_complete = true
-		else:
-			states = _capture_related_object_states()
-			states_are_complete = states.size() == related_objects.size()
+	var previous_active_timer_index: int = _get_active_timer_index(ticks)
+	var states: Array = []
+	var states_are_complete: bool = false
 
-		ticks_to_reset_at.append(ticks)
-		related_object_states_at.append(states)
-		related_object_states_complete_at.append(states_are_complete)
+	if (
+		previous_active_timer_index >= 0
+		and previous_active_timer_index < related_object_states_at.size()
+		and previous_active_timer_index < related_object_states_complete_at.size()
+	):
+		# Refreshing an active timer must keep the original pre-switch state.
+		states = related_object_states_at[previous_active_timer_index].duplicate(true)
+		states_are_complete = related_object_states_complete_at[previous_active_timer_index]
+	else:
+		states = _capture_related_object_states()
+		var expected_state_count: int = _get_timed_state_target_count()
+		states_are_complete = expected_state_count > 0 and states.size() == expected_state_count
+
+	ticks_to_reset_at.append(ticks)
+	related_object_states_at.append(states)
+	related_object_states_complete_at.append(states_are_complete)
+	activation_ids_at.append(activation_id)
 
 	var timer_index: int = ticks_to_reset_at.size() - 1
 	if (
-		timer_index >= related_object_states_at.size()
-		or timer_index >= related_object_states_complete_at.size()
-		or not related_object_states_complete_at[timer_index]
+		timer_index < related_object_states_at.size()
+		and timer_index < related_object_states_complete_at.size()
+		and related_object_states_complete_at[timer_index]
 	):
-		return false
+		# Explicitly set the switched state. Never toggle on a repeated activation.
+		_apply_related_object_states(related_object_states_at[timer_index], true)
 
-	# Explicitly set the switched state; repeated calls at this tick cannot toggle it back.
-	_apply_related_object_states(related_object_states_at[timer_index], true)
-	return true
+	return {
+		"handled": timer_index < related_object_states_complete_at.size()
+			and related_object_states_complete_at[timer_index],
+		"new": true
+	}
 
 
-func erase_switch_timer() -> bool:
+func erase_switch_timer(activation_id: String = "") -> bool:
 	if ticks_to_reset_at.is_empty():
-		return false
+		return ticks_to_reset > 0
 
 	var timer_index: int = ticks_to_reset_at.size() - 1
+	if not activation_id.is_empty():
+		timer_index = activation_ids_at.find(activation_id)
+		if timer_index < 0:
+			# This activation was already rewound; do not toggle its targets again.
+			return ticks_to_reset > 0
+
 	var removed_states: Array = (
 		related_object_states_at[timer_index]
 		if timer_index < related_object_states_at.size()
@@ -161,22 +215,24 @@ func erase_switch_timer() -> bool:
 		and related_object_states_complete_at[timer_index]
 	)
 
-	ticks_to_reset_at.pop_back()
-	if not related_object_states_at.is_empty():
-		related_object_states_at.pop_back()
-	if not related_object_states_complete_at.is_empty():
-		related_object_states_complete_at.pop_back()
+	ticks_to_reset_at.remove_at(timer_index)
+	if timer_index < related_object_states_at.size():
+		related_object_states_at.remove_at(timer_index)
+	if timer_index < related_object_states_complete_at.size():
+		related_object_states_complete_at.remove_at(timer_index)
+	if timer_index < activation_ids_at.size():
+		activation_ids_at.remove_at(timer_index)
 
 	var control = get_node("/root/Control")
 	var active_timer_index: int = _get_active_timer_index(int(control.ticks))
-	if (
-		active_timer_index >= 0
-		and active_timer_index < related_object_states_at.size()
-		and active_timer_index < related_object_states_complete_at.size()
-		and related_object_states_complete_at[active_timer_index]
-	):
-		# An earlier overlapping timer is still active.
-		_apply_related_object_states(related_object_states_at[active_timer_index], true)
+	if active_timer_index >= 0:
+		if (
+			active_timer_index < related_object_states_at.size()
+			and active_timer_index < related_object_states_complete_at.size()
+			and related_object_states_complete_at[active_timer_index]
+		):
+			# An earlier activation is still active.
+			_apply_related_object_states(related_object_states_at[active_timer_index], true)
 		return true
 
 	if removed_state_is_complete:
