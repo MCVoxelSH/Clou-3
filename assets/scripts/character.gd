@@ -88,6 +88,7 @@ var is_exiting_animation_loop := false
 var pending_animation_request := ""
 var pending_animation_clip := ""
 var pending_animation_save_direction := true
+var animation_exit_direction := 0
 var has_played_open_interaction_animation := false
 var open_interaction_animation_direction := 0
 
@@ -241,7 +242,11 @@ func _physics_process(_delta):
 	
 	if current_animation_clip == "":
 		return
-	
+
+	var playback_direction: int = -1 if control.backwards else 1
+	if is_exiting_animation_loop and animation_exit_direction != playback_direction:
+		_clear_pending_animation_transition()
+
 	var clip: Dictionary = ANIMATIONS[current_animation_clip]
 	
 	var clip_end: float = float(clip.end)
@@ -1591,6 +1596,68 @@ func _clear_pending_animation_transition() -> void:
 	pending_animation_request = ""
 	pending_animation_clip = ""
 	pending_animation_save_direction = true
+	animation_exit_direction = 0
+
+
+func _get_remaining_replay_action_steps(action_name: String, backwards: bool) -> int:
+	if replay.is_empty() or id < 0 or id >= replay.size():
+		return 0
+
+	var replay_step_direction: int = -1 if backwards else 1
+	var replay_index: int = id
+	var remaining_steps: int = 0
+
+	while replay_index >= 0 and replay_index < replay.size():
+		if replay[replay_index].size() < 3:
+			break
+		if str(replay[replay_index][2]) != action_name:
+			break
+
+		remaining_steps += 1
+		replay_index += replay_step_direction
+
+	return remaining_steps
+
+
+func _prepare_animation_loop_exit(backwards: bool) -> void:
+	if current_animation_clip == "" or is_exiting_animation_loop:
+		return
+
+	var clip: Dictionary = ANIMATIONS.get(current_animation_clip, {})
+	if clip.is_empty() or not bool(clip.get("loop", false)):
+		return
+	if current_animation_clip.begins_with("idle"):
+		return
+
+	var clip_start: float = float(clip.get("start", 0.0))
+	var clip_end: float = float(clip.get("end", 0.0))
+	var loop_start: float = float(clip.get("loop_start", clip_start))
+	var loop_end: float = float(clip.get("loop_end", clip_end))
+
+	var exit_section_frames: float = loop_start - clip_start if backwards else clip_end - loop_end
+	if exit_section_frames <= 0.0:
+		return
+
+	# "breakhigh" is selected visually, but its replay records are named "break".
+	var replay_action_name: String = current_animation_clip
+	if current_animation_clip == "breakhigh":
+		replay_action_name = "break"
+
+	var remaining_action_steps: int = _get_remaining_replay_action_steps(replay_action_name, backwards)
+	if remaining_action_steps <= 0:
+		return
+
+	# Replay actions advance by one fixed logical tick. Animation clip frames
+	# are authored at FPS, so convert the intro/outro duration into replay ticks.
+	var replay_tick_duration: float = 1.0 / maxf(float(control.engine_speed), 1.0)
+	var exit_section_duration: float = exit_section_frames / control.FPS
+	var required_replay_steps: int = ceili(exit_section_duration / replay_tick_duration)
+
+	if remaining_action_steps <= required_replay_steps:
+		is_exiting_animation_loop = true
+		animation_exit_direction = -1 if backwards else 1
+		var exit_frame: float = loop_start if backwards else loop_end
+		anim_player.seek(exit_frame / control.FPS, true)
 
 
 func _start_animation_clip(name: String, clip: Dictionary, backwards: bool, save_anim_direction: bool) -> void:
@@ -1614,7 +1681,10 @@ func _start_animation_clip(name: String, clip: Dictionary, backwards: bool, save
 
 func play_animation(name:String, backwards:bool, save_anim_direction:bool):
 	var requested_animation_name: String = name
-	
+	var playback_direction: int = -1 if backwards else 1
+	if is_exiting_animation_loop and animation_exit_direction != playback_direction:
+		_clear_pending_animation_transition()
+
 	# Keep the already chosen idle variation while its previous animation exits.
 	if is_exiting_animation_loop and requested_animation_name == pending_animation_request:
 		name = pending_animation_clip
@@ -1636,8 +1706,11 @@ func play_animation(name:String, backwards:bool, save_anim_direction:bool):
 		name = current_animation_clip
 		clip = ANIMATIONS[current_animation_clip]
 	
+	_prepare_animation_loop_exit(backwards)
+
 	if name == current_animation_clip:
-		_clear_pending_animation_transition()
+		if not is_exiting_animation_loop:
+			_clear_pending_animation_transition()
 		if not backwards:
 			anim_player.play(animation_name)
 			if save_anim_direction:
@@ -1664,12 +1737,11 @@ func play_animation(name:String, backwards:bool, save_anim_direction:bool):
 				or current_loop_end < current_clip_end
 			)
 		)
-		if has_intro_or_outro:
-			is_exiting_animation_loop = true
+		if has_intro_or_outro and is_exiting_animation_loop:
 			pending_animation_request = requested_animation_name
 			pending_animation_clip = name
 			pending_animation_save_direction = save_anim_direction
-			# Keep the current frame but change direction if the replay direction changed.
+			# Keep the current frame and let the already scheduled outro/intro finish.
 			anim_player.play(animation_name, -1.0, -1.0 if backwards else 1.0, false)
 			if save_anim_direction:
 				previous_animation_dir = -1.0 if backwards else 1.0
