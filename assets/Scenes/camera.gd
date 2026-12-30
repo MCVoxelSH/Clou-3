@@ -141,7 +141,7 @@ func _physics_process(delta: float) -> void:
 					var result = space_state.intersect_ray(query)#actor.ray.get_collider()	
 					if(result):
 						if(result.collider.get_parent().is_in_group("Actor")):
-							control.print_caught_message(object.get_parent().unique_name + " caught at " +str(control.ticks) + " by " + name)
+							control.print_caught_message(object.unique_name + " caught at " +str(control.ticks) + " by " + name)
 							
 			if(object.is_in_group("Interactable")):
 				
