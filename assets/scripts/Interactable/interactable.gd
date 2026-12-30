@@ -67,8 +67,6 @@ func _ready() -> void:
 	if Engine.is_editor_hint():
 		return
 
-	_update_vision_blocker()
-	
 	setup()
 	
 func _is_inside_spotlight(node: Node) -> bool:
@@ -181,6 +179,8 @@ func _physics_process(delta: float) -> void:
 	
 	if Engine.is_editor_hint():
 		return
+
+	_update_vision_blocker()
 
 	#REMINDER this was a quick fix, maybe I should make it more efficient, since right now it double checks this
 	if(anim_player):
@@ -508,7 +508,8 @@ func enable_floor():
 						c.set_layer_mask_value(4, true)
 				
 				if(c is CollisionObject3D):
-					c.collision_layer = 1
+					# Switch the normal floor layers without overwriting custom layers (e.g. guard vision).
+					c.collision_layer = (c.collision_layer & ~3) | 1
 		
 		get_node("/root/Control/"+str(get_node("/root/Control").burglary_target)+"/Inside/Floor"+str(i)).process_mode = Node.PROCESS_MODE_INHERIT
 
@@ -540,7 +541,8 @@ func disable_floor():
 					c.set_layer_mask_value(4, true)
 		
 				if(c is CollisionObject3D):
-					c.collision_layer = 2
+					# Keep custom layers while switching this floor to its hidden state.
+					c.collision_layer = (c.collision_layer & ~3) | 2
 		
 		get_node("/root/Control/"+str(get_node("/root/Control").burglary_target)+"/Inside/Floor"+str(i)).process_mode = Node.PROCESS_MODE_DISABLED
 
