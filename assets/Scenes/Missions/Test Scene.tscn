@@ -621,34 +621,6 @@ offset_top = 133.33334
 offset_right = 1019.5
 offset_bottom = 612.3333
 
-[node name="CaughtMessage" type="Label" parent="GUI" unique_id=558931268]
-visible = false
-layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = 655.3208
-offset_top = 291.83328
-offset_right = 656.3208
-offset_bottom = 314.83328
-grow_horizontal = 2
-grow_vertical = 2
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="Background" type="ColorRect" parent="GUI/CaughtMessage" unique_id=1457454542]
-show_behind_parent = true
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-color = Color(0.427493, 0.42749307, 0.42749307, 1)
-
 [node name="SubViewportContainer" type="SubViewportContainer" parent="GUI" unique_id=1250952005]
 visible = false
 layout_mode = 0

@@ -1745,8 +1745,9 @@ func print_caught_message(message):
 		if(message):
 			caught(message)
 			if(Global.execute_plan):
-				$GUI/CaughtMessage.visible = true
-				$GUI/CaughtMessage.text = message
+				var tooltip = get_node_or_null("GUI/HoverTooltip")
+				if tooltip != null:
+					tooltip.show_tooltip("Victory", message, false, active_burglar)
 				
 
 func change_game_speed(value: float):

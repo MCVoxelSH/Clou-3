@@ -33,7 +33,7 @@ func _draw() -> void:
 func _add_heading() -> void:
 	var heading := Label.new()
 	heading.name = "PauseMenuHeading"
-	heading.text = "HEIST PAUSED"
+	heading.text = "PAUSE"
 	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	heading.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	heading.custom_minimum_size.y = 34
