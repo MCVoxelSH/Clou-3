@@ -3532,6 +3532,8 @@ func replay_backwards(actor:Node3D):
 				found_object.scale /= 4
 				found_object.base_scale /= 4
 				actor.update_bag()
+				offset = actor.global_position - found_object.global_position
+				rotate_actor(actor, offset)
 		elif(actor.replay[actor.id][2] == "break" or actor.replay[actor.id][2] == "open"):
 			found_object = get_node(str(actor.replay[actor.id][1]))
 			offset = actor.global_position - found_object.global_position
@@ -3662,9 +3664,7 @@ func replay_backwards(actor:Node3D):
 			actor.finished_working = false
 			#actor.is_opening = false
 			
-			if(actor.replay[actor.id][2] == "takeend" && is_instance_valid(found_object)):
-				offset = actor.global_position - found_object.global_position
-			elif(!found_object or is_equal_approx(found_object.anim_player.current_animation_position,found_object.current_animation_clip_length)):
+			if(!found_object or is_equal_approx(found_object.anim_player.current_animation_position,found_object.current_animation_clip_length)):
 				for i in range(actor.id, 0, -1):
 					if(typeof(actor.replay[i][1]) == TYPE_VECTOR3):
 						if(!(actor.global_position.is_equal_approx(actor.replay[i][1]))):
