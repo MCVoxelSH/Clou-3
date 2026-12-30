@@ -836,6 +836,10 @@ func _physics_process(delta: float) -> void:
 				play_until_ticks = -1
 				_on_h_slider_value_changed(0.0)
 				pause_recording()
+				# Reapply floor visibility after a fast replay skip. During the skip,
+				# upper floors may have been temporarily enabled so floor triggers can
+				# update the burglar's current floor correctly.
+				floor_visibility_check.change_visibility(active_burglar, null, false)
 				RenderingServer.render_loop_enabled = true
 				break
 
@@ -1976,6 +1980,9 @@ func _on_skip_to_start_button_button_up() -> void:
 func _on_skip_to_end_button_button_up() -> void:
 	if(active_burglar.id != active_burglar.replay.size()-1 && !active_burglar.replay.is_empty() && pause && !burglar_switcher.shown):
 		if(active_burglar.replay[active_burglar.replay.size()-1][0] != -1):
+			# Keep all floors active while fast-forwarding so floor transition areas
+			# are not hidden before the burglar reaches the final replay position.
+			floor_visibility_check.enable_floor()
 			_on_play_button_button_up()
 			_on_h_slider_value_changed(1000.0)
 			play_until_ticks = active_burglar.replay[active_burglar.replay.size()-1][0]
