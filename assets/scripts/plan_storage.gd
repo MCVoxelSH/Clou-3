@@ -114,6 +114,74 @@ static func get_saved_plan_paths() -> Array[String]:
 	return paths
 
 
+static func delete_plan(path: String) -> bool:
+	var plan_directory := ProjectSettings.globalize_path(PLAN_DIRECTORY).simplify_path()
+	var plan_file := ProjectSettings.globalize_path(path).simplify_path()
+
+	# Only allow deleting a JSON plan directly inside user://plans.
+	if plan_file.get_base_dir() != plan_directory or not plan_file.get_file().to_lower().ends_with(".json"):
+		push_warning("Refusing to delete a file outside the saved plan list: " + path)
+		return false
+
+	if not FileAccess.file_exists(plan_file):
+		push_warning("Saved plan does not exist: " + path)
+		return false
+
+	var plan_id := get_plan_id_from_path(path)
+	var replay_directory := plan_directory.path_join(plan_id)
+	if not _remove_directory_recursive(replay_directory):
+		push_warning("Could not remove replay data for plan: " + plan_id)
+		return false
+
+	var remove_error := DirAccess.remove_absolute(plan_file)
+	if remove_error != OK:
+		push_warning(
+			"Could not remove saved plan '%s': %s"
+			% [plan_file, error_string(remove_error)]
+		)
+		return false
+
+	return true
+
+
+static func _remove_directory_recursive(path: String) -> bool:
+	var directory := DirAccess.open(path)
+	if directory == null:
+		return not DirAccess.dir_exists_absolute(path)
+
+	var succeeded := true
+	directory.list_dir_begin()
+	var entry_name := directory.get_next()
+	while not entry_name.is_empty():
+		var entry_path := path.path_join(entry_name)
+		if directory.current_is_dir():
+			if not _remove_directory_recursive(entry_path):
+				succeeded = false
+		else:
+			var remove_error := DirAccess.remove_absolute(entry_path)
+			if remove_error != OK:
+				push_warning(
+					"Could not remove plan replay file '%s': %s"
+					% [entry_path, error_string(remove_error)]
+				)
+				succeeded = false
+		entry_name = directory.get_next()
+	directory.list_dir_end()
+
+	if not succeeded:
+		return false
+
+	var remove_directory_error := DirAccess.remove_absolute(path)
+	if remove_directory_error != OK:
+		push_warning(
+			"Could not remove plan replay directory '%s': %s"
+			% [path, error_string(remove_directory_error)]
+		)
+		return false
+
+	return true
+
+
 static func get_replay_file_path(
 	plan_id: String,
 	mission_name: String,
