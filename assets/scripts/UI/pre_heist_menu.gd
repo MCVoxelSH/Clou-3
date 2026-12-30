@@ -1482,7 +1482,7 @@ func _refresh_crew_cards() -> void:
 					previous_score_data.get("share_percent", share_percent)
 				)
 				var previous_score: int = int(previous_score_data.get("score", 0))
-				stats_text += "\nLetzter Score: $%d × %.1f%% = $%d" % [
+				stats_text += "\nLast Score: $%d × %.1f%% = $%d" % [
 					previous_total_loot,
 					previous_share_percent,
 					previous_score

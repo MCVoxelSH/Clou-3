@@ -28,12 +28,12 @@ debug_color = Color(2.2140146e-06, 0.6068595, 0.69488966, 1)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.50627947, 0.34972966, 3.240471)
 
 [node name="NavigationObstacle3D" type="NavigationObstacle3D" parent="." unique_id=408833868]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.3327938, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.093854666, -1.3327938, 0)
 vertices = PackedVector3Array(-1, 0, -0.5, -1, 0, 0.5, -0.6, 0, 0.5, -0.6, 0, -0.5)
 affect_navigation_mesh = true
 
 [node name="NavigationObstacle3D2" type="NavigationObstacle3D" parent="." unique_id=632932738]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.63, -1.3327938, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.7621769, -1.3327938, 0)
 vertices = PackedVector3Array(-0.9, 0, -0.5, -0.9, 0, 0.5, -0.5, 0, 0.5, -0.5, 0, -0.5)
 affect_navigation_mesh = true
 
