@@ -1014,7 +1014,7 @@ size = Vector3(0.031499073, 0.036371976, 0.87846476)
 [node name="TheLastShow" type="Node3D" unique_id=1230668556]
 script = ExtResource("e1")
 number_of_floors = 1
-min_loot = 560
+min_loot = 1000
 music_track = ExtResource("2_rg53f")
 max_distance_squared_from_mission = 3500.0
 
