@@ -422,6 +422,9 @@ func append_door_opening(direction:String):
 
 
 func _on_inside_check_area_entered(area: Area3D) -> void:
+	if object_type != 0 and object_type != 1:
+		return
+
 	if(area.get_parent().is_in_group("Actor")):
 		if(object_type != 1 || is_ground_floor_window):
 			area.get_parent().inside = true
@@ -433,6 +436,9 @@ func _on_inside_check_area_entered(area: Area3D) -> void:
 					Global.floor_disabled = true
 	
 func _on_outside_check_area_entered(area: Area3D) -> void:
+	if object_type != 0 and object_type != 1:
+		return
+
 	if(object_type != 1 || is_ground_floor_window):
 		if(area.get_parent().is_in_group("Actor")):
 			area.get_parent().inside = false
@@ -471,6 +477,9 @@ func replay_door_animation():
 				
 	
 func enable_floor():
+	if object_type != 0 and object_type != 1:
+		return
+
 	for i in range (control.active_burglar.current_floor, related_objects[0].number_of_floors +1):
 		#get_node(str(related_objects[0])+"/Inside/Floor"+str(i)).cast_shadow = MeshInstance3D.SHADOW_CASTING_SETTING_ON
 		for c in get_all_children(get_node(str(related_objects[0].get_path())+"/Inside/Floor"+str(i))):
@@ -501,6 +510,9 @@ func enable_floor():
 		#
 	
 func disable_floor():
+	if object_type != 0 and object_type != 1:
+		return
+
 	for i in range (control.active_burglar.current_floor +1, related_objects[0].number_of_floors +1):
 		#get_node(str(related_objects[0])+"/Inside/Floor"+str(i)).cast_shadow = MeshInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
 		for c in get_all_children(get_node(str(related_objects[0].get_path())+"/Inside/Floor"+str(i))):
