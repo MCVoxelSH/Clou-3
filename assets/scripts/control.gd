@@ -1973,6 +1973,10 @@ func _update_active_burglar_floor_from_position() -> void:
 	if not is_instance_valid(active_burglar):
 		return
 
+	# The skip may have hidden upper floors again while replaying. Restore all
+	# floor collision layers before probing the final position.
+	floor_visibility_check.enable_floor()
+
 	var world :World3D= active_burglar.get_world_3d()
 	if world == null:
 		return
