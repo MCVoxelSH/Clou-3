@@ -160,11 +160,20 @@ func _physics_process(delta: float) -> void:
 							objects_in_sight_of_camera.remove_at(objects_in_sight_of_camera.find(object))
 									
 		
-func toggle_power_state() -> void:
-	if(area.process_mode == Node.PROCESS_MODE_DISABLED):
+func get_power_state() -> bool:
+	return area.process_mode != Node.PROCESS_MODE_DISABLED and spotlight.visible
+
+
+func set_power_state(enabled: bool) -> void:
+	if enabled:
 		turn_on_power()
 	else:
 		turn_off_power()
+
+
+func toggle_power_state() -> void:
+	set_power_state(not get_power_state())
+
 
 func turn_on_power() -> void:
 	area.process_mode = Node.PROCESS_MODE_INHERIT
