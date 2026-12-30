@@ -1666,7 +1666,7 @@ func caught(message:String):
 
 	var first_catch:bool = not was_caught
 	caught_message = message
-	if first_catch and Global.execute_plan:
+	if first_catch and Global.execute_plan and message != "you won!":
 		_write_replay_telemetry(
 			"replay_failure",
 			active_burglar,
