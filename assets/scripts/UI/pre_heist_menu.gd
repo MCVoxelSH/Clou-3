@@ -1467,7 +1467,7 @@ func _refresh_crew_cards() -> void:
 				if crew_index < crew_shares.size()
 				else 0.0
 			)
-			var stats_text := "Tempo %.1f  ·  Traglast %.0f  ·  Gewicht %s\nBeuteanteil: %.1f%%" % [
+			var stats_text := "Speed %.1f  ·  Carrying capacity %.0f  ·  Weight %s\nShare: %.1f%%" % [
 				data.speed,
 				data.max_capacity,
 				body_weight_text,

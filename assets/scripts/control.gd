@@ -1793,7 +1793,10 @@ func print_caught_message(message):
 			if(Global.execute_plan):
 				var tooltip = get_node_or_null("GUI/HoverTooltip")
 				if tooltip != null:
-					tooltip.show_tooltip("Victory", message, false, active_burglar)
+					if(was_success):
+						tooltip.show_tooltip("Victory", message, false, active_burglar)
+					else:
+						tooltip.show_tooltip("Failure", message, false, active_burglar)
 				
 
 func change_game_speed(value: float):
