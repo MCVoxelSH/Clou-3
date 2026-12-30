@@ -181,7 +181,7 @@ var _casing_info_details: Label
 var _casing_index_label: Label
 var _casing_route_button: Button
 var _casing_link_button: Button
-var _casing_sound_button: Button
+var _casing_music_button: Button
 var _casing_highlight_material: StandardMaterial3D
 var _casing_highlighted_meshes: Array[MeshInstance3D] = []
 var _casing_previous_overlays: Dictionary = {}
@@ -372,7 +372,8 @@ func _ready() -> void:
 	$GUI/PauseMenu/ExecutePlan.button_up.connect(_on_execute_plan_button_up)
 	$GUI/PauseMenu/QuitMission/QuitMissionConfirmationDialog.confirmed.connect(_on_quit_mission_confirmation_dialog_confirmed_button_up)
 	$GUI/PauseMenu/QuitMission/QuitMissionConfirmationDialog.canceled.connect(_on_quit_mission_confirmation_dialog_canceled_button_up)
-	$GUI/PauseMenu/AudioSettings/MuteSound.button_up.connect(_on_mute_sound_button_up)
+	$GUI/PauseMenu/AudioSettings/MuteMusic.button_up.connect(_on_mute_music_button_up)
+	$GUI/PauseMenu/AudioSettings/MuteSFX.button_up.connect(_on_mute_sfx_button_up)
 
 	audio_player.process_mode = Node.PROCESS_MODE_ALWAYS
 	_apply_music_mute_state()
@@ -2579,10 +2580,10 @@ func _create_casing_mode_ui() -> void:
 	_casing_link_button.toggled.connect(_set_casing_object_links_visible)
 	buttons.add_child(_casing_link_button)
 
-	_casing_sound_button = Button.new()
-	_casing_sound_button.text = "MUSIC: OFF" if Global.sound_muted else "MUSIC: ON"
-	_casing_sound_button.pressed.connect(_on_mute_sound_button_up)
-	buttons.add_child(_casing_sound_button)
+	_casing_music_button = Button.new()
+	_casing_music_button.text = "MUSIC: OFF" if Global.music_muted else "MUSIC: ON"
+	_casing_music_button.pressed.connect(_on_mute_music_button_up)
+	buttons.add_child(_casing_music_button)
 
 	var exit_button := Button.new()
 	exit_button.text = "BACK"
@@ -3222,7 +3223,7 @@ func play_music(name: String):
 
 
 func _apply_music_mute_state() -> void:
-	var muted_volume := -80.0 if Global.sound_muted else 0.0
+	var muted_volume := -80.0 if Global.music_muted else 0.0
 	if is_instance_valid(audio_player):
 		audio_player.volume_db = muted_volume
 	if is_instance_valid(Global.pre_heist_music_player):
@@ -3232,33 +3233,36 @@ func _apply_music_mute_state() -> void:
 func _apply_sfx_mute_state() -> void:
 	for player in _tool_work_sfx_players.values():
 		if is_instance_valid(player):
-			player.volume_db = -80.0 if Global.sound_muted else TOOL_WORK_SFX_VOLUME_DB
+			player.volume_db = -80.0 if Global.sfx_muted else TOOL_WORK_SFX_VOLUME_DB
 
 	for player in _one_shot_sfx_players:
 		if is_instance_valid(player):
 			var base_volume := float(player.get_meta("unmuted_volume_db", -4.0))
-			player.set("volume_db", -80.0 if Global.sound_muted else base_volume)
+			player.set("volume_db", -80.0 if Global.sfx_muted else base_volume)
 
 	if is_instance_valid(_alarm_sfx_player):
-		_alarm_sfx_player.volume_db = -80.0 if Global.sound_muted else 0.0
+		_alarm_sfx_player.volume_db = -80.0 if Global.sfx_muted else 0.0
 
 
 func _update_audio_settings_buttons() -> void:
-	var sound_button := get_node_or_null("GUI/PauseMenu/AudioSettings/MuteSound") as Button
-	if sound_button != null:
-		sound_button.text = "Sound: OFF" if Global.sound_muted else "Sound: ON"
-	if is_instance_valid(_casing_sound_button):
-		_casing_sound_button.text = "MUSIC: OFF" if Global.sound_muted else "MUSIC: ON"
+	var music_button := get_node_or_null("GUI/PauseMenu/AudioSettings/MuteMusic") as Button
+	var sfx_button := get_node_or_null("GUI/PauseMenu/AudioSettings/MuteSFX") as Button
+	if music_button != null:
+		music_button.text = "Music: OFF" if Global.music_muted else "Music: ON"
+	if sfx_button != null:
+		sfx_button.text = "SFX: OFF" if Global.sfx_muted else "SFX: ON"
+	if is_instance_valid(_casing_music_button):
+		_casing_music_button.text = "MUSIC: OFF" if Global.music_muted else "MUSIC: ON"
 
 
-func _on_mute_sound_button_up() -> void:
-	Global.sound_muted = not Global.sound_muted
+func _on_mute_music_button_up() -> void:
+	Global.music_muted = not Global.music_muted
 	_apply_music_mute_state()
 	_update_audio_settings_buttons()
 
 
 func _on_mute_sfx_button_up() -> void:
-	Global.sound_muted = not Global.sound_muted
+	Global.sfx_muted = not Global.sfx_muted
 	_apply_sfx_mute_state()
 	_update_audio_settings_buttons()
 	_update_tool_work_sfx()
@@ -3324,7 +3328,7 @@ func _play_sfx_one_shot(
 	only_during_normal_playback: bool = true,
 	volume_db: float = -4.0
 ) -> void:
-	if Global.sound_muted:
+	if Global.sfx_muted:
 		return
 	if only_during_normal_playback and not _is_normal_sfx_playback():
 		return
@@ -3382,12 +3386,12 @@ func _play_alarm_sfx() -> void:
 		return
 
 	_alarm_sfx_player.stream = stream
-	_alarm_sfx_player.volume_db = -80.0 if Global.sound_muted else 0.0
+	_alarm_sfx_player.volume_db = -80.0 if Global.sfx_muted else 0.0
 	_alarm_sfx_player.play()
 
 
 func _update_tool_work_sfx() -> void:
-	if Global.sound_muted or not _is_normal_sfx_playback():
+	if Global.sfx_muted or not _is_normal_sfx_playback():
 		_stop_all_tool_work_sfx()
 		return
 
@@ -3448,7 +3452,7 @@ func _update_tool_work_sfx() -> void:
 			actor.add_child(player)
 			_tool_work_sfx_players[actor_id] = player
 
-		player.volume_db = -80.0 if Global.sound_muted else TOOL_WORK_SFX_VOLUME_DB
+		player.volume_db = -80.0 if Global.sfx_muted else TOOL_WORK_SFX_VOLUME_DB
 		if player.stream != stream:
 			player.stream = stream
 			player.play()
@@ -4226,11 +4230,6 @@ func replay_forwards(actor:Node3D):
 			else:
 				if(actor.replay[actor.id][3] == "first" and object.object_type == 2):
 					_play_sfx_one_shot("Sfx_ClickClack", object)
-					# Save the actual start tick of the switch interaction.
-					# The generated use entries normally use -1, so without this
-					# a freshly loaded replay has no absolute switch timing.
-					if actor.replay[actor.id][0] == -1:
-						actor.replay[actor.id][0] = ticks
 				set_replay_not_occupied(actor, "use", true)
 				actor.object_that_is_being_interacted_with = object
 				if(actor.replay[actor.id][3]== "first" && object.anim_player.current_animation_position == 0.0):
@@ -4238,12 +4237,16 @@ func replay_forwards(actor:Node3D):
 					#get_node(str(actor.replay[actor.id][1])).append_door_opening("forwards")
 				if(actor.replay[actor.id][3]== "first" && is_equal_approx(object.anim_player.current_animation_position,object.current_animation_clip_length)):
 						object.play_animation(object.animation_name, true, true)
-				if(actor.replay[actor.id][3]== "last"):
+				if(actor.replay[actor.id][3] == "last"):
 					if(actor.replay[actor.id][0] == ticks or actor.replay[actor.id][0] == -1):
-						if object.object_type == 2 and actor.replay[actor.id][0] == -1:
-							# Save the actual completion tick as well. The switch
-							# effect still happens at "last"; only its timing is
-							# made persistent for save/load replay.
+						if(
+							recording
+							and !Global.load_replay
+							and actor.replay[actor.id][0] == -1
+						):
+							# During the real recording, persist the exact tick at
+							# which the switch has finished being pressed.
+							# Playback can then reproduce this absolute moment.
 							actor.replay[actor.id][0] = ticks
 						var timed_switch_handled_targets: bool = false
 						var switch_activation_is_new: bool = true
@@ -4338,9 +4341,19 @@ func replay_forwards(actor:Node3D):
 					)
 					var door_can_be_opened :bool = actor.is_guard or door.damage == object_durability
 
+					var door_is_opening := (
+						door.anim_player.is_playing()
+						and door.anim_player.get_playing_speed() > 0.0
+					)
+
 					if(door_is_open):
 						actor.is_waiting = false
 						actor.replay[actor.id][3] = true
+					elif(door_is_opening):
+						# A switch or another actor may already be opening the
+						# door. Wait for that animation instead of treating the
+						# door as locked.
+						actor.is_waiting = true
 					elif(door_can_be_opened):
 						if(!door.anim_player.is_playing()):
 							door.play_animation(door.animation_name, false, true)
