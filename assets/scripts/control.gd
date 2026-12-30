@@ -10,6 +10,8 @@ const FPS:= 24.0
 @export var replay_telemetry_enabled := false
 var _replay_telemetry_file: FileAccess = null
 var _replay_telemetry_path := ""
+var _replay_telemetry_run_id := ""
+var _replay_telemetry_panzer_door: Node3D = null
 @onready var engine_speed:float = Engine.physics_ticks_per_second
 @export var engine_speed_overwrite:float = 60.0
 
@@ -799,6 +801,8 @@ func _physics_process(delta: float) -> void:
 			if(!pause):
 				update_interactables(replay_tick_delta)
 				resume_animations()
+				if Global.execute_plan and replay_telemetry_enabled:
+					_write_panzer_replay_sample()
 				if _should_trace_replay_actor(active_burglar):
 					_write_replay_telemetry("replay_tick", active_burglar)
 			else:
@@ -1662,6 +1666,18 @@ func caught(message:String):
 
 	var first_catch:bool = not was_caught
 	caught_message = message
+	if first_catch and Global.execute_plan:
+		_write_replay_telemetry(
+			"replay_failure",
+			active_burglar,
+			_replay_telemetry_panzer_door,
+			{
+				"outcome": "failure",
+				"failure_message": message,
+				"cash": cash,
+				"minimum_loot": min_loot
+			}
+		)
 	if typeof(caught_message) != TYPE_BOOL:
 		if previous_caught_message != caught_message:
 			print(caught_message)
@@ -1732,6 +1748,17 @@ func check_success():
 			break
 
 	if(all_burglars_are_in_car && cash >= min_loot && Global.execute_plan):
+		_write_replay_telemetry(
+			"replay_success",
+			active_burglar,
+			_replay_telemetry_panzer_door,
+			{
+				"outcome": "success",
+				"cash": cash,
+				"minimum_loot": min_loot,
+				"all_burglars_in_car": all_burglars_are_in_car
+			}
+		)
 		was_success = true
 		_store_last_heist_result()
 		print_caught_message("you won!")
@@ -3532,6 +3559,148 @@ func _find_interactable_ancestor(collider: Object, requested_type: int) -> Node3
 	return null
 
 
+func _find_replay_telemetry_panzer_door() -> Node3D:
+	for interactable_value in get_tree().get_nodes_in_group("Interactable"):
+		var interactable := interactable_value as Node3D
+		if interactable == null:
+			continue
+
+		var object_type_value: Variant = interactable.get("object_type")
+		if object_type_value == null or int(object_type_value) != 0:
+			continue
+
+		if str(interactable.name).to_lower().contains("panzer"):
+			return interactable
+
+		var pending_nodes: Array[Node] = []
+		for child in interactable.get_children():
+			pending_nodes.append(child)
+
+		while not pending_nodes.is_empty():
+			var current_node: Node = pending_nodes.pop_back()
+			if str(current_node.name).to_lower().contains("panzer"):
+				return interactable
+			for child in current_node.get_children():
+				pending_nodes.append(child)
+
+	return null
+
+
+func _telemetry_vector3(value: Vector3) -> Array:
+	return [value.x, value.y, value.z]
+
+
+func _write_panzer_replay_sample() -> void:
+	if not replay_telemetry_enabled or not Global.execute_plan:
+		return
+
+	var details: Dictionary = {
+		"sample_phase": "after_replay_and_interactable_update",
+		"engine_physics_frames": Engine.get_physics_frames(),
+		"engine_physics_ticks_per_second": Engine.physics_ticks_per_second,
+		"base_engine_speed": engine_speed,
+		"replay_steps_per_physics_frame": _replay_steps_per_physics_frame,
+		"replay_step_accumulator": _replay_step_accumulator,
+		"engine_time_scale": Engine.time_scale
+	}
+
+	var actor_snapshots: Array[Dictionary] = []
+	for actor_value in _replay_actor_nodes:
+		var actor := actor_value as Node3D
+		if actor == null or actor.is_guard or actor.process_mode == Node.PROCESS_MODE_DISABLED:
+			continue
+
+		var actor_id: int = int(actor.get("id"))
+		var replay_value: Variant = actor.get("replay")
+		var actor_snapshot: Dictionary = {
+			"name": str(actor.name),
+			"id": actor_id,
+			"position": _telemetry_vector3(actor.global_position),
+			"inside": bool(actor.get("inside")),
+			"waiting": bool(actor.get("is_waiting")),
+			"opening": bool(actor.get("is_opening"))
+		}
+
+		if replay_value is Array:
+			var replay_array: Array = replay_value
+			actor_snapshot["replay_size"] = replay_array.size()
+			if actor_id >= 0 and actor_id < replay_array.size():
+				var replay_entry: Array = replay_array[actor_id]
+				actor_snapshot["replay_action"] = str(replay_entry[2]) if replay_entry.size() > 2 else ""
+				actor_snapshot["replay_entry_tick"] = int(replay_entry[0]) if replay_entry.size() > 0 else -1
+
+		actor_snapshots.append(actor_snapshot)
+
+	details["burglars"] = actor_snapshots
+
+	var camera := get_viewport().get_camera_3d() as Camera3D
+	if camera == null and is_instance_valid(_camera):
+		camera = _camera
+
+	var door := _replay_telemetry_panzer_door
+	if is_instance_valid(door):
+		details["panzer_door_found"] = true
+		details["panzer_door_path"] = str(door.get_path())
+		details["panzer_door_position"] = _telemetry_vector3(door.global_position)
+		details["panzer_door_rotation_radians"] = _telemetry_vector3(door.global_rotation)
+		details["panzer_door_rotation_degrees"] = _telemetry_vector3(door.global_rotation * (180.0 / PI))
+		details["panzer_door_was_opened_by_burglar"] = bool(door.get("was_opened_by_burglar"))
+		details["panzer_door_close_door"] = bool(door.get("close_door"))
+		details["panzer_door_append"] = bool(door.get("append"))
+
+		var closed_ticks_value: Variant = door.get("door_closed_at_ticks")
+		if closed_ticks_value is Array:
+			details["panzer_door_closed_at_ticks"] = closed_ticks_value.duplicate(true)
+
+		var door_animation_player := door.get("anim_player") as AnimationPlayer
+		if door_animation_player != null:
+			details["panzer_door_animation"] = door_animation_player.current_animation
+			details["panzer_door_animation_position"] = door_animation_player.current_animation_position
+			details["panzer_door_animation_speed"] = door_animation_player.get_playing_speed()
+			details["panzer_door_animation_playing"] = door_animation_player.is_playing()
+			details["panzer_door_animation_clip"] = str(door.get("current_animation_clip"))
+			details["panzer_door_animation_clip_length"] = float(door.get("current_animation_clip_length"))
+
+		var door_damage_value: Variant = door.get("damage")
+		if door_damage_value != null:
+			details["panzer_door_damage"] = int(door_damage_value)
+	else:
+		details["panzer_door_found"] = false
+
+	if camera != null:
+		var camera_transform: Transform3D = camera.global_transform
+		var camera_forward: Vector3 = -camera_transform.basis.z.normalized()
+		var camera_rotation_quaternion: Quaternion = camera_transform.basis.orthonormalized().get_rotation_quaternion()
+		details["camera_path"] = str(camera.get_path())
+		details["camera_position"] = _telemetry_vector3(camera.global_position)
+		details["camera_rotation_radians"] = _telemetry_vector3(camera.global_rotation)
+		details["camera_rotation_degrees"] = _telemetry_vector3(camera.global_rotation * (180.0 / PI))
+		details["camera_rotation_quaternion"] = [
+			camera_rotation_quaternion.x,
+			camera_rotation_quaternion.y,
+			camera_rotation_quaternion.z,
+			camera_rotation_quaternion.w
+		]
+		details["camera_forward"] = _telemetry_vector3(camera_forward)
+
+		if is_instance_valid(door):
+			var direction_to_door: Vector3 = door.global_position - camera.global_position
+			details["camera_distance_to_panzer_door"] = direction_to_door.length()
+			if direction_to_door.length_squared() > 0.000001:
+				var normalized_direction_to_door := direction_to_door.normalized()
+				var alignment_dot: float = clampf(camera_forward.dot(normalized_direction_to_door), -1.0, 1.0)
+				details["camera_direction_to_panzer_door"] = _telemetry_vector3(normalized_direction_to_door)
+				details["camera_panzer_door_alignment_dot"] = alignment_dot
+				details["camera_panzer_door_angle_degrees"] = rad_to_deg(acos(alignment_dot))
+
+	_write_replay_telemetry(
+		"panzer_replay_sample",
+		active_burglar,
+		door if is_instance_valid(door) else null,
+		details
+	)
+
+
 func _initialize_replay_telemetry() -> void:
 	if not OS.has_feature("editor"):
 		replay_telemetry_enabled = false
@@ -3543,6 +3712,8 @@ func _initialize_replay_telemetry() -> void:
 		int(Time.get_unix_time_from_system()),
 		Time.get_ticks_usec()
 	]
+	_replay_telemetry_run_id = log_suffix
+	_replay_telemetry_panzer_door = _find_replay_telemetry_panzer_door()
 	_replay_telemetry_path = "user://replay_telemetry_%s.jsonl" % log_suffix
 	_replay_telemetry_file = FileAccess.open(_replay_telemetry_path, FileAccess.WRITE)
 	if _replay_telemetry_file == null:
@@ -3551,12 +3722,18 @@ func _initialize_replay_telemetry() -> void:
 		return
 
 	print("Replay telemetry file: " + ProjectSettings.globalize_path(_replay_telemetry_path))
+	if _replay_telemetry_panzer_door == null:
+		push_warning("Replay telemetry could not find a Panzer door in the mission.")
 	_write_replay_telemetry(
 		"session_start",
 		null,
 		null,
 		{
 			"mission": str(burglary_target),
+			"plan_id": str(Global.get("current_plan_id")),
+			"execute_plan": Global.execute_plan,
+			"panzer_door_found": is_instance_valid(_replay_telemetry_panzer_door),
+			"panzer_door_path": str(_replay_telemetry_panzer_door.get_path()) if is_instance_valid(_replay_telemetry_panzer_door) else "",
 			"physics_ticks_per_second": Engine.physics_ticks_per_second,
 			"editor_build": OS.has_feature("editor")
 		}
@@ -3569,7 +3746,17 @@ func _exit_tree() -> void:
 	Engine.time_scale = 1.0
 
 	if _replay_telemetry_file != null:
-		_write_replay_telemetry("session_end")
+		_write_replay_telemetry(
+			"session_end",
+			active_burglar,
+			_replay_telemetry_panzer_door,
+			{
+				"outcome": "success" if was_success else ("failure" if was_caught else "incomplete"),
+				"failure_message": caught_message,
+				"cash": cash,
+				"minimum_loot": min_loot
+			}
+		)
 		_replay_telemetry_file.flush()
 		_replay_telemetry_file.close()
 		_replay_telemetry_file = null
@@ -3651,13 +3838,17 @@ func _write_replay_telemetry(
 
 	var record: Dictionary = {
 		"time_ms": Time.get_ticks_msec(),
+		"time_usec": Time.get_ticks_usec(),
+		"run_id": _replay_telemetry_run_id,
 		"event": event_name,
 		"ticks": ticks,
 		"direction": "backwards" if backwards else ("forwards" if forwards else "normal"),
 		"pause": pause,
 		"play": play,
 		"timescale": timescale,
-		"actual_timescale": actual_timescale
+		"actual_timescale": actual_timescale,
+		"engine_physics_frames": Engine.get_physics_frames(),
+		"engine_physics_ticks_per_second": Engine.physics_ticks_per_second
 	}
 
 	if is_instance_valid(actor):
