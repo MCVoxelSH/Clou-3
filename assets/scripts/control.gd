@@ -3665,7 +3665,6 @@ func replay_backwards(actor:Node3D):
 			if(actor.replay[actor.id][2] == "takeend" && is_instance_valid(found_object)):
 				offset = actor.global_position - found_object.global_position
 			elif(!found_object or is_equal_approx(found_object.anim_player.current_animation_position,found_object.current_animation_clip_length)):
-			elif(!found_object or is_equal_approx(found_object.anim_player.current_animation_position,found_object.current_animation_clip_length)):
 				for i in range(actor.id, 0, -1):
 					if(typeof(actor.replay[i][1]) == TYPE_VECTOR3):
 						if(!(actor.global_position.is_equal_approx(actor.replay[i][1]))):
