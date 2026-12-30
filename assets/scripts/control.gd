@@ -2281,8 +2281,7 @@ func _build_current_plan_snapshot(plan_name: String) -> Dictionary:
 func _on_save_plan_button_up() -> void:
 	var plan_id := Global.current_plan_id
 	if plan_id.is_empty():
-		var timestamp := Time.get_datetime_string_from_system().replace(":", "_")
-		plan_id = PlanStorageScript.sanitize_plan_id("Plan_" + timestamp + "_" + str(Time.get_ticks_msec()))
+		plan_id = PlanStorageScript.sanitize_plan_id("Plan_" + str(burglary_target_name))
 		Global.current_plan_id = plan_id
 
 	PlanStorageScript.ensure_plan_directory()
