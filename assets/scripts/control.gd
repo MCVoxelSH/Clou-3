@@ -108,7 +108,7 @@ var timescale = 1.0
 var actual_timescale = 1.0
 
 # Keep global physics callbacks bounded while replay can process multiple logical ticks.
-const MAX_REPLAY_PHYSICS_MULTIPLIER := 2.0
+const MAX_REPLAY_PHYSICS_MULTIPLIER := 4.0
 var _replay_steps_per_physics_frame := 1.0
 var _replay_step_accumulator := 0.0
 
@@ -3671,27 +3671,27 @@ func _write_panzer_replay_sample() -> void:
 		var camera_transform: Transform3D = camera.global_transform
 		var camera_forward: Vector3 = -camera_transform.basis.z.normalized()
 		var camera_rotation_quaternion: Quaternion = camera_transform.basis.orthonormalized().get_rotation_quaternion()
-		details["camera_path"] = str(camera.get_path())
-		details["camera_position"] = _telemetry_vector3(camera.global_position)
-		details["camera_rotation_radians"] = _telemetry_vector3(camera.global_rotation)
-		details["camera_rotation_degrees"] = _telemetry_vector3(camera.global_rotation * (180.0 / PI))
-		details["camera_rotation_quaternion"] = [
+		details["player_camera_path"] = str(camera.get_path())
+		details["player_camera_position"] = _telemetry_vector3(camera.global_position)
+		details["player_camera_rotation_radians"] = _telemetry_vector3(camera.global_rotation)
+		details["player_camera_rotation_degrees"] = _telemetry_vector3(camera.global_rotation * (180.0 / PI))
+		details["player_camera_rotation_quaternion"] = [
 			camera_rotation_quaternion.x,
 			camera_rotation_quaternion.y,
 			camera_rotation_quaternion.z,
 			camera_rotation_quaternion.w
 		]
-		details["camera_forward"] = _telemetry_vector3(camera_forward)
+		details["player_camera_forward"] = _telemetry_vector3(camera_forward)
 
 		if is_instance_valid(door):
 			var direction_to_door: Vector3 = door.global_position - camera.global_position
-			details["camera_distance_to_panzer_door"] = direction_to_door.length()
+			details["player_camera_distance_to_panzer_door"] = direction_to_door.length()
 			if direction_to_door.length_squared() > 0.000001:
 				var normalized_direction_to_door := direction_to_door.normalized()
 				var alignment_dot: float = clampf(camera_forward.dot(normalized_direction_to_door), -1.0, 1.0)
-				details["camera_direction_to_panzer_door"] = _telemetry_vector3(normalized_direction_to_door)
-				details["camera_panzer_door_alignment_dot"] = alignment_dot
-				details["camera_panzer_door_angle_degrees"] = rad_to_deg(acos(alignment_dot))
+				details["player_camera_direction_to_panzer_door"] = _telemetry_vector3(normalized_direction_to_door)
+				details["player_camera_panzer_door_alignment_dot"] = alignment_dot
+				details["player_camera_panzer_door_angle_degrees"] = rad_to_deg(acos(alignment_dot))
 
 	_write_replay_telemetry(
 		"panzer_replay_sample",
