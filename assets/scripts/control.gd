@@ -1701,15 +1701,36 @@ func check_success():
 	if not Global.execute_plan or was_success:
 		return
 
-	var all_burglars_are_in_car = true
+	var all_burglars_are_in_car := true
 	for actor in _replay_actor_nodes:
-		if(!actor.is_guard && actor.process_mode != PROCESS_MODE_DISABLED):
-			if(!actor.replay.is_empty()):
-				if(!actor.replay[actor.id][2] == "moveinsidecar"):
-					all_burglars_are_in_car = false
-			else:
-				all_burglars_are_in_car = false
-					
+		if actor.is_guard or actor.process_mode == PROCESS_MODE_DISABLED:
+			continue
+
+		if (
+			not is_instance_valid(selected_car)
+			or actor.replay.is_empty()
+			or actor.id < 0
+			or actor.id >= actor.replay.size()
+		):
+			all_burglars_are_in_car = false
+			break
+
+		var replay_entry: Variant = actor.replay[actor.id]
+		if not replay_entry is Array or replay_entry.size() < 3:
+			all_burglars_are_in_car = false
+			break
+		if str(replay_entry[2]) != "moveinsidecar":
+			all_burglars_are_in_car = false
+			break
+
+		var actor_is_at_car: bool = (
+			actor.global_position.distance_squared_to(selected_car.global_position)
+			<= 0.0001
+		)
+		if not actor_is_at_car or actor.mesh_root.visible:
+			all_burglars_are_in_car = false
+			break
+
 	if(all_burglars_are_in_car && cash >= min_loot && Global.execute_plan):
 		was_success = true
 		_store_last_heist_result()
@@ -4956,7 +4977,7 @@ func _get_vehicle_cargo(vehicle: Node3D) -> Node3D:
 
 func _store_loot_in_vehicle(item: Node3D, actor: Node3D, vehicle: Node3D) -> void:
 	var cargo := _get_vehicle_cargo(vehicle)
-	if cargo == null or item.get_parent() == null:
+	if cargo == null or item.get_parent() == null or item.get_parent() == cargo:
 		return
 
 	item.get_parent().remove_child(item)
