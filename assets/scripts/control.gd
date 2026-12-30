@@ -3669,6 +3669,8 @@ func replay_backwards(actor:Node3D):
 							offset = actor.replay[i][1] - actor.mesh_root.global_position
 							break
 					else:
+						if(actor.replay[actor.id][2] == "takeend"):
+							continue
 						offset = actor.replay[actor.id][1] - actor.mesh_root.global_position
 						break
 			else:
