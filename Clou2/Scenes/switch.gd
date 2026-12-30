@@ -178,6 +178,19 @@ func _apply_related_object_states(states: Array, use_switched_state: bool) -> vo
 
 func append_switch_timer(ticks: int, activation_id: String = "") -> Dictionary:
 	if ticks_to_reset == 0:
+		# Non-timed switches still need one-shot replay action handling.
+		# Their use entry can remain current for multiple simulation steps.
+		if activation_id.is_empty():
+			return {
+				"handled": false,
+				"new": true
+			}
+		if activation_ids_at.has(activation_id):
+			return {
+				"handled": false,
+				"new": false
+			}
+		activation_ids_at.append(activation_id)
 		return {
 			"handled": false,
 			"new": true
@@ -263,8 +276,15 @@ func append_switch_timer(ticks: int, activation_id: String = "") -> Dictionary:
 	}
 
 func erase_switch_timer(activation_id: String = "") -> bool:
+	if ticks_to_reset == 0:
+		if not activation_id.is_empty():
+			var activation_index: int = activation_ids_at.find(activation_id)
+			if activation_index >= 0:
+				activation_ids_at.remove_at(activation_index)
+		return false
+
 	if ticks_to_reset_at.is_empty():
-		return ticks_to_reset > 0
+		return true
 
 	var timer_index: int = ticks_to_reset_at.size() - 1
 	if not activation_id.is_empty():
