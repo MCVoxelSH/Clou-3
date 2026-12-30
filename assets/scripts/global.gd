@@ -3,8 +3,7 @@ extends Node
 var musicProgress = 0.0
 ## Pre-Heist-Musikplayer, der beim Wechsel in den Casing Mode erhalten bleibt.
 var pre_heist_music_player: AudioStreamPlayer
-var music_muted := false
-var sfx_muted := false
+var sound_muted := false
 var execute_plan = false
 ## Startet die Mission im pausierten Casing Mode statt im normalen Einbruch.
 var casing_mode := false

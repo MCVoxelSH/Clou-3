@@ -325,15 +325,15 @@ func _restore_previous_setup() -> void:
 
 
 func _toggle_music_mute() -> void:
-	Global.music_muted = not Global.music_muted
+	Global.sound_muted = not Global.sound_muted
 	if is_instance_valid(_pre_heist_music_player):
-		_pre_heist_music_player.volume_db = -80.0 if Global.music_muted else 0.0
+		_pre_heist_music_player.volume_db = -80.0 if Global.sound_muted else 0.0
 	_update_music_mute_button()
 
 
 func _update_music_mute_button() -> void:
 	if is_instance_valid(_music_mute_button):
-		_music_mute_button.text = "MUSIC: OFF" if Global.music_muted else "MUSIC: ON"
+		_music_mute_button.text = "MUSIC: OFF" if Global.sound_muted else "MUSIC: ON"
 
 
 func _start_pre_heist_music() -> void:
@@ -351,7 +351,7 @@ func _start_pre_heist_music() -> void:
 	var player := AudioStreamPlayer.new()
 	player.name = "PreHeistMusicPlayer"
 	player.stream = music_stream
-	player.volume_db = -80.0 if Global.music_muted else 0.0
+	player.volume_db = -80.0 if Global.sound_muted else 0.0
 	player.process_mode = Node.PROCESS_MODE_ALWAYS
 	Global.add_child(player)
 	Global.pre_heist_music_player = player
@@ -630,7 +630,7 @@ func _build_header(parent: VBoxContainer) -> void:
 	header.add_child(subtitle)
 
 	_music_mute_button = _make_button(
-		"MUSIC: OFF" if Global.music_muted else "MUSIC: ON",
+		"MUSIC: OFF" if Global.sound_muted else "MUSIC: ON",
 		30,
 		PANEL_ALT,
 		GOLD_DARK
