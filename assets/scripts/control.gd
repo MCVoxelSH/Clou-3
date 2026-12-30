@@ -3820,9 +3820,12 @@ func replay_backwards(actor:Node3D):
 				if(actor.replay[actor.id][3] == "last"):
 					if(actor.replay[actor.id][0] == ticks + 1 or actor.replay[actor.id][0] == -1):
 						var switch_object: Node = get_node(str(actor.replay[actor.id][1]))
+						var switch_activation_id: String = str(actor.get_instance_id()) + ":" + str(actor.id)
 						var restored_timed_switch: bool = false
 						if switch_object.has_method("erase_switch_timer"):
-							restored_timed_switch = bool(switch_object.call("erase_switch_timer"))
+							restored_timed_switch = bool(
+								switch_object.call("erase_switch_timer", switch_activation_id)
+							)
 						if not restored_timed_switch:
 							for related_object in switch_object.related_objects:
 								#is camera or light barrier
@@ -4186,15 +4189,18 @@ func replay_forwards(actor:Node3D):
 		and actor.replay[actor.id].size() >= 6
 		and actor.replay[actor.id][4] == "doorcheck"
 	)
-	
-	if(is_door_check and !actor.wait_from_to_ticks.is_empty() and actor.wait_from_to_ticks[actor.wait_from_to_ticks.size()-1][1] == INT32_MAX):
+	var is_door_check_wait: bool = (
+		is_door_check or actor.replay[actor.id][2] == "doorcheck"
+	)
+
+	if(is_door_check_wait and !actor.wait_from_to_ticks.is_empty() and actor.wait_from_to_ticks[actor.wait_from_to_ticks.size()-1][1] == INT32_MAX):
 		actor.wait_from_to_ticks[actor.wait_from_to_ticks.size()-1][1] = ticks
 
-	if(!is_door_check and !actor.wait_from_to_ticks.is_empty() and actor.wait_from_to_ticks[actor.wait_from_to_ticks.size()-1][1] == INT32_MAX):
+	if(!is_door_check_wait and !actor.wait_from_to_ticks.is_empty() and actor.wait_from_to_ticks[actor.wait_from_to_ticks.size()-1][1] == INT32_MAX):
 		if(typeof(actor.replay[actor.id][1]) == TYPE_VECTOR3 and (is_equal_approx(actor.replay[actor.id][1].distance_to(actor.mesh_root.global_position), actor.character_speed) or actor.replay[actor.id][1].distance_to(actor.mesh_root.global_position) < actor.character_speed)):
 			actor.wait_from_to_ticks[actor.wait_from_to_ticks.size()-1][1] = ticks	
 	
-	if(!is_door_check and !actor.wait_from_to_ticks.is_empty()):
+	if(!is_door_check_wait and !actor.wait_from_to_ticks.is_empty()):
 		if(actor.wait_from_to_ticks[actor.wait_from_to_ticks.size()-1][1] > ticks):
 			skip_anim = true
 			if(actor.replay[actor.id][2] == "move"):
@@ -4227,28 +4233,44 @@ func replay_forwards(actor:Node3D):
 				if(actor.replay[actor.id][3]== "last"):
 					if(actor.replay[actor.id][0] == ticks or actor.replay[actor.id][0] == -1):
 						var timed_switch_handled_targets: bool = false
+						var switch_activation_is_new: bool = true
 						if object.has_method("append_switch_timer"):
-							timed_switch_handled_targets = bool(
-								object.call("append_switch_timer", ticks)
+							var switch_activation_id: String = str(actor.get_instance_id()) + ":" + str(actor.id)
+							var switch_result: Variant = object.call(
+								"append_switch_timer",
+								ticks,
+								switch_activation_id
 							)
-						for related_object in object.related_objects:
-							#is door
-							if(related_object.object_type == 0):
-								related_object.toggle_open_state()
-								related_object.was_opened_by_burglar = true
-								if(actor.id == actor.replay.size()-2):
-									for i in range(int(related_object.opening_time)):
-										var parts = []
-										parts.append(-1)
-										parts.append(actor.global_position)
-										parts.append("idle")
-										actor.replay.append(parts.duplicate())
-							#is camera or light barrier
-							if related_object.object_type == 7 and not timed_switch_handled_targets:
-								related_object.toggle_power_state()
-							#is alarm 
-							if (related_object.object_type == 8 or related_object.object_type == 9) and not timed_switch_handled_targets:
-								related_object.is_off = true	
+							if switch_result is Dictionary:
+								timed_switch_handled_targets = bool(switch_result.get("handled", false))
+								switch_activation_is_new = bool(switch_result.get("new", true))
+							else:
+								timed_switch_handled_targets = bool(switch_result)
+
+						if switch_activation_is_new:
+							for related_object in object.related_objects:
+								if not is_instance_valid(related_object):
+									continue
+								#is door
+								if related_object.object_type == 0:
+									related_object.toggle_open_state()
+									related_object.was_opened_by_burglar = true
+									if actor.id == actor.replay.size() - 2:
+										for i in range(int(related_object.opening_time)):
+											var parts = []
+											parts.append(-1)
+											parts.append(actor.global_position)
+											parts.append("idle")
+											actor.replay.append(parts.duplicate())
+								#is camera or light barrier
+								if related_object.object_type == 7 and not timed_switch_handled_targets:
+									related_object.toggle_power_state()
+								#is alarm
+								if (
+									(related_object.object_type == 8 or related_object.object_type == 9)
+									and not timed_switch_handled_targets
+								):
+									related_object.is_off = true
 						#get_node(str(actor.replay[actor.id][1])).append_door_opening("backwards")		
 		if(actor.replay[actor.id][2] == "takeend"):
 			var can_pick_up = true
