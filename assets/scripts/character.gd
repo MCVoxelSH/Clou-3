@@ -629,15 +629,7 @@ func set_target_position(target_position: Vector3, record: bool):
 									#
 									#break
 								#
-			else:
-				parts.clear()
-				parts.append(ticks_at_position)		
-				parts.append(mesh_root.global_position)
-				parts.append("move")
-				parts.append(true)
-				replay.append(parts.duplicate())
-				ticks_at_position+= 1
-				
+			
 	
 			if(control.highlighted_object != null):
 				if(selected_interaction == 1):		
