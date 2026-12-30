@@ -1984,23 +1984,39 @@ func _on_skip_to_end_button_button_up() -> void:
 
 func _on_skip_to_previous_action_button_button_up() -> void:
 	if(active_burglar.id != 0  && pause && !burglar_switcher.shown):
-		_on_h_slider_value_changed(-100.0)
+		play_until_ticks = -1
+		var target_tick: int = -1
 		for i in range(active_burglar.id -1, -1, -1):
 			if(active_burglar.replay[i][0] != -1  && i != active_burglar.id - 1):
-				play_until_ticks = active_burglar.replay[i][0]
+				target_tick = active_burglar.replay[i][0]
 				break
+
+		# Do not start a rewind when no reachable previous action exists.
+		if target_tick < 0 or target_tick >= ticks:
+			return
+
+		play_until_ticks = target_tick
+		_on_h_slider_value_changed(-100.0)
 		RenderingServer.render_loop_enabled = false
 		#skip_to_start_or_end = true
 
 
 func _on_skip_to_next_action_button_button_up() -> void:
 	if(active_burglar.id != active_burglar.replay.size() -1 && active_burglar.replay.size() != 0 && pause && !burglar_switcher.shown):
-		_on_play_button_button_up()
-		_on_h_slider_value_changed(100.0)
+		play_until_ticks = -1
+		var target_tick: int = -1
 		for i in range(active_burglar.id + 1, active_burglar.replay.size(), 1):
 			if(active_burglar.replay[i][0] != -1 && i != active_burglar.id + 1):
-				play_until_ticks = active_burglar.replay[i][0]
+				target_tick = active_burglar.replay[i][0]
 				break
+
+		# Do not start fast-forwarding if the replay has no reachable next action.
+		if target_tick <= ticks:
+			return
+
+		play_until_ticks = target_tick
+		_on_play_button_button_up()
+		_on_h_slider_value_changed(100.0)
 		RenderingServer.render_loop_enabled = false
 		#skip_to_start_or_end = true
 
