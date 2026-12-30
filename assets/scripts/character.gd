@@ -88,6 +88,8 @@ var is_exiting_animation_loop := false
 var pending_animation_request := ""
 var pending_animation_clip := ""
 var pending_animation_save_direction := true
+var has_played_open_interaction_animation := false
+var open_interaction_animation_direction := 0
 
 #is there a door so the move commands should be pushed forward?
 var change_ticks = false

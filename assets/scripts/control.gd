@@ -3775,6 +3775,10 @@ func replay_backwards(actor:Node3D):
 			if(!(ticks != actor.replay[actor.id][0] && actor.replay[actor.id][0] != -1)):
 				if(!pause):
 					actor.previous_animation_position = actor.anim_player.current_animation_position
+					var open_interaction_direction := -1 if backwards else 1
+					if actor.open_interaction_animation_direction != open_interaction_direction:
+						actor.has_played_open_interaction_animation = false
+						actor.open_interaction_animation_direction = open_interaction_direction
 					var play_open_anim := false
 					if(found_door_or_window):
 						if(found_window and !is_equal_approx(get_node(actor.replay[actor.id][3]).anim_player.current_animation_position,get_node(actor.replay[actor.id][3]).current_animation_clip_length)):
@@ -3782,21 +3786,30 @@ func replay_backwards(actor:Node3D):
 						elif(!found_window and (found_door_or_window or !is_equal_approx(get_node(actor.replay[actor.id][1].anim_player).current_animation_position,get_node(actor.replay[actor.id][1]).current_animation_clip_length))):
 							play_open_anim = true
 					if(play_open_anim):
-						if(actor.current_animation_clip != "open"):
+						if not actor.has_played_open_interaction_animation:
 							actor.play_animation("open", true, true)
+							actor.has_played_open_interaction_animation = true
+						elif(found_waiting_position || (found_window and (window_is_occupied || !get_node(actor.replay[actor.id][3]).is_ground_floor_window))):
+							actor.play_animation("idle", true, true)
+						elif(actor.current_animation_clip == ""):
+							actor.play_animation("idle", true, true)
 					else:
-						if(found_waiting_position || (found_window and (window_is_occupied or !get_node(actor.replay[actor.id][3]).is_ground_floor_window))):
+						if actor.replay[actor.id][2] != "open":
+							actor.has_played_open_interaction_animation = false
+						if(found_waiting_position || (found_window and (window_is_occupied || !get_node(actor.replay[actor.id][3]).is_ground_floor_window))):
 							actor.play_animation("idle", true, true)
 						elif(actor.replay[actor.id][2] == "open"):
 							found_object = get_node(str(actor.replay[actor.id][3])) if found_window else get_node(str(actor.replay[actor.id][1]))
-							if(found_object.anim_player.current_animation_position == 0.0 || is_equal_approx(found_object.anim_player.current_animation_position,found_object.current_animation_clip_length)):
-								actor.play_animation("open", true, true)	
-							else:
-								if(actor.current_animation_clip == ""):
-									actor.play_animation("idle", true, true)		
+							if(
+								(found_object.anim_player.current_animation_position == 0.0 || is_equal_approx(found_object.anim_player.current_animation_position,found_object.current_animation_clip_length))
+								and not actor.has_played_open_interaction_animation
+							):
+								actor.play_animation("open", true, true)
+								actor.has_played_open_interaction_animation = true
+							elif(actor.current_animation_clip == ""):
+								actor.play_animation("idle", true, true)
 						else:
 							actor.play_animation(actor.replay[actor.id][2], true, true)
-	
 func replay_forwards(actor:Node3D):
 	
 	var move = true
@@ -4399,6 +4412,10 @@ func replay_forwards(actor:Node3D):
 				if(!(ticks != actor.replay[actor.id][0] && actor.replay[actor.id][0] != -1)):
 					if(!pause):
 						actor.previous_animation_position = actor.anim_player.current_animation_position
+						var open_interaction_direction := -1 if backwards else 1
+						if actor.open_interaction_animation_direction != open_interaction_direction:
+							actor.has_played_open_interaction_animation = false
+							actor.open_interaction_animation_direction = open_interaction_direction
 						var play_open_anim := false
 						if(found_door_or_window):
 							if(found_window and !is_equal_approx(get_node(actor.replay[actor.id][3]).anim_player.current_animation_position,get_node(actor.replay[actor.id][3]).current_animation_clip_length)):
@@ -4408,31 +4425,46 @@ func replay_forwards(actor:Node3D):
 							elif(is_door_check and is_instance_valid(found_object) and found_object.anim_player.is_playing()):
 								play_open_anim = true
 						if(play_open_anim):
-							if(actor.current_animation_clip != "open"):
+							if not actor.has_played_open_interaction_animation:
 								actor.play_animation("open", false, true)
-						else:
-							if(found_window and (window_is_occupied or !get_node(actor.replay[actor.id][3]).is_ground_floor_window)):
+								actor.has_played_open_interaction_animation = true
+							elif(found_window and (window_is_occupied or !get_node(actor.replay[actor.id][3]).is_ground_floor_window)):
 								actor.play_animation("idle", false, true)
-							elif(actor.replay[actor.id][2] == "open"):
-								var found_open_object = get_node(str(actor.replay[actor.id][3])) if found_window else get_node(str(actor.replay[actor.id][1]))
-								if(found_open_object.anim_player.current_animation_position == 0.0 || is_equal_approx(found_open_object.anim_player.current_animation_position,found_open_object.current_animation_clip_length)):
-									actor.play_animation("open", false, true)	
-								else:
-									if(actor.current_animation_clip == ""):
-										actor.play_animation("idle", false, true)
-							elif(is_door_check):
-								actor.play_animation("move" if move else "idle", false, true)
-							elif(actor.replay[actor.id][2] == "doorcheck"):
-								var door := get_node_or_null(str(actor.replay[actor.id][1])) as Node3D
-								if(door != null and door.anim_player.is_playing()):
+							elif(actor.current_animation_clip == ""):
+								actor.play_animation("idle", false, true)
+						else:
+							if actor.replay[actor.id][2] != "open" and actor.replay[actor.id][2] != "doorcheck":
+								actor.has_played_open_interaction_animation = false
+							if(found_window and (window_is_occupied or !get_node(actor.replay[actor.id][3]).is_ground_floor_window)):
+							actor.play_animation("idle", false, true)
+						elif(actor.replay[actor.id][2] == "open"):
+							var found_open_object = get_node(str(actor.replay[actor.id][3])) if found_window else get_node(str(actor.replay[actor.id][1]))
+							if(
+								(found_open_object.anim_player.current_animation_position == 0.0 || is_equal_approx(found_open_object.anim_player.current_animation_position,found_open_object.current_animation_clip_length))
+								and not actor.has_played_open_interaction_animation
+							):
+								actor.play_animation("open", false, true)
+								actor.has_played_open_interaction_animation = true
+							elif(actor.current_animation_clip == ""):
+								actor.play_animation("idle", false, true)
+						elif(is_door_check):
+							actor.play_animation("move" if move else "idle", false, true)
+						elif(actor.replay[actor.id][2] == "doorcheck"):
+							var door := get_node_or_null(str(actor.replay[actor.id][1])) as Node3D
+							if(door != null and door.anim_player.is_playing()):
+								if not actor.has_played_open_interaction_animation:
 									actor.play_animation("open", false, true)
-								elif(actor.is_waiting):
+									actor.has_played_open_interaction_animation = true
+								elif(actor.current_animation_clip == ""):
 									actor.play_animation("idle", false, true)
-								else:
-									actor.play_animation("move", false, true)
+							elif(actor.is_waiting):
+								actor.has_played_open_interaction_animation = false
+								actor.play_animation("idle", false, true)
 							else:
-								actor.play_animation(actor.replay[actor.id][2], false, true)
-								
+								actor.has_played_open_interaction_animation = false
+								actor.play_animation("move", false, true)
+						else:
+							actor.play_animation(actor.replay[actor.id][2], false, true)
 	else:
 		if(actor.current_animation_clip != ""):
 			actor.play_animation("open", false, true)	
