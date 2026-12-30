@@ -3882,6 +3882,14 @@ func _write_replay_telemetry(
 
 	if is_instance_valid(object):
 		record["object_path"] = str(object.get_path())
+		record["object_position"] = str(object.global_position)
+		record["object_rotation"] = str(object.global_rotation)
+		var object_type_value: Variant = object.get("object_type")
+		if object_type_value != null:
+			record["object_type"] = int(object_type_value)
+		var object_was_opened_by_burglar: Variant = object.get("was_opened_by_burglar")
+		if object_was_opened_by_burglar != null:
+			record["object_was_opened_by_burglar"] = bool(object_was_opened_by_burglar)
 		var object_damage: Variant = object.get("damage")
 		if object_damage != null:
 			record["object_damage"] = int(object_damage)
