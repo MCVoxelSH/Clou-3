@@ -62,6 +62,46 @@ func get_info_text() -> String:
 	return "\n".join(lines)
 
 
+## Loot shares use a fixed base weight plus a bonus for the burglar's current skills.
+## The manual confirms the relationship, but does not publish the original game's exact formula.
+const MAX_LOOT_SHARE_SKILL := 100.0
+
+
+static func calculate_loot_shares(crew: Array[CharacterData]) -> Array[float]:
+	var weights: Array[float] = []
+	var total_weight: float = 0.0
+
+	for character in crew:
+		if character == null:
+			weights.append(0.0)
+			continue
+
+		var skill_total: float = 0.0
+		for skill in character.skills:
+			skill_total += maxf(float(skill), 0.0)
+
+		var average_skill: float = 0.0
+		if not character.skills.is_empty():
+			average_skill = clampf(
+				skill_total / float(character.skills.size()),
+				0.0,
+				MAX_LOOT_SHARE_SKILL
+			)
+
+		var share_weight: float = 1.0 + average_skill / MAX_LOOT_SHARE_SKILL
+		weights.append(share_weight)
+		total_weight += share_weight
+
+	var shares: Array[float] = []
+	for share_weight in weights:
+		var share_percent: float = 0.0
+		if total_weight > 0.0:
+			share_percent = share_weight / total_weight * 100.0
+		shares.append(share_percent)
+
+	return shares
+
+
 static func load_all() -> Array[CharacterData]:
 	var result: Array[CharacterData] = []
 	for file in ResourceLoader.list_directory(FOLDER):
