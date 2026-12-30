@@ -4226,6 +4226,11 @@ func replay_forwards(actor:Node3D):
 			else:
 				if(actor.replay[actor.id][3] == "first" and object.object_type == 2):
 					_play_sfx_one_shot("Sfx_ClickClack", object)
+					# Save the actual start tick of the switch interaction.
+					# The generated use entries normally use -1, so without this
+					# a freshly loaded replay has no absolute switch timing.
+					if actor.replay[actor.id][0] == -1:
+						actor.replay[actor.id][0] = ticks
 				set_replay_not_occupied(actor, "use", true)
 				actor.object_that_is_being_interacted_with = object
 				if(actor.replay[actor.id][3]== "first" && object.anim_player.current_animation_position == 0.0):
@@ -4235,6 +4240,11 @@ func replay_forwards(actor:Node3D):
 						object.play_animation(object.animation_name, true, true)
 				if(actor.replay[actor.id][3]== "last"):
 					if(actor.replay[actor.id][0] == ticks or actor.replay[actor.id][0] == -1):
+						if object.object_type == 2 and actor.replay[actor.id][0] == -1:
+							# Save the actual completion tick as well. The switch
+							# effect still happens at "last"; only its timing is
+							# made persistent for save/load replay.
+							actor.replay[actor.id][0] = ticks
 						var timed_switch_handled_targets: bool = false
 						var switch_activation_is_new: bool = true
 						if object.has_method("append_switch_timer"):
