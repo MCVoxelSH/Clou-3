@@ -124,7 +124,9 @@ func _is_replay_telemetry_active(control: Node) -> bool:
 
 
 func _get_replay_telemetry_details(control: Node) -> Dictionary:
-	var camera_forward := -global_transform.basis.z.normalized()
+	var camera_root_forward := -global_transform.basis.z.normalized()
+	# The cone's convex shape extends along its local +Z axis.
+	var area_forward := area.global_transform.basis.z.normalized()
 	var visible_object_paths: Array[String] = []
 	for visible_object in objects_in_sight_of_camera:
 		if is_instance_valid(visible_object):
@@ -139,7 +141,26 @@ func _get_replay_telemetry_details(control: Node) -> Dictionary:
 			global_rotation.y * (180.0 / PI),
 			global_rotation.z * (180.0 / PI)
 		],
-		"moving_camera_forward": [camera_forward.x, camera_forward.y, camera_forward.z],
+		"moving_camera_root_forward_minus_z": [
+			camera_root_forward.x,
+			camera_root_forward.y,
+			camera_root_forward.z
+		],
+		"moving_camera_area_forward_plus_z": [
+			area_forward.x,
+			area_forward.y,
+			area_forward.z
+		],
+		"moving_camera_area_forward_minus_z": [
+			-area_forward.x,
+			-area_forward.y,
+			-area_forward.z
+		],
+		"moving_camera_area_global_rotation_radians": [
+			area.global_rotation.x,
+			area.global_rotation.y,
+			area.global_rotation.z
+		],
 		"moving_camera_area_position": [
 			area.global_position.x,
 			area.global_position.y,
@@ -171,14 +192,17 @@ func _get_replay_telemetry_details(control: Node) -> Dictionary:
 		details["moving_camera_panzer_door_distance"] = direction_to_door.length()
 		if direction_to_door.length_squared() > 0.000001:
 			var normalized_direction_to_door := direction_to_door.normalized()
-			var alignment_dot := clampf(camera_forward.dot(normalized_direction_to_door), -1.0, 1.0)
+			var root_alignment_dot := clampf(camera_root_forward.dot(normalized_direction_to_door), -1.0, 1.0)
+			var area_positive_alignment_dot := clampf(area_forward.dot(normalized_direction_to_door), -1.0, 1.0)
+			var area_negative_alignment_dot := clampf((-area_forward).dot(normalized_direction_to_door), -1.0, 1.0)
 			details["moving_camera_panzer_door_direction"] = [
 				normalized_direction_to_door.x,
 				normalized_direction_to_door.y,
 				normalized_direction_to_door.z
 			]
-			details["moving_camera_panzer_door_alignment_dot"] = alignment_dot
-			details["moving_camera_panzer_door_angle_degrees"] = rad_to_deg(acos(alignment_dot))
+			details["moving_camera_root_panzer_door_angle_degrees"] = rad_to_deg(acos(root_alignment_dot))
+			details["moving_camera_area_positive_panzer_door_angle_degrees"] = rad_to_deg(acos(area_positive_alignment_dot))
+			details["moving_camera_area_negative_panzer_door_angle_degrees"] = rad_to_deg(acos(area_negative_alignment_dot))
 
 	return details
 
