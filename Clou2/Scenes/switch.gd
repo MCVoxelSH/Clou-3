@@ -296,4 +296,3 @@ func erase_switch_timer(activation_id: String = "") -> bool:
 	# Timed switches manage their own targets and must not fall through to
 	# the legacy toggle_power_state() rewind path.
 	return ticks_to_reset > 0
-
