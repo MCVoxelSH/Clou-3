@@ -7,6 +7,9 @@ extends Node3D
 const FPS:= 24.0
 
 @export var debug_mode = false
+@export var replay_telemetry_enabled := false
+var _replay_telemetry_file: FileAccess = null
+var _replay_telemetry_path := ""
 @onready var engine_speed:float = Engine.physics_ticks_per_second
 @export var engine_speed_overwrite:float = 60.0
 
@@ -377,6 +380,8 @@ func _ready() -> void:
 	elif not OS.has_feature("editor"):
 		debug_mode = false
 	Global.debug_mode = debug_mode
+
+	_initialize_replay_telemetry()
 	
 	#if(debug_mode):
 		#$DebugSphere.visible = true
@@ -789,6 +794,8 @@ func _physics_process(delta: float) -> void:
 			if(!pause):
 				update_interactables(replay_tick_delta)
 				resume_animations()
+				if _should_trace_replay_actor(active_burglar):
+					_write_replay_telemetry("replay_tick", active_burglar)
 			else:
 				pause_animations()
 
@@ -1389,11 +1396,15 @@ func check_and_fix_id():
 
 
 func _on_h_slider_value_changed(value: float) -> void:
-			
+		
 	if(burglar_switcher.shown || active_burglar.bag.shown):
 		$GUI/SliderBackground/HSlider.set_value_no_signal(previous_slider_value)
 		return
-		
+
+	var telemetry_previous_slider_value: float = float(previous_slider_value)
+	var telemetry_previous_backwards: bool = backwards
+	var telemetry_previous_forwards: bool = forwards
+	
 	#if(selected_tool):
 		#$SliderBackground/HSlider.set_value_no_signal(previous_slider_value)
 		#return
@@ -1512,6 +1523,20 @@ func _on_h_slider_value_changed(value: float) -> void:
 		backwards = false
 	
 	previous_slider_value = value
+	if telemetry_previous_slider_value != value:
+		_write_replay_telemetry(
+			"slider_change",
+			active_burglar,
+			null,
+			{
+				"slider_from": telemetry_previous_slider_value,
+				"slider_to": value,
+				"backwards_before": telemetry_previous_backwards,
+				"forwards_before": telemetry_previous_forwards,
+				"backwards_after": backwards,
+				"forwards_after": forwards
+			}
+		)
 	_update_tool_work_sfx()
 
 
@@ -3430,6 +3455,183 @@ func _find_interactable_ancestor(collider: Object, requested_type: int) -> Node3
 	return null
 
 
+func _initialize_replay_telemetry() -> void:
+	if not OS.has_feature("editor"):
+		replay_telemetry_enabled = false
+
+	if not replay_telemetry_enabled:
+		return
+
+	var log_suffix: String = "%d_%d" % [
+		int(Time.get_unix_time_from_system()),
+		Time.get_ticks_usec()
+	]
+	_replay_telemetry_path = "user://replay_telemetry_%s.jsonl" % log_suffix
+	_replay_telemetry_file = FileAccess.open(_replay_telemetry_path, FileAccess.WRITE)
+	if _replay_telemetry_file == null:
+		replay_telemetry_enabled = false
+		push_warning("Could not open replay telemetry file: " + _replay_telemetry_path)
+		return
+
+	print("Replay telemetry file: " + ProjectSettings.globalize_path(_replay_telemetry_path))
+	_write_replay_telemetry(
+		"session_start",
+		null,
+		null,
+		{
+			"mission": str(burglary_target),
+			"physics_ticks_per_second": Engine.physics_ticks_per_second,
+			"editor_build": OS.has_feature("editor")
+		}
+	)
+
+
+func _exit_tree() -> void:
+	if _replay_telemetry_file != null:
+		_write_replay_telemetry("session_end")
+		_replay_telemetry_file.flush()
+		_replay_telemetry_file.close()
+		_replay_telemetry_file = null
+
+
+func _get_replay_telemetry_object(actor: Node3D) -> Node3D:
+	if not is_instance_valid(actor):
+		return null
+
+	var replay_value: Variant = actor.get("replay")
+	if not replay_value is Array:
+		return null
+
+	var replay_array: Array = replay_value
+	var actor_id: int = int(actor.get("id"))
+	if actor_id < 0 or actor_id >= replay_array.size():
+		return null
+
+	var entry: Array = replay_array[actor_id]
+	if entry.size() < 3:
+		return null
+
+	var action_name: String = str(entry[2])
+	var object_path := ""
+	if action_name == "break" or action_name == "open" or action_name == "use" or action_name == "doorcheck":
+		object_path = str(entry[1])
+	elif action_name == "movethroughwindow" and entry.size() > 3:
+		object_path = str(entry[3])
+	elif action_name == "move" and entry.size() > 5 and str(entry[4]) == "doorcheck":
+		object_path = str(entry[5])
+
+	if object_path.is_empty():
+		return null
+	return get_node_or_null(object_path) as Node3D
+
+
+func _should_trace_replay_actor(actor: Node3D) -> bool:
+	if not replay_telemetry_enabled or not is_instance_valid(actor):
+		return false
+
+	var replay_value: Variant = actor.get("replay")
+	if not replay_value is Array:
+		return false
+
+	var replay_array: Array = replay_value
+	var actor_id: int = int(actor.get("id"))
+	if actor_id < 0 or actor_id >= replay_array.size():
+		return false
+
+	var first_index: int = maxi(actor_id - 1, 0)
+	var last_index: int = mini(actor_id + 2, replay_array.size())
+	for replay_index in range(first_index, last_index):
+		var entry: Array = replay_array[replay_index]
+		if entry.size() < 3:
+			continue
+		var action_name: String = str(entry[2])
+		if (
+			action_name == "break"
+			or action_name == "movethroughwindow"
+			or action_name == "doorcheck"
+			or action_name == "open"
+		):
+			return true
+
+	return false
+
+
+func _write_replay_telemetry(
+	event_name: String,
+	actor: Node3D = null,
+	object: Node3D = null,
+	details: Dictionary = {}
+) -> void:
+	if not replay_telemetry_enabled or _replay_telemetry_file == null:
+		return
+
+	if object == null and is_instance_valid(actor):
+		object = _get_replay_telemetry_object(actor)
+
+	var record: Dictionary = {
+		"time_ms": Time.get_ticks_msec(),
+		"event": event_name,
+		"ticks": ticks,
+		"direction": "backwards" if backwards else ("forwards" if forwards else "normal"),
+		"pause": pause,
+		"play": play,
+		"timescale": timescale,
+		"actual_timescale": actual_timescale
+	}
+
+	if is_instance_valid(actor):
+		var actor_id: int = int(actor.get("id"))
+		var replay_value: Variant = actor.get("replay")
+		record["actor"] = str(actor.name)
+		record["actor_id"] = actor_id
+		record["actor_position"] = str(actor.global_position)
+		record["actor_inside"] = bool(actor.get("inside"))
+		record["actor_waiting"] = bool(actor.get("is_waiting"))
+		record["actor_opening"] = bool(actor.get("is_opening"))
+		record["actor_interacting_with"] = str(actor.get("object_that_is_being_interacted_with"))
+		record["wait_from_to_ticks"] = str(actor.get("wait_from_to_ticks"))
+
+		if replay_value is Array:
+			var replay_array: Array = replay_value
+			record["replay_size"] = replay_array.size()
+			if actor_id >= 0 and actor_id < replay_array.size():
+				var entry: Array = replay_array[actor_id]
+				record["replay_entry"] = str(entry)
+				record["replay_entry_tick"] = int(entry[0]) if entry.size() > 0 else -1
+				record["replay_action"] = str(entry[2]) if entry.size() > 2 else ""
+				record["replay_available"] = str(entry[4]) if entry.size() > 4 else ""
+				record["replay_applied"] = str(entry[6]) if entry.size() > 6 else ""
+				record["replay_applied_damage"] = str(entry[7]) if entry.size() > 7 else ""
+
+				if actor_id > 0 and replay_array[actor_id - 1].size() > 2:
+					record["previous_action"] = str(replay_array[actor_id - 1][2])
+				if actor_id + 1 < replay_array.size() and replay_array[actor_id + 1].size() > 2:
+					record["next_action"] = str(replay_array[actor_id + 1][2])
+
+	if is_instance_valid(object):
+		record["object_path"] = str(object.get_path())
+		var object_damage: Variant = object.get("damage")
+		if object_damage != null:
+			record["object_damage"] = int(object_damage)
+		var object_damaged: Variant = object.get("damaged")
+		if object_damaged != null:
+			record["object_damaged"] = bool(object_damaged)
+		var animation_player: AnimationPlayer = object.get("anim_player") as AnimationPlayer
+		if animation_player != null:
+			record["object_animation"] = animation_player.current_animation
+			record["object_animation_position"] = animation_player.current_animation_position
+			record["object_animation_speed"] = animation_player.get_playing_speed()
+			record["object_animation_playing"] = animation_player.is_playing()
+			record["object_animation_clip"] = str(object.get("current_animation_clip"))
+			record["object_animation_clip_length"] = float(object.get("current_animation_clip_length"))
+
+	if not details.is_empty():
+		record["details"] = details
+
+	_replay_telemetry_file.store_line(JSON.stringify(record))
+	_replay_telemetry_file.flush()
+
+
 func _actor_replay_targets_object(actor: Node3D, object: Node3D) -> bool:
 	if not is_instance_valid(actor) or not is_instance_valid(object):
 		return false
@@ -3583,6 +3785,16 @@ func replay_backwards(actor:Node3D):
 					actor.replay[actor.id].size() > 6
 					and bool(actor.replay[actor.id][6])
 				)
+				_write_replay_telemetry(
+					"break_rewind_check",
+					actor,
+					found_object,
+					{
+						"will_revert": replay_action_was_applied,
+						"nominal_step": int(actor.replay[actor.id][3]),
+						"recorded_applied_damage": int(actor.replay[actor.id][7]) if actor.replay[actor.id].size() > 7 else -1
+					}
+				)
 			if replay_action_was_applied:
 				if(actor.is_waiting):
 					actor.is_waiting = false
@@ -3628,9 +3840,21 @@ func replay_backwards(actor:Node3D):
 								#TODO do this stuff
 								#var guard_that_hears_the_most:Node3D
 								actor.progress_bar.value = found_object.damage
-								found_object.damage -= int(actor.replay[actor.id][7])
+								var damage_before_rewind: int = int(found_object.damage)
+								var damage_to_rewind: int = int(actor.replay[actor.id][7])
+								found_object.damage -= damage_to_rewind
 								actor.replay[actor.id][6] = false
 								actor.replay[actor.id][7] = 0
+								_write_replay_telemetry(
+									"break_rewind_applied",
+									actor,
+									found_object,
+									{
+										"damage_before": damage_before_rewind,
+										"damage_removed": damage_to_rewind,
+										"damage_after": int(found_object.damage)
+									}
+								)
 								if(found_object.damage <= 0):
 									found_object.damage = 0
 									found_object.damaged = false
@@ -3683,6 +3907,16 @@ func replay_backwards(actor:Node3D):
 		
 				found_window = true
 				found_object = get_node(str(actor.replay[actor.id][3]))
+				_write_replay_telemetry(
+					"window_rewind_step",
+					actor,
+					found_object,
+					{
+						"traversal_reservation": bool(actor.replay[actor.id][4]),
+						"traversal_executed": bool(actor.replay[actor.id][6]) if actor.replay[actor.id].size() > 6 else null,
+						"recorded_inside": bool(actor.replay[actor.id][5])
+					}
+				)
 				
 				if((actor.id == 0 or actor.replay[actor.id-1][2] != "movethroughwindow")):#&&found_object.is_ground_floor_window && (found_object.damage == object_durability || actor.inside || actor.replay[actor.id][5])):
 					actor.inside = actor.replay[actor.id][5]
@@ -4031,7 +4265,9 @@ func replay_forwards(actor:Node3D):
 							actor.replay[actor.id].append(false)
 						if actor.replay[actor.id].size() <= 7:
 							actor.replay[actor.id].append(0)
-						if(!object_occupied(actor, object) && object.damage != object_durability):
+						var break_is_occupied: bool = object_occupied(actor, object)
+						var break_was_already_complete: bool = object.damage == object_durability
+						if(!break_is_occupied && !break_was_already_complete):
 							# [4] controls availability; [6] and [7] track the damage applied by this tick.
 							actor.replay[actor.id][4] = true
 							actor.finished_working = false
@@ -4070,6 +4306,17 @@ func replay_forwards(actor:Node3D):
 									object.damage = object_durability
 								actor.replay[actor.id][7] = object.damage - damage_before_hit
 								actor.replay[actor.id][6] = actor.replay[actor.id][7] > 0
+								_write_replay_telemetry(
+									"break_forward_applied",
+									actor,
+									object,
+									{
+										"damage_before": damage_before_hit,
+										"requested_step": int(actor.replay[actor.id][3]),
+										"damage_applied": int(actor.replay[actor.id][7]),
+										"damage_after": int(object.damage)
+									}
+								)
 								actor.progress_bar.value = object.damage
 								#print("forwards, actor.progress_bar.value: " +str(actor.progress_bar.value)+" at id" + str(actor.id) + " at ticks" + str(ticks))
 								if(actor.progress_bar.value == object_durability):
@@ -4077,6 +4324,15 @@ func replay_forwards(actor:Node3D):
 									if damage_before_hit < object_durability:
 										_play_sfx_one_shot("Sfx_CrackingFinished", object)
 						else:
+							_write_replay_telemetry(
+								"break_forward_blocked",
+								actor,
+								object,
+								{
+									"blocked_by_occupancy": break_is_occupied,
+									"already_at_durability": break_was_already_complete
+								}
+							)
 							set_replay_not_occupied(actor, "break", false)
 							if(object.damage != object_durability):
 								#actor.is_waiting = true
@@ -4300,7 +4556,22 @@ func replay_forwards(actor:Node3D):
 				# An occupied window must use the same indefinite replay wait as a locked door.
 				if(found_window && window_is_occupied):
 					object_is_passable = false
-					
+
+				if found_window:
+					_write_replay_telemetry(
+						"window_forward_check",
+						actor,
+						found_object,
+						{
+							"damage_is_durable": found_object.damage == object_durability,
+							"animation_is_open": is_equal_approx(found_object.anim_player.current_animation_position, found_object.current_animation_clip_length),
+							"recorded_inside_flag": bool(actor.replay[actor.id][5]),
+							"other_burglar_occupies_window": window_is_occupied,
+							"object_is_passable": object_is_passable,
+							"skip_animation": skip_anim
+						}
+					)
+
 				if(object_is_passable && !skip_anim):							
 					if((!found_object.anim_player.is_playing() && !is_equal_approx(found_object.anim_player.current_animation_position,found_object.current_animation_clip_length)) || found_waiting_position):
 						#print("playing animation at ticks " + str(ticks) + " and id " + str(active_burglar.id))
@@ -4453,7 +4724,20 @@ func replay_forwards(actor:Node3D):
 					if(!debug_mode &&  actor.global_position.distance_squared_to(burglary_target_node.mission_center.global_position if burglary_target_node.mission_center else Vector3.ZERO) > burglary_target_node.max_distance_squared_from_mission):
 						_show_actor_message(actor, "I'm moving too far away from the mission")
 						_on_pause_button_button_up()
-			
+
+			if found_window:
+				_write_replay_telemetry(
+					"window_forward_result",
+					actor,
+					found_object,
+					{
+						"movement_performed": move,
+						"actor_is_waiting": actor.is_waiting,
+						"traversal_executed": bool(actor.replay[actor.id][6]) if actor.replay[actor.id].size() > 6 else null,
+						"wait_from_to_ticks": str(actor.wait_from_to_ticks)
+					}
+				)
+
 			if(!skip_anim):
 				rotate_actor(actor,offset)
 			
