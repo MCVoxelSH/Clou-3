@@ -1973,12 +1973,12 @@ func _update_active_burglar_floor_from_position() -> void:
 	if not is_instance_valid(active_burglar):
 		return
 
-	var world := active_burglar.get_world_3d()
+	var world :World3D= active_burglar.get_world_3d()
 	if world == null:
 		return
 
-	var from := active_burglar.global_position + Vector3.UP * 0.5
-	var to := active_burglar.global_position + Vector3.DOWN * 20.0
+	var from :Vector3= active_burglar.global_position + Vector3.UP * 0.5
+	var to :Vector3= active_burglar.global_position + Vector3.DOWN * 20.0
 	var query := PhysicsRayQueryParameters3D.create(from, to)
 	query.collision_mask = 1
 	query.collide_with_areas = false
