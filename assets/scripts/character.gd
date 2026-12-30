@@ -1616,7 +1616,7 @@ func play_animation(name:String, backwards:bool, save_anim_direction:bool):
 	# Keep the already chosen idle variation while its previous animation exits.
 	if is_exiting_animation_loop and requested_animation_name == pending_animation_request:
 		name = pending_animation_clip
-	elif name.left(4) == "idle" and previous_animation_clip.left(4) != "idle":
+	elif name.left(4) == "idle" and not current_animation_clip.begins_with("idle"):
 		if idle_anim == "" || idle_anim == null:
 			var random_number = idle_anim_rng.randi_range(1,number_of_idle_animations)
 			name = "idle" + str(random_number)
@@ -1627,12 +1627,12 @@ func play_animation(name:String, backwards:bool, save_anim_direction:bool):
 		if object_that_is_being_interacted_with and object_that_is_being_interacted_with.global_position.y - global_position.y > 2.0:
 			name += "high"
 	
-	var clip = ANIMATIONS.get(name)
-	if clip == null:
+	var clip: Dictionary = ANIMATIONS.get(name, {})
+	if clip.is_empty():
 		if current_animation_clip == "":
 			return
-		clip = ANIMATIONS.get(current_animation_clip)
 		name = current_animation_clip
+		clip = ANIMATIONS[current_animation_clip]
 	
 	if name == current_animation_clip:
 		_clear_pending_animation_transition()
