@@ -4449,7 +4449,12 @@ func replay_backwards(actor:Node3D):
 							play_open_anim = true
 						elif(!found_window and (found_door_or_window or !is_equal_approx(get_node(actor.replay[actor.id][1].anim_player).current_animation_position,get_node(actor.replay[actor.id][1]).current_animation_clip_length))):
 							play_open_anim = true
-					if(play_open_anim):
+					if found_window and not bool(actor.replay[actor.id][4]):
+						# A traversal rejected during forward playback must also stay
+						# visually idle while rewinding its recorded window points.
+						actor.has_played_open_interaction_animation = false
+						actor.play_animation("idle", true, true)
+					elif(play_open_anim):
 						if not actor.has_played_open_interaction_animation:
 							actor.play_animation("open", true, true)
 							actor.has_played_open_interaction_animation = true
