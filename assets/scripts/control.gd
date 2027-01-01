@@ -4030,8 +4030,10 @@ func _is_window_occupied_by_other_burglar(actor: Node3D, window: Node3D) -> bool
 			other_entry[0] != -1
 			or other.id == other.replay.size() - 1
 			or other.replay[other.id + 1].size() <= 3
+			or other.replay[other.id + 1].size() <= 4
 			or other.replay[other.id + 1][2] != "movethroughwindow"
 			or str(other.replay[other.id + 1][3]) != str(window.get_path())
+			or bool(other.replay[other.id + 1][4]) != bool(other_entry[4])
 		)
 		if other_is_on_final_window_tick:
 			continue
