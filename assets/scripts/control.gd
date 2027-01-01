@@ -3567,7 +3567,7 @@ func _show_actor_message(actor, message: String) -> void:
 	if !actor.is_guard:
 		var tooltip = get_node_or_null("GUI/HoverTooltip")
 		if tooltip != null:
-			tooltip.show_tooltip("Information", message, false, actor)
+			tooltip.show_tooltip(actor.unique_name, message, false, actor)
 			return
 
 	if actor.has_method("show_text_bubble"):
