@@ -4771,6 +4771,7 @@ func replay_forwards(actor:Node3D):
 					actor.is_waiting = true
 				else:
 					actor.object_that_is_being_interacted_with = door
+					offset = actor.global_position - door.global_position
 					var door_is_open := is_equal_approx(
 						door.anim_player.current_animation_position,
 						door.current_animation_clip_length
