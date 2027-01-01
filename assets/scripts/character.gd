@@ -315,6 +315,16 @@ func set_target_position(target_position: Vector3, record: bool):
 	
 	#_nav_agent.set_target_position(target_position)
 	is_waiting = false
+	# A new movement command cancels a door crossing that ended in failure
+	# (or an opening attempt that the player chooses to interrupt). Keep the
+	# burglar's current position as the new route's starting replay point and
+	# discard the old path that would have continued through the closed door.
+	if record and not replay.is_empty() and id >= 0 and id < replay.size():
+		var current_entry: Array = replay[id]
+		if current_entry.size() > 2 and current_entry[2] == "doorcheck":
+			replay.resize(id + 1)
+			replay[id] = [control.ticks, mesh_root.global_position, "move", true]
+			object_that_is_being_interacted_with = null
 	# A new recorded command replaces the pending replay wait. Close an
 	# indefinite wait left by a blocked door/window before adding the new path.
 	if record and not wait_from_to_ticks.is_empty():
