@@ -16,6 +16,7 @@ const FOLDER := "res://data/characters/"
 @export var hearing := 0.5
 ## Nur spielbare Charaktere erscheinen in der Auswahl.
 @export var playable := false
+@export var is_hero := false
 
 @export_category("Original WLD")
 @export var has_original_wld_data := false
@@ -62,11 +63,13 @@ func get_info_text() -> String:
 	return "\n".join(lines)
 
 
-## Loot shares use a fixed base weight plus a strong nonlinear bonus for the burglar's current skills.
-## The manual confirms the relationship, but does not publish the original game's exact formula.
+## Loot shares are primarily determined by average skill.
+## The original game does not publish the exact formula. This curve is calibrated
+## against observed share values: low-skilled accomplices should already demand
+## a noticeable share, while very high skills should not completely dominate.
 const MAX_LOOT_SHARE_SKILL := 100.0
-const LOOT_SHARE_SKILL_BONUS := 2.0
-const LOOT_SHARE_SKILL_CURVE_POWER := 3
+const LOOT_SHARE_SKILL_CAP := 70.0
+const HERO_LOOT_SHARE_BONUS := 23.0
 
 
 static func calculate_loot_shares(crew: Array[CharacterData]) -> Array[float]:
@@ -90,9 +93,17 @@ static func calculate_loot_shares(crew: Array[CharacterData]) -> Array[float]:
 				MAX_LOOT_SHARE_SKILL
 			)
 
-		var normalized_skill: float = average_skill / MAX_LOOT_SHARE_SKILL
-		var skill_bonus: float = normalized_skill * normalized_skill * normalized_skill * LOOT_SHARE_SKILL_BONUS
-		var share_weight: float = 1.0 + skill_bonus
+		# Skill is the main driver. Above 70% the advantage saturates so
+		# a 100% specialist does not automatically take almost everything.
+		var skill_weight: float = maxf(minf(average_skill, LOOT_SHARE_SKILL_CAP), 1.0)
+		var hero_bonus: float = 0.0
+		if character.is_hero:
+			# Matt gets a protagonist bonus, strongest while he is still a
+			# relatively weak burglar and naturally shrinking as he improves.
+			var remaining_skill: float = 1.0 - average_skill / MAX_LOOT_SHARE_SKILL
+			hero_bonus = HERO_LOOT_SHARE_BONUS * remaining_skill * remaining_skill
+
+		var share_weight: float = skill_weight + hero_bonus
 		weights.append(share_weight)
 		total_weight += share_weight
 
