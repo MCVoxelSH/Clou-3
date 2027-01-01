@@ -1746,6 +1746,11 @@ func _store_last_heist_result() -> void:
 		"crew_scores": crew_scores
 	}
 
+	var mission_highscore_key := Global.mission_target_path
+	if mission_highscore_key.is_empty():
+		mission_highscore_key = str(burglary_target)
+	Global.record_mission_highscore(mission_highscore_key, int(cash))
+
 
 func check_success():
 	if not Global.execute_plan or was_success:
