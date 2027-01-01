@@ -1155,6 +1155,7 @@ func do_replay():
 			replay_actor.is_guard
 			or replay_actor.get_parent() != self
 			or replay_actor.replay.is_empty()
+			or _is_actor_stopped_at_unbreakable_doorcheck(replay_actor)
 		):
 			continue
 		if replay_actor.id < replay_actor.replay.size() - 1:
@@ -1171,7 +1172,11 @@ func do_replay():
 					#TODO think about the >=, I changed it from == so that when a burglar is late they also move
 					if(((ticks >= actor.replay[actor.id][0] || actor.replay[actor.id][0] == -1) && !was_forwards)|| (actor.is_guard && (ticks%(actor.max_ticks+1) >=  actor.replay[actor.id][0]) || (-1 ==  actor.replay[actor.id][0]))):	
 											
-						if(actor == active_burglar && !forwards):
+						if (
+							actor == active_burglar
+							and not forwards
+							and not _is_actor_stopped_at_unbreakable_doorcheck(actor)
+						):
 							burglar_moved = true
 						#print("id: " + str(active_burglar.id))
 						var replay_entry_can_advance: bool = true
@@ -4032,6 +4037,22 @@ func object_occupied(actor:Node3D, object:Node3D):
 	return false
 
 
+func _is_actor_stopped_at_unbreakable_doorcheck(actor: Node3D) -> bool:
+	if not is_instance_valid(actor) or actor.is_guard:
+		return false
+	if actor.replay.is_empty() or actor.id < 0 or actor.id >= actor.replay.size():
+		return false
+
+	var entry: Array = actor.replay[actor.id]
+	return (
+		entry.size() > 4
+		and entry[2] == "doorcheck"
+		and not bool(entry[3])
+		and bool(entry[4])
+		and not actor.is_waiting
+	)
+
+
 func _is_switch_use_reserved_by_other(actor: Node3D, switch_object: Node3D) -> bool:
 	var switch_id: int = switch_object.get_instance_id()
 	if not _switch_use_reservations.has(switch_id):
@@ -4768,9 +4789,22 @@ func replay_forwards(actor:Node3D):
 								door.was_opened_by_burglar = false
 						actor.is_waiting = true
 					else:
-						if(!actor.is_waiting):
-							_show_actor_message(actor, "the object is locked!")
-						actor.is_waiting = true
+						if not door.is_breakable:
+							# An unbreakable, closed door cannot ever satisfy this
+							# doorcheck by itself. Stop at the entry point instead of
+							# leaving the burglar in an endless waiting state.
+							if actor.replay[actor.id].size() <= 4:
+								actor.replay[actor.id].append(false)
+							if not bool(actor.replay[actor.id][4]):
+								_show_actor_message(actor, "the object is locked!")
+								actor.replay[actor.id][4] = true
+							actor.replay[actor.id][3] = false
+							actor.is_waiting = false
+							actor.object_that_is_being_interacted_with = null
+						else:
+							if(!actor.is_waiting):
+								_show_actor_message(actor, "the object is locked!")
+							actor.is_waiting = true
 			elif(typeof(actor.replay[actor.id][1]) == TYPE_VECTOR3):
 				offset = actor.global_position - actor.replay[actor.id][1]
 			else:
