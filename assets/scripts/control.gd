@@ -1144,6 +1144,17 @@ func do_replay():
 		
 	
 	burglar_moved = false
+	var any_burglar_has_replay_remaining := false
+	for replay_actor in _replay_actor_nodes:
+		if (
+			replay_actor.is_guard
+			or replay_actor.get_parent() != self
+			or replay_actor.replay.is_empty()
+		):
+			continue
+		if replay_actor.id < replay_actor.replay.size() - 1:
+			any_burglar_has_replay_remaining = true
+			break
 		
 	#check_and_fix_id()
 	
@@ -1180,7 +1191,7 @@ func do_replay():
 	if(!pause):
 		if(backwards && ticks > 0):
 			ticks -= 1
-		elif((burglar_moved || (play && (recording || active_burglar.id != active_burglar.replay.size()-1 || schedule_replay_save)) || Global.load_replay || Global.execute_plan || forwards|| active_burglar.is_opening || active_burglar.is_waiting) && !backwards && !was_backwards):
+		elif((burglar_moved || (play && (recording || any_burglar_has_replay_remaining || schedule_replay_save)) || Global.load_replay || Global.execute_plan || forwards|| active_burglar.is_opening || active_burglar.is_waiting) && !backwards && !was_backwards):
 			ticks += 1
 		else:
 			pause_recording()
@@ -5278,7 +5289,10 @@ func replay_forwards(actor:Node3D):
 								play_open_anim = true
 							elif(is_door_check and is_instance_valid(found_object) and found_object.anim_player.is_playing()):
 								play_open_anim = true
-						if(play_open_anim):
+						if found_window and window_traversal_rejected:
+							actor.has_played_open_interaction_animation = false
+							actor.play_animation("idle", false, true)
+						elif(play_open_anim):
 							if not actor.has_played_open_interaction_animation:
 								actor.play_animation("open", false, true)
 								actor.has_played_open_interaction_animation = true
