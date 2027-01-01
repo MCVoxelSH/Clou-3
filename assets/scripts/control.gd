@@ -4456,6 +4456,8 @@ func replay_forwards(actor:Node3D):
 	var window_is_occupied := false
 	var window_traversal_start := false
 	var window_traversal_end := false
+	var window_sequence_start_index := -1
+	var window_sequence_end_index := -1
 	var is_door_check :bool = (
 		actor.replay[actor.id][2] == "move"
 		and actor.replay[actor.id].size() >= 6
@@ -4927,7 +4929,7 @@ func replay_forwards(actor:Node3D):
 					or str(actor.replay[actor.id + 1][3]) != window_path
 				)
 
-				var window_sequence_start_index := actor.id
+				window_sequence_start_index = actor.id
 				while window_sequence_start_index > 0:
 					var previous_window_entry: Array = actor.replay[window_sequence_start_index - 1]
 					if (
@@ -4938,7 +4940,7 @@ func replay_forwards(actor:Node3D):
 						break
 					window_sequence_start_index -= 1
 
-				var window_sequence_end_index := actor.id
+				window_sequence_end_index = actor.id
 				while window_sequence_end_index + 1 < actor.replay.size():
 					var next_window_entry: Array = actor.replay[window_sequence_end_index + 1]
 					if (
