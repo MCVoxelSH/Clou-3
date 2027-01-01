@@ -1177,7 +1177,7 @@ shadow_mesh = SubResource("ArrayMesh_o3j6d")
 transform = Transform3D(10, 0, 0, 0, 10, 0, 0, 0, 10, 0, 0, 0)
 script = ExtResource("1_yrhtn")
 number_of_floors = 1
-min_loot = 1952
+min_loot = 1950
 music_track = ExtResource("2_kk6aw")
 max_distance_squared_from_mission = 2500.0
 mission_display_name = "Docks"
@@ -9131,6 +9131,7 @@ debug_color = Color(0.78686124, 0.42805904, 0.16226679, 0.41960785)
 
 [node name="TimedSwitch" parent="Inside/Floor0" unique_id=1353067391 node_paths=PackedStringArray("related_objects") instance=ExtResource("38_x33vi")]
 transform = Transform3D(-1, 0, -1.509958e-07, 0, 1, 0, 1.509958e-07, 0, -1, -2, 0.3, 3)
+ticks_to_reset = 500
 related_objects = [NodePath("../Camera"), NodePath("../Camera2")]
 
 [node name="Painting - Chaos" type="Node3D" parent="Inside/Floor0" unique_id=573453132]

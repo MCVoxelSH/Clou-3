@@ -13,7 +13,7 @@ var _replay_telemetry_path := ""
 var _replay_telemetry_run_id := ""
 var _replay_telemetry_panzer_door: Node3D = null
 @onready var engine_speed:float = Engine.physics_ticks_per_second
-@export var engine_speed_overwrite:float = 60.0
+#@export var engine_speed_overwrite:float = 60.0
 
 @export var play = false
 
@@ -4891,11 +4891,11 @@ func replay_forwards(actor:Node3D):
 					else:
 						enable_spring_arm()
 				
-				var window_traversal_start := (
+				var window_traversal_start :bool= (
 					actor.id == 0
 					or actor.replay[actor.id - 1][2] != "movethroughwindow"
 				)
-				var window_traversal_end := (
+				var window_traversal_end :bool= (
 					actor.id == actor.replay.size() - 1
 					or actor.replay[actor.id + 1][2] != "movethroughwindow"
 				)
@@ -4903,8 +4903,8 @@ func replay_forwards(actor:Node3D):
 				# Only the beginning of a window traversal can be blocked by
 				# another burglar. Once the traversal has started, it continues.
 				window_is_occupied = false
-				if window_traversal_start:
-					window_is_occupied = _is_window_occupied_by_other_burglar(actor, found_object)
+				
+				window_is_occupied = _is_window_occupied_by_other_burglar(actor, found_object)
 
 				# The final movethroughwindow tick places the burglar fully on
 				# the other side. Another burglar must not block that tick.
