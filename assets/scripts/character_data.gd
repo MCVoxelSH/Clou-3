@@ -62,9 +62,11 @@ func get_info_text() -> String:
 	return "\n".join(lines)
 
 
-## Loot shares use a fixed base weight plus a bonus for the burglar's current skills.
+## Loot shares use a fixed base weight plus a strong nonlinear bonus for the burglar's current skills.
 ## The manual confirms the relationship, but does not publish the original game's exact formula.
 const MAX_LOOT_SHARE_SKILL := 100.0
+const LOOT_SHARE_SKILL_BONUS := 2.0
+const LOOT_SHARE_SKILL_CURVE_POWER := 3
 
 
 static func calculate_loot_shares(crew: Array[CharacterData]) -> Array[float]:
@@ -88,7 +90,9 @@ static func calculate_loot_shares(crew: Array[CharacterData]) -> Array[float]:
 				MAX_LOOT_SHARE_SKILL
 			)
 
-		var share_weight: float = 1.0 + average_skill / MAX_LOOT_SHARE_SKILL
+		var normalized_skill: float = average_skill / MAX_LOOT_SHARE_SKILL
+		var skill_bonus: float = normalized_skill * normalized_skill * normalized_skill * LOOT_SHARE_SKILL_BONUS
+		var share_weight: float = 1.0 + skill_bonus
 		weights.append(share_weight)
 		total_weight += share_weight
 
