@@ -911,7 +911,10 @@ func set_target_position(target_position: Vector3, record: bool):
 			
 		for i in changed_replay_ids_to_delete:
 			changed_replay_ids.erase(i)
-		
+
+		if record:
+			_remove_duplicate_adjacent_window_traversals()
+
 		if(show_path):
 			_nav_path_line.draw_path(path)
 
@@ -1294,6 +1297,105 @@ static func string_to_vector3(string := "") -> Vector3:
 
 	return Vector3.ZERO
 	
+func _remove_duplicate_adjacent_window_traversals() -> void:
+	var sequence_index := 0
+	var removed_sequences := 0
+
+	while sequence_index < replay.size():
+		var first_entry: Array = replay[sequence_index]
+		if first_entry.size() <= 5 or first_entry[2] != "movethroughwindow":
+			sequence_index += 1
+			continue
+
+		var window_path := str(first_entry[3])
+		var first_end_index := sequence_index
+		while first_end_index + 1 < replay.size():
+			var current_entry: Array = replay[first_end_index]
+			if current_entry[0] != -1:
+				break
+
+			var next_entry: Array = replay[first_end_index + 1]
+			if (
+				next_entry.size() <= 5
+				or next_entry[2] != "movethroughwindow"
+				or str(next_entry[3]) != window_path
+			):
+				break
+			first_end_index += 1
+
+		var first_sequence_count := first_end_index - sequence_index + 1
+		var second_start_index := first_end_index + 1
+		if second_start_index + first_sequence_count > replay.size():
+			sequence_index = first_end_index + 1
+			continue
+
+		var second_first_entry: Array = replay[second_start_index]
+		if (
+			second_first_entry.size() <= 5
+			or second_first_entry[2] != "movethroughwindow"
+			or str(second_first_entry[3]) != window_path
+		):
+			sequence_index = first_end_index + 1
+			continue
+
+		var second_end_index := second_start_index
+		while second_end_index + 1 < replay.size():
+			var current_second_entry: Array = replay[second_end_index]
+			if current_second_entry[0] != -1:
+				break
+
+			var next_second_entry: Array = replay[second_end_index + 1]
+			if (
+				next_second_entry.size() <= 5
+				or next_second_entry[2] != "movethroughwindow"
+				or str(next_second_entry[3]) != window_path
+			):
+				break
+			second_end_index += 1
+
+		var second_sequence_count := second_end_index - second_start_index + 1
+		if second_sequence_count != first_sequence_count:
+			sequence_index = first_end_index + 1
+			continue
+
+		var sequences_match := true
+		for point_index in range(first_sequence_count):
+			var first_point: Array = replay[sequence_index + point_index]
+			var second_point: Array = replay[second_start_index + point_index]
+			if (
+				first_point.size() <= 5
+				or second_point.size() <= 5
+				or first_point[2] != "movethroughwindow"
+				or second_point[2] != "movethroughwindow"
+				or str(first_point[3]) != window_path
+				or str(second_point[3]) != window_path
+				or not first_point[1] is Vector3
+				or not second_point[1] is Vector3
+				or not (first_point[1] as Vector3).is_equal_approx(second_point[1] as Vector3)
+				or bool(first_point[5]) != bool(second_point[5])
+			):
+				sequences_match = false
+				break
+
+		if not sequences_match:
+			sequence_index = first_end_index + 1
+			continue
+
+		for remove_index in range(second_end_index, second_start_index - 1, -1):
+			replay.remove_at(remove_index)
+		removed_sequences += 1
+		print(
+			"Removed duplicate adjacent window traversal for %s at replay index %d (%d points)."
+			% [unique_name, second_start_index, second_sequence_count]
+		)
+		# Recheck at the same position in case three identical traversals
+		# had been appended consecutively.
+
+	if removed_sequences > 0:
+		currentid = mini(currentid, replay.size())
+		id = mini(id, maxi(replay.size() - 1, 0))
+
+
 func load_replay():
 	
 	if(control.play || Global.load_replay ||  (is_guard)):
@@ -1395,7 +1497,9 @@ func load_replay():
 					temp.append(int(parts[7]) if parts.size() >= 8 else 0)
 				replay.append(temp.duplicate())
 			f.close()
-		
+
+			_remove_duplicate_adjacent_window_traversals()
+
 		if(replay.size() > 0):		
 			currentid =replay.size()
 			#TODO this is not very inefficient, but also not really bad
