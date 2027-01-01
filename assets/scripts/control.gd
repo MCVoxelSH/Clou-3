@@ -4927,6 +4927,28 @@ func replay_forwards(actor:Node3D):
 					or str(actor.replay[actor.id + 1][3]) != window_path
 				)
 
+				var window_sequence_start_index := actor.id
+				while window_sequence_start_index > 0:
+					var previous_window_entry: Array = actor.replay[window_sequence_start_index - 1]
+					if (
+						previous_window_entry.size() <= 3
+						or previous_window_entry[2] != "movethroughwindow"
+						or str(previous_window_entry[3]) != window_path
+					):
+						break
+					window_sequence_start_index -= 1
+
+				var window_sequence_end_index := actor.id
+				while window_sequence_end_index + 1 < actor.replay.size():
+					var next_window_entry: Array = actor.replay[window_sequence_end_index + 1]
+					if (
+						next_window_entry.size() <= 3
+						or next_window_entry[2] != "movethroughwindow"
+						or str(next_window_entry[3]) != window_path
+					):
+						break
+					window_sequence_end_index += 1
+
 				if(found_object.is_ground_floor_window && (found_object.damage == object_durability || actor.inside || is_equal_approx(found_object.anim_player.current_animation_position, found_object.current_animation_clip_length)) && window_traversal_end):
 					actor.inside = !actor.replay[actor.id][5]
 					if(actor.inside):
@@ -5164,6 +5186,13 @@ func replay_forwards(actor:Node3D):
 							if actor.id >= 0 and actor.id < actor.replay.size() and actor.replay[actor.id].size() > 6
 							else null
 						),
+						"window_sequence_start_index": window_sequence_start_index,
+						"window_sequence_end_index": window_sequence_end_index,
+						"window_sequence_step": actor.id - window_sequence_start_index,
+						"window_sequence_point_count": window_sequence_end_index - window_sequence_start_index + 1,
+						"window_traversal_start": window_traversal_start,
+						"window_traversal_end": window_traversal_end,
+						"window_reservation_active": actor.object_that_is_being_interacted_with == found_object,
 						"wait_from_to_ticks": str(actor.wait_from_to_ticks)
 					}
 				)
