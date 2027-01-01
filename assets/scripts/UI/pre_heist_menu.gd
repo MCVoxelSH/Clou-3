@@ -1163,10 +1163,14 @@ func _refresh_target_and_vehicle() -> void:
 			int(loot_summary["value"]),
 			float(loot_summary["weight"])
 		]
-		_target_button.text = "HEIST TARGET\n%s\n%s\n%s · %d items" % [
+		var highscore_text := "HIGHSCORE: $%d" % Global.get_mission_highscore(
+			String(TARGETS[_selected_target].get("path", ""))
+		)
+		_target_button.text = "HEIST TARGET\n%s\n%s\n%s\n%s · %d items" % [
 			TARGETS[_selected_target]["name"],
 			objective_text,
 			available_text,
+			highscore_text,
 			int(loot_summary["count"])
 		]
 
