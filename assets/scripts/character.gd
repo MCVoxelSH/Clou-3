@@ -1369,11 +1369,16 @@ func _remove_duplicate_adjacent_window_traversals() -> void:
 				or second_point[2] != "movethroughwindow"
 				or str(first_point[3]) != window_path
 				or str(second_point[3]) != window_path
-				or not first_point[1] is Vector3
-				or not second_point[1] is Vector3
-				or not (first_point[1] as Vector3).is_equal_approx(second_point[1] as Vector3)
+				or not (first_point[1] is Vector3)
+				or not (second_point[1] is Vector3)
 				or bool(first_point[5]) != bool(second_point[5])
 			):
+				sequences_match = false
+				break
+
+			var first_position: Vector3 = first_point[1]
+			var second_position: Vector3 = second_point[1]
+			if not first_position.is_equal_approx(second_position):
 				sequences_match = false
 				break
 
