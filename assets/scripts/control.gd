@@ -4020,7 +4020,7 @@ func _is_window_occupied_by_other_burglar(actor: Node3D, window: Node3D) -> bool
 			continue
 
 		var other_entry: Array = other.replay[other.id]
-		if other_entry.size() <= 3 or other_entry[2] != "movethroughwindow":
+		if other_entry.size() <= 4 or other_entry[2] != "movethroughwindow":
 			continue
 
 		# The final movethroughwindow tick is the arrival tick. The burglar
@@ -4029,7 +4029,6 @@ func _is_window_occupied_by_other_burglar(actor: Node3D, window: Node3D) -> bool
 		var other_is_on_final_window_tick :bool= (
 			other_entry[0] != -1
 			or other.id == other.replay.size() - 1
-			or other.replay[other.id + 1].size() <= 3
 			or other.replay[other.id + 1].size() <= 4
 			or other.replay[other.id + 1][2] != "movethroughwindow"
 			or str(other.replay[other.id + 1][3]) != str(window.get_path())
