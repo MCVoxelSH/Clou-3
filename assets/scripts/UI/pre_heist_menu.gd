@@ -1166,12 +1166,12 @@ func _refresh_target_and_vehicle() -> void:
 		var highscore_text := "HIGHSCORE: $%d" % Global.get_mission_highscore(
 			String(TARGETS[_selected_target].get("path", ""))
 		)
-		_target_button.text = "HEIST TARGET\n%s\n%s\n%s\n%s · %d items" % [
+		available_text += " · %d items" % int(loot_summary["count"])
+		_target_button.text = "HEIST TARGET\n%s\n%s\n%s\n%s" % [
 			TARGETS[_selected_target]["name"],
 			objective_text,
 			available_text,
-			highscore_text,
-			int(loot_summary["count"])
+			highscore_text
 		]
 
 	if not is_instance_valid(_vehicle_info_label):
