@@ -5618,6 +5618,7 @@ func create_item_from_interactable(interactable:Node3D, actor:Node3D) -> void:
 func set_replay_not_occupied(actor:Node3D, action: String, flag:bool):
 	var start_index :int = actor.id
 	var window_path := ""
+	var use_object_path := ""
 	var sequence_availability:bool
 	# A window crossing consists of many consecutive replay entries.
 	# Find the beginning so the flag also applies to entries already passed.
@@ -5638,6 +5639,13 @@ func set_replay_not_occupied(actor:Node3D, action: String, flag:bool):
 			):
 				break
 			start_index -= 1
+	elif action == "use":
+		if start_index < 0 or start_index >= actor.replay.size():
+			return
+		# Consecutive use actions can belong to different switches when a
+		# burglar interacts with nearby switches without recording movement.
+		# Only change the availability of the current switch's action.
+		use_object_path = str(actor.replay[start_index][1])
 
 	for i in range(start_index, actor.replay.size()):
 		var entry: Array = actor.replay[i]
@@ -5646,6 +5654,8 @@ func set_replay_not_occupied(actor:Node3D, action: String, flag:bool):
 		if action == "movethroughwindow":
 			if str(entry[3]) != window_path or bool(entry[4]) != sequence_availability:
 				break
+		elif action == "use" and str(entry[1]) != use_object_path:
+			break
 		if entry.size() <= 4:
 			entry.append(flag)
 		else:
