@@ -3996,6 +3996,23 @@ func _is_window_occupied_by_other_burglar(actor: Node3D, window: Node3D) -> bool
 			or other.object_that_is_being_interacted_with != window
 		):
 			continue
+		if other.replay.is_empty() or other.id < 0 or other.id >= other.replay.size():
+			continue
+
+		var other_entry: Array = other.replay[other.id]
+		if other_entry.size() <= 3 or other_entry[2] != "movethroughwindow":
+			continue
+
+		# The final movethroughwindow tick is the arrival tick. The burglar
+		# has completely passed the window during this tick, so it must not
+		# block another burglar even if the actor has not been processed yet.
+		var other_is_on_final_window_tick := (
+			other.id == other.replay.size() - 1
+			or other.replay[other.id + 1][2] != "movethroughwindow"
+		)
+		if other_is_on_final_window_tick:
+			continue
+
 		if _actor_replay_targets_object(other, window):
 			return true
 
