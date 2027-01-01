@@ -4615,11 +4615,12 @@ func replay_forwards(actor:Node3D):
 		else:
 			object = replay_items.get(str(actor.replay[actor.id][4]))
 		if(actor.replay[actor.id][2] == "use"):
+			var use_was_already_rejected: bool = not bool(actor.replay[actor.id][4])
 			var switch_use_is_blocked: bool = (
 				object.object_type == 2
 				and _is_switch_use_reserved_by_other(actor, object)
 			)
-			if switch_use_is_blocked or object_occupied(actor, object):
+			if use_was_already_rejected or switch_use_is_blocked or object_occupied(actor, object):
 				actor.object_that_is_being_interacted_with = null
 				_show_actor_message(actor, "That won't work")
 				set_replay_not_occupied(actor, "use", false)
