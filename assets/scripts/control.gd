@@ -4045,16 +4045,25 @@ func _is_window_occupied_by_other_burglar(actor: Node3D, window: Node3D) -> bool
 		if other_entry.size() <= 4:
 			continue
 
-		# A burglar actively breaking or opening this window owns the
-		# interaction. A second burglar must fail its traversal attempt,
-		# but must not become an active window user itself; otherwise
-		# object_occupied() would interrupt the burglar who is breaking it.
-		if other.object_that_is_being_interacted_with == window:
-			if (
-				(other_entry[2] == "break" or other_entry[2] == "open")
-				and _actor_replay_targets_object(other, window)
-			):
-				return true
+		# A break entry that is due now claims the window even if this
+		# actor has not been processed yet in the current replay tick.
+		# This keeps the result independent of actor processing order.
+		if (
+			other_entry[2] == "break"
+			and (other_entry[0] == -1 or ticks >= int(other_entry[0]))
+			and _actor_replay_targets_object(other, window)
+		):
+			return true
+
+		# An actor already performing an open interaction also owns the
+		# window. A rejected traversal must keep its own object reference null;
+		# otherwise object_occupied() could interrupt this interaction.
+		if (
+			other.object_that_is_being_interacted_with == window
+			and other_entry[2] == "open"
+			and _actor_replay_targets_object(other, window)
+		):
+			return true
 
 		if (
 			other.object_that_is_being_interacted_with != window
