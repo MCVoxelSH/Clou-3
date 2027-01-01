@@ -4947,22 +4947,8 @@ func replay_forwards(actor:Node3D):
 					or actor.replay[actor.id + 1][2] != "movethroughwindow"
 				)
 
-				# Only the beginning of a window traversal can be blocked by
-				# another burglar. Once the traversal has started, it continues.
-				window_is_occupied = false
-				if window_traversal_start:
-					var window_traversal_start := (
-					actor.id == 0
-					or actor.replay[actor.id - 1][2] != "movethroughwindow"
-				)
-				var window_traversal_end := (
-					actor.id == actor.replay.size() - 1
-					or actor.replay[actor.id + 1][2] != "movethroughwindow"
-				)
-
-				# A window is reserved for the entire traversal, not only the
-				# first replay entry. The final entry is the arrival tick and
-				# therefore does not block another burglar.
+				# The whole movethroughwindow sequence reserves the window.
+				# The final entry is the arrival tick and is therefore free.
 				window_is_occupied = false
 				if window_traversal_start:
 					window_is_occupied = _is_window_occupied_by_other_burglar(actor, found_object)
