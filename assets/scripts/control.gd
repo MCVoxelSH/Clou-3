@@ -4067,6 +4067,43 @@ func _is_switch_use_reserved_by_other(actor: Node3D, switch_object: Node3D) -> b
 	return int(reservation.get("actor_id", 0)) != actor.get_instance_id()
 
 
+func _is_switch_use_active_replay_step(actor: Node3D) -> bool:
+	if not is_instance_valid(actor) or actor.replay.is_empty():
+		return false
+	if actor.id < 0 or actor.id >= actor.replay.size():
+		return false
+
+	var entry: Array = actor.replay[actor.id]
+	if entry.size() <= 3 or entry[2] != "use":
+		return false
+
+	var object_path: String = str(entry[1])
+	var step_name: String = str(entry[3])
+	if step_name == "first" or step_name == "last":
+		return true
+	if step_name != "intermediate":
+		return false
+
+	# Use replays have one padding tick before "first" and one after "last".
+	# Only intermediate ticks between those markers belong to the actual press.
+	for replay_index in range(actor.id - 1, -1, -1):
+		var previous_entry: Array = actor.replay[replay_index]
+		if (
+			previous_entry.size() <= 3
+			or previous_entry[2] != "use"
+			or str(previous_entry[1]) != object_path
+		):
+			break
+
+		var previous_step_name: String = str(previous_entry[3])
+		if previous_step_name == "last":
+			return false
+		if previous_step_name == "first":
+			return true
+
+	return false
+
+
 func _reserve_switch_use(actor: Node3D, switch_object: Node3D) -> void:
 	_switch_use_reservations[switch_object.get_instance_id()] = {
 		"actor_id": actor.get_instance_id(),
@@ -4649,18 +4686,31 @@ func replay_forwards(actor:Node3D):
 			object = replay_items.get(str(actor.replay[actor.id][4]))
 		if(actor.replay[actor.id][2] == "use"):
 			var use_was_already_rejected: bool = not bool(actor.replay[actor.id][4])
+			var is_switch_use_step: bool = (
+				object.object_type != 2
+				or _is_switch_use_active_replay_step(actor)
+			)
 			var switch_use_is_blocked: bool = (
 				object.object_type == 2
+				and is_switch_use_step
 				and _is_switch_use_reserved_by_other(actor, object)
 			)
-			if use_was_already_rejected or switch_use_is_blocked or object_occupied(actor, object):
+			# The leading/trailing padding ticks consume replay time only. In
+			# particular, the trailing tick must not reserve the switch again
+			# after the "last" step has released it.
+			if object.object_type == 2 and not is_switch_use_step:
+				actor.object_that_is_being_interacted_with = null
+			elif (
+				use_was_already_rejected
+				or switch_use_is_blocked
+				or (object.object_type != 2 and object_occupied(actor, object))
+			):
 				actor.object_that_is_being_interacted_with = null
 				_show_actor_message(actor, "That won't work")
 				set_replay_not_occupied(actor, "use", false)
 			else:
 				if object.object_type == 2:
-					# Claim the switch on the first available use tick. Also
-					# reacquire if playback resumes midway through this sequence.
+					# Claim only the actual press steps, from "first" through "last".
 					_reserve_switch_use(actor, object)
 				if(actor.replay[actor.id][3] == "first" and object.object_type == 2):
 					_play_sfx_one_shot("Sfx_ClickClack", object)
