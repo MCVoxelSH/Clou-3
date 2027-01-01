@@ -1476,6 +1476,12 @@ func load_replay():
 						temp.append(false)
 					else:
 						temp[3] = false
+					# Doorcheck wait start/end ticks are runtime state. A loaded
+					# replay must start a fresh attempt at its current replay time.
+					if temp.size() > 4:
+						temp[4] = false
+					if temp.size() > 5:
+						temp.resize(4)
 				if(parts.size() >= 5):
 					if(parts[4] == "true"):
 						temp.append(true)
