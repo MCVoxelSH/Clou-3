@@ -4050,7 +4050,6 @@ func _is_actor_stopped_at_failed_doorcheck(actor: Node3D) -> bool:
 		and not bool(entry[3])
 		and bool(entry[4])
 		and ticks >= int(entry[5])
-		and not actor.is_waiting
 	)
 
 
