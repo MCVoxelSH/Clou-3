@@ -4019,6 +4019,49 @@ func _actor_replay_targets_object(actor: Node3D, object: Node3D) -> bool:
 	return false
 
 
+func _actor_marked_action_is_active(actor: Node3D) -> bool:
+	if not is_instance_valid(actor):
+		return false
+	if actor.replay.is_empty() or actor.id < 0 or actor.id >= actor.replay.size():
+		return false
+
+	var entry: Array = actor.replay[actor.id]
+	if entry.size() <= 3:
+		return false
+
+	var action_name: String = str(entry[2])
+	if action_name != "open" and action_name != "use":
+		return false
+
+	var object_path: String = str(entry[1])
+	var step_name: String = str(entry[3])
+	if step_name == "first" or step_name == "last":
+		return true
+	if step_name != "intermediate":
+		return false
+
+	# "open" and "use" both have a padding tick after "last".
+	# If the nearest previous marker is "last", the actual interaction
+	# has already ended even though the replay cursor is still on the
+	# same object/action.
+	for replay_index in range(actor.id - 1, -1, -1):
+		var previous_entry: Array = actor.replay[replay_index]
+		if (
+			previous_entry.size() <= 3
+			or previous_entry[2] != action_name
+			or str(previous_entry[1]) != object_path
+			):
+			break
+
+		var previous_step_name: String = str(previous_entry[3])
+		if previous_step_name == "last":
+			return false
+		if previous_step_name == "first":
+			return true
+
+	return false
+
+
 func _actor_object_action_is_finished(actor: Node3D, object: Node3D) -> bool:
 	if not is_instance_valid(actor) or not is_instance_valid(object):
 		return true
@@ -4033,11 +4076,8 @@ func _actor_object_action_is_finished(actor: Node3D, object: Node3D) -> bool:
 	if action_name == "break":
 		# The final break tick has already reached the durable state.
 		return object.damage == object_durability
-	if action_name == "open":
-		return entry.size() > 3 and str(entry[3]) == "last"
-	if action_name == "use":
-		# The switch-specific reservation handles its trailing padding tick.
-		return not _is_switch_use_active_replay_step(actor)
+	if action_name == "open" or action_name == "use":
+		return not _actor_marked_action_is_active(actor)
 
 	if action_name == "movethroughwindow":
 		if actor.id >= actor.replay.size() - 1:
