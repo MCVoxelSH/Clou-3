@@ -4291,7 +4291,8 @@ func replay_backwards(actor:Node3D):
 						enable_spring_arm()
 
 				if(
-					actor.id == actor.replay.size() - 1
+					actor.id == 0
+					or actor.id == actor.replay.size() - 1
 					or previous_is_window_sequence_end
 					or actor.replay[actor.id - 1].size() <= 3
 					or actor.replay[actor.id - 1][2] != "movethroughwindow"
