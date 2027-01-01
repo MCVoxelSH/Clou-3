@@ -64,22 +64,25 @@ func get_info_text() -> String:
 
 
 ## Loot shares are primarily determined by average skill.
-## The original game does not publish the exact formula. This curve is calibrated
-## against observed share values: low-skilled accomplices should already demand
-## a noticeable share, while very high skills should not completely dominate.
+## The exact original formula is not published. This keeps the skill influence
+## close to the observed values while giving Matt a small safety floor.
 const MAX_LOOT_SHARE_SKILL := 100.0
-const LOOT_SHARE_SKILL_CAP := 70.0
-const HERO_LOOT_SHARE_BONUS := 23.0
+const HERO_MIN_LOOT_SHARE_PERCENT := 25.0
 
 
 static func calculate_loot_shares(crew: Array[CharacterData]) -> Array[float]:
 	var weights: Array[float] = []
 	var total_weight: float = 0.0
+	var hero_index := -1
 
-	for character in crew:
+	for character_index in range(crew.size()):
+		var character: CharacterData = crew[character_index]
 		if character == null:
 			weights.append(0.0)
 			continue
+
+		if character.is_hero:
+			hero_index = character_index
 
 		var skill_total: float = 0.0
 		for skill in character.skills:
@@ -93,17 +96,9 @@ static func calculate_loot_shares(crew: Array[CharacterData]) -> Array[float]:
 				MAX_LOOT_SHARE_SKILL
 			)
 
-		# Skill is the main driver. Above 70% the advantage saturates so
-		# a 100% specialist does not automatically take almost everything.
-		var skill_weight: float = maxf(minf(average_skill, LOOT_SHARE_SKILL_CAP), 1.0)
-		var hero_bonus: float = 0.0
-		if character.is_hero:
-			# Matt gets a protagonist bonus, strongest while he is still a
-			# relatively weak burglar and naturally shrinking as he improves.
-			var remaining_skill: float = 1.0 - average_skill / MAX_LOOT_SHARE_SKILL
-			hero_bonus = HERO_LOOT_SHARE_BONUS * remaining_skill * remaining_skill
-
-		var share_weight: float = skill_weight + hero_bonus
+		# The average skill is the main driver. A minimum weight of 1 keeps
+		# completely unskilled characters from becoming a zero-share case.
+		var share_weight: float = maxf(average_skill, 1.0)
 		weights.append(share_weight)
 		total_weight += share_weight
 
@@ -113,6 +108,19 @@ static func calculate_loot_shares(crew: Array[CharacterData]) -> Array[float]:
 		if total_weight > 0.0:
 			share_percent = share_weight / total_weight * 100.0
 		shares.append(share_percent)
+
+	# Matt should never be pushed below a modest protagonist share by a
+	# specialist such as SlinkySpider. If the floor is needed, take the
+	# missing percentage proportionally from the other crew members.
+	if hero_index >= 0 and hero_index < shares.size() and shares[hero_index] < HERO_MIN_LOOT_SHARE_PERCENT:
+		var hero_deficit: float = HERO_MIN_LOOT_SHARE_PERCENT - shares[hero_index]
+		var other_share_total: float = 100.0 - shares[hero_index]
+		if other_share_total > 0.0:
+			for index in range(shares.size()):
+				if index == hero_index:
+					continue
+				shares[index] -= shares[index] / other_share_total * hero_deficit
+			shares[hero_index] = HERO_MIN_LOOT_SHARE_PERCENT
 
 	return shares
 
