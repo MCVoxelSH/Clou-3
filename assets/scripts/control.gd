@@ -5642,10 +5642,26 @@ func set_replay_not_occupied(actor:Node3D, action: String, flag:bool):
 	elif action == "use":
 		if start_index < 0 or start_index >= actor.replay.size():
 			return
-		# Consecutive use actions can belong to different switches when a
-		# burglar interacts with nearby switches without recording movement.
-		# Only change the availability of the current switch's action.
 		use_object_path = str(actor.replay[start_index][1])
+
+		# A switch press is recorded as an intermediate entry before "first",
+		# then the press steps, a "last" entry and one trailing intermediate.
+		# If we're already on that trailing entry, update only it so we don't
+		# spill into a later press of the same switch.
+		if start_index > 0:
+			var previous_use_entry: Array = actor.replay[start_index - 1]
+			if (
+				previous_use_entry.size() > 3
+				and previous_use_entry[2] == "use"
+				and str(previous_use_entry[1]) == use_object_path
+				and str(previous_use_entry[3]) == "last"
+			):
+				var trailing_entry: Array = actor.replay[start_index]
+				if trailing_entry.size() <= 4:
+					trailing_entry.append(flag)
+				else:
+					trailing_entry[4] = flag
+				return
 
 	for i in range(start_index, actor.replay.size()):
 		var entry: Array = actor.replay[i]
@@ -5661,6 +5677,23 @@ func set_replay_not_occupied(actor:Node3D, action: String, flag:bool):
 		else:
 			entry[4] = flag
 		if action == "movethroughwindow" and entry[0] != -1:
+			break
+		if action == "use" and str(entry[3]) == "last":
+			# Include the final padding tick of this press, but leave any
+			# following press of the same switch untouched.
+			var trailing_index: int = i + 1
+			if trailing_index < actor.replay.size():
+				var trailing_use_entry: Array = actor.replay[trailing_index]
+				if (
+					trailing_use_entry.size() > 3
+					and trailing_use_entry[2] == "use"
+					and str(trailing_use_entry[1]) == use_object_path
+					and str(trailing_use_entry[3]) == "intermediate"
+				):
+					if trailing_use_entry.size() <= 4:
+						trailing_use_entry.append(flag)
+					else:
+						trailing_use_entry[4] = flag
 			break
 
 func is_item_in_world(item: Node3D) -> bool:
