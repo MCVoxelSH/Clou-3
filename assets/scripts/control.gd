@@ -4154,7 +4154,7 @@ func replay_backwards(actor:Node3D):
 
 	# A blocked door check holds the replay cursor in place during forward
 	# playback. Releasing this wait while rewinding lets the cursor leave it.
-	if actor.is_waiting and actor.id >= 0 and actor.id < actor.replay.size():
+	if actor.id >= 0 and actor.id < actor.replay.size():
 		var replay_entry: Array = actor.replay[actor.id]
 		var is_door_check_wait: bool = (
 			(replay_entry.size() >= 3 and replay_entry[2] == "doorcheck")
@@ -4164,14 +4164,15 @@ func replay_backwards(actor:Node3D):
 				and replay_entry[4] == "doorcheck"
 			)
 		)
-		if is_door_check_wait:
+		if actor.is_waiting and is_door_check_wait:
 			actor.is_waiting = false
 			actor.object_that_is_being_interacted_with = null
 
 		if replay_entry.size() >= 3 and replay_entry[2] == "doorcheck":
 			# Rewinding over a doorcheck starts a fresh timed attempt when
 			# playback reaches it again.
-			replay_entry[3] = false
+			if replay_entry.size() > 3:
+				replay_entry[3] = false
 			if replay_entry.size() > 4:
 				replay_entry[4] = false
 			if replay_entry.size() > 5:
