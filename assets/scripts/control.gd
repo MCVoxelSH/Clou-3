@@ -4016,7 +4016,8 @@ func _is_window_occupied_by_other_burglar(actor: Node3D, window: Node3D) -> bool
 		# has completely passed the window during this tick, so it must not
 		# block another burglar even if the actor has not been processed yet.
 		var other_is_on_final_window_tick := (
-			other.id == other.replay.size() - 1
+			other_entry[0] != -1
+			or other.id == other.replay.size() - 1
 			or other.replay[other.id + 1].size() <= 3
 			or other.replay[other.id + 1][2] != "movethroughwindow"
 			or str(other.replay[other.id + 1][3]) != str(window.get_path())
@@ -4271,16 +4272,31 @@ func replay_backwards(actor:Node3D):
 					}
 				)
 				
-				if((actor.id == 0 or actor.replay[actor.id-1][2] != "movethroughwindow")):#&&found_object.is_ground_floor_window && (found_object.damage == object_durability || actor.inside || actor.replay[actor.id][5])):
+				var previous_is_window_sequence_end := (
+					actor.id > 0
+					and actor.replay[actor.id - 1].size() > 0
+					and actor.replay[actor.id - 1][0] != -1
+				)
+				if(
+					actor.id == 0
+					or previous_is_window_sequence_end
+					or actor.replay[actor.id - 1].size() <= 3
+					or actor.replay[actor.id - 1][2] != "movethroughwindow"
+					or str(actor.replay[actor.id - 1][3]) != str(found_object.get_path())
+				):
 					actor.inside = actor.replay[actor.id][5]
 					if(actor.inside):
 						disable_spring_arm()
 					else:
 						enable_spring_arm()
-				
-				if(actor.id == actor.replay.size()-1):
-					actor.object_that_is_being_interacted_with = null
-				elif(actor.replay[actor.id - 1][2] != "movethroughwindow"):
+
+				if(
+					actor.id == actor.replay.size() - 1
+					or previous_is_window_sequence_end
+					or actor.replay[actor.id - 1].size() <= 3
+					or actor.replay[actor.id - 1][2] != "movethroughwindow"
+					or str(actor.replay[actor.id - 1][3]) != str(found_object.get_path())
+				):
 					actor.object_that_is_being_interacted_with = null
 				else:
 					if(actor.replay[actor.id][4]):
@@ -4919,11 +4935,13 @@ func replay_forwards(actor:Node3D):
 				window_traversal_start = (
 					actor.id == 0
 					or actor.replay[actor.id - 1].size() <= 3
+					or actor.replay[actor.id - 1][0] != -1
 					or actor.replay[actor.id - 1][2] != "movethroughwindow"
 					or str(actor.replay[actor.id - 1][3]) != window_path
 				)
 				window_traversal_end = (
-					actor.id == actor.replay.size() - 1
+					actor.replay[actor.id][0] != -1
+					or actor.id == actor.replay.size() - 1
 					or actor.replay[actor.id + 1].size() <= 3
 					or actor.replay[actor.id + 1][2] != "movethroughwindow"
 					or str(actor.replay[actor.id + 1][3]) != window_path
@@ -4934,6 +4952,7 @@ func replay_forwards(actor:Node3D):
 					var previous_window_entry: Array = actor.replay[window_sequence_start_index - 1]
 					if (
 						previous_window_entry.size() <= 3
+						or previous_window_entry[0] != -1
 						or previous_window_entry[2] != "movethroughwindow"
 						or str(previous_window_entry[3]) != window_path
 					):
@@ -4944,7 +4963,8 @@ func replay_forwards(actor:Node3D):
 				while window_sequence_end_index + 1 < actor.replay.size():
 					var next_window_entry: Array = actor.replay[window_sequence_end_index + 1]
 					if (
-						next_window_entry.size() <= 3
+						actor.replay[window_sequence_end_index][0] != -1
+						or next_window_entry.size() <= 3
 						or next_window_entry[2] != "movethroughwindow"
 						or str(next_window_entry[3]) != window_path
 					):
@@ -5390,6 +5410,7 @@ func set_replay_not_occupied(actor:Node3D, action: String, flag:bool):
 			var previous_entry: Array = actor.replay[start_index - 1]
 			if (
 				previous_entry.size() <= 3
+				or previous_entry[0] != -1
 				or previous_entry[2] != action
 				or str(previous_entry[3]) != window_path
 			):
@@ -5403,6 +5424,8 @@ func set_replay_not_occupied(actor:Node3D, action: String, flag:bool):
 		if action == "movethroughwindow" and str(entry[3]) != window_path:
 			break
 		entry[4] = flag
+		if action == "movethroughwindow" and entry[0] != -1:
+			break
 
 func is_item_in_world(item: Node3D) -> bool:
 	if !is_instance_valid(item):
