@@ -4171,6 +4171,8 @@ func replay_backwards(actor:Node3D):
 		if replay_entry.size() >= 3 and replay_entry[2] == "doorcheck":
 			# Rewinding over a doorcheck starts a fresh timed attempt when
 			# playback reaches it again.
+			actor.is_waiting = false
+			actor.object_that_is_being_interacted_with = null
 			if replay_entry.size() > 3:
 				replay_entry[3] = false
 			if replay_entry.size() > 4:
