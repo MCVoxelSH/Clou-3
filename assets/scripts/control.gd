@@ -1155,7 +1155,7 @@ func do_replay():
 			replay_actor.is_guard
 			or replay_actor.get_parent() != self
 			or replay_actor.replay.is_empty()
-			or _is_actor_stopped_at_unbreakable_doorcheck(replay_actor)
+			or _is_actor_stopped_at_failed_doorcheck(replay_actor)
 		):
 			continue
 		if replay_actor.id < replay_actor.replay.size() - 1:
@@ -1175,7 +1175,7 @@ func do_replay():
 						if (
 							actor == active_burglar
 							and not forwards
-							and not _is_actor_stopped_at_unbreakable_doorcheck(actor)
+							and not _is_actor_stopped_at_failed_doorcheck(actor)
 						):
 							burglar_moved = true
 						#print("id: " + str(active_burglar.id))
@@ -4037,7 +4037,7 @@ func object_occupied(actor:Node3D, object:Node3D):
 	return false
 
 
-func _is_actor_stopped_at_unbreakable_doorcheck(actor: Node3D) -> bool:
+func _is_actor_stopped_at_failed_doorcheck(actor: Node3D) -> bool:
 	if not is_instance_valid(actor) or actor.is_guard:
 		return false
 	if actor.replay.is_empty() or actor.id < 0 or actor.id >= actor.replay.size():
@@ -4045,10 +4045,11 @@ func _is_actor_stopped_at_unbreakable_doorcheck(actor: Node3D) -> bool:
 
 	var entry: Array = actor.replay[actor.id]
 	return (
-		entry.size() > 4
+		entry.size() > 5
 		and entry[2] == "doorcheck"
 		and not bool(entry[3])
 		and bool(entry[4])
+		and ticks >= int(entry[5])
 		and not actor.is_waiting
 	)
 
@@ -4789,22 +4790,24 @@ func replay_forwards(actor:Node3D):
 								door.was_opened_by_burglar = false
 						actor.is_waiting = true
 					else:
-						if not door.is_breakable:
-							# An unbreakable, closed door cannot ever satisfy this
-							# doorcheck by itself. Stop at the entry point instead of
-							# leaving the burglar in an endless waiting state.
-							if actor.replay[actor.id].size() <= 4:
-								actor.replay[actor.id].append(false)
-							if not bool(actor.replay[actor.id][4]):
-								_show_actor_message(actor, "the object is locked!")
-								actor.replay[actor.id][4] = true
-							actor.replay[actor.id][3] = false
-							actor.is_waiting = false
-							actor.object_that_is_being_interacted_with = null
-						else:
-							if(!actor.is_waiting):
-								_show_actor_message(actor, "the object is locked!")
-							actor.is_waiting = true
+						# A closed door that this burglar cannot open still costs
+						# the same replay time as a normal door-opening attempt.
+						# Keep the timer on this doorcheck so playback can stop
+						# cleanly after that duration instead of waiting forever.
+						var doorcheck_entry: Array = actor.replay[actor.id]
+						if doorcheck_entry.size() <= 4:
+							doorcheck_entry.append(false)
+						if not bool(doorcheck_entry[4]):
+							_show_actor_message(actor, "the object is locked!")
+							doorcheck_entry[4] = true
+						if doorcheck_entry.size() <= 5:
+							var opening_duration_ticks: int = maxi(ceili(float(door.opening_time)), 1)
+							doorcheck_entry.append(ticks + opening_duration_ticks)
+
+						actor.object_that_is_being_interacted_with = null
+						actor.is_waiting = ticks < int(doorcheck_entry[5])
+						if not actor.is_waiting:
+							doorcheck_entry[3] = false
 			elif(typeof(actor.replay[actor.id][1]) == TYPE_VECTOR3):
 				offset = actor.global_position - actor.replay[actor.id][1]
 			else:
@@ -4917,7 +4920,13 @@ func replay_forwards(actor:Node3D):
 						_show_actor_message(actor, "That won't work")
 				#TODO this is currently skipped, aka the first tick is skipped
 				elif(actor.replay[actor.id][2] == "open"):
-					if(get_node(str(actor.replay[actor.id][1])).damage == object_durability || actor.is_guard || (get_node(str(actor.replay[actor.id][1])).object_type == 1 && actor.inside)):
+					var open_was_already_rejected: bool = (
+						actor.replay[actor.id].size() > 4
+						and not bool(actor.replay[actor.id][4])
+					)
+					if open_was_already_rejected:
+						actor.object_that_is_being_interacted_with = null
+					elif(get_node(str(actor.replay[actor.id][1])).damage == object_durability || actor.is_guard || (get_node(str(actor.replay[actor.id][1])).object_type == 1 && actor.inside)):
 						#get_node(str(actor.replay[actor.id][1])).anim_player.current_animation = "Action"
 						if(object_occupied(actor,object)): #&& (object.anim_player.current_animation_position != 0.0 && !is_equal_approx(object.anim_player.current_animation_position,object.current_animation_clip_length))):
 							actor.object_that_is_being_interacted_with = null
@@ -4962,7 +4971,12 @@ func replay_forwards(actor:Node3D):
 							#TODO this fixes some issues (the id being to low for the burglar to move) but introduces others
 							#actor.id += 1
 					else:
+						actor.object_that_is_being_interacted_with = null
 						_show_actor_message(actor, "the object is locked!")
+						# The recorded open action already contains opening_time
+						# replay entries. Reject the remaining entries, but let them
+						# consume their ticks rather than retrying the same open.
+						set_replay_not_occupied(actor, "open", false)
 						#get_node(str(actor.replay[actor.id][1])).anim_player.advance(delta)
 		
 				elif(actor.replay[actor.id][2] == "inspect"):
@@ -5618,7 +5632,10 @@ func set_replay_not_occupied(actor:Node3D, action: String, flag:bool):
 		if action == "movethroughwindow":
 			if str(entry[3]) != window_path or bool(entry[4]) != sequence_availability:
 				break
-		entry[4] = flag
+		if entry.size() <= 4:
+			entry.append(flag)
+		else:
+			entry[4] = flag
 		if action == "movethroughwindow" and entry[0] != -1:
 			break
 
