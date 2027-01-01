@@ -1319,6 +1319,7 @@ func _remove_duplicate_adjacent_window_traversals() -> void:
 				next_entry.size() <= 5
 				or next_entry[2] != "movethroughwindow"
 				or str(next_entry[3]) != window_path
+				or bool(next_entry[4]) != bool(current_entry[4])
 			):
 				break
 			first_end_index += 1
@@ -1349,6 +1350,7 @@ func _remove_duplicate_adjacent_window_traversals() -> void:
 				next_second_entry.size() <= 5
 				or next_second_entry[2] != "movethroughwindow"
 				or str(next_second_entry[3]) != window_path
+				or bool(next_second_entry[4]) != bool(current_second_entry[4])
 			):
 				break
 			second_end_index += 1
@@ -1371,6 +1373,7 @@ func _remove_duplicate_adjacent_window_traversals() -> void:
 				or str(second_point[3]) != window_path
 				or not (first_point[1] is Vector3)
 				or not (second_point[1] is Vector3)
+				or bool(first_point[4]) != bool(second_point[4])
 				or bool(first_point[5]) != bool(second_point[5])
 			):
 				sequences_match = false
