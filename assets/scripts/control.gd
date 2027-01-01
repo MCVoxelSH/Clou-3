@@ -4036,14 +4036,30 @@ func _is_window_occupied_by_other_burglar(actor: Node3D, window: Node3D) -> bool
 			other == actor
 			or other.is_guard
 			or other.get_parent() != self
-			or other.object_that_is_being_interacted_with != window
 		):
 			continue
 		if other.replay.is_empty() or other.id < 0 or other.id >= other.replay.size():
 			continue
 
 		var other_entry: Array = other.replay[other.id]
-		if other_entry.size() <= 4 or other_entry[2] != "movethroughwindow":
+		if other_entry.size() <= 4:
+			continue
+
+		# A burglar actively breaking or opening this window owns the
+		# interaction. A second burglar must fail its traversal attempt,
+		# but must not become an active window user itself; otherwise
+		# object_occupied() would interrupt the burglar who is breaking it.
+		if other.object_that_is_being_interacted_with == window:
+			if (
+				(other_entry[2] == "break" or other_entry[2] == "open")
+				and _actor_replay_targets_object(other, window)
+			):
+				return true
+
+		if (
+			other.object_that_is_being_interacted_with != window
+			or other_entry[2] != "movethroughwindow"
+		):
 			continue
 
 		# The final movethroughwindow tick is the arrival tick. The burglar
