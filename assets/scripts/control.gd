@@ -13,7 +13,7 @@ var _replay_telemetry_path := ""
 var _replay_telemetry_run_id := ""
 var _replay_telemetry_panzer_door: Node3D = null
 @onready var engine_speed:float = Engine.physics_ticks_per_second
-#@export var engine_speed_overwrite:float = 60.0
+@export var engine_speed_overwrite:float = 60.0
 
 @export var play = false
 
@@ -3989,14 +3989,17 @@ func _is_window_occupied_by_other_burglar(actor: Node3D, window: Node3D) -> bool
 		return false
 
 	for other in _replay_actor_nodes:
-		if (
-			other == actor
-			or other.is_guard
-			or other.get_parent() != self
-			or other.object_that_is_being_interacted_with != window
-		):
+		if other == actor or other.is_guard or other.get_parent() != self or other.replay.is_empty():
 			continue
-		if _actor_replay_targets_object(other, window):
+		if other.id < 0 or other.id >= other.replay.size():
+			continue
+
+		var current_entry: Array = other.replay[other.id]
+		if (
+			current_entry.size() > 3
+			and current_entry[2] == "movethroughwindow"
+			and str(current_entry[3]) == str(window.get_path())
+		):
 			return true
 
 	return false
@@ -4891,41 +4894,21 @@ func replay_forwards(actor:Node3D):
 					else:
 						enable_spring_arm()
 				
-				var window_traversal_start :bool= (
-					actor.id == 0
-					or actor.replay[actor.id - 1][2] != "movethroughwindow"
-				)
-				var window_traversal_end :bool= (
-					actor.id == actor.replay.size() - 1
-					or actor.replay[actor.id + 1][2] != "movethroughwindow"
-				)
-
-				# Only the beginning of a window traversal can be blocked by
-				# another burglar. Once the traversal has started, it continues.
-				window_is_occupied = false
-				
 				window_is_occupied = _is_window_occupied_by_other_burglar(actor, found_object)
-
-				# The final movethroughwindow tick places the burglar fully on
-				# the other side. Another burglar must not block that tick.
-				if not window_traversal_end and (
-					not is_equal_approx(
-						get_node(actor.replay[actor.id][3]).anim_player.current_animation_position,
-						get_node(actor.replay[actor.id][3]).current_animation_clip_length
-					)
-					or window_is_occupied
-				):
+				if(!is_equal_approx(get_node(actor.replay[actor.id][3]).anim_player.current_animation_position,get_node(actor.replay[actor.id][3]).current_animation_clip_length) || window_is_occupied):
 					found_door_or_window = true
 
-				if window_traversal_end:
+				if(actor.id == actor.replay.size()-1):
+					actor.object_that_is_being_interacted_with = null
+				elif(actor.replay[actor.id + 1][2] != "movethroughwindow"):
 					actor.object_that_is_being_interacted_with = null
 				else:
-					if window_traversal_start and window_is_occupied:
-						set_replay_not_occupied(actor, "movethroughwindow", false)
-						actor.object_that_is_being_interacted_with = null
-					else:
+					if(!_is_window_occupied_by_other_burglar(actor, found_object)):
 						actor.object_that_is_being_interacted_with = found_object
 						set_replay_not_occupied(actor, "movethroughwindow", true)
+					else:
+						set_replay_not_occupied(actor, "movethroughwindow", false)
+						actor.object_that_is_being_interacted_with = null
 			else:
 				actor.object_that_is_being_interacted_with = null
 
