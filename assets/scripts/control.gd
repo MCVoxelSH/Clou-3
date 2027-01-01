@@ -5,6 +5,8 @@ extends Node3D
 #REMINDER add navigation obstacles for interactables
 #REMINDER fix guards being able to spot you through planar colliders
 const FPS:= 24.0
+const WINDOW_OCCUPIED_ACTOR_MESSAGE := "Someone else is using that right now!"
+const WINDOW_OCCUPIED_MESSAGE_MIN_TICKS := 50
 
 @export var debug_mode = false
 @export var replay_telemetry_enabled := false
@@ -146,6 +148,7 @@ var _quit_after_replay_save := false
 var play_idle_anim_rng = RandomNumberGenerator.new()
 
 var replay_items := {}
+var _window_occupied_actor_message_states: Dictionary = {}
 
 # Node groups are snapshotted once per replay tick instead of repeatedly queried
 # while every actor processes the same tick.
@@ -3576,6 +3579,15 @@ func _show_actor_message(actor, message: String) -> void:
 
 	# Guards retain their existing speech bubbles and never get burglar tooltips.
 	if !actor.is_guard:
+		if message == WINDOW_OCCUPIED_ACTOR_MESSAGE:
+			var actor_id: int = actor.get_instance_id()
+			var message_state: Dictionary = _window_occupied_actor_message_states.get(actor_id, {})
+			# Repeated show calls during the same blocked traversal must not
+			# restart the 50-tick minimum visibility period.
+			if message_state.is_empty() or not bool(message_state.get("active", false)):
+				message_state = {"start_tick": ticks, "active": true}
+			_window_occupied_actor_message_states[actor_id] = message_state
+
 		var tooltip = get_node_or_null("GUI/HoverTooltip")
 		if tooltip != null:
 			tooltip.show_tooltip(actor.unique_name, message, false, actor)
@@ -3588,6 +3600,17 @@ func _show_actor_message(actor, message: String) -> void:
 func _hide_actor_message(actor, message: String) -> void:
 	if actor == null or not is_instance_valid(actor) or actor.is_guard:
 		return
+
+	if message == WINDOW_OCCUPIED_ACTOR_MESSAGE:
+		var actor_id: int = actor.get_instance_id()
+		if _window_occupied_actor_message_states.has(actor_id):
+			var message_state: Dictionary = _window_occupied_actor_message_states[actor_id]
+			message_state["active"] = false
+			var elapsed_ticks: int = absi(ticks - int(message_state.get("start_tick", ticks)))
+			if elapsed_ticks < WINDOW_OCCUPIED_MESSAGE_MIN_TICKS:
+				_window_occupied_actor_message_states[actor_id] = message_state
+				return
+			_window_occupied_actor_message_states.erase(actor_id)
 
 	var tooltip = get_node_or_null("GUI/HoverTooltip")
 	if tooltip != null and tooltip.has_method("hide_actor_message"):
