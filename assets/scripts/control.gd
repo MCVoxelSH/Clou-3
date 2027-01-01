@@ -3896,17 +3896,14 @@ func _is_window_occupied_by_other_burglar(actor: Node3D, window: Node3D) -> bool
 		return false
 
 	for other in _replay_actor_nodes:
-		if other == actor or other.is_guard or other.get_parent() != self or other.replay.is_empty():
-			continue
-		if other.id < 0 or other.id >= other.replay.size():
-			continue
-
-		var current_entry: Array = other.replay[other.id]
 		if (
-			current_entry.size() > 3
-			and current_entry[2] == "movethroughwindow"
-			and str(current_entry[3]) == str(window.get_path())
+			other == actor
+			or other.is_guard
+			or other.get_parent() != self
+			or other.object_that_is_being_interacted_with != window
 		):
+			continue
+		if _actor_replay_targets_object(other, window):
 			return true
 
 	return false
