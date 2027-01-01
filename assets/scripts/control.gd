@@ -4974,7 +4974,7 @@ func replay_forwards(actor:Node3D):
 					if(actor.replay[actor.id][5] == true):
 						object_is_passable = true
 
-				# An occupied window must use the same indefinite replay wait as a locked door.
+				# Only the traversal's entry tick can be blocked by another burglar.
 				if(found_window && window_is_occupied):
 					object_is_passable = false
 
