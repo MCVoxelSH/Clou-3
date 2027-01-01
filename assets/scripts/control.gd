@@ -4019,6 +4019,40 @@ func _actor_replay_targets_object(actor: Node3D, object: Node3D) -> bool:
 	return false
 
 
+func _actor_object_action_is_finished(actor: Node3D, object: Node3D) -> bool:
+	if not is_instance_valid(actor) or not is_instance_valid(object):
+		return true
+	if actor.replay.is_empty() or actor.id < 0 or actor.id >= actor.replay.size():
+		return true
+
+	var entry: Array = actor.replay[actor.id]
+	if entry.size() < 3 or not _actor_replay_targets_object(actor, object):
+		return true
+
+	var action_name: String = str(entry[2])
+	if action_name == "break":
+		# The final break tick has already reached the durable state.
+		return object.damage == object_durability
+	if action_name == "open":
+		return entry.size() > 3 and str(entry[3]) == "last"
+	if action_name == "use":
+		# The switch-specific reservation handles its trailing padding tick.
+		return not _is_switch_use_active_replay_step(actor)
+
+	if action_name == "movethroughwindow":
+		if actor.id >= actor.replay.size() - 1:
+			return true
+		var next_entry: Array = actor.replay[actor.id + 1]
+		return (
+			next_entry.size() <= 4
+			or next_entry[2] != "movethroughwindow"
+			or str(next_entry[3]) != str(object.get_path())
+			or bool(next_entry[4]) != bool(entry[4])
+		)
+
+	return false
+
+
 func object_occupied(actor:Node3D, object:Node3D):
 	if not is_instance_valid(object):
 		return false
@@ -4031,8 +4065,11 @@ func object_occupied(actor:Node3D, object:Node3D):
 			or other.object_that_is_being_interacted_with != object
 		):
 			continue
-		if _actor_replay_targets_object(other, object):
-			return true
+		if not _actor_replay_targets_object(other, object):
+			continue
+		if _actor_object_action_is_finished(other, object):
+			continue
+		return true
 
 	return false
 
@@ -4149,6 +4186,7 @@ func _is_window_occupied_by_other_burglar(actor: Node3D, window: Node3D) -> bool
 			other_entry[2] == "break"
 			and (other_entry[0] == -1 or ticks >= int(other_entry[0]))
 			and _actor_replay_targets_object(other, window)
+			and not _actor_object_action_is_finished(other, window)
 		):
 			return true
 
@@ -4159,6 +4197,7 @@ func _is_window_occupied_by_other_burglar(actor: Node3D, window: Node3D) -> bool
 			other.object_that_is_being_interacted_with == window
 			and other_entry[2] == "open"
 			and _actor_replay_targets_object(other, window)
+			and not _actor_object_action_is_finished(other, window)
 		):
 			return true
 
