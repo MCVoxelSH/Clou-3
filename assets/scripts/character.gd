@@ -766,6 +766,7 @@ func set_target_position(target_position: Vector3, record: bool):
 								#end_pos = control.highlighted_object.global_position-control.highlighted_object.global_transform.basis.x.normalized()
 						start_pos.y = y_pos	
 						end_pos.y = y_pos
+						var window_replay_start_index := replay.size()
 						for t in range(0,1300,20):
 							pos =_quadratic_bezier(start_pos,control.highlighted_object.global_position, end_pos,t/1300.0)
 							parts.clear()
@@ -782,6 +783,20 @@ func set_target_position(target_position: Vector3, record: bool):
 							
 					
 					
+						if control.has_method("_write_replay_telemetry"):
+							control._write_replay_telemetry(
+								"window_traversal_recorded",
+								self,
+								control.highlighted_object,
+								{
+									"window_sequence_start_index": window_replay_start_index,
+									"window_sequence_end_index": replay.size() - 1,
+									"window_sequence_point_count": replay.size() - window_replay_start_index,
+									"first_position": str(replay[window_replay_start_index][1]),
+									"last_position": str(replay[replay.size() - 1][1])
+								}
+							)
+
 					if(control.highlighted_object.object_type == 2):
 						for j in range(control.highlighted_object.opening_time+1):
 							parts.clear()			
