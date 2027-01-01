@@ -4947,27 +4947,30 @@ func replay_forwards(actor:Node3D):
 				var window_path := str(found_object.get_path())
 				window_traversal_start = (
 					actor.id == 0
-					or actor.replay[actor.id - 1].size() <= 3
+					or actor.replay[actor.id - 1].size() <= 4
 					or actor.replay[actor.id - 1][0] != -1
 					or actor.replay[actor.id - 1][2] != "movethroughwindow"
 					or str(actor.replay[actor.id - 1][3]) != window_path
+					or bool(actor.replay[actor.id - 1][4]) != bool(actor.replay[actor.id][4])
 				)
 				window_traversal_end = (
 					actor.replay[actor.id][0] != -1
 					or actor.id == actor.replay.size() - 1
-					or actor.replay[actor.id + 1].size() <= 3
+					or actor.replay[actor.id + 1].size() <= 4
 					or actor.replay[actor.id + 1][2] != "movethroughwindow"
 					or str(actor.replay[actor.id + 1][3]) != window_path
+					or bool(actor.replay[actor.id + 1][4]) != bool(actor.replay[actor.id][4])
 				)
 
 				window_sequence_start_index = actor.id
 				while window_sequence_start_index > 0:
 					var previous_window_entry: Array = actor.replay[window_sequence_start_index - 1]
 					if (
-						previous_window_entry.size() <= 3
+						previous_window_entry.size() <= 4
 						or previous_window_entry[0] != -1
 						or previous_window_entry[2] != "movethroughwindow"
 						or str(previous_window_entry[3]) != window_path
+						or bool(previous_window_entry[4]) != bool(actor.replay[actor.id][4])
 					):
 						break
 					window_sequence_start_index -= 1
@@ -4977,9 +4980,10 @@ func replay_forwards(actor:Node3D):
 					var next_window_entry: Array = actor.replay[window_sequence_end_index + 1]
 					if (
 						actor.replay[window_sequence_end_index][0] != -1
-						or next_window_entry.size() <= 3
+						or next_window_entry.size() <= 4
 						or next_window_entry[2] != "movethroughwindow"
 						or str(next_window_entry[3]) != window_path
+						or bool(next_window_entry[4]) != bool(actor.replay[actor.id][4])
 					):
 						break
 					window_sequence_end_index += 1
@@ -5453,13 +5457,15 @@ func set_replay_not_occupied(actor:Node3D, action: String, flag:bool):
 			return
 
 		window_path = str(actor.replay[start_index][3])
+		var sequence_availability := bool(actor.replay[start_index][4])
 		while start_index > 0:
 			var previous_entry: Array = actor.replay[start_index - 1]
 			if (
-				previous_entry.size() <= 3
+				previous_entry.size() <= 4
 				or previous_entry[0] != -1
 				or previous_entry[2] != action
 				or str(previous_entry[3]) != window_path
+				or bool(previous_entry[4]) != sequence_availability
 			):
 				break
 			start_index -= 1
@@ -5468,8 +5474,9 @@ func set_replay_not_occupied(actor:Node3D, action: String, flag:bool):
 		var entry: Array = actor.replay[i]
 		if entry[2] != action:
 			break
-		if action == "movethroughwindow" and str(entry[3]) != window_path:
-			break
+		if action == "movethroughwindow":
+			if str(entry[3]) != window_path or bool(entry[4]) != sequence_availability:
+				break
 		entry[4] = flag
 		if action == "movethroughwindow" and entry[0] != -1:
 			break
