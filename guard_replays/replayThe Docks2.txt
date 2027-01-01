@@ -170,31 +170,31 @@
 -1|(-13.86368, 1.93652, 125.5451)|move|true
 -1|(-13.8029, 1.93652, 125.4535)|move|true
 -1|(-13.7855, 1.93652, 125.4272)|move|true
--1|/root/Control/NavigationRegion3D/Clou2CustomMission/Inside/Floor0/Tür [Schwarzes Glas]|look at
--1|/root/Control/NavigationRegion3D/Clou2CustomMission/Inside/Floor0/Tür [Schwarzes Glas]|look at
--1|/root/Control/NavigationRegion3D/Clou2CustomMission/Inside/Floor0/Tür [Schwarzes Glas]|look at
--1|/root/Control/NavigationRegion3D/Clou2CustomMission/Inside/Floor0/Tür [Schwarzes Glas]|look at
--1|/root/Control/NavigationRegion3D/Clou2CustomMission/Inside/Floor0/Tür [Schwarzes Glas]|look at
--1|/root/Control/NavigationRegion3D/Clou2CustomMission/Inside/Floor0/Tür [Schwarzes Glas]|look at
--1|/root/Control/NavigationRegion3D/Clou2CustomMission/Inside/Floor0/Tür [Schwarzes Glas]|look at
--1|/root/Control/NavigationRegion3D/Clou2CustomMission/Inside/Floor0/Tür [Schwarzes Glas]|look at
--1|/root/Control/NavigationRegion3D/Clou2CustomMission/Inside/Floor0/Tür [Schwarzes Glas]|look at
--1|/root/Control/NavigationRegion3D/Clou2CustomMission/Inside/Floor0/Tür [Schwarzes Glas]|look at
--1|/root/Control/NavigationRegion3D/Clou2CustomMission/Inside/Floor0/Tür [Schwarzes Glas]|look at
--1|/root/Control/NavigationRegion3D/Clou2CustomMission/Inside/Floor0/Tür [Schwarzes Glas]|look at
--1|/root/Control/NavigationRegion3D/Clou2CustomMission/Inside/Floor0/Tür [Schwarzes Glas]|look at
--1|/root/Control/NavigationRegion3D/Clou2CustomMission/Inside/Floor0/Tür [Schwarzes Glas]|look at
--1|/root/Control/NavigationRegion3D/Clou2CustomMission/Inside/Floor0/Tür [Schwarzes Glas]|look at
--1|/root/Control/NavigationRegion3D/Clou2CustomMission/Inside/Floor0/Tür [Schwarzes Glas]|look at
--1|/root/Control/NavigationRegion3D/Clou2CustomMission/Inside/Floor0/Tür [Schwarzes Glas]|look at
--1|/root/Control/NavigationRegion3D/Clou2CustomMission/Inside/Floor0/Tür [Schwarzes Glas]|look at
--1|/root/Control/NavigationRegion3D/Clou2CustomMission/Inside/Floor0/Tür [Schwarzes Glas]|look at
--1|/root/Control/NavigationRegion3D/Clou2CustomMission/Inside/Floor0/Tür [Schwarzes Glas]|look at
--1|/root/Control/NavigationRegion3D/Clou2CustomMission/Inside/Floor0/Tür [Schwarzes Glas]|look at
--1|/root/Control/NavigationRegion3D/Clou2CustomMission/Inside/Floor0/Tür [Schwarzes Glas]|look at
--1|/root/Control/NavigationRegion3D/Clou2CustomMission/Inside/Floor0/Tür [Schwarzes Glas]|look at
--1|/root/Control/NavigationRegion3D/Clou2CustomMission/Inside/Floor0/Tür [Schwarzes Glas]|look at
-196|/root/Control/NavigationRegion3D/Clou2CustomMission/Inside/Floor0/Tür [Schwarzes Glas]|look at
+-1|/root/Control/NavigationRegion3D/The Docks/Inside/Floor0/Tür [Schwarzes Glas]|look at
+-1|/root/Control/NavigationRegion3D/The Docks/Inside/Floor0/Tür [Schwarzes Glas]|look at
+-1|/root/Control/NavigationRegion3D/The Docks/Inside/Floor0/Tür [Schwarzes Glas]|look at
+-1|/root/Control/NavigationRegion3D/The Docks/Inside/Floor0/Tür [Schwarzes Glas]|look at
+-1|/root/Control/NavigationRegion3D/The Docks/Inside/Floor0/Tür [Schwarzes Glas]|look at
+-1|/root/Control/NavigationRegion3D/The Docks/Inside/Floor0/Tür [Schwarzes Glas]|look at
+-1|/root/Control/NavigationRegion3D/The Docks/Inside/Floor0/Tür [Schwarzes Glas]|look at
+-1|/root/Control/NavigationRegion3D/The Docks/Inside/Floor0/Tür [Schwarzes Glas]|look at
+-1|/root/Control/NavigationRegion3D/The Docks/Inside/Floor0/Tür [Schwarzes Glas]|look at
+-1|/root/Control/NavigationRegion3D/The Docks/Inside/Floor0/Tür [Schwarzes Glas]|look at
+-1|/root/Control/NavigationRegion3D/The Docks/Inside/Floor0/Tür [Schwarzes Glas]|look at
+-1|/root/Control/NavigationRegion3D/The Docks/Inside/Floor0/Tür [Schwarzes Glas]|look at
+-1|/root/Control/NavigationRegion3D/The Docks/Inside/Floor0/Tür [Schwarzes Glas]|look at
+-1|/root/Control/NavigationRegion3D/The Docks/Inside/Floor0/Tür [Schwarzes Glas]|look at
+-1|/root/Control/NavigationRegion3D/The Docks/Inside/Floor0/Tür [Schwarzes Glas]|look at
+-1|/root/Control/NavigationRegion3D/The Docks/Inside/Floor0/Tür [Schwarzes Glas]|look at
+-1|/root/Control/NavigationRegion3D/The Docks/Inside/Floor0/Tür [Schwarzes Glas]|look at
+-1|/root/Control/NavigationRegion3D/The Docks/Inside/Floor0/Tür [Schwarzes Glas]|look at
+-1|/root/Control/NavigationRegion3D/The Docks/Inside/Floor0/Tür [Schwarzes Glas]|look at
+-1|/root/Control/NavigationRegion3D/The Docks/Inside/Floor0/Tür [Schwarzes Glas]|look at
+-1|/root/Control/NavigationRegion3D/The Docks/Inside/Floor0/Tür [Schwarzes Glas]|look at
+-1|/root/Control/NavigationRegion3D/The Docks/Inside/Floor0/Tür [Schwarzes Glas]|look at
+-1|/root/Control/NavigationRegion3D/The Docks/Inside/Floor0/Tür [Schwarzes Glas]|look at
+-1|/root/Control/NavigationRegion3D/The Docks/Inside/Floor0/Tür [Schwarzes Glas]|look at
+196|/root/Control/NavigationRegion3D/The Docks/Inside/Floor0/Tür [Schwarzes Glas]|look at
 197|(-13.84469, 1.93652, 125.3345)|move|true
 -1|(-13.90389, 1.93652, 125.2418)|move|true
 -1|(-13.96309, 1.93652, 125.1491)|move|true
@@ -627,31 +627,31 @@
 -1|(-28.2663, 1.93652, 141.7355)|move|true
 -1|(-28.21132, 1.93652, 141.8308)|move|true
 -1|(-28.20757, 1.93652, 141.8372)|move|true
--1|/root/Control/NavigationRegion3D/Clou2CustomMission/Outside/Golden Lion Figure|inspect
--1|/root/Control/NavigationRegion3D/Clou2CustomMission/Outside/Golden Lion Figure|inspect
--1|/root/Control/NavigationRegion3D/Clou2CustomMission/Outside/Golden Lion Figure|inspect
--1|/root/Control/NavigationRegion3D/Clou2CustomMission/Outside/Golden Lion Figure|inspect
--1|/root/Control/NavigationRegion3D/Clou2CustomMission/Outside/Golden Lion Figure|inspect
--1|/root/Control/NavigationRegion3D/Clou2CustomMission/Outside/Golden Lion Figure|inspect
--1|/root/Control/NavigationRegion3D/Clou2CustomMission/Outside/Golden Lion Figure|inspect
--1|/root/Control/NavigationRegion3D/Clou2CustomMission/Outside/Golden Lion Figure|inspect
--1|/root/Control/NavigationRegion3D/Clou2CustomMission/Outside/Golden Lion Figure|inspect
--1|/root/Control/NavigationRegion3D/Clou2CustomMission/Outside/Golden Lion Figure|inspect
--1|/root/Control/NavigationRegion3D/Clou2CustomMission/Outside/Golden Lion Figure|inspect
--1|/root/Control/NavigationRegion3D/Clou2CustomMission/Outside/Golden Lion Figure|inspect
--1|/root/Control/NavigationRegion3D/Clou2CustomMission/Outside/Golden Lion Figure|inspect
--1|/root/Control/NavigationRegion3D/Clou2CustomMission/Outside/Golden Lion Figure|inspect
--1|/root/Control/NavigationRegion3D/Clou2CustomMission/Outside/Golden Lion Figure|inspect
--1|/root/Control/NavigationRegion3D/Clou2CustomMission/Outside/Golden Lion Figure|inspect
--1|/root/Control/NavigationRegion3D/Clou2CustomMission/Outside/Golden Lion Figure|inspect
--1|/root/Control/NavigationRegion3D/Clou2CustomMission/Outside/Golden Lion Figure|inspect
--1|/root/Control/NavigationRegion3D/Clou2CustomMission/Outside/Golden Lion Figure|inspect
--1|/root/Control/NavigationRegion3D/Clou2CustomMission/Outside/Golden Lion Figure|inspect
--1|/root/Control/NavigationRegion3D/Clou2CustomMission/Outside/Golden Lion Figure|inspect
--1|/root/Control/NavigationRegion3D/Clou2CustomMission/Outside/Golden Lion Figure|inspect
--1|/root/Control/NavigationRegion3D/Clou2CustomMission/Outside/Golden Lion Figure|inspect
--1|/root/Control/NavigationRegion3D/Clou2CustomMission/Outside/Golden Lion Figure|inspect
-653|/root/Control/NavigationRegion3D/Clou2CustomMission/Outside/Golden Lion Figure|inspect
+-1|/root/Control/NavigationRegion3D/The Docks/Outside/Golden Lion Figure|inspect
+-1|/root/Control/NavigationRegion3D/The Docks/Outside/Golden Lion Figure|inspect
+-1|/root/Control/NavigationRegion3D/The Docks/Outside/Golden Lion Figure|inspect
+-1|/root/Control/NavigationRegion3D/The Docks/Outside/Golden Lion Figure|inspect
+-1|/root/Control/NavigationRegion3D/The Docks/Outside/Golden Lion Figure|inspect
+-1|/root/Control/NavigationRegion3D/The Docks/Outside/Golden Lion Figure|inspect
+-1|/root/Control/NavigationRegion3D/The Docks/Outside/Golden Lion Figure|inspect
+-1|/root/Control/NavigationRegion3D/The Docks/Outside/Golden Lion Figure|inspect
+-1|/root/Control/NavigationRegion3D/The Docks/Outside/Golden Lion Figure|inspect
+-1|/root/Control/NavigationRegion3D/The Docks/Outside/Golden Lion Figure|inspect
+-1|/root/Control/NavigationRegion3D/The Docks/Outside/Golden Lion Figure|inspect
+-1|/root/Control/NavigationRegion3D/The Docks/Outside/Golden Lion Figure|inspect
+-1|/root/Control/NavigationRegion3D/The Docks/Outside/Golden Lion Figure|inspect
+-1|/root/Control/NavigationRegion3D/The Docks/Outside/Golden Lion Figure|inspect
+-1|/root/Control/NavigationRegion3D/The Docks/Outside/Golden Lion Figure|inspect
+-1|/root/Control/NavigationRegion3D/The Docks/Outside/Golden Lion Figure|inspect
+-1|/root/Control/NavigationRegion3D/The Docks/Outside/Golden Lion Figure|inspect
+-1|/root/Control/NavigationRegion3D/The Docks/Outside/Golden Lion Figure|inspect
+-1|/root/Control/NavigationRegion3D/The Docks/Outside/Golden Lion Figure|inspect
+-1|/root/Control/NavigationRegion3D/The Docks/Outside/Golden Lion Figure|inspect
+-1|/root/Control/NavigationRegion3D/The Docks/Outside/Golden Lion Figure|inspect
+-1|/root/Control/NavigationRegion3D/The Docks/Outside/Golden Lion Figure|inspect
+-1|/root/Control/NavigationRegion3D/The Docks/Outside/Golden Lion Figure|inspect
+-1|/root/Control/NavigationRegion3D/The Docks/Outside/Golden Lion Figure|inspect
+653|/root/Control/NavigationRegion3D/The Docks/Outside/Golden Lion Figure|inspect
 654|(-28.18233, 1.93652, 141.7302)|move|true
 -1|(-28.15709, 1.93652, 141.6231)|move|true
 -1|(-28.13185, 1.93652, 141.516)|move|true
