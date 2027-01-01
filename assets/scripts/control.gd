@@ -5489,7 +5489,9 @@ func replay_forwards(actor:Node3D):
 								actor.play_animation("move" if move else "idle", false, true)
 							elif(actor.replay[actor.id][2] == "doorcheck"):
 								var door := get_node_or_null(str(actor.replay[actor.id][1])) as Node3D
-								if(door != null and door.anim_player.is_playing()):
+								if(door != null):
+									# A doorcheck is an opening attempt too, even if the door is
+									# locked and therefore does not play its own opening animation.
 									if not actor.has_played_open_interaction_animation:
 										actor.play_animation("open", false, true)
 										actor.has_played_open_interaction_animation = true
