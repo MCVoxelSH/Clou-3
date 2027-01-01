@@ -3573,6 +3573,15 @@ func _show_actor_message(actor, message: String) -> void:
 	if actor.has_method("show_text_bubble"):
 		actor.show_text_bubble(message)
 
+
+func _hide_actor_message(actor, message: String) -> void:
+	if actor == null or not is_instance_valid(actor) or actor.is_guard:
+		return
+
+	var tooltip = get_node_or_null("GUI/HoverTooltip")
+	if tooltip != null and tooltip.has_method("hide_actor_message"):
+		tooltip.hide_actor_message(actor, message)
+
 func _find_interactable_ancestor(collider: Object, requested_type: int) -> Node3D:
 	var current := collider as Node
 	while current != null:
@@ -4008,7 +4017,9 @@ func _is_window_occupied_by_other_burglar(actor: Node3D, window: Node3D) -> bool
 		# block another burglar even if the actor has not been processed yet.
 		var other_is_on_final_window_tick := (
 			other.id == other.replay.size() - 1
+			or other.replay[other.id + 1].size() <= 3
 			or other.replay[other.id + 1][2] != "movethroughwindow"
+			or str(other.replay[other.id + 1][3]) != str(window.get_path())
 		)
 		if other_is_on_final_window_tick:
 			continue
@@ -4443,6 +4454,8 @@ func replay_forwards(actor:Node3D):
 	var found_window := false
 	var found_object :Node3D
 	var window_is_occupied := false
+	var window_traversal_start := false
+	var window_traversal_end := false
 	var is_door_check :bool = (
 		actor.replay[actor.id][2] == "move"
 		and actor.replay[actor.id].size() >= 6
@@ -4901,13 +4914,13 @@ func replay_forwards(actor:Node3D):
 				found_window = true
 				found_object = get_node(str(actor.replay[actor.id][3]))
 				var window_path := str(found_object.get_path())
-				var window_traversal_start := (
+				window_traversal_start = (
 					actor.id == 0
 					or actor.replay[actor.id - 1].size() <= 3
 					or actor.replay[actor.id - 1][2] != "movethroughwindow"
 					or str(actor.replay[actor.id - 1][3]) != window_path
 				)
-				var window_traversal_end := (
+				window_traversal_end = (
 					actor.id == actor.replay.size() - 1
 					or actor.replay[actor.id + 1].size() <= 3
 					or actor.replay[actor.id + 1][2] != "movethroughwindow"
@@ -4944,6 +4957,12 @@ func replay_forwards(actor:Node3D):
 			else:
 				actor.object_that_is_being_interacted_with = null
 
+			if found_window:
+				if window_is_occupied:
+					_show_actor_message(actor, "Someone else is using that right now!")
+				else:
+					_hide_actor_message(actor, "Someone else is using that right now!")
+
 			if(found_door_or_window):
 				#print("found door at: " + str(ticks))
 				var object_is_passable = false
@@ -4960,10 +4979,6 @@ func replay_forwards(actor:Node3D):
 					object_is_passable = false
 
 				if found_window:
-					if window_is_occupied:
-						_show_actor_message(actor, "Someone else is using that right now!")
-					else:
-						_hide_actor_message(actor, "Someone else is using that right now!")
 					_write_replay_telemetry(
 						"window_forward_check",
 						actor,
@@ -4974,8 +4989,8 @@ func replay_forwards(actor:Node3D):
 							"recorded_inside_flag": bool(actor.replay[actor.id][5]),
 							"other_burglar_occupies_window": window_is_occupied,
 							"traversal_start": window_traversal_start if found_window else false,
-							"traversal_end": window_traversal_end if found_window else false,
-						"object_is_passable": object_is_passable,
+							"traversal_end": window_traversal_end,
+							"object_is_passable": object_is_passable,
 							"skip_animation": skip_anim
 						}
 					)
