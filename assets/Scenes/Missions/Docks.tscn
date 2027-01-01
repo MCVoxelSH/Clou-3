@@ -1245,7 +1245,7 @@ _surfaces = [{
 blend_shape_mode = 0
 shadow_mesh = SubResource("ArrayMesh_o3j6d")
 
-[node name="Docks" type="Node3D" unique_id=1573584204]
+[node name="The Docks" type="Node3D" unique_id=1573584204]
 transform = Transform3D(10, 0, 0, 0, 10, 0, 0, 0, 10, 0, 0, 0)
 script = ExtResource("1_yrhtn")
 number_of_floors = 1
