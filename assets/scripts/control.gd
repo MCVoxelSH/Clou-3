@@ -5450,7 +5450,7 @@ func create_item_from_interactable(interactable:Node3D, actor:Node3D) -> void:
 func set_replay_not_occupied(actor:Node3D, action: String, flag:bool):
 	var start_index :int = actor.id
 	var window_path := ""
-
+	var sequence_availability:bool
 	# A window crossing consists of many consecutive replay entries.
 	# Find the beginning so the flag also applies to entries already passed.
 	if action == "movethroughwindow":
@@ -5458,7 +5458,7 @@ func set_replay_not_occupied(actor:Node3D, action: String, flag:bool):
 			return
 
 		window_path = str(actor.replay[start_index][3])
-		var sequence_availability := bool(actor.replay[start_index][4])
+		sequence_availability = bool(actor.replay[start_index][4])
 		while start_index > 0:
 			var previous_entry: Array = actor.replay[start_index - 1]
 			if (
