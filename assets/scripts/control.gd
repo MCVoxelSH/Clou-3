@@ -3606,8 +3606,8 @@ func _hide_actor_message(actor, message: String) -> void:
 		if _window_occupied_actor_message_states.has(actor_id):
 			var message_state: Dictionary = _window_occupied_actor_message_states[actor_id]
 			message_state["active"] = false
-			var elapsed_ticks: int = absi(ticks - int(message_state.get("start_tick", ticks)))
-			if elapsed_ticks < WINDOW_OCCUPIED_MESSAGE_MIN_TICKS:
+			var elapsed_ticks: int = ticks - int(message_state.get("start_tick", ticks))
+			if elapsed_ticks < WINDOW_OCCUPIED_MESSAGE_MIN_TICKS && elapsed_ticks >= 0:
 				_window_occupied_actor_message_states[actor_id] = message_state
 				return
 			_window_occupied_actor_message_states.erase(actor_id)
@@ -4456,6 +4456,9 @@ func replay_backwards(actor:Node3D):
 		var active_wait:Array = actor.wait_from_to_ticks[actor.wait_from_to_ticks.size()-1]
 		if(active_wait[0] <= ticks && active_wait[1] >= ticks):
 			return
+
+	if(!found_window):
+		_hide_actor_message(actor, "Someone else is using that right now!")	
 
 	if(actor.anim_player):	
 		if(!actor.replay.is_empty()):
