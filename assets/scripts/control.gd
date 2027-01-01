@@ -4040,6 +4040,19 @@ func _actor_marked_action_is_active(actor: Node3D) -> bool:
 	if step_name != "intermediate":
 		return false
 
+	# If the next replay entry no longer belongs to this same action/object,
+	# this intermediate entry is the trailing padding tick and the action is
+	# already finished.
+	if actor.id + 1 >= actor.replay.size():
+		return false
+	var next_entry: Array = actor.replay[actor.id + 1]
+	if (
+		next_entry.size() <= 3
+		or next_entry[2] != action_name
+		or str(next_entry[1]) != object_path
+	):
+		return false
+
 	# "open" and "use" both have a padding tick after "last".
 	# If the nearest previous marker is "last", the actual interaction
 	# has already ended even though the replay cursor is still on the
