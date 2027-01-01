@@ -4471,6 +4471,7 @@ func replay_forwards(actor:Node3D):
 	var found_window := false
 	var found_object :Node3D
 	var window_is_occupied := false
+	var window_traversal_rejected := false
 	var window_traversal_start := false
 	var window_traversal_end := false
 	var window_sequence_start_index := -1
@@ -4972,33 +4973,63 @@ func replay_forwards(actor:Node3D):
 						break
 					window_sequence_end_index += 1
 
-				if(found_object.is_ground_floor_window && (found_object.damage == object_durability || actor.inside || is_equal_approx(found_object.anim_player.current_animation_position, found_object.current_animation_clip_length)) && window_traversal_end):
-					actor.inside = !actor.replay[actor.id][5]
-					if(actor.inside):
-						disable_spring_arm()
-					else:
-						enable_spring_arm()
-
-				# Only the first tick attempts to acquire the window. Once this
-				# burglar owns it, the remaining traversal ticks cannot be interrupted.
+				# The first entry decides whether this traversal is allowed.
+				# A rejected traversal is marked on every entry via replay field [4].
+				# Later entries then advance without waiting or moving, even after
+				# another burglar has left the window.
 				window_is_occupied = false
-				if window_traversal_start and not window_traversal_end:
+				if window_traversal_start:
 					window_is_occupied = _is_window_occupied_by_other_burglar(actor, found_object)
+					window_traversal_rejected = window_is_occupied
+					set_replay_not_occupied(actor, "movethroughwindow", not window_is_occupied)
 					if window_is_occupied:
 						actor.object_that_is_being_interacted_with = null
-						set_replay_not_occupied(actor, "movethroughwindow", false)
 					else:
 						actor.object_that_is_being_interacted_with = found_object
-						set_replay_not_occupied(actor, "movethroughwindow", true)
-				elif window_traversal_end:
-					# The last movethroughwindow entry is the arrival tick.
-					# Release the reservation before other actors are processed.
+				elif not bool(actor.replay[actor.id][4]):
+					window_traversal_rejected = true
 					actor.object_that_is_being_interacted_with = null
 				else:
 					actor.object_that_is_being_interacted_with = found_object
 
-				if(not is_equal_approx(found_object.anim_player.current_animation_position, found_object.current_animation_clip_length) || window_is_occupied):
-					found_door_or_window = true
+				if window_traversal_end and not window_traversal_rejected:
+					# The last movethroughwindow entry is the arrival tick.
+					# Release the reservation before other actors are processed.
+					actor.object_that_is_being_interacted_with = null
+
+				if window_traversal_rejected:
+					# Do not hold the replay cursor here. Consume the remaining
+					# points of this already-rejected traversal without moving.
+					actor.object_that_is_being_interacted_with = null
+					actor.is_waiting = false
+					move = false
+				else:
+					if (
+						found_object.is_ground_floor_window
+						and (
+							found_object.damage == object_durability
+							or actor.inside
+							or is_equal_approx(
+								found_object.anim_player.current_animation_position,
+								found_object.current_animation_clip_length
+							)
+						)
+						and window_traversal_end
+					):
+						actor.inside = !actor.replay[actor.id][5]
+						if actor.inside:
+							disable_spring_arm()
+						else:
+							enable_spring_arm()
+
+					if (
+						not is_equal_approx(
+							found_object.anim_player.current_animation_position,
+							found_object.current_animation_clip_length
+						)
+						or window_is_occupied
+					):
+						found_door_or_window = true
 			else:
 				actor.object_that_is_being_interacted_with = null
 
@@ -5215,6 +5246,7 @@ func replay_forwards(actor:Node3D):
 						"window_sequence_point_count": window_sequence_end_index - window_sequence_start_index + 1,
 						"window_traversal_start": window_traversal_start,
 						"window_traversal_end": window_traversal_end,
+						"window_traversal_rejected": window_traversal_rejected,
 						"window_reservation_active": actor.object_that_is_being_interacted_with == found_object,
 						"wait_from_to_ticks": str(actor.wait_from_to_ticks)
 					}
