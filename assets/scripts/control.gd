@@ -148,6 +148,8 @@ var _quit_after_replay_save := false
 var play_idle_anim_rng = RandomNumberGenerator.new()
 
 var replay_items := {}
+# Active switch-use reservations, keyed by switch instance ID.
+var _switch_use_reservations: Dictionary = {}
 var _window_occupied_actor_message_states: Dictionary = {}
 
 # Node groups are snapshotted once per replay tick instead of repeatedly queried
@@ -1466,6 +1468,9 @@ func _on_h_slider_value_changed(value: float) -> void:
 		#value = 0
 	if((value < 0 && !backwards) || (value >= 0 && backwards)):
 		direction_changed = true
+		# Reservations describe forward switch interactions. Rebuild them
+		# naturally if playback changes direction and later resumes forwards.
+		_switch_use_reservations.clear()
 		
 		var nodes = (
 		get_tree().get_nodes_in_group("Interactable")
@@ -4027,6 +4032,40 @@ func object_occupied(actor:Node3D, object:Node3D):
 	return false
 
 
+func _is_switch_use_reserved_by_other(actor: Node3D, switch_object: Node3D) -> bool:
+	var switch_id: int = switch_object.get_instance_id()
+	if not _switch_use_reservations.has(switch_id):
+		return false
+
+	var reservation: Dictionary = _switch_use_reservations[switch_id]
+	var release_tick: int = int(reservation.get("release_tick", -1))
+	if release_tick >= 0 and ticks >= release_tick:
+		_switch_use_reservations.erase(switch_id)
+		return false
+
+	return int(reservation.get("actor_id", 0)) != actor.get_instance_id()
+
+
+func _reserve_switch_use(actor: Node3D, switch_object: Node3D) -> void:
+	_switch_use_reservations[switch_object.get_instance_id()] = {
+		"actor_id": actor.get_instance_id(),
+		"release_tick": -1
+	}
+
+
+func _finish_switch_use(actor: Node3D, switch_object: Node3D) -> void:
+	var switch_id: int = switch_object.get_instance_id()
+	if not _switch_use_reservations.has(switch_id):
+		return
+
+	var reservation: Dictionary = _switch_use_reservations[switch_id]
+	if int(reservation.get("actor_id", 0)) == actor.get_instance_id():
+		# Keep the reservation through the end of this replay tick so another
+		# actor processed later in the same frame cannot trigger the switch too.
+		reservation["release_tick"] = ticks + 1
+		_switch_use_reservations[switch_id] = reservation
+
+
 func _is_window_occupied_by_other_burglar(actor: Node3D, window: Node3D) -> bool:
 	if not is_instance_valid(window):
 		return false
@@ -4576,11 +4615,19 @@ func replay_forwards(actor:Node3D):
 		else:
 			object = replay_items.get(str(actor.replay[actor.id][4]))
 		if(actor.replay[actor.id][2] == "use"):
-			if(object_occupied(actor, object)):
+			var switch_use_is_blocked: bool = (
+				object.object_type == 2
+				and _is_switch_use_reserved_by_other(actor, object)
+			)
+			if switch_use_is_blocked or object_occupied(actor, object):
 				actor.object_that_is_being_interacted_with = null
 				_show_actor_message(actor, "That won't work")
 				set_replay_not_occupied(actor, "use", false)
 			else:
+				if object.object_type == 2:
+					# Claim the switch on the first available use tick. Also
+					# reacquire if playback resumes midway through this sequence.
+					_reserve_switch_use(actor, object)
 				if(actor.replay[actor.id][3] == "first" and object.object_type == 2):
 					_play_sfx_one_shot("Sfx_ClickClack", object)
 				set_replay_not_occupied(actor, "use", true)
@@ -4641,6 +4688,8 @@ func replay_forwards(actor:Node3D):
 								):
 									related_object.is_off = true
 						#get_node(str(actor.replay[actor.id][1])).append_door_opening("backwards")		
+						if object.object_type == 2:
+							_finish_switch_use(actor, object)
 		if(actor.replay[actor.id][2] == "takeend"):
 			var can_pick_up = true
 			object = replay_items.get(str(actor.replay[actor.id][4]))
