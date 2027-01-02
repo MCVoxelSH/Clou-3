@@ -1841,6 +1841,16 @@ func _advance_replay_animation(node, delta: float, is_actor: bool) -> void:
 		)
 	else:
 		if(node.current_animation_clip == "move"):
+			var animation_position_frames: float = node.anim_player.current_animation_position * FPS
+			if(is_equal_approx(animation_position_frames, 4.0)):
+				node.move_step_sfx_threshold = 4.0		
+			if(!backwards && !node.is_guard):
+				if(animation_position_frames >= node.move_step_sfx_threshold && animation_position_frames < 12):
+					_play_sfx_one_shot("Sfx_Step_Right", node)
+					node.move_step_sfx_threshold = 12.0		
+				elif(animation_position_frames >= node.move_step_sfx_threshold):
+					_play_sfx_one_shot("Sfx_Step_Left", node)
+					node.move_step_sfx_threshold = INF	
 			node.anim_player.advance(node.character_speed * 10.0 * delta)
 		else:
 			node.anim_player.advance(delta)
@@ -5404,6 +5414,8 @@ func replay_forwards(actor:Node3D):
 					if((!found_object.anim_player.is_playing() && !is_equal_approx(found_object.anim_player.current_animation_position,found_object.current_animation_clip_length)) || found_waiting_position):
 						#print("playing animation at ticks " + str(ticks) + " and id " + str(active_burglar.id))
 						found_object.play_animation(found_object.animation_name, false, true)
+						if(found_window):
+							_play_sfx_one_shot("Sfx_Window_Open")
 						if(found_waiting_position):
 							found_object.anim_player.seek(actor.waiting_positions[found_index][2])
 						if(!actor.is_guard):

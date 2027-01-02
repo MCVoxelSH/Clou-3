@@ -12,7 +12,7 @@ const number_of_idle_animations = 4
 @export var idle_anim = ""
 @onready var control = get_node("/root/Control")
 const ANIMATIONS := {
-	"move": {"start": 6, "end": 19, "loop": true, "loop_start": 4, "loop_end": 19},
+	"move": {"start": 4, "end": 19, "loop": true, "loop_start": 4, "loop_end": 19},
 	"takestart": {"start": 170, "end": 175, "loop": false},
 	"takeend": {"start": 170, "end": 175, "loop": false},
 	"droplootstart": {"start": 170, "end": 175, "loop": false},
@@ -28,6 +28,7 @@ const ANIMATIONS := {
 	"breakhigh": {"start": 1357, "end": 1370, "loop": true, "loop_start": 1361, "loop_end": 1368},
 	"break": {"start": 1374, "end": 1383, "loop": true, "loop_start": 1374, "loop_end": 1380}
 }
+var move_step_sfx_threshold:= 4.0
 
 var character_speed := 1.0
 var max_capacity = 40.0

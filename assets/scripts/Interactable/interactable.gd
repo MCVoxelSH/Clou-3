@@ -280,6 +280,11 @@ func update_interactable(_delta):
 			close_door = false
 		if(close_door && !control.pause):
 			play_animation(animation_name, true, true)
+			if(was_opened_by_burglar):
+				if(object_type == 0):
+					control._play_sfx_one_shot("Sfx_Door_Shut", self)
+				elif(object_type == 1):
+					control._play_sfx_one_shot("Sfx_Window_Shut", self)
 			close_door = false
 			
 		#anim_player.speed_scale = Engine.time_scale
