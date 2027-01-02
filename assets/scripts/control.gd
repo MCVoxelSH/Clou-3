@@ -4874,7 +4874,7 @@ func replay_forwards(actor:Node3D):
 		if(actor.replay[actor.id][2] == "takeend"):
 			var can_pick_up = true
 			object = replay_items.get(str(actor.replay[actor.id][4]))
-			if(!is_item_in_world(object)):
+			if(!is_item_in_world(object) && !actor.bag.is_ancestor_of(object)):
 				can_pick_up = false
 				_show_actor_message(actor, "someone already picked it up")
 				for i in range(actor.id,actor.id-actor.pickup_time,-1):
@@ -4894,7 +4894,7 @@ func replay_forwards(actor:Node3D):
 				if(!actor.is_inspecting && object.is_in_container):
 					can_pick_up = false
 					_show_actor_message(actor, "I can't see anything from the outside")
-				if(can_pick_up):
+				if(can_pick_up and is_item_in_world(object)):
 					cash += object.value
 					actor.current_carrying_weight += object.weight
 					selected_car.current_load += object.weight
