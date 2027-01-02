@@ -35,21 +35,21 @@ var TARGETS: Array[Dictionary] = [
 	{
 		"name": "The Last Show",
 		"subtitle": "Amusement Park",
-		"path": "NavigationRegion3D/TheLastShow",
+		"path": "NavigationRegion3D/The Last Show",
 		"scene_path": "res://assets/Scenes/Missions/TheLastShow.tscn",
 		"description": "The amusement park was once the loudest place in the district. These days the curfew empties the streets long before the lights go out, and the owner, Silas Merriweather, is preparing to sell the grounds. He claims the park has nothing left to offer, yet the carousel still turns after closing and a few workers are paid to keep visitors away. A former mechanic says the last season's takings were never deposited; the money is supposedly hidden somewhere among the attractions, together with the owner's private accounts. This may be the final night the gates remain unattended — but the park is not quite as deserted as it looks."
 	},
 	{
 		"name": "Clothing Store",
 		"subtitle": "Tailored Goods & Private Orders",
-		"path": "NavigationRegion3D/ClothingStore",
+		"path": "NavigationRegion3D/The Boutique",
 		"scene_path": "res://assets/Scenes/Missions/Clothing Store.tscn",
 		"description": "The boutique on Mercer Street caters to the city's wealthiest residents. Since the night curfew was introduced, its owner, Evelyn Threadwell, has kept the doors shut after dusk — but the shop's back rooms are still busy. A private collection of imported evening clothes has just arrived, and several regular customers have paid in cash to keep their purchases out of the public eye. The delivery was recorded in a ledger that is said to be more valuable than the garments themselves: it lists names, sums, and a few orders that were never meant to be written down. Getting inside should be straightforward; leaving without attracting attention is another matter."
 	},
 	{
 		"name": "Harbor Warehouse",
 		"subtitle": "The Docks",
-		"path": "NavigationRegion3D/Clou2CustomMission",
+		"path": "NavigationRegion3D/The Docks",
 		"scene_path": "res://assets/Scenes/Missions/Docks.tscn",
 		"description": "The harbor is the city's lifeline, and the curfew has done little to quiet it. Ships still arrive from distant ports, while tired sailors trade rumours in the old waterfront bar. Daisy has heard that the prisms she is looking for were unloaded here, but the official cargo lists show no such shipment. One warehouse has been taking deliveries after midnight under the name of a transport company that rarely appears in public records. The foreman insists every crate is accounted for. Someone is lying — and the missing cargo may be worth far more than the ordinary stock surrounding it. The night crew knows the building well, so don't mistake the empty loading bays for an easy entrance."
 	}
@@ -1163,11 +1163,15 @@ func _refresh_target_and_vehicle() -> void:
 			int(loot_summary["value"]),
 			float(loot_summary["weight"])
 		]
-		_target_button.text = "HEIST TARGET\n%s\n%s\n%s · %d items" % [
+		var highscore_text := "HIGHSCORE: $%d" % Global.get_mission_highscore(
+			String(TARGETS[_selected_target].get("path", ""))
+		)
+		available_text += " · %d items" % int(loot_summary["count"])
+		_target_button.text = "HEIST TARGET\n%s\n%s\n%s\n%s" % [
 			TARGETS[_selected_target]["name"],
 			objective_text,
 			available_text,
-			int(loot_summary["count"])
+			highscore_text
 		]
 
 	if not is_instance_valid(_vehicle_info_label):

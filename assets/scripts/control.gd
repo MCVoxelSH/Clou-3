@@ -5,6 +5,8 @@ extends Node3D
 #REMINDER add navigation obstacles for interactables
 #REMINDER fix guards being able to spot you through planar colliders
 const FPS:= 24.0
+const WINDOW_OCCUPIED_ACTOR_MESSAGE := "Someone else is using that right now!"
+const WINDOW_OCCUPIED_MESSAGE_MIN_TICKS := 50
 
 @export var debug_mode = false
 @export var replay_telemetry_enabled := false
@@ -146,6 +148,9 @@ var _quit_after_replay_save := false
 var play_idle_anim_rng = RandomNumberGenerator.new()
 
 var replay_items := {}
+# Active switch-use reservations, keyed by switch instance ID.
+var _switch_use_reservations: Dictionary = {}
+var _window_occupied_actor_message_states: Dictionary = {}
 
 # Node groups are snapshotted once per replay tick instead of repeatedly queried
 # while every actor processes the same tick.
@@ -836,6 +841,10 @@ func _physics_process(delta: float) -> void:
 				play_until_ticks = -1
 				_on_h_slider_value_changed(0.0)
 				pause_recording()
+				# Fast replay can jump over the small stair trigger Area3D.
+				# Determine the final floor from the geometry below the burglar first.
+				_update_burglar_floors_from_positions()
+				floor_visibility_check.change_visibility(active_burglar, null, false)
 				RenderingServer.render_loop_enabled = true
 				break
 
@@ -1140,6 +1149,18 @@ func do_replay():
 		
 	
 	burglar_moved = false
+	var any_burglar_has_replay_remaining := false
+	for replay_actor in _replay_actor_nodes:
+		if (
+			replay_actor.is_guard
+			or replay_actor.get_parent() != self
+			or replay_actor.replay.is_empty()
+			or _is_actor_stopped_at_failed_doorcheck(replay_actor)
+		):
+			continue
+		if replay_actor.id < replay_actor.replay.size() - 1:
+			any_burglar_has_replay_remaining = true
+			break
 		
 	#check_and_fix_id()
 	
@@ -1151,7 +1172,11 @@ func do_replay():
 					#TODO think about the >=, I changed it from == so that when a burglar is late they also move
 					if(((ticks >= actor.replay[actor.id][0] || actor.replay[actor.id][0] == -1) && !was_forwards)|| (actor.is_guard && (ticks%(actor.max_ticks+1) >=  actor.replay[actor.id][0]) || (-1 ==  actor.replay[actor.id][0]))):	
 											
-						if(actor == active_burglar && !forwards):
+						if (
+							actor == active_burglar
+							and not forwards
+							and not _is_actor_stopped_at_failed_doorcheck(actor)
+						):
 							burglar_moved = true
 						#print("id: " + str(active_burglar.id))
 						var replay_entry_can_advance: bool = true
@@ -1176,7 +1201,7 @@ func do_replay():
 	if(!pause):
 		if(backwards && ticks > 0):
 			ticks -= 1
-		elif((burglar_moved || (play && (recording || active_burglar.id != active_burglar.replay.size()-1 || schedule_replay_save)) || Global.load_replay || Global.execute_plan || forwards|| active_burglar.is_opening || active_burglar.is_waiting) && !backwards && !was_backwards):
+		elif((burglar_moved || (play && (recording || any_burglar_has_replay_remaining || schedule_replay_save)) || Global.load_replay || Global.execute_plan || forwards|| active_burglar.is_opening || active_burglar.is_waiting) && !backwards && !was_backwards):
 			ticks += 1
 		else:
 			pause_recording()
@@ -1448,6 +1473,9 @@ func _on_h_slider_value_changed(value: float) -> void:
 		#value = 0
 	if((value < 0 && !backwards) || (value >= 0 && backwards)):
 		direction_changed = true
+		# Reservations describe forward switch interactions. Rebuild them
+		# naturally if playback changes direction and later resumes forwards.
+		_switch_use_reservations.clear()
 		
 		var nodes = (
 		get_tree().get_nodes_in_group("Interactable")
@@ -1563,7 +1591,8 @@ func _on_h_slider_value_changed(value: float) -> void:
 
 
 func _on_play_button_button_up() -> void:
-	if Global.execute_plan and was_success:
+	
+	if Global.execute_plan:
 		return
 
 	if(!burglar_switcher.shown):
@@ -1596,6 +1625,10 @@ func _on_play_button_button_up() -> void:
 
 
 func _on_pause_button_button_up() -> void:
+	
+	if Global.execute_plan:
+		return
+
 	
 	if(!burglar_switcher.shown):
 		recording = !recording
@@ -1712,6 +1745,11 @@ func _store_last_heist_result() -> void:
 		"total_loot": int(cash),
 		"crew_scores": crew_scores
 	}
+
+	var mission_highscore_key := Global.mission_target_path
+	if mission_highscore_key.is_empty():
+		mission_highscore_key = str(burglary_target)
+	Global.record_mission_highscore(mission_highscore_key, int(cash))
 
 
 func check_success():
@@ -1965,6 +2003,87 @@ func switch_to_actor(index: int):
 		enable_spring_arm()		
 
 
+func _update_burglar_floors_from_positions() -> void:
+	if not is_instance_valid(active_burglar):
+		return
+
+	# Restore the floor collision layers before probing any burglar. The skip
+	# may have hidden upper floors again while replaying.
+	floor_visibility_check.enable_floor()
+
+	for actor in get_tree().get_nodes_in_group("Actor"):
+		if actor.is_guard or actor.get_parent() != self:
+			continue
+		if actor.replay.is_empty():
+			continue
+
+		var world: World3D = actor.get_world_3d()
+		if world == null:
+			continue
+
+		var from: Vector3 = actor.global_position + Vector3.UP * 0.5
+		var to: Vector3 = actor.global_position + Vector3.DOWN * 20.0
+		var query := PhysicsRayQueryParameters3D.create(from, to)
+		query.collision_mask = 1
+		query.collide_with_areas = false
+		query.collide_with_bodies = true
+
+		var excluded_rids: Array[RID] = []
+		var resolved_floor := -1
+		var hit_descriptions := PackedStringArray()
+
+		for _attempt in range(8):
+			query.exclude = excluded_rids
+			var hit := world.direct_space_state.intersect_ray(query)
+			if hit.is_empty():
+				break
+
+			var collider := hit.get("collider") as Node
+			if collider == null:
+				break
+
+			var current: Node = collider
+			var ancestor_chain := PackedStringArray()
+			while current != null:
+				ancestor_chain.append(str(current.get_path()))
+				if current.get_parent() != null and current.get_parent().name == "Inside":
+					var floor_name := str(current.name)
+					if floor_name.begins_with("Floor"):
+						var floor_suffix := floor_name.trim_prefix("Floor")
+						if floor_suffix.is_valid_int():
+							resolved_floor = int(floor_suffix)
+					break
+					break
+				current = current.get_parent()
+
+			hit_descriptions.append(
+				"collider=%s position=%s chain=%s"
+				% [str(collider.get_path()), str(hit.get("position", Vector3.ZERO)), " -> ".join(ancestor_chain)]
+			)
+
+			if resolved_floor >= 0:
+				break
+
+			if collider is CollisionObject3D:
+				excluded_rids.append(collider.get_rid())
+			else:
+				break
+
+		if resolved_floor >= 0:
+			actor.current_floor = resolved_floor
+
+		print(
+			"[SKIP FLOOR DEBUG] burglar=%s position=%s resolved_floor=%d current_floor=%d hits=%s"
+			% [
+				str(actor.get_path()),
+				str(actor.global_position),
+				resolved_floor,
+				int(actor.current_floor),
+				" | ".join(hit_descriptions)
+			]
+		)
+
+
 func _on_skip_to_start_button_button_up() -> void:
 	if(pause && !burglar_switcher.shown):
 		#_on_load_plan_button_up()
@@ -1976,6 +2095,9 @@ func _on_skip_to_start_button_button_up() -> void:
 func _on_skip_to_end_button_button_up() -> void:
 	if(active_burglar.id != active_burglar.replay.size()-1 && !active_burglar.replay.is_empty() && pause && !burglar_switcher.shown):
 		if(active_burglar.replay[active_burglar.replay.size()-1][0] != -1):
+			# Keep all floors active while fast-forwarding so floor transition areas
+			# are not hidden before the burglar reaches the final replay position.
+			floor_visibility_check.enable_floor()
 			_on_play_button_button_up()
 			_on_h_slider_value_changed(1000.0)
 			play_until_ticks = active_burglar.replay[active_burglar.replay.size()-1][0]
@@ -3472,13 +3594,42 @@ func _show_actor_message(actor, message: String) -> void:
 
 	# Guards retain their existing speech bubbles and never get burglar tooltips.
 	if !actor.is_guard:
+		if message == WINDOW_OCCUPIED_ACTOR_MESSAGE:
+			var actor_id: int = actor.get_instance_id()
+			var message_state: Dictionary = _window_occupied_actor_message_states.get(actor_id, {})
+			# Repeated show calls during the same blocked traversal must not
+			# restart the 50-tick minimum visibility period.
+			if message_state.is_empty() or not bool(message_state.get("active", false)):
+				message_state = {"start_tick": ticks, "active": true}
+			_window_occupied_actor_message_states[actor_id] = message_state
+
 		var tooltip = get_node_or_null("GUI/HoverTooltip")
 		if tooltip != null:
-			tooltip.show_tooltip("Information", message, false, actor)
+			tooltip.show_tooltip(actor.unique_name, message, false, actor)
 			return
 
 	if actor.has_method("show_text_bubble"):
 		actor.show_text_bubble(message)
+
+
+func _hide_actor_message(actor, message: String) -> void:
+	if actor == null or not is_instance_valid(actor) or actor.is_guard:
+		return
+
+	if message == WINDOW_OCCUPIED_ACTOR_MESSAGE:
+		var actor_id: int = actor.get_instance_id()
+		if _window_occupied_actor_message_states.has(actor_id):
+			var message_state: Dictionary = _window_occupied_actor_message_states[actor_id]
+			message_state["active"] = false
+			var elapsed_ticks: int = ticks - int(message_state.get("start_tick", ticks))
+			if elapsed_ticks < WINDOW_OCCUPIED_MESSAGE_MIN_TICKS && elapsed_ticks >= 0:
+				_window_occupied_actor_message_states[actor_id] = message_state
+				return
+			_window_occupied_actor_message_states.erase(actor_id)
+
+	var tooltip = get_node_or_null("GUI/HoverTooltip")
+	if tooltip != null and tooltip.has_method("hide_actor_message"):
+		tooltip.hide_actor_message(actor, message)
 
 func _find_interactable_ancestor(collider: Object, requested_type: int) -> Node3D:
 	var current := collider as Node
@@ -3873,6 +4024,93 @@ func _actor_replay_targets_object(actor: Node3D, object: Node3D) -> bool:
 	return false
 
 
+func _actor_marked_action_is_active(actor: Node3D) -> bool:
+	if not is_instance_valid(actor):
+		return false
+	if actor.replay.is_empty() or actor.id < 0 or actor.id >= actor.replay.size():
+		return false
+
+	var entry: Array = actor.replay[actor.id]
+	if entry.size() <= 3:
+		return false
+
+	var action_name: String = str(entry[2])
+	if action_name != "open" and action_name != "use":
+		return false
+
+	var object_path: String = str(entry[1])
+	var step_name: String = str(entry[3])
+	if step_name == "first" or step_name == "last":
+		return true
+	if step_name != "intermediate":
+		return false
+
+	# If the next replay entry no longer belongs to this same action/object,
+	# this intermediate entry is the trailing padding tick and the action is
+	# already finished.
+	if actor.id + 1 >= actor.replay.size():
+		return false
+	var next_entry: Array = actor.replay[actor.id + 1]
+	if (
+		next_entry.size() <= 3
+		or next_entry[2] != action_name
+		or str(next_entry[1]) != object_path
+	):
+		return false
+
+	# "open" and "use" both have a padding tick after "last".
+	# If the nearest previous marker is "last", the actual interaction
+	# has already ended even though the replay cursor is still on the
+	# same object/action.
+	for replay_index in range(actor.id - 1, -1, -1):
+		var previous_entry: Array = actor.replay[replay_index]
+		if (
+			previous_entry.size() <= 3
+			or previous_entry[2] != action_name
+			or str(previous_entry[1]) != object_path
+			):
+			break
+
+		var previous_step_name: String = str(previous_entry[3])
+		if previous_step_name == "last":
+			return false
+		if previous_step_name == "first":
+			return true
+
+	return false
+
+
+func _actor_object_action_is_finished(actor: Node3D, object: Node3D) -> bool:
+	if not is_instance_valid(actor) or not is_instance_valid(object):
+		return true
+	if actor.replay.is_empty() or actor.id < 0 or actor.id >= actor.replay.size():
+		return true
+
+	var entry: Array = actor.replay[actor.id]
+	if entry.size() < 3 or not _actor_replay_targets_object(actor, object):
+		return true
+
+	var action_name: String = str(entry[2])
+	if action_name == "break":
+		# The final break tick has already reached the durable state.
+		return object.damage == object_durability
+	if action_name == "open" or action_name == "use":
+		return not _actor_marked_action_is_active(actor)
+
+	if action_name == "movethroughwindow":
+		if actor.id >= actor.replay.size() - 1:
+			return true
+		var next_entry: Array = actor.replay[actor.id + 1]
+		return (
+			next_entry.size() <= 4
+			or next_entry[2] != "movethroughwindow"
+			or str(next_entry[3]) != str(object.get_path())
+			or bool(next_entry[4]) != bool(entry[4])
+		)
+
+	return false
+
+
 func object_occupied(actor:Node3D, object:Node3D):
 	if not is_instance_valid(object):
 		return false
@@ -3885,10 +4123,100 @@ func object_occupied(actor:Node3D, object:Node3D):
 			or other.object_that_is_being_interacted_with != object
 		):
 			continue
-		if _actor_replay_targets_object(other, object):
+		if not _actor_replay_targets_object(other, object):
+			continue
+		if _actor_object_action_is_finished(other, object):
+			continue
+		return true
+
+	return false
+
+
+func _is_actor_stopped_at_failed_doorcheck(actor: Node3D) -> bool:
+	if not is_instance_valid(actor) or actor.is_guard:
+		return false
+	if actor.replay.is_empty() or actor.id < 0 or actor.id >= actor.replay.size():
+		return false
+
+	var entry: Array = actor.replay[actor.id]
+	return (
+		entry.size() > 5
+		and entry[2] == "doorcheck"
+		and not bool(entry[3])
+		and bool(entry[4])
+		and ticks >= int(entry[5])
+	)
+
+
+func _is_switch_use_reserved_by_other(actor: Node3D, switch_object: Node3D) -> bool:
+	var switch_id: int = switch_object.get_instance_id()
+	if not _switch_use_reservations.has(switch_id):
+		return false
+
+	var reservation: Dictionary = _switch_use_reservations[switch_id]
+	var release_tick: int = int(reservation.get("release_tick", -1))
+	if release_tick >= 0 and ticks >= release_tick:
+		_switch_use_reservations.erase(switch_id)
+		return false
+
+	return int(reservation.get("actor_id", 0)) != actor.get_instance_id()
+
+
+func _is_switch_use_active_replay_step(actor: Node3D) -> bool:
+	if not is_instance_valid(actor) or actor.replay.is_empty():
+		return false
+	if actor.id < 0 or actor.id >= actor.replay.size():
+		return false
+
+	var entry: Array = actor.replay[actor.id]
+	if entry.size() <= 3 or entry[2] != "use":
+		return false
+
+	var object_path: String = str(entry[1])
+	var step_name: String = str(entry[3])
+	if step_name == "first" or step_name == "last":
+		return true
+	if step_name != "intermediate":
+		return false
+
+	# Use replays have one padding tick before "first" and one after "last".
+	# Only intermediate ticks between those markers belong to the actual press.
+	for replay_index in range(actor.id - 1, -1, -1):
+		var previous_entry: Array = actor.replay[replay_index]
+		if (
+			previous_entry.size() <= 3
+			or previous_entry[2] != "use"
+			or str(previous_entry[1]) != object_path
+		):
+			break
+
+		var previous_step_name: String = str(previous_entry[3])
+		if previous_step_name == "last":
+			return false
+		if previous_step_name == "first":
 			return true
 
 	return false
+
+
+func _reserve_switch_use(actor: Node3D, switch_object: Node3D) -> void:
+	_switch_use_reservations[switch_object.get_instance_id()] = {
+		"actor_id": actor.get_instance_id(),
+		"release_tick": -1
+	}
+
+
+func _finish_switch_use(actor: Node3D, switch_object: Node3D) -> void:
+	var switch_id: int = switch_object.get_instance_id()
+	if not _switch_use_reservations.has(switch_id):
+		return
+
+	var reservation: Dictionary = _switch_use_reservations[switch_id]
+	if int(reservation.get("actor_id", 0)) == actor.get_instance_id():
+		# Keep the reservation through the end of this replay tick so another
+		# actor processed later in the same frame cannot trigger the switch too.
+		reservation["release_tick"] = ticks + 1
+		_switch_use_reservations[switch_id] = reservation
 
 
 func _is_window_occupied_by_other_burglar(actor: Node3D, window: Node3D) -> bool:
@@ -3900,9 +4228,57 @@ func _is_window_occupied_by_other_burglar(actor: Node3D, window: Node3D) -> bool
 			other == actor
 			or other.is_guard
 			or other.get_parent() != self
-			or other.object_that_is_being_interacted_with != window
 		):
 			continue
+		if other.replay.is_empty() or other.id < 0 or other.id >= other.replay.size():
+			continue
+
+		var other_entry: Array = other.replay[other.id]
+		if other_entry.size() <= 4:
+			continue
+
+		# A break entry that is due now claims the window even if this
+		# actor has not been processed yet in the current replay tick.
+		# This keeps the result independent of actor processing order.
+		if (
+			other_entry[2] == "break"
+			and (other_entry[0] == -1 or ticks >= int(other_entry[0]))
+			and _actor_replay_targets_object(other, window)
+			and not _actor_object_action_is_finished(other, window)
+		):
+			return true
+
+		# An actor already performing an open interaction also owns the
+		# window. A rejected traversal must keep its own object reference null;
+		# otherwise object_occupied() could interrupt this interaction.
+		if (
+			other.object_that_is_being_interacted_with == window
+			and other_entry[2] == "open"
+			and _actor_replay_targets_object(other, window)
+			and not _actor_object_action_is_finished(other, window)
+		):
+			return true
+
+		if (
+			other.object_that_is_being_interacted_with != window
+			or other_entry[2] != "movethroughwindow"
+		):
+			continue
+
+		# The final movethroughwindow tick is the arrival tick. The burglar
+		# has completely passed the window during this tick, so it must not
+		# block another burglar even if the actor has not been processed yet.
+		var other_is_on_final_window_tick :bool= (
+			other_entry[0] != -1
+			or other.id == other.replay.size() - 1
+			or other.replay[other.id + 1].size() <= 4
+			or other.replay[other.id + 1][2] != "movethroughwindow"
+			or str(other.replay[other.id + 1][3]) != str(window.get_path())
+			or bool(other.replay[other.id + 1][4]) != bool(other_entry[4])
+		)
+		if other_is_on_final_window_tick:
+			continue
+
 		if _actor_replay_targets_object(other, window):
 			return true
 
@@ -3912,7 +4288,7 @@ func replay_backwards(actor:Node3D):
 
 	# A blocked door check holds the replay cursor in place during forward
 	# playback. Releasing this wait while rewinding lets the cursor leave it.
-	if actor.is_waiting and actor.id >= 0 and actor.id < actor.replay.size():
+	if actor.id >= 0 and actor.id < actor.replay.size():
 		var replay_entry: Array = actor.replay[actor.id]
 		var is_door_check_wait: bool = (
 			(replay_entry.size() >= 3 and replay_entry[2] == "doorcheck")
@@ -3922,9 +4298,21 @@ func replay_backwards(actor:Node3D):
 				and replay_entry[4] == "doorcheck"
 			)
 		)
-		if is_door_check_wait:
+		if actor.is_waiting and is_door_check_wait:
 			actor.is_waiting = false
 			actor.object_that_is_being_interacted_with = null
+
+		if replay_entry.size() >= 3 and replay_entry[2] == "doorcheck":
+			# Rewinding over a doorcheck starts a fresh timed attempt when
+			# playback reaches it again.
+			actor.is_waiting = false
+			actor.object_that_is_being_interacted_with = null
+			if replay_entry.size() > 3:
+				replay_entry[3] = false
+			if replay_entry.size() > 4:
+				replay_entry[4] = false
+			if replay_entry.size() > 5:
+				replay_entry.resize(4)
 
 	# Rewinding can leave the Inspect entries without passing through the
 	# forward-only cleanup below. End the inspection as soon as the replay
@@ -4150,16 +4538,32 @@ func replay_backwards(actor:Node3D):
 					}
 				)
 				
-				if((actor.id == 0 or actor.replay[actor.id-1][2] != "movethroughwindow")):#&&found_object.is_ground_floor_window && (found_object.damage == object_durability || actor.inside || actor.replay[actor.id][5])):
+				var previous_is_window_sequence_end :bool= (
+					actor.id > 0
+					and actor.replay[actor.id - 1].size() > 0
+					and actor.replay[actor.id - 1][0] != -1
+				)
+				if(
+					actor.id == 0
+					or previous_is_window_sequence_end
+					or actor.replay[actor.id - 1].size() <= 3
+					or actor.replay[actor.id - 1][2] != "movethroughwindow"
+					or str(actor.replay[actor.id - 1][3]) != str(found_object.get_path())
+				):
 					actor.inside = actor.replay[actor.id][5]
 					if(actor.inside):
 						disable_spring_arm()
 					else:
 						enable_spring_arm()
-				
-				if(actor.id == actor.replay.size()-1):
-					actor.object_that_is_being_interacted_with = null
-				elif(actor.replay[actor.id - 1][2] != "movethroughwindow"):
+
+				if(
+					actor.id == 0
+					or actor.id == actor.replay.size() - 1
+					or previous_is_window_sequence_end
+					or actor.replay[actor.id - 1].size() <= 3
+					or actor.replay[actor.id - 1][2] != "movethroughwindow"
+					or str(actor.replay[actor.id - 1][3]) != str(found_object.get_path())
+				):
 					actor.object_that_is_being_interacted_with = null
 				else:
 					if(actor.replay[actor.id][4]):
@@ -4284,6 +4688,9 @@ func replay_backwards(actor:Node3D):
 		if(active_wait[0] <= ticks && active_wait[1] >= ticks):
 			return
 
+	if(!found_window):
+		_hide_actor_message(actor, "Someone else is using that right now!")	
+
 	if(actor.anim_player):	
 		if(!actor.replay.is_empty()):
 			if(!(ticks != actor.replay[actor.id][0] && actor.replay[actor.id][0] != -1)):
@@ -4299,7 +4706,12 @@ func replay_backwards(actor:Node3D):
 							play_open_anim = true
 						elif(!found_window and (found_door_or_window or !is_equal_approx(get_node(actor.replay[actor.id][1].anim_player).current_animation_position,get_node(actor.replay[actor.id][1]).current_animation_clip_length))):
 							play_open_anim = true
-					if(play_open_anim):
+					if found_window and not bool(actor.replay[actor.id][4]):
+						# A traversal rejected during forward playback must also stay
+						# visually idle while rewinding its recorded window points.
+						actor.has_played_open_interaction_animation = false
+						actor.play_animation("idle", true, true)
+					elif(play_open_anim):
 						if not actor.has_played_open_interaction_animation:
 							actor.play_animation("open", true, true)
 							actor.has_played_open_interaction_animation = true
@@ -4333,6 +4745,11 @@ func replay_forwards(actor:Node3D):
 	var found_window := false
 	var found_object :Node3D
 	var window_is_occupied := false
+	var window_traversal_rejected := false
+	var window_traversal_start := false
+	var window_traversal_end := false
+	var window_sequence_start_index := -1
+	var window_sequence_end_index := -1
 	var is_door_check :bool = (
 		actor.replay[actor.id][2] == "move"
 		and actor.replay[actor.id].size() >= 6
@@ -4365,11 +4782,33 @@ func replay_forwards(actor:Node3D):
 		else:
 			object = replay_items.get(str(actor.replay[actor.id][4]))
 		if(actor.replay[actor.id][2] == "use"):
-			if(object_occupied(actor, object)):
+			var use_was_already_rejected: bool = not bool(actor.replay[actor.id][4])
+			var is_switch_use_step: bool = (
+				object.object_type != 2
+				or _is_switch_use_active_replay_step(actor)
+			)
+			var switch_use_is_blocked: bool = (
+				object.object_type == 2
+				and is_switch_use_step
+				and _is_switch_use_reserved_by_other(actor, object)
+			)
+			# The leading/trailing padding ticks consume replay time only. In
+			# particular, the trailing tick must not reserve the switch again
+			# after the "last" step has released it.
+			if object.object_type == 2 and not is_switch_use_step:
+				actor.object_that_is_being_interacted_with = null
+			elif (
+				use_was_already_rejected
+				or switch_use_is_blocked
+				or (object.object_type != 2 and object_occupied(actor, object))
+			):
 				actor.object_that_is_being_interacted_with = null
 				_show_actor_message(actor, "That won't work")
 				set_replay_not_occupied(actor, "use", false)
 			else:
+				if object.object_type == 2:
+					# Claim only the actual press steps, from "first" through "last".
+					_reserve_switch_use(actor, object)
 				if(actor.replay[actor.id][3] == "first" and object.object_type == 2):
 					_play_sfx_one_shot("Sfx_ClickClack", object)
 				set_replay_not_occupied(actor, "use", true)
@@ -4430,6 +4869,8 @@ func replay_forwards(actor:Node3D):
 								):
 									related_object.is_off = true
 						#get_node(str(actor.replay[actor.id][1])).append_door_opening("backwards")		
+						if object.object_type == 2:
+							_finish_switch_use(actor, object)
 		if(actor.replay[actor.id][2] == "takeend"):
 			var can_pick_up = true
 			object = replay_items.get(str(actor.replay[actor.id][4]))
@@ -4477,6 +4918,7 @@ func replay_forwards(actor:Node3D):
 					actor.is_waiting = true
 				else:
 					actor.object_that_is_being_interacted_with = door
+					offset = actor.global_position - door.global_position
 					var door_is_open := is_equal_approx(
 						door.anim_player.current_animation_position,
 						door.current_animation_clip_length
@@ -4507,9 +4949,24 @@ func replay_forwards(actor:Node3D):
 								door.was_opened_by_burglar = false
 						actor.is_waiting = true
 					else:
-						if(!actor.is_waiting):
+						# A closed door that this burglar cannot open still costs
+						# the same replay time as a normal door-opening attempt.
+						# Keep the timer on this doorcheck so playback can stop
+						# cleanly after that duration instead of waiting forever.
+						var doorcheck_entry: Array = actor.replay[actor.id]
+						if doorcheck_entry.size() <= 4:
+							doorcheck_entry.append(false)
+						if not bool(doorcheck_entry[4]):
 							_show_actor_message(actor, "the object is locked!")
-						actor.is_waiting = true
+							doorcheck_entry[4] = true
+						if doorcheck_entry.size() <= 5:
+							var opening_duration_ticks: int = maxi(ceili(float(door.opening_time)), 1)
+							doorcheck_entry.append(ticks + opening_duration_ticks)
+
+						actor.object_that_is_being_interacted_with = null
+						actor.is_waiting = ticks < int(doorcheck_entry[5])
+						if not actor.is_waiting:
+							doorcheck_entry[3] = false
 			elif(typeof(actor.replay[actor.id][1]) == TYPE_VECTOR3):
 				offset = actor.global_position - actor.replay[actor.id][1]
 			else:
@@ -4622,7 +5079,13 @@ func replay_forwards(actor:Node3D):
 						_show_actor_message(actor, "That won't work")
 				#TODO this is currently skipped, aka the first tick is skipped
 				elif(actor.replay[actor.id][2] == "open"):
-					if(get_node(str(actor.replay[actor.id][1])).damage == object_durability || actor.is_guard || (get_node(str(actor.replay[actor.id][1])).object_type == 1 && actor.inside)):
+					var open_was_already_rejected: bool = (
+						actor.replay[actor.id].size() > 4
+						and not bool(actor.replay[actor.id][4])
+					)
+					if open_was_already_rejected:
+						actor.object_that_is_being_interacted_with = null
+					elif(get_node(str(actor.replay[actor.id][1])).damage == object_durability || actor.is_guard || (get_node(str(actor.replay[actor.id][1])).object_type == 1 && actor.inside)):
 						#get_node(str(actor.replay[actor.id][1])).anim_player.current_animation = "Action"
 						if(object_occupied(actor,object)): #&& (object.anim_player.current_animation_position != 0.0 && !is_equal_approx(object.anim_player.current_animation_position,object.current_animation_clip_length))):
 							actor.object_that_is_being_interacted_with = null
@@ -4667,7 +5130,12 @@ func replay_forwards(actor:Node3D):
 							#TODO this fixes some issues (the id being to low for the burglar to move) but introduces others
 							#actor.id += 1
 					else:
+						actor.object_that_is_being_interacted_with = null
 						_show_actor_message(actor, "the object is locked!")
+						# The recorded open action already contains opening_time
+						# replay entries. Reject the remaining entries, but let them
+						# consume their ticks rather than retrying the same open.
+						set_replay_not_occupied(actor, "open", false)
 						#get_node(str(actor.replay[actor.id][1])).anim_player.advance(delta)
 		
 				elif(actor.replay[actor.id][2] == "inspect"):
@@ -4790,31 +5258,115 @@ func replay_forwards(actor:Node3D):
 			if(actor.replay[actor.id][2] == "movethroughwindow"):
 				found_window = true
 				found_object = get_node(str(actor.replay[actor.id][3]))
-				
-				if(found_object.is_ground_floor_window && (found_object.damage == object_durability || actor.inside || is_equal_approx(get_node(actor.replay[actor.id][3]).anim_player.current_animation_position,get_node(actor.replay[actor.id][3]).current_animation_clip_length)) && (actor.id == actor.replay.size()-1 or actor.replay[actor.id+1][2] != "movethroughwindow")):
-					actor.inside = !actor.replay[actor.id][5]
-					if(actor.inside):
-						disable_spring_arm()
-					else:
-						enable_spring_arm()
-				
-				window_is_occupied = _is_window_occupied_by_other_burglar(actor, found_object)
-				if(!is_equal_approx(get_node(actor.replay[actor.id][3]).anim_player.current_animation_position,get_node(actor.replay[actor.id][3]).current_animation_clip_length) || window_is_occupied):
-					found_door_or_window = true
+				var window_path := str(found_object.get_path())
+				window_traversal_start = (
+					actor.id == 0
+					or actor.replay[actor.id - 1].size() <= 4
+					or actor.replay[actor.id - 1][0] != -1
+					or actor.replay[actor.id - 1][2] != "movethroughwindow"
+					or str(actor.replay[actor.id - 1][3]) != window_path
+					or bool(actor.replay[actor.id - 1][4]) != bool(actor.replay[actor.id][4])
+				)
+				window_traversal_end = (
+					actor.replay[actor.id][0] != -1
+					or actor.id == actor.replay.size() - 1
+					or actor.replay[actor.id + 1].size() <= 4
+					or actor.replay[actor.id + 1][2] != "movethroughwindow"
+					or str(actor.replay[actor.id + 1][3]) != window_path
+					or bool(actor.replay[actor.id + 1][4]) != bool(actor.replay[actor.id][4])
+				)
 
-				if(actor.id == actor.replay.size()-1):
-					actor.object_that_is_being_interacted_with = null
-				elif(actor.replay[actor.id + 1][2] != "movethroughwindow"):
+				window_sequence_start_index = actor.id
+				while window_sequence_start_index > 0:
+					var previous_window_entry: Array = actor.replay[window_sequence_start_index - 1]
+					if (
+						previous_window_entry.size() <= 4
+						or previous_window_entry[0] != -1
+						or previous_window_entry[2] != "movethroughwindow"
+						or str(previous_window_entry[3]) != window_path
+						or bool(previous_window_entry[4]) != bool(actor.replay[actor.id][4])
+					):
+						break
+					window_sequence_start_index -= 1
+
+				window_sequence_end_index = actor.id
+				while window_sequence_end_index + 1 < actor.replay.size():
+					var next_window_entry: Array = actor.replay[window_sequence_end_index + 1]
+					if (
+						actor.replay[window_sequence_end_index][0] != -1
+						or next_window_entry.size() <= 4
+						or next_window_entry[2] != "movethroughwindow"
+						or str(next_window_entry[3]) != window_path
+						or bool(next_window_entry[4]) != bool(actor.replay[actor.id][4])
+					):
+						break
+					window_sequence_end_index += 1
+
+				# The first entry decides whether this traversal is allowed.
+				# A rejected traversal is marked on every entry via replay field [4].
+				# Later entries then advance without waiting or moving, even after
+				# another burglar has left the window.
+				window_is_occupied = false
+				if window_traversal_start:
+					window_is_occupied = _is_window_occupied_by_other_burglar(actor, found_object)
+					window_traversal_rejected = window_is_occupied
+					set_replay_not_occupied(actor, "movethroughwindow", not window_is_occupied)
+					if window_is_occupied:
+						actor.object_that_is_being_interacted_with = null
+					else:
+						actor.object_that_is_being_interacted_with = found_object
+				elif not bool(actor.replay[actor.id][4]):
+					window_traversal_rejected = true
 					actor.object_that_is_being_interacted_with = null
 				else:
-					if(!_is_window_occupied_by_other_burglar(actor, found_object)):
-						actor.object_that_is_being_interacted_with = found_object
-						set_replay_not_occupied(actor, "movethroughwindow", true)
-					else:
-						set_replay_not_occupied(actor, "movethroughwindow", false)
-						actor.object_that_is_being_interacted_with = null
+					actor.object_that_is_being_interacted_with = found_object
+
+				if window_traversal_end and not window_traversal_rejected:
+					# The last movethroughwindow entry is the arrival tick.
+					# Release the reservation before other actors are processed.
+					actor.object_that_is_being_interacted_with = null
+
+				if window_traversal_rejected:
+					# Do not hold the replay cursor here. Consume the remaining
+					# points of this already-rejected traversal without moving.
+					actor.object_that_is_being_interacted_with = null
+					actor.is_waiting = false
+					move = false
+				else:
+					if (
+						found_object.is_ground_floor_window
+						and (
+							found_object.damage == object_durability
+							or actor.inside
+							or is_equal_approx(
+								found_object.anim_player.current_animation_position,
+								found_object.current_animation_clip_length
+							)
+						)
+						and window_traversal_end
+					):
+						actor.inside = !actor.replay[actor.id][5]
+						if actor.inside:
+							disable_spring_arm()
+						else:
+							enable_spring_arm()
+
+					if (
+						not is_equal_approx(
+							found_object.anim_player.current_animation_position,
+							found_object.current_animation_clip_length
+						)
+						or window_is_occupied
+					):
+						found_door_or_window = true
 			else:
 				actor.object_that_is_being_interacted_with = null
+
+			if found_window:
+				if window_is_occupied:
+					_show_actor_message(actor, "Someone else is using that right now!")
+				else:
+					_hide_actor_message(actor, "Someone else is using that right now!")
 
 			if(found_door_or_window):
 				#print("found door at: " + str(ticks))
@@ -4827,7 +5379,7 @@ func replay_forwards(actor:Node3D):
 					if(actor.replay[actor.id][5] == true):
 						object_is_passable = true
 
-				# An occupied window must use the same indefinite replay wait as a locked door.
+				# Only the traversal's entry tick can be blocked by another burglar.
 				if(found_window && window_is_occupied):
 					object_is_passable = false
 
@@ -4841,6 +5393,8 @@ func replay_forwards(actor:Node3D):
 							"animation_is_open": is_equal_approx(found_object.anim_player.current_animation_position, found_object.current_animation_clip_length),
 							"recorded_inside_flag": bool(actor.replay[actor.id][5]),
 							"other_burglar_occupies_window": window_is_occupied,
+							"traversal_start": window_traversal_start if found_window else false,
+							"traversal_end": window_traversal_end,
 							"object_is_passable": object_is_passable,
 							"skip_animation": skip_anim
 						}
@@ -4940,8 +5494,11 @@ func replay_forwards(actor:Node3D):
 						#if(actor.change_ticks):
 						pass
 				else:
-					if(found_window && window_is_occupied):
-						_show_actor_message(actor, "Someone else is using that right now!")
+					if found_window and window_is_occupied:
+						# Keep the replay cursor on this exact window-entry tick.
+						# do_replay() must not advance through the remaining
+						# traversal points while the burglar is still outside.
+						actor.is_waiting = true
 					else:
 						if(is_door_check):
 							if(!actor.is_waiting):
@@ -4951,7 +5508,7 @@ func replay_forwards(actor:Node3D):
 					move = false
 					if(is_door_check):
 						actor.is_waiting = true
-					elif(actor.wait_from_to_ticks.is_empty() or (ticks > actor.wait_from_to_ticks[actor.wait_from_to_ticks.size()-1][1])):
+					elif(not (found_window and window_is_occupied) and (actor.wait_from_to_ticks.is_empty() or (ticks > actor.wait_from_to_ticks[actor.wait_from_to_ticks.size()-1][1]))):
 						var from_to:Array[int] = [ticks, INT32_MAX]
 						actor.wait_from_to_ticks.append(from_to)
 			
@@ -5012,6 +5569,14 @@ func replay_forwards(actor:Node3D):
 							if actor.id >= 0 and actor.id < actor.replay.size() and actor.replay[actor.id].size() > 6
 							else null
 						),
+						"window_sequence_start_index": window_sequence_start_index,
+						"window_sequence_end_index": window_sequence_end_index,
+						"window_sequence_step": actor.id - window_sequence_start_index,
+						"window_sequence_point_count": window_sequence_end_index - window_sequence_start_index + 1,
+						"window_traversal_start": window_traversal_start,
+						"window_traversal_end": window_traversal_end,
+						"window_traversal_rejected": window_traversal_rejected,
+						"window_reservation_active": actor.object_that_is_being_interacted_with == found_object,
 						"wait_from_to_ticks": str(actor.wait_from_to_ticks)
 					}
 				)
@@ -5042,7 +5607,10 @@ func replay_forwards(actor:Node3D):
 								play_open_anim = true
 							elif(is_door_check and is_instance_valid(found_object) and found_object.anim_player.is_playing()):
 								play_open_anim = true
-						if(play_open_anim):
+						if found_window and window_traversal_rejected:
+							actor.has_played_open_interaction_animation = false
+							actor.play_animation("idle", false, true)
+						elif(play_open_anim):
 							if not actor.has_played_open_interaction_animation:
 								actor.play_animation("open", false, true)
 								actor.has_played_open_interaction_animation = true
@@ -5069,7 +5637,9 @@ func replay_forwards(actor:Node3D):
 								actor.play_animation("move" if move else "idle", false, true)
 							elif(actor.replay[actor.id][2] == "doorcheck"):
 								var door := get_node_or_null(str(actor.replay[actor.id][1])) as Node3D
-								if(door != null and door.anim_player.is_playing()):
+								if(door != null):
+									# A doorcheck is an opening attempt too, even if the door is
+									# locked and therefore does not play its own opening animation.
 									if not actor.has_played_open_interaction_animation:
 										actor.play_animation("open", false, true)
 										actor.has_played_open_interaction_animation = true
@@ -5195,7 +5765,8 @@ func create_item_from_interactable(interactable:Node3D, actor:Node3D) -> void:
 func set_replay_not_occupied(actor:Node3D, action: String, flag:bool):
 	var start_index :int = actor.id
 	var window_path := ""
-
+	var use_object_path := ""
+	var sequence_availability:bool
 	# A window crossing consists of many consecutive replay entries.
 	# Find the beginning so the flag also applies to entries already passed.
 	if action == "movethroughwindow":
@@ -5203,23 +5774,74 @@ func set_replay_not_occupied(actor:Node3D, action: String, flag:bool):
 			return
 
 		window_path = str(actor.replay[start_index][3])
+		sequence_availability = bool(actor.replay[start_index][4])
 		while start_index > 0:
 			var previous_entry: Array = actor.replay[start_index - 1]
 			if (
-				previous_entry.size() <= 3
+				previous_entry.size() <= 4
+				or previous_entry[0] != -1
 				or previous_entry[2] != action
 				or str(previous_entry[3]) != window_path
+				or bool(previous_entry[4]) != sequence_availability
 			):
 				break
 			start_index -= 1
+	elif action == "use":
+		if start_index < 0 or start_index >= actor.replay.size():
+			return
+		use_object_path = str(actor.replay[start_index][1])
+
+		# A switch press is recorded as an intermediate entry before "first",
+		# then the press steps, a "last" entry and one trailing intermediate.
+		# If we're already on that trailing entry, update only it so we don't
+		# spill into a later press of the same switch.
+		if start_index > 0:
+			var previous_use_entry: Array = actor.replay[start_index - 1]
+			if (
+				previous_use_entry.size() > 3
+				and previous_use_entry[2] == "use"
+				and str(previous_use_entry[1]) == use_object_path
+				and str(previous_use_entry[3]) == "last"
+			):
+				var trailing_entry: Array = actor.replay[start_index]
+				if trailing_entry.size() <= 4:
+					trailing_entry.append(flag)
+				else:
+					trailing_entry[4] = flag
+				return
 
 	for i in range(start_index, actor.replay.size()):
 		var entry: Array = actor.replay[i]
 		if entry[2] != action:
 			break
-		if action == "movethroughwindow" and str(entry[3]) != window_path:
+		if action == "movethroughwindow":
+			if str(entry[3]) != window_path or bool(entry[4]) != sequence_availability:
+				break
+		elif action == "use" and str(entry[1]) != use_object_path:
 			break
-		entry[4] = flag
+		if entry.size() <= 4:
+			entry.append(flag)
+		else:
+			entry[4] = flag
+		if action == "movethroughwindow" and entry[0] != -1:
+			break
+		if action == "use" and str(entry[3]) == "last":
+			# Include the final padding tick of this press, but leave any
+			# following press of the same switch untouched.
+			var trailing_index: int = i + 1
+			if trailing_index < actor.replay.size():
+				var trailing_use_entry: Array = actor.replay[trailing_index]
+				if (
+					trailing_use_entry.size() > 3
+					and trailing_use_entry[2] == "use"
+					and str(trailing_use_entry[1]) == use_object_path
+					and str(trailing_use_entry[3]) == "intermediate"
+				):
+					if trailing_use_entry.size() <= 4:
+						trailing_use_entry.append(flag)
+					else:
+						trailing_use_entry[4] = flag
+			break
 
 func is_item_in_world(item: Node3D) -> bool:
 	if !is_instance_valid(item):

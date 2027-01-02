@@ -1,8 +1,26 @@
 [gd_scene format=3 uid="uid://2k06cjel3jaa"]
 
 [ext_resource type="PackedScene" uid="uid://fgps5dfdbloj" path="res://Clou2/Scenes/Switch.tscn" id="1_tp1b3"]
-[ext_resource type="PackedScene" uid="uid://cti8nqhrpdwac" path="res://Clou2/Clou2_unpack_new_textures/models/Schalter/Schalter_Oben_2604.glb" id="3_necqv"]
+[ext_resource type="PackedScene" uid="uid://bme4e4i3khtpb" path="res://Clou2/Clou2_unpack_new_textures/models/Alarm/Schaltkasten2_2753.glb" id="2_0qcy4"]
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_kk6aw"]
+height = 0.09362793
+radius = 0.052734375
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_rk7hw"]
+height = 0.092285156
+radius = 0.040039063
 
 [node name="TimedSwitch" unique_id=1353067391 instance=ExtResource("1_tp1b3")]
+animation_end = 5
 
-[node name="Schalter_Oben_2604" parent="." index="2" unique_id=1240750607 instance=ExtResource("3_necqv")]
+[node name="CollisionShape3D" parent="Area3D" parent_id_path=PackedInt32Array(1304582401) index="0" unique_id=1990121223]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.014696419, 0)
+shape = SubResource("CylinderShape3D_kk6aw")
+
+[node name="CollisionShape3D" parent="StaticBody3D" parent_id_path=PackedInt32Array(791950754) index="0" unique_id=1066351622]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.014660299, 0)
+shape = SubResource("CylinderShape3D_rk7hw")
+
+[node name="Schaltkasten2_2753" parent="." index="2" unique_id=718435809 instance=ExtResource("2_0qcy4")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 0, 0.029028468, 0)

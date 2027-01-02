@@ -16,6 +16,7 @@ const FOLDER := "res://data/characters/"
 @export var hearing := 0.5
 ## Nur spielbare Charaktere erscheinen in der Auswahl.
 @export var playable := false
+@export var is_hero := false
 
 @export_category("Original WLD")
 @export var has_original_wld_data := false
@@ -62,19 +63,26 @@ func get_info_text() -> String:
 	return "\n".join(lines)
 
 
-## Loot shares use a fixed base weight plus a bonus for the burglar's current skills.
-## The manual confirms the relationship, but does not publish the original game's exact formula.
+## Loot shares are primarily determined by average skill.
+## The exact original formula is not published. This keeps the skill influence
+## close to the observed values while giving Matt a small safety floor.
 const MAX_LOOT_SHARE_SKILL := 100.0
+const HERO_MIN_LOOT_SHARE_PERCENT := 25.0
 
 
 static func calculate_loot_shares(crew: Array[CharacterData]) -> Array[float]:
 	var weights: Array[float] = []
 	var total_weight: float = 0.0
+	var hero_index := -1
 
-	for character in crew:
+	for character_index in range(crew.size()):
+		var character: CharacterData = crew[character_index]
 		if character == null:
 			weights.append(0.0)
 			continue
+
+		if character.is_hero:
+			hero_index = character_index
 
 		var skill_total: float = 0.0
 		for skill in character.skills:
@@ -88,7 +96,9 @@ static func calculate_loot_shares(crew: Array[CharacterData]) -> Array[float]:
 				MAX_LOOT_SHARE_SKILL
 			)
 
-		var share_weight: float = 1.0 + average_skill / MAX_LOOT_SHARE_SKILL
+		# The average skill is the main driver. A minimum weight of 1 keeps
+		# completely unskilled characters from becoming a zero-share case.
+		var share_weight: float = maxf(average_skill, 1.0)
 		weights.append(share_weight)
 		total_weight += share_weight
 
@@ -98,6 +108,19 @@ static func calculate_loot_shares(crew: Array[CharacterData]) -> Array[float]:
 		if total_weight > 0.0:
 			share_percent = share_weight / total_weight * 100.0
 		shares.append(share_percent)
+
+	# Matt should never be pushed below a modest protagonist share by a
+	# specialist such as SlinkySpider. If the floor is needed, take the
+	# missing percentage proportionally from the other crew members.
+	if hero_index >= 0 and hero_index < shares.size() and shares[hero_index] < HERO_MIN_LOOT_SHARE_PERCENT:
+		var hero_deficit: float = HERO_MIN_LOOT_SHARE_PERCENT - shares[hero_index]
+		var other_share_total: float = 100.0 - shares[hero_index]
+		if other_share_total > 0.0:
+			for index in range(shares.size()):
+				if index == hero_index:
+					continue
+				shares[index] -= shares[index] / other_share_total * hero_deficit
+			shares[hero_index] = HERO_MIN_LOOT_SHARE_PERCENT
 
 	return shares
 

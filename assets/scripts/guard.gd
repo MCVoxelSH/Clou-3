@@ -43,7 +43,8 @@ func _physics_process(_delta):
 						if(control.debug_mode):
 							draw_ray_to_caught_burglar(result.position)
 						if(result.collider.get_parent().is_in_group("Actor")):
-							_log_guard_sight_ray("physics_process", object, result, sight_ray_start, sight_ray_end)
+							if(control.debug_mode):
+								_log_guard_sight_ray("physics_process", object, result, sight_ray_start, sight_ray_end)
 							control.print_caught_message(object.unique_name + " caught at " + get_node("/root/Control/GUI/TimerLabel").get_time_as_string() +  " ("+str(get_node("/root/Control").ticks)+" ticks)" + " by " + unique_name)
 							print("burglar position: " + str(result.collider.get_parent().global_position)+ ",id: " + str(result.collider.get_parent().id) + ", own position: " + str(global_position) + ", id: " + str(id))
 							objects_in_sight_of_guard.remove_at(objects_in_sight_of_guard.find(object))
@@ -375,7 +376,8 @@ func _on_body_or_area_entered(body_area):
 					if(control.debug_mode):
 							draw_ray_to_caught_burglar(result.position)		
 					if(result.collider.get_parent().is_in_group("Actor")):
-						_log_guard_sight_ray("area_entered", body_area.get_parent(), result, sight_ray_start, sight_ray_end)
+						if(control.debug_mode):
+							_log_guard_sight_ray("area_entered", body_area.get_parent(), result, sight_ray_start, sight_ray_end)
 						#get_parent().print_caught_message(body_area.get_parent().name,str(get_node("/root/Control").ticks),unique_name)
 						control.print_caught_message(body_area.get_parent().unique_name + " caught at " +str(get_node("/root/Control").ticks) + " by " + unique_name)
 				

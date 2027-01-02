@@ -476,31 +476,31 @@
 -1|(-2.773889, 6.43652, 43.61637)|move|true
 -1|(-2.737501, 6.43652, 43.54513)|move|true
 -1|(-2.708025, 6.43652, 43.48742)|move|true
--1|/root/Control/NavigationRegion3D/TheLastShow/Outside/konsm_dose1_2713|inspect
--1|/root/Control/NavigationRegion3D/TheLastShow/Outside/konsm_dose1_2713|inspect
--1|/root/Control/NavigationRegion3D/TheLastShow/Outside/konsm_dose1_2713|inspect
--1|/root/Control/NavigationRegion3D/TheLastShow/Outside/konsm_dose1_2713|inspect
--1|/root/Control/NavigationRegion3D/TheLastShow/Outside/konsm_dose1_2713|inspect
--1|/root/Control/NavigationRegion3D/TheLastShow/Outside/konsm_dose1_2713|inspect
--1|/root/Control/NavigationRegion3D/TheLastShow/Outside/konsm_dose1_2713|inspect
--1|/root/Control/NavigationRegion3D/TheLastShow/Outside/konsm_dose1_2713|inspect
--1|/root/Control/NavigationRegion3D/TheLastShow/Outside/konsm_dose1_2713|inspect
--1|/root/Control/NavigationRegion3D/TheLastShow/Outside/konsm_dose1_2713|inspect
--1|/root/Control/NavigationRegion3D/TheLastShow/Outside/konsm_dose1_2713|inspect
--1|/root/Control/NavigationRegion3D/TheLastShow/Outside/konsm_dose1_2713|inspect
--1|/root/Control/NavigationRegion3D/TheLastShow/Outside/konsm_dose1_2713|inspect
--1|/root/Control/NavigationRegion3D/TheLastShow/Outside/konsm_dose1_2713|inspect
--1|/root/Control/NavigationRegion3D/TheLastShow/Outside/konsm_dose1_2713|inspect
--1|/root/Control/NavigationRegion3D/TheLastShow/Outside/konsm_dose1_2713|inspect
--1|/root/Control/NavigationRegion3D/TheLastShow/Outside/konsm_dose1_2713|inspect
--1|/root/Control/NavigationRegion3D/TheLastShow/Outside/konsm_dose1_2713|inspect
--1|/root/Control/NavigationRegion3D/TheLastShow/Outside/konsm_dose1_2713|inspect
--1|/root/Control/NavigationRegion3D/TheLastShow/Outside/konsm_dose1_2713|inspect
--1|/root/Control/NavigationRegion3D/TheLastShow/Outside/konsm_dose1_2713|inspect
--1|/root/Control/NavigationRegion3D/TheLastShow/Outside/konsm_dose1_2713|inspect
--1|/root/Control/NavigationRegion3D/TheLastShow/Outside/konsm_dose1_2713|inspect
--1|/root/Control/NavigationRegion3D/TheLastShow/Outside/konsm_dose1_2713|inspect
-502|/root/Control/NavigationRegion3D/TheLastShow/Outside/konsm_dose1_2713|inspect
+-1|/root/Control/NavigationRegion3D/The Last Show/Outside/konsm_dose1_2713|inspect
+-1|/root/Control/NavigationRegion3D/The Last Show/Outside/konsm_dose1_2713|inspect
+-1|/root/Control/NavigationRegion3D/The Last Show/Outside/konsm_dose1_2713|inspect
+-1|/root/Control/NavigationRegion3D/The Last Show/Outside/konsm_dose1_2713|inspect
+-1|/root/Control/NavigationRegion3D/The Last Show/Outside/konsm_dose1_2713|inspect
+-1|/root/Control/NavigationRegion3D/The Last Show/Outside/konsm_dose1_2713|inspect
+-1|/root/Control/NavigationRegion3D/The Last Show/Outside/konsm_dose1_2713|inspect
+-1|/root/Control/NavigationRegion3D/The Last Show/Outside/konsm_dose1_2713|inspect
+-1|/root/Control/NavigationRegion3D/The Last Show/Outside/konsm_dose1_2713|inspect
+-1|/root/Control/NavigationRegion3D/The Last Show/Outside/konsm_dose1_2713|inspect
+-1|/root/Control/NavigationRegion3D/The Last Show/Outside/konsm_dose1_2713|inspect
+-1|/root/Control/NavigationRegion3D/The Last Show/Outside/konsm_dose1_2713|inspect
+-1|/root/Control/NavigationRegion3D/The Last Show/Outside/konsm_dose1_2713|inspect
+-1|/root/Control/NavigationRegion3D/The Last Show/Outside/konsm_dose1_2713|inspect
+-1|/root/Control/NavigationRegion3D/The Last Show/Outside/konsm_dose1_2713|inspect
+-1|/root/Control/NavigationRegion3D/The Last Show/Outside/konsm_dose1_2713|inspect
+-1|/root/Control/NavigationRegion3D/The Last Show/Outside/konsm_dose1_2713|inspect
+-1|/root/Control/NavigationRegion3D/The Last Show/Outside/konsm_dose1_2713|inspect
+-1|/root/Control/NavigationRegion3D/The Last Show/Outside/konsm_dose1_2713|inspect
+-1|/root/Control/NavigationRegion3D/The Last Show/Outside/konsm_dose1_2713|inspect
+-1|/root/Control/NavigationRegion3D/The Last Show/Outside/konsm_dose1_2713|inspect
+-1|/root/Control/NavigationRegion3D/The Last Show/Outside/konsm_dose1_2713|inspect
+-1|/root/Control/NavigationRegion3D/The Last Show/Outside/konsm_dose1_2713|inspect
+-1|/root/Control/NavigationRegion3D/The Last Show/Outside/konsm_dose1_2713|inspect
+502|/root/Control/NavigationRegion3D/The Last Show/Outside/konsm_dose1_2713|inspect
 503|(-2.636567, 6.43652, 43.52338)|move|true
 -1|(-2.565109, 6.43652, 43.55935)|move|true
 -1|(-2.509952, 6.43652, 43.58712)|move|true
@@ -981,31 +981,31 @@
 -1|(31.37514, 6.43652, 47.94594)|move|true
 -1|(31.41483, 6.43652, 47.87647)|move|true
 -1|(31.44445, 6.43652, 47.82463)|move|true
--1|/root/Control/NavigationRegion3D/TheLastShow/Inside/Floor0/Schuppen/Interactables/Tür|look at
--1|/root/Control/NavigationRegion3D/TheLastShow/Inside/Floor0/Schuppen/Interactables/Tür|look at
--1|/root/Control/NavigationRegion3D/TheLastShow/Inside/Floor0/Schuppen/Interactables/Tür|look at
--1|/root/Control/NavigationRegion3D/TheLastShow/Inside/Floor0/Schuppen/Interactables/Tür|look at
--1|/root/Control/NavigationRegion3D/TheLastShow/Inside/Floor0/Schuppen/Interactables/Tür|look at
--1|/root/Control/NavigationRegion3D/TheLastShow/Inside/Floor0/Schuppen/Interactables/Tür|look at
--1|/root/Control/NavigationRegion3D/TheLastShow/Inside/Floor0/Schuppen/Interactables/Tür|look at
--1|/root/Control/NavigationRegion3D/TheLastShow/Inside/Floor0/Schuppen/Interactables/Tür|look at
--1|/root/Control/NavigationRegion3D/TheLastShow/Inside/Floor0/Schuppen/Interactables/Tür|look at
--1|/root/Control/NavigationRegion3D/TheLastShow/Inside/Floor0/Schuppen/Interactables/Tür|look at
--1|/root/Control/NavigationRegion3D/TheLastShow/Inside/Floor0/Schuppen/Interactables/Tür|look at
--1|/root/Control/NavigationRegion3D/TheLastShow/Inside/Floor0/Schuppen/Interactables/Tür|look at
--1|/root/Control/NavigationRegion3D/TheLastShow/Inside/Floor0/Schuppen/Interactables/Tür|look at
--1|/root/Control/NavigationRegion3D/TheLastShow/Inside/Floor0/Schuppen/Interactables/Tür|look at
--1|/root/Control/NavigationRegion3D/TheLastShow/Inside/Floor0/Schuppen/Interactables/Tür|look at
--1|/root/Control/NavigationRegion3D/TheLastShow/Inside/Floor0/Schuppen/Interactables/Tür|look at
--1|/root/Control/NavigationRegion3D/TheLastShow/Inside/Floor0/Schuppen/Interactables/Tür|look at
--1|/root/Control/NavigationRegion3D/TheLastShow/Inside/Floor0/Schuppen/Interactables/Tür|look at
--1|/root/Control/NavigationRegion3D/TheLastShow/Inside/Floor0/Schuppen/Interactables/Tür|look at
--1|/root/Control/NavigationRegion3D/TheLastShow/Inside/Floor0/Schuppen/Interactables/Tür|look at
--1|/root/Control/NavigationRegion3D/TheLastShow/Inside/Floor0/Schuppen/Interactables/Tür|look at
--1|/root/Control/NavigationRegion3D/TheLastShow/Inside/Floor0/Schuppen/Interactables/Tür|look at
--1|/root/Control/NavigationRegion3D/TheLastShow/Inside/Floor0/Schuppen/Interactables/Tür|look at
--1|/root/Control/NavigationRegion3D/TheLastShow/Inside/Floor0/Schuppen/Interactables/Tür|look at
-1007|/root/Control/NavigationRegion3D/TheLastShow/Inside/Floor0/Schuppen/Interactables/Tür|look at
+-1|/root/Control/NavigationRegion3D/The Last Show/Inside/Floor0/Schuppen/Interactables/Tür|look at
+-1|/root/Control/NavigationRegion3D/The Last Show/Inside/Floor0/Schuppen/Interactables/Tür|look at
+-1|/root/Control/NavigationRegion3D/The Last Show/Inside/Floor0/Schuppen/Interactables/Tür|look at
+-1|/root/Control/NavigationRegion3D/The Last Show/Inside/Floor0/Schuppen/Interactables/Tür|look at
+-1|/root/Control/NavigationRegion3D/The Last Show/Inside/Floor0/Schuppen/Interactables/Tür|look at
+-1|/root/Control/NavigationRegion3D/The Last Show/Inside/Floor0/Schuppen/Interactables/Tür|look at
+-1|/root/Control/NavigationRegion3D/The Last Show/Inside/Floor0/Schuppen/Interactables/Tür|look at
+-1|/root/Control/NavigationRegion3D/The Last Show/Inside/Floor0/Schuppen/Interactables/Tür|look at
+-1|/root/Control/NavigationRegion3D/The Last Show/Inside/Floor0/Schuppen/Interactables/Tür|look at
+-1|/root/Control/NavigationRegion3D/The Last Show/Inside/Floor0/Schuppen/Interactables/Tür|look at
+-1|/root/Control/NavigationRegion3D/The Last Show/Inside/Floor0/Schuppen/Interactables/Tür|look at
+-1|/root/Control/NavigationRegion3D/The Last Show/Inside/Floor0/Schuppen/Interactables/Tür|look at
+-1|/root/Control/NavigationRegion3D/The Last Show/Inside/Floor0/Schuppen/Interactables/Tür|look at
+-1|/root/Control/NavigationRegion3D/The Last Show/Inside/Floor0/Schuppen/Interactables/Tür|look at
+-1|/root/Control/NavigationRegion3D/The Last Show/Inside/Floor0/Schuppen/Interactables/Tür|look at
+-1|/root/Control/NavigationRegion3D/The Last Show/Inside/Floor0/Schuppen/Interactables/Tür|look at
+-1|/root/Control/NavigationRegion3D/The Last Show/Inside/Floor0/Schuppen/Interactables/Tür|look at
+-1|/root/Control/NavigationRegion3D/The Last Show/Inside/Floor0/Schuppen/Interactables/Tür|look at
+-1|/root/Control/NavigationRegion3D/The Last Show/Inside/Floor0/Schuppen/Interactables/Tür|look at
+-1|/root/Control/NavigationRegion3D/The Last Show/Inside/Floor0/Schuppen/Interactables/Tür|look at
+-1|/root/Control/NavigationRegion3D/The Last Show/Inside/Floor0/Schuppen/Interactables/Tür|look at
+-1|/root/Control/NavigationRegion3D/The Last Show/Inside/Floor0/Schuppen/Interactables/Tür|look at
+-1|/root/Control/NavigationRegion3D/The Last Show/Inside/Floor0/Schuppen/Interactables/Tür|look at
+-1|/root/Control/NavigationRegion3D/The Last Show/Inside/Floor0/Schuppen/Interactables/Tür|look at
+1007|/root/Control/NavigationRegion3D/The Last Show/Inside/Floor0/Schuppen/Interactables/Tür|look at
 1008|(31.51892, 6.43652, 47.79541)|move|true
 -1|(31.5934, 6.43652, 47.7662)|move|true
 -1|(31.66787, 6.43652, 47.73699)|move|true

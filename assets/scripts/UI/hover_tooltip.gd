@@ -99,6 +99,17 @@ func hide_tooltip() -> void:
 	_anchor_node = null
 
 
+func hide_actor_message(anchor_node: Node3D, message: String) -> void:
+	if not is_instance_valid(_panel) or not _panel.visible:
+		return
+	if not is_instance_valid(_body):
+		return
+
+	# Do not hide a different tooltip or a newer message for another actor.
+	if _anchor_node == anchor_node and _body.text == message:
+		hide_tooltip()
+
+
 func is_node_tooltip_pinned() -> bool:
 	return is_instance_valid(_panel) and _panel.visible and not _follow_mouse and _pinned_node_id != 0
 

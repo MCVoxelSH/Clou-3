@@ -6,7 +6,7 @@
 size = Vector3(0.453125, 1.4599609, 21.700195)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_vision_blocker"]
-size = Vector3(0.453125, 1.4599609, 24.0)
+size = Vector3(0.453125, 1.4599609, 24)
 
 [node name="Tür [Schwarzes Glas]" type="Node3D" unique_id=612355611 groups=["Interactable"]]
 transform = Transform3D(0.1, 0, 0, 0, 0.1, 0, 0, 0, 0.1, 0, 0, 0)
